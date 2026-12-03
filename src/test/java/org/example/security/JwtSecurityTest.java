@@ -58,4 +58,15 @@ class JwtSecurityTest {
         assertEquals(10L, SecurityPrincipalUtils.resolveOwnerUserId(auth, 10L));
         assertThrows(SecurityException.class, () -> SecurityPrincipalUtils.resolveOwnerUserId(auth, 999L));
     }
+
+    @Test
+    void prodProfileRejectsMissingOrShortJwtSecretFailFast() {
+        org.springframework.mock.env.MockEnvironment prodEnv = new org.springframework.mock.env.MockEnvironment();
+        prodEnv.setActiveProfiles("prod");
+        assertThrows(IllegalStateException.class, () -> new JwtTokenService("", 3_600_000L, prodEnv));
+        assertThrows(IllegalStateException.class, () -> new JwtTokenService("too-short-secret", 3_600_000L, prodEnv));
+
+        JwtTokenService validProdJwt = new JwtTokenService("prod-verified-strong-secret-key-at-least-32-chars", 3_600_000L, prodEnv);
+        assertNotNull(validProdJwt);
+    }
 }

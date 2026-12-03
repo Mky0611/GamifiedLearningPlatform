@@ -20,6 +20,7 @@
     <properties>
         <java.version>21</java.version>
         <lombok.version>1.18.36</lombok.version>
+        <mssql-jdbc.version>13.2.1.jre11</mssql-jdbc.version>
     </properties>
 
     <dependencies>
@@ -46,6 +47,7 @@
         <dependency>
             <groupId>com.microsoft.sqlserver</groupId>
             <artifactId>mssql-jdbc</artifactId>
+            <version>${mssql-jdbc.version}</version>
             <scope>runtime</scope>
         </dependency>
 

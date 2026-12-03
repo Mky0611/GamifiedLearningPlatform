@@ -855,6 +855,9 @@
     } else if (!userId) {
       showStatus('Đang chạy Demo Progression cục bộ trên trình duyệt (chưa đồng bộ SQL Server).', 'warning');
     }
+    window.addEventListener('glp:auth-changed', () => {
+      setTimeout(() => location.reload(), 280);
+    });
   }
 
   document.addEventListener('DOMContentLoaded', init);

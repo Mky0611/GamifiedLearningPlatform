@@ -16,6 +16,8 @@ public class AuthResponse {
     private String displayName;
     private Integer levelCurrent;
     private Integer xpTotal;
+    private Integer coins;
+    private Integer streakDays;
     private String accessToken;
     private String tokenType;
     private boolean jwtEnabled;

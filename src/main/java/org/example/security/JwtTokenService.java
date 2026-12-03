@@ -29,11 +29,24 @@ public class JwtTokenService {
     private final byte[] signingKey;
     private final long expirationMs;
 
+    public JwtTokenService(
+            String configuredSecret,
+            long expirationMs
+    ) {
+        this(configuredSecret, expirationMs, null);
+    }
+
     @Autowired
     public JwtTokenService(
             @Value("${app.security.jwt-secret:}") String configuredSecret,
-            @Value("${app.security.jwt-expiration-ms:86400000}") long expirationMs
+            @Value("${app.security.jwt-expiration-ms:86400000}") long expirationMs,
+            org.springframework.core.env.Environment environment
     ) {
+        if (environment != null && java.util.Arrays.asList(environment.getActiveProfiles()).contains("prod")) {
+            if (configuredSecret == null || configuredSecret.trim().length() < 32) {
+                throw new IllegalStateException("Profile prod bat buoc cau hinh APP_JWT_SECRET toi thieu 32 ky tu");
+            }
+        }
         this.signingKey = deriveKey(configuredSecret);
         this.expirationMs = expirationMs > 0 ? expirationMs : 86_400_000L;
     }

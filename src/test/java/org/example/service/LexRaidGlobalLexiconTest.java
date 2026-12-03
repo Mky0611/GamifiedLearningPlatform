@@ -398,7 +398,7 @@ class LexRaidGlobalLexiconTest {
         assertEquals("STACK", guessRes.getActiveCoreWord());
         assertNotNull(guessRes.getBoard());
         assertEquals(5, guessRes.getBoard().size());
-        assertEquals("POST_CORE_GUESS", latestSnap.get().getReasonCode());
+        assertEquals("POST_SUBMIT", latestSnap.get().getReasonCode());
 
         // Step A: Form non-finishing topic word "CACHE" from returned authoritative nextBoard
         List<WordPathTileDto> cachePath = findWordPathOnBoard(guessRes.getBoard(), "CACHE");

@@ -1,172 +1,386 @@
-(function(){
-  const artByCode = {
-    LEX_RAID: '/ui/assets/ui/kibyra/icon26.png',
-    QUIZ: '/ui/assets/ui/kibyra/icon37.png',
-    MEMORY: '/ui/assets/ui/kibyra/icon35.png',
-    SPEED_MATH: '/ui/assets/ui/kibyra/icon59.png',
-    CODE_PUZZLE: '/ui/assets/ui/kibyra/icon27.png',
-    VOLCARD: '/ui/assets/ui/kibyra/icon32.png'
+(function () {
+  const MODE_META = {
+    LEX_RAID: {
+      icon: '/ui/assets/ui/kibyra/icon26.png',
+      href: '/app/minigame',
+      badge: 'RPG CHÍNH',
+      time: '3–5 PHÚT',
+      cta: 'Vào Đấu Boss',
+      shortDesc: 'Ghép từ trên bảng 5×5, tích Mana và tung chiêu hạ Boss.'
+    },
+    VOLCARD: {
+      icon: '/ui/assets/ui/kibyra/icon32.png',
+      href: '/app/volcard',
+      badge: 'FLASHCARD',
+      time: 'CEFR & IT',
+      cta: 'Lật Thẻ',
+      shortDesc: 'Học nhanh từ vựng tiếng Anh & thuật ngữ IT kèm phát âm.'
+    },
+    QUIZ: {
+      icon: '/ui/assets/ui/kibyra/icon37.png',
+      href: '/app/quiz',
+      badge: 'ĐẤU TRÍ',
+      time: 'NHỊP NHANH',
+      cta: 'Làm Quiz',
+      shortDesc: 'Trắc nghiệm phản xạ kiểm tra nghĩa từ và kiến thức cốt lõi.'
+    },
+    CODE_PUZZLE: {
+      icon: '/ui/assets/ui/kibyra/icon27.png',
+      href: '/app/code-puzzle',
+      badge: 'LOGIC IT',
+      time: 'TƯ DUY',
+      cta: 'Giải Code',
+      shortDesc: 'Đọc nhanh đoạn mã, đoán kết quả và rèn tư duy lập trình.'
+    },
+    MEMORY: {
+      icon: '/ui/assets/ui/kibyra/icon35.png',
+      href: '/app/memory',
+      badge: 'TRÍ NHỚ',
+      time: 'THƯ GIÃN',
+      cta: 'Mở Thẻ',
+      shortDesc: 'Lật thẻ tìm cặp từ khớp nhau để ghi nhớ mặt chữ tự nhiên.'
+    },
+    SPEED_MATH: {
+      icon: '/ui/assets/ui/kibyra/icon59.png',
+      href: '/app/speed-math',
+      badge: 'PHẢN XẠ',
+      time: '60 GIÂY',
+      cta: 'Đua Tốc Độ',
+      shortDesc: 'Khởi động não bộ siêu tốc và giữ chuỗi combo tập trung.'
+    }
   };
 
-  const hrefByCode = {
-    LEX_RAID: '/app/minigame',
-    QUIZ: '/app/quiz',
-    MEMORY: '/app/memory',
-    SPEED_MATH: '/app/speed-math',
-    CODE_PUZZLE: '/app/code-puzzle',
-    VOLCARD: '/app/volcard'
-  };
+  const ORDER = ['LEX_RAID', 'VOLCARD', 'QUIZ', 'CODE_PUZZLE', 'MEMORY', 'SPEED_MATH'];
 
-  function gameCard(game){
+  function gameCard(game) {
     const code = String(game.code || '').toUpperCase();
-    const href = hrefByCode[code] || '/app/home';
-    const cta = code === 'LEX_RAID' ? 'Vào battle' : 'Mở mode';
+    const meta = MODE_META[code] || {
+      icon: '/ui/assets/imgs/logo-mark.png',
+      href: '/app/home',
+      badge: game.gameType || 'MODE',
+      time: 'NHANH',
+      cta: 'Chơi ngay',
+      shortDesc: game.description || 'Chế độ học tương tác.'
+    };
+    const isMain = code === 'LEX_RAID';
+    const title = window.appApi.escapeHtml(game.name || code);
+    const desc = window.appApi.escapeHtml(meta.shortDesc || game.description || '');
     return `
-      <article class="soft-card feature-card">
-        <div class="feature-card__head">
-          <span class="section-kicker">${window.appApi.escapeHtml(code || 'GAME')}</span>
-          <span class="feature-card__type">${window.appApi.escapeHtml(game.gameType || 'GAME')}</span>
-        </div>
+      <article class="soft-card feature-card ${isMain ? 'is-flagship' : ''}" data-code="${window.appApi.escapeHtml(code)}">
         <div class="feature-card__art">
-          <img src="${artByCode[code] || '/ui/assets/imgs/logo.png'}" alt="${window.appApi.escapeHtml(game.name || 'game')}">
+          <img src="${meta.icon}" alt="${title}">
+          <span class="feature-card__badge">${window.appApi.escapeHtml(meta.badge)}</span>
         </div>
         <div>
-          <h3 style="margin:0 0 8px;font-size:1.4rem">${window.appApi.escapeHtml(game.name || 'Game')}</h3>
-          <p class="muted" style="margin:0">${window.appApi.escapeHtml(game.description || 'Mode học tương tác')}</p>
+          <h3 class="feature-card__title">${title}</h3>
+          <p class="feature-card__desc">${desc}</p>
         </div>
         <div class="feature-card__actions">
-          <span class="small-muted">${window.appApi.escapeHtml(code)}</span>
-          <a class="pixel-btn ${code === 'LEX_RAID' ? 'pixel-btn--primary' : 'pixel-btn--wood'}" href="${href}">${cta}</a>
+          <span class="feature-card__time">${window.appApi.escapeHtml(meta.time)}</span>
+          <a class="pixel-btn ${isMain ? 'pixel-btn--primary' : 'pixel-btn--wood'}" href="${meta.href}">${meta.cta}</a>
         </div>
       </article>`;
   }
 
-  function renderGames(games){
+  function renderGames(games) {
     const el = document.getElementById('featuredGamesGrid');
-    if(!el) return;
+    if (!el) return;
     const defaults = [
-      { code: 'QUIZ', name: 'Quiz Challenge', description: 'Trắc nghiệm nhịp nhanh với side panel rõ ràng.', gameType: 'QUIZ' },
-      { code: 'MEMORY', name: 'Memory Match', description: 'Lật card và ghép cặp theo board paper tile.', gameType: 'MEMORY' },
-      { code: 'SPEED_MATH', name: 'Speed Math', description: 'Giải nhanh để giữ streak và nhịp học.', gameType: 'MATH' },
-      { code: 'CODE_PUZZLE', name: 'Code Puzzle', description: 'Đoán output và rèn logic lập trình.', gameType: 'PUZZLE' },
-      { code: 'LEX_RAID', name: 'Lex Raid - Boss Hunt', description: 'Nối chữ để đánh boss và đoán core word.', gameType: 'VOCAB_BATTLE' },
-      { code: 'VOLCARD', name: 'Volcard', description: 'Flashcard theo topic, ưu tiên EN / VI / JA.', gameType: 'VOCAB_SET' }
+      { code: 'LEX_RAID', name: 'Lex Raid · Đấu Boss' },
+      { code: 'VOLCARD', name: 'Cổ Thư Volcard' },
+      { code: 'QUIZ', name: 'Quiz Phản Xạ' },
+      { code: 'CODE_PUZZLE', name: 'Code Puzzle' },
+      { code: 'MEMORY', name: 'Memory Match' },
+      { code: 'SPEED_MATH', name: 'Speed Math' }
     ];
-    const use = (games && games.length) ? games : defaults;
-    el.innerHTML = use.map(gameCard).join('');
+    const incoming = Array.isArray(games) && games.length ? [...games] : defaults;
+    incoming.sort((a, b) => {
+      const ia = ORDER.indexOf(String(a.code || '').toUpperCase());
+      const ib = ORDER.indexOf(String(b.code || '').toUpperCase());
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
+    el.innerHTML = incoming.map(gameCard).join('');
   }
 
-  function renderLeaderboard(users){
+  function renderLeaderboard(users) {
     const el = document.getElementById('leaderboardList');
-    if(!el) return;
-    const list = (users && users.length) ? users : [
-      { displayName: 'Lex Captain', username: 'captain', levelCurrent: 14, xpTotal: 12400 },
-      { displayName: 'Rune Learner', username: 'rune', levelCurrent: 12, xpTotal: 10200 },
-      { displayName: 'Miko', username: 'miko', levelCurrent: 10, xpTotal: 9100 }
-    ];
-    el.innerHTML = list.map((user, index)=>`
-      <div class="leaderboard-item">
+    if (!el) return;
+    const list = Array.isArray(users) && users.length
+      ? users.slice(0, 4)
+      : [
+          { displayName: 'Lex Captain', username: 'captain', levelCurrent: 14, xpTotal: 12400 },
+          { displayName: 'Rune Learner', username: 'rune', levelCurrent: 12, xpTotal: 10200 },
+          { displayName: 'Miko Knight', username: 'miko', levelCurrent: 10, xpTotal: 9100 }
+        ];
+    el.innerHTML = list
+      .map(
+        (user, index) => `
+      <div class="leaderboard-item" data-rank="${index + 1}">
         <div class="leaderboard-rank">#${index + 1}</div>
-        <div>
-          <strong>${window.appApi.escapeHtml(user.displayName || user.username)}</strong>
+        <div style="min-width:0">
+          <strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${window.appApi.escapeHtml(user.displayName || user.username)}</strong>
           <div class="small-muted">@${window.appApi.escapeHtml(user.username || 'player')}</div>
         </div>
         <div style="text-align:right">
           <span class="level-pill">Lv ${Number(user.levelCurrent || 1)}</span>
-          <div class="small-muted" style="margin-top:6px">${Number(user.xpTotal || 0).toLocaleString('vi-VN')} XP</div>
+          <div class="small-muted" style="margin-top:4px">${Number(user.xpTotal || 0).toLocaleString('vi-VN')} XP</div>
         </div>
-      </div>`).join('');
+      </div>`
+      )
+      .join('');
   }
 
-  function renderRecommendedStage(stage){
+  function renderRecommendedStage(stage) {
     const card = document.getElementById('recommendedStageCard');
     const grid = document.getElementById('stagePreviewGrid');
-    if(!card || !grid) return;
+    if (!card || !grid) return;
     const data = stage || {
       stageId: 1,
       chapterNo: 1,
-      name: 'Whispering Rain Gate',
-      description: 'Cửa ải Mưa Thầm — nơi quái vật Crabby canh giữ kho báu cổ. Hãy dùng từ vựng để phá khiên chắn và giành chiến thắng!',
-      boss: { name: 'Crabby (Cua Cướp Biển)' },
+      name: 'Bến Cảng Khởi Đầu',
+      description: 'Cua Khổng Lồ Crabby đang trấn giữ cổng cảng. Ghép từ tiếng Anh để phá giáp và mở khóa Arcane Mage!',
+      boss: { name: 'Crabby' },
       boardRows: 5,
       boardCols: 5,
-      timePerRoundSec: 20,
-      turnLimit: 5,
-      difficulty: 'NORMAL'
+      difficulty: 'CHAPTER 1'
     };
     const href = `/app/minigame?stageId=${data.stageId || 1}`;
     card.innerHTML = `
       <div class="hero-panel__content">
         <div class="hero-stage-top">
           <div>
-            <span class="section-kicker"><i class="bi bi-controller"></i> Ải Đề Xuất Hiện Tại</span>
+            <span class="section-kicker"><i class="bi bi-lightning-charge-fill"></i> Nhiệm Vụ Đề Xuất</span>
             <div class="hero-stage-name">${window.appApi.escapeHtml(data.name)}</div>
-            <p style="color:rgba(255,255,255,.82);margin:4px 0 0;font-size:0.9rem">${window.appApi.escapeHtml(data.description || 'Tiến vào trận chiến săn boss ngay')}</p>
           </div>
-          <img src="/ui/assets/ui/avatars/portrait-boss-crabby.png" alt="stage boss avatar" style="width:56px;height:56px;border:2px solid #d49b29;background:#382518;object-fit:cover;image-rendering:pixelated">
+          <img class="hero-boss-avatar" src="/ui/assets/ui/avatars/portrait-boss-crabby.png" alt="Boss ${window.appApi.escapeHtml(data.boss?.name || 'Crabby')}">
         </div>
-        <div class="hero-stage-grid">
-          <div class="hero-stage-stat"><span>Quái Vật</span><strong>${window.appApi.escapeHtml(data.boss?.name || 'Boss')}</strong></div>
-          <div class="hero-stage-stat"><span>Bàn Cờ</span><strong>${data.boardRows || 5} x ${data.boardCols || 5}</strong></div>
-          <div class="hero-stage-stat"><span>Thời Gian</span><strong>${data.timePerRoundSec || 20}s / lượt</strong></div>
+        <p class="hero-stage-desc">${window.appApi.escapeHtml(data.description || 'Sẵn sàng bước vào trận đánh từ vựng 5 đợt quái.')}</p>
+        <div class="hero-stage-tags">
+          <span class="hero-stage-tag">Boss: ${window.appApi.escapeHtml(data.boss?.name || 'Crabby')}</span>
+          <span class="hero-stage-tag">Bảng ${data.boardRows || 5}×${data.boardCols || 5}</span>
+          <span class="hero-stage-tag">5 Đợt Quái</span>
+        </div>
+        <div class="hero-stage-loot">
+          <div><span>Thưởng Ải</span><strong>+XP &amp; Xu</strong></div>
+          <div><span>Tiến Hóa</span><strong>+2 SP Đầu</strong></div>
+          <div><span>Chế Độ</span><strong>Chiến Dịch</strong></div>
         </div>
         <div class="hero-actions-row">
-          <a class="pixel-btn pixel-btn--primary" href="${href}"><i class="bi bi-sword"></i> Chiến Đấu Ngay</a>
-          <a class="pixel-btn pixel-btn--wood" href="/app/volcard"><i class="bi bi-book"></i> Ôn Từ Vựng</a>
+          <a class="pixel-btn pixel-btn--primary" href="${href}"><i class="bi bi-controller"></i> Khiêu Chiến Ngay</a>
+          <a class="pixel-btn pixel-btn--wood" href="/app/account">Bản Đồ Ải</a>
         </div>
       </div>`;
 
     grid.innerHTML = `
       <article class="soft-card stage-preview-card">
-        <span class="badge-soft"><i class="bi bi-lightning-charge-fill"></i> Cơ Chế Chiến Đấu</span>
-        <h3 style="margin:0">Ghép Từ → Mở Manh Mối → Hạ Gục Boss</h3>
-        <p class="muted" style="margin:0">Bấm chọn các ô chữ trên bảng ma trận để ghép thành từ tiếng Anh chuẩn và tung đòn tấn công.</p>
+        <span class="badge-soft"><i class="bi bi-stars"></i> Lộ Trình 30 Giây</span>
+        <div class="loop-steps">
+          <div class="loop-step"><span>BƯỚC 01</span><strong>Nối chữ 5×5</strong></div>
+          <div class="loop-step"><span>BƯỚC 02</span><strong>Tích Mana</strong></div>
+          <div class="loop-step"><span>BƯỚC 03</span><strong>Tung Kỹ Năng</strong></div>
+        </div>
         <div class="stage-preview-card__footer">
-          <div><strong>${data.turnLimit || 5} lượt đấu</strong><div class="small-muted">Độ khó: ${window.appApi.escapeHtml(data.difficulty || 'NORMAL')}</div></div>
-          <a class="pixel-btn pixel-btn--primary" href="${href}">Vào Ải</a>
+          <span class="small-muted">77.017 từ tiếng Anh hợp lệ đều gây sát thương</span>
+          <a class="pixel-btn pixel-btn--primary" href="${href}">Thử Ngay</a>
         </div>
       </article>
       <article class="soft-card stage-preview-card">
-        <span class="badge-soft"><i class="bi bi-compass"></i> Các Đấu Trường Khác</span>
-        <h3 style="margin:0">Quiz, Memory, Speed Math, Code Puzzle</h3>
-        <p class="muted" style="margin:0">Đa dạng hóa lộ trình rèn luyện tiếng Anh và tư duy logic qua các minigame tương tác hấp dẫn.</p>
+        <span class="badge-soft"><i class="bi bi-diagram-3-fill"></i> Tiến Hóa RPG</span>
+        <div style="font-weight:800;font-size:1.02rem;color:var(--text-primary)">4 Lớp Nhân Vật · 27 Kỹ Năng · Word Mastery</div>
+        <p class="muted" style="margin:0;font-size:0.86rem">Nâng cấp kỹ năng Lv 1–3, thử chiêu trên Bù Nhìn Tập Luyện và ôn tập từ vựng chống quên.</p>
         <div class="stage-preview-card__footer">
-          <div><strong>6 Chế Độ</strong><div class="small-muted">Cùng ngôn ngữ Pixel RPG</div></div>
-          <a class="pixel-btn pixel-btn--wood" href="/app/volcard">Khám Phá</a>
+          <span class="small-muted">Knight · Archer · Lancer · Mage</span>
+          <a class="pixel-btn pixel-btn--wood" href="/app/account">Mở Sảnh Anh Hùng</a>
         </div>
       </article>`;
   }
 
-  async function init(){
-    window.appApi.renderNavUser();
-    window.appApi.bindMobileNav();
+  function applyHeroSpriteClass(heroCode, anim = 'is-idle') {
+    const sprite = document.getElementById('homeHeroSprite');
+    if (!sprite) return;
+    const safeHero = ['warrior', 'archer', 'lancer', 'arcane_mage'].includes(heroCode) ? heroCode : 'warrior';
+    sprite.className = `pixel-unit pixel-unit--${safeHero} ${anim}`;
+    document.querySelectorAll('[data-hero-pick]').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.heroPick === safeHero);
+    });
+  }
+
+  function renderPlayerDock(profileOverride = null) {
     const auth = window.appApi.getAuth();
-    if(auth){
-      document.getElementById('heroGreeting').textContent = `Chào ${auth.displayName || auth.username}, hôm nay học tiếp nào`;
-      if(auth.userId){
-        window.appApi.getAccountProfile(auth.userId).then(profile => {
-          if(profile){
-            auth.levelCurrent = profile.levelCurrent;
-            auth.xpTotal = profile.xpTotal;
-            auth.coins = profile.coins;
-            auth.streakDays = profile.streakDays;
-            window.appApi.saveAuth(auth);
-            window.appApi.renderNavUser();
-          }
-        }).catch(()=>{});
+    const prog = window.RaidProgressionStore?.loadState?.() || null;
+    const prefs = window.appApi.getAccountPreferences() || {};
+    const heroCode = prog?.selectedHero || prefs.unitCode || 'warrior';
+    applyHeroSpriteClass(heroCode, 'is-idle');
+
+    const greetingEl = document.getElementById('heroGreeting');
+    const quickAuthBtn = document.getElementById('heroQuickAuthBtn');
+    const joinBtn = document.getElementById('leaderboardJoinBtn');
+    const nameEl = document.getElementById('homePlayerName');
+    const lvEl = document.getElementById('homeLevelBadge');
+    const xpFill = document.getElementById('homeXpFill');
+    const statsEl = document.getElementById('homePlayerStats');
+
+    if (auth) {
+      const display = auth.displayName || auth.username || 'Hiệp Sĩ';
+      if (greetingEl) greetingEl.textContent = `Chào ${display}, săn Boss tiếp thôi!`;
+      if (quickAuthBtn) quickAuthBtn.style.display = 'none';
+      if (joinBtn) {
+        joinBtn.textContent = 'Hồ sơ của bạn →';
+        joinBtn.onclick = () => { location.href = '/app/account'; };
       }
+      const lv = Number(profileOverride?.levelCurrent ?? auth.levelCurrent ?? 1);
+      const xp = Number(profileOverride?.xpTotal ?? auth.xpTotal ?? 0);
+      const coins = Number(profileOverride?.coins ?? auth.coins ?? 0);
+      const sp = prog?.skillPoints ?? 3;
+      const pct = profileOverride?.levelProgressPercent !== undefined
+        ? Math.max(8, Math.min(100, Number(profileOverride.levelProgressPercent)))
+        : Math.max(12, (xp % 100));
+      if (nameEl) nameEl.textContent = display;
+      if (lvEl) lvEl.textContent = `Lv ${lv}`;
+      if (xpFill) xpFill.style.width = `${pct}%`;
+      if (statsEl) statsEl.textContent = `${xp.toLocaleString('vi-VN')} XP · ${coins.toLocaleString('vi-VN')} Xu · ${sp} SP`;
+    } else {
+      if (greetingEl) greetingEl.textContent = 'Ghép Từ Đấu Boss. Lên Cấp Tiếng Anh & IT.';
+      if (quickAuthBtn) quickAuthBtn.style.display = '';
+      if (joinBtn) {
+        joinBtn.textContent = 'Đăng nhập ghi danh →';
+        joinBtn.onclick = () => window.appApi.openAuthModal?.('login');
+      }
+      const sp = prog?.skillPoints ?? 3;
+      const solved = prog?.learningStats?.validWordsSolved ?? 0;
+      if (nameEl) nameEl.textContent = 'Chế độ Khách (Chơi thử ngay)';
+      if (lvEl) lvEl.textContent = 'Lv 1';
+      if (xpFill) xpFill.style.width = `${Math.min(100, 22 + solved * 4)}%`;
+      if (statsEl) statsEl.textContent = `${sp} Điểm Kỹ Năng · Đã giải ${solved} từ · Bấm nhân vật để thử đòn!`;
     }
-    try{
+  }
+
+  function updateServerStatusPill(health) {
+    const pill = document.getElementById('homeServerPill');
+    const txt = document.getElementById('homeServerText');
+    const statusBox = document.getElementById('homeStatus');
+    if (!pill || !txt) return;
+    const isSqlAuth = window.appApi.isBackendConnected();
+    if (isSqlAuth && health.online) {
+      pill.setAttribute('data-mode', 'sql');
+      txt.textContent = 'SQL Server Live · Đã đồng bộ';
+      if (statusBox) statusBox.innerHTML = '';
+    } else if (health.online && health.databaseConnected) {
+      pill.setAttribute('data-mode', 'online');
+      txt.textContent = 'SQL Server Sẵn Sàng · Đăng nhập để lưu';
+      if (statusBox) statusBox.innerHTML = '';
+    } else {
+      pill.setAttribute('data-mode', 'demo');
+      txt.textContent = 'Chế Độ Demo · Chơi ngay không cần đăng nhập';
+      if (statusBox) statusBox.innerHTML = '';
+    }
+  }
+
+  function bindInteractiveDock() {
+    const stageBtn = document.getElementById('companionSpriteBtn');
+    let attacking = false;
+    stageBtn?.addEventListener('click', () => {
+      if (attacking) return;
+      attacking = true;
+      const activeBtn = document.querySelector('[data-hero-pick].is-active');
+      const hero = activeBtn?.dataset.heroPick || 'warrior';
+      applyHeroSpriteClass(hero, 'is-attack');
+      const pop = document.createElement('span');
+      pop.className = 'companion-float-xp';
+      pop.textContent = 'READY!';
+      stageBtn.appendChild(pop);
+      setTimeout(() => pop.remove(), 700);
+      setTimeout(() => {
+        applyHeroSpriteClass(hero, 'is-idle');
+        attacking = false;
+      }, 620);
+    });
+
+    document.querySelectorAll('[data-hero-pick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const hero = btn.dataset.heroPick || 'warrior';
+        const unlocked = window.RaidProgressionStore?.isHeroUnlocked?.(hero) ?? hero !== 'arcane_mage';
+        applyHeroSpriteClass(hero, 'is-attack');
+        setTimeout(() => applyHeroSpriteClass(hero, 'is-idle'), 580);
+        if (unlocked) {
+          window.RaidProgressionStore?.selectHero?.(hero);
+          const curPref = window.appApi.getAccountPreferences() || {};
+          window.appApi.saveAccountPreferences({ ...curPref, unitCode: hero, selectedUnitCode: hero });
+          window.appApi.showGameToast?.({
+            title: `Đã chọn ${btn.textContent}`,
+            message: 'Sẵn sàng mang bộ kỹ năng này vào Đấu Boss!',
+            tone: 'success',
+            icon: '/ui/assets/ui/kibyra/icon17.png',
+            duration: 2200
+          });
+        } else {
+          window.appApi.showGameToast?.({
+            title: 'Arcane Mage đang khóa (Xem trước)',
+            message: 'Vượt Ải 1 & giải ít nhất 1 từ Chủ đề để mở khóa chính thức!',
+            tone: 'info',
+            icon: '/ui/assets/ui/kibyra/icon36.png',
+            duration: 3000
+          });
+        }
+      });
+    });
+
+    document.getElementById('heroQuickAuthBtn')?.addEventListener('click', () => {
+      window.appApi.openAuthModal?.('login');
+    });
+  }
+
+  async function refreshHomeData() {
+    const health = await window.appApi.checkServerHealth(true);
+    await window.appApi.syncAuthSession?.();
+    updateServerStatusPill(health);
+    renderPlayerDock();
+
+    const auth = window.appApi.getAuth();
+    if (auth?.userId && health.online) {
+      Promise.allSettled([
+        window.appApi.getAccountProfile(auth.userId),
+        window.appApi.isBackendConnected() ? window.appApi.getProgression() : Promise.resolve(null)
+      ]).then(([profRes, progRes]) => {
+        const profile = profRes.status === 'fulfilled' ? profRes.value : null;
+        const snap = progRes.status === 'fulfilled' ? progRes.value : null;
+        if (snap) {
+          window.RaidProgressionStore?.hydrateFromServerSnapshot?.(snap, null);
+        }
+        if (profile) {
+          auth.levelCurrent = profile.levelCurrent;
+          auth.xpTotal = profile.xpTotal;
+          auth.coins = profile.coins;
+          auth.streakDays = profile.streakDays;
+          window.appApi.saveAuth(auth);
+          window.appApi.renderNavUser();
+        }
+        renderPlayerDock(profile);
+      });
+    }
+
+    try {
       const overview = await window.appApi.getHomeOverview();
       renderGames(overview?.featuredGames || []);
       renderLeaderboard(overview?.leaderboardPreview || []);
       renderRecommendedStage(overview?.recommendedStage || null);
-    }catch(err){
+    } catch (_) {
       renderGames([]);
       renderLeaderboard([]);
       renderRecommendedStage(null);
-      document.getElementById('homeStatus').innerHTML = '<div class="inline-message"><i class="bi bi-eye"></i> <strong>Vercel Preview Mode:</strong> Đang hiển thị giao diện và dữ liệu demo tĩnh (không kết nối SQL Server).</div>';
     }
+  }
+
+  function init() {
+    window.appApi.renderNavUser();
+    window.appApi.bindMobileNav();
+    bindInteractiveDock();
+    renderPlayerDock();
+    renderGames([]);
+    renderLeaderboard([]);
+    renderRecommendedStage(null);
+    refreshHomeData();
+    window.addEventListener('glp:auth-changed', () => refreshHomeData());
   }
 
   document.addEventListener('DOMContentLoaded', init);

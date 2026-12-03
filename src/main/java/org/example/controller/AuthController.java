@@ -6,9 +6,12 @@ import org.example.dto.ApiResponse;
 import org.example.dto.AuthLoginRequest;
 import org.example.dto.AuthRegisterRequest;
 import org.example.dto.AuthResponse;
+import org.example.security.SecurityPrincipalUtils;
 import org.example.service.AuthService;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -38,6 +41,25 @@ public class AuthController {
                 .success(true)
                 .message("Dang nhap thanh cong")
                 .data(authService.login(request))
+                .build();
+    }
+
+    @GetMapping("/me")
+    public ApiResponse<AuthResponse> me(Authentication authentication) {
+        Long userId = SecurityPrincipalUtils.resolveOwnerUserId(authentication, null);
+        return ApiResponse.<AuthResponse>builder()
+                .success(true)
+                .message("Phien dang nhap hop le")
+                .data(authService.getCurrentSession(userId))
+                .build();
+    }
+
+    @PostMapping("/logout")
+    public ApiResponse<Void> logout() {
+        return ApiResponse.<Void>builder()
+                .success(true)
+                .message("Dang xuat thanh cong")
+                .data(null)
                 .build();
     }
 

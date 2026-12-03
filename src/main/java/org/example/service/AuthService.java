@@ -7,4 +7,5 @@ import org.example.dto.AuthResponse;
 public interface AuthService {
     AuthResponse register(AuthRegisterRequest request);
     AuthResponse login(AuthLoginRequest request);
+    AuthResponse getCurrentSession(Long userId);
 }

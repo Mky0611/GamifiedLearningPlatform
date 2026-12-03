@@ -1,12 +1,15 @@
 (function(){
   const STORAGE_KEY='glp.auth';
   const PREFS_KEY='glp.account.prefs';
+  let __serverHealthCache = null;
+  let __serverHealthPromise = null;
 
   async function request(path,options={}){
     const hasBody = options.body !== undefined;
     const headers = { ...(options.headers||{}) };
     const auth = getAuth();
-    const isAuthPublic = String(path || '').startsWith('/api/v1/auth/');
+    const pathStr = String(path || '');
+    const isAuthPublic = pathStr.startsWith('/api/v1/auth/login') || pathStr.startsWith('/api/v1/auth/register');
     if (!isAuthPublic && auth?.accessToken && !headers['Authorization']) {
       headers['Authorization'] = `Bearer ${auth.accessToken}`;
     }
@@ -17,6 +20,16 @@
     const text=await res.text();
     let payload=null;
     try{payload=text?JSON.parse(text):null}catch(e){payload=null}
+    if (res.status === 401 && !isAuthPublic && auth?.accessToken && !options.silentAuthExpire) {
+      clearAuth();
+      renderNavUser();
+      showGameToast({
+        title: 'Phiên đăng nhập hết hạn',
+        message: 'Vui lòng đăng nhập lại để tiếp tục đồng bộ SQL Server.',
+        tone: 'warning',
+        icon: '/ui/assets/ui/kibyra/icon4.png'
+      });
+    }
     if(!res.ok || (payload && payload.success===false)){throw new Error(payload?.message||`Request failed with status ${res.status}`)}
     return payload?.data??payload;
   }
@@ -82,21 +95,378 @@
   }
   function getAvatarUrl(code){ return getAvatarMap()[normalizeAvatarCode(code)] || '/ui/assets/ui/avatars/avatar-ts-1.png'; }
 
+  async function checkServerHealth(force = false) {
+    if (!force && __serverHealthCache) return __serverHealthCache;
+    if (!force && __serverHealthPromise) return __serverHealthPromise;
+    __serverHealthPromise = fetch('/api/health', { credentials: 'same-origin' })
+      .then(async (res) => {
+        if (!res.ok) throw new Error('offline');
+        const json = await res.json();
+        const data = json?.data || json || {};
+        __serverHealthCache = {
+          online: data.status === 'UP',
+          databaseConnected: data.database === 'CONNECTED'
+        };
+        return __serverHealthCache;
+      })
+      .catch(() => {
+        __serverHealthCache = { online: false, databaseConnected: false };
+        return __serverHealthCache;
+      })
+      .finally(() => {
+        __serverHealthPromise = null;
+      });
+    return __serverHealthPromise;
+  }
+
+  async function syncAuthSession() {
+    const auth = getAuth();
+    if (!auth?.accessToken) return null;
+    try {
+      const me = await request('/api/v1/auth/me', { silentAuthExpire: false });
+      if (me && me.userId) {
+        const merged = {
+          ...auth,
+          userId: me.userId,
+          username: me.username || auth.username,
+          email: me.email || auth.email,
+          displayName: me.displayName || auth.displayName,
+          levelCurrent: me.levelCurrent ?? auth.levelCurrent ?? 1,
+          xpTotal: me.xpTotal ?? auth.xpTotal ?? 0,
+          coins: me.coins ?? auth.coins ?? 0,
+          streakDays: me.streakDays ?? auth.streakDays ?? 0,
+          jwtEnabled: true
+        };
+        saveAuth(merged);
+        renderNavUser();
+        return merged;
+      }
+    } catch (_) {
+      return getAuth();
+    }
+    return getAuth();
+  }
+
+  function ensureToastStack() {
+    let stack = document.getElementById('rpgToastStack');
+    if (!stack && document.body) {
+      stack = document.createElement('div');
+      stack.id = 'rpgToastStack';
+      stack.className = 'rpg-toast-stack';
+      stack.setAttribute('aria-live', 'polite');
+      document.body.appendChild(stack);
+    }
+    return stack;
+  }
+
+  function showGameToast(opts = {}) {
+    const stack = ensureToastStack();
+    if (!stack) return;
+    const title = opts.title || 'Thông báo Quân Đoàn';
+    const message = opts.message || '';
+    const tone = opts.tone || 'success';
+    const icon = opts.icon || '/ui/assets/ui/kibyra/icon36.png';
+    const duration = Number(opts.duration || 3400);
+
+    const toast = document.createElement('div');
+    toast.className = 'rpg-toast';
+    toast.setAttribute('data-tone', tone);
+    toast.innerHTML = `
+      <div class="rpg-toast__icon"><img src="${escapeHtml(icon)}" alt=""></div>
+      <div>
+        <strong class="rpg-toast__title">${escapeHtml(title)}</strong>
+        <div class="rpg-toast__msg">${escapeHtml(message)}</div>
+      </div>
+      <button class="rpg-toast__close" type="button" aria-label="Đóng">×</button>
+      <div class="rpg-toast__bar" style="animation-duration:${duration}ms"></div>
+    `;
+    const dismiss = () => {
+      if (toast.dataset.closed) return;
+      toast.dataset.closed = '1';
+      toast.classList.add('is-leaving');
+      setTimeout(() => toast.remove(), 210);
+    };
+    toast.querySelector('.rpg-toast__close')?.addEventListener('click', dismiss);
+    stack.appendChild(toast);
+    if (duration > 0) setTimeout(dismiss, duration);
+  }
+
+  function closeActiveModal(overlay) {
+    if (!overlay || overlay.dataset.closing) return;
+    overlay.dataset.closing = '1';
+    overlay.classList.add('is-closing');
+    setTimeout(() => overlay.remove(), 180);
+  }
+
+  async function performLogout(options = {}) {
+    try {
+      await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'same-origin' });
+    } catch (_) {}
+    clearAuth();
+    renderNavUser();
+    window.dispatchEvent(new CustomEvent('glp:auth-changed', { detail: { auth: null } }));
+    showGameToast({
+      title: 'Đã đăng xuất an toàn',
+      message: 'Hẹn gặp lại Hiệp Sĩ ở trận chiến tiếp theo!',
+      tone: 'info',
+      icon: '/ui/assets/ui/kibyra/icon40.png'
+    });
+    if (options.redirectTo) {
+      setTimeout(() => { location.href = options.redirectTo; }, 320);
+    }
+  }
+
+  function openLogoutModal() {
+    const auth = getAuth();
+    if (!auth) return;
+    document.getElementById('rpgActiveModal')?.remove();
+    const prefs = getAccountPreferences() || {};
+    const avatar = getAvatarUrl(prefs.avatarCode);
+    const name = escapeHtml(auth.displayName || auth.username || 'Hiệp Sĩ');
+    const uname = escapeHtml(auth.username || 'player');
+    const level = Number(auth.levelCurrent || 1);
+    const xp = Number(auth.xpTotal || 0).toLocaleString('vi-VN');
+    const coins = Number(auth.coins || 0).toLocaleString('vi-VN');
+    const isSql = isBackendConnected();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'rpgActiveModal';
+    overlay.className = 'rpg-modal-overlay';
+    overlay.innerHTML = `
+      <div class="rpg-modal-dialog rpg-modal-dialog--wood" role="dialog" aria-modal="true" aria-labelledby="rpgLogoutTitle">
+        <div class="rpg-modal-head">
+          <div>
+            <span class="rpg-status-pill" data-mode="${isSql ? 'sql' : 'demo'}">
+              <span class="rpg-status-dot"></span>
+              <span>${isSql ? 'SQL Server Đã Đồng Bộ' : 'Chế Độ Demo'}</span>
+            </span>
+            <h3 class="rpg-modal-title" id="rpgLogoutTitle">Quán Trọ Hiệp Sĩ</h3>
+          </div>
+          <button class="rpg-modal-close" type="button" data-modal-close aria-label="Đóng">×</button>
+        </div>
+        <div class="rpg-user-summary">
+          <img src="${avatar}" alt="Hero avatar">
+          <div>
+            <strong style="font-size:1.05rem;color:#ffebb3;display:block">${name}</strong>
+            <span style="font-size:0.82rem;color:#dfc7a7">@${uname}</span>
+          </div>
+        </div>
+        <div class="rpg-user-stats-mini">
+          <div class="rpg-user-stat-box"><span>Cấp độ</span><strong>Lv ${level}</strong></div>
+          <div class="rpg-user-stat-box"><span>Kinh nghiệm</span><strong>${xp}</strong></div>
+          <div class="rpg-user-stat-box"><span>Xu vàng</span><strong>${coins}</strong></div>
+        </div>
+        <p style="margin:0 0 14px;font-size:0.88rem;color:#eeddc5;line-height:1.45">
+          Bạn muốn tạm nghỉ và đăng xuất khỏi tài khoản hiện tại? Toàn bộ cấp độ và kỹ năng trên SQL Server vẫn được giữ an toàn.
+        </p>
+        <div class="rpg-modal-actions">
+          <a class="pixel-btn pixel-btn--wood" href="/app/account">Hồ Sơ Nhân Vật</a>
+          <button class="pixel-btn pixel-btn--wood" type="button" data-modal-close>Ở Lại</button>
+          <button class="pixel-btn pixel-btn--danger" type="button" id="confirmLogoutActionBtn"><i class="bi bi-box-arrow-right"></i> Đăng Xuất</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay || e.target.closest('[data-modal-close]')) closeActiveModal(overlay);
+    });
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        document.removeEventListener('keydown', onKey);
+        closeActiveModal(overlay);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    overlay.querySelector('#confirmLogoutActionBtn')?.addEventListener('click', async () => {
+      document.removeEventListener('keydown', onKey);
+      closeActiveModal(overlay);
+      const onAuthPage = location.pathname.includes('/app/auth');
+      await performLogout({ redirectTo: onAuthPage ? '/app/auth' : '' });
+    });
+  }
+
+  async function openAuthModal(initialTab = 'login') {
+    document.getElementById('rpgActiveModal')?.remove();
+    const health = await checkServerHealth();
+    const dbReady = health.online && health.databaseConnected;
+
+    const overlay = document.createElement('div');
+    overlay.id = 'rpgActiveModal';
+    overlay.className = 'rpg-modal-overlay';
+    overlay.innerHTML = `
+      <div class="rpg-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="rpgAuthModalTitle">
+        <div class="rpg-modal-head">
+          <div>
+            <span class="rpg-status-pill" data-mode="${dbReady ? 'sql' : 'demo'}">
+              <span class="rpg-status-dot"></span>
+              <span>${dbReady ? 'SQL Server Sẵn Sàng' : 'Máy Chủ Offline · Chế Độ Demo'}</span>
+            </span>
+            <h3 class="rpg-modal-title" id="rpgAuthModalTitle">Cổng Hiệp Sĩ Lex Raid</h3>
+          </div>
+          <button class="rpg-modal-close" type="button" data-modal-close aria-label="Đóng">×</button>
+        </div>
+        <div class="rpg-modal-tabs">
+          <button class="rpg-modal-tab ${initialTab === 'login' ? 'is-active' : ''}" type="button" data-auth-tab="login">Đăng nhập</button>
+          <button class="rpg-modal-tab ${initialTab === 'register' ? 'is-active' : ''}" type="button" data-auth-tab="register">Tạo nhân vật</button>
+        </div>
+        <div id="rpgModalFeedback"></div>
+        ${!dbReady ? `<div class="inline-message" data-tone="preview" style="margin-bottom:12px;font-size:0.8rem"><i class="bi bi-info-circle"></i> Backend SQL Server chưa chạy trên môi trường này. Hãy khởi chạy <code>start_local_p6_test.ps1</code> trên máy local để đăng nhập lưu DB thật, hoặc đóng hộp thoại để chơi chế độ Demo ngay!</div>` : ''}
+        <form class="rpg-modal-form ${initialTab === 'login' ? 'is-active' : ''}" id="rpgQuickLoginForm">
+          <div class="rpg-modal-field">
+            <label for="quickLoginUser">Username hoặc Email</label>
+            <input class="pixel-input" id="quickLoginUser" name="usernameOrEmail" required placeholder="Nhập username hoặc email...">
+          </div>
+          <div class="rpg-modal-field">
+            <label for="quickLoginPass">Mật khẩu</label>
+            <input class="pixel-input" type="password" id="quickLoginPass" name="password" required placeholder="Nhập mật khẩu...">
+          </div>
+          <button class="pixel-btn pixel-btn--primary" type="submit" style="width:100%" ${!dbReady ? '' : ''}><i class="bi bi-box-arrow-in-right"></i> Vào Vương Quốc</button>
+        </form>
+        <form class="rpg-modal-form ${initialTab === 'register' ? 'is-active' : ''}" id="rpgQuickRegisterForm">
+          <div class="rpg-modal-row">
+            <div class="rpg-modal-field">
+              <label for="quickRegDisplay">Tên Hiệp Sĩ</label>
+              <input class="pixel-input" id="quickRegDisplay" name="displayName" required placeholder="VD: Knight Minh">
+            </div>
+            <div class="rpg-modal-field">
+              <label for="quickRegUser">Username</label>
+              <input class="pixel-input" id="quickRegUser" name="username" required minlength="3" placeholder="username">
+            </div>
+          </div>
+          <div class="rpg-modal-field">
+            <label for="quickRegEmail">Email</label>
+            <input class="pixel-input" type="email" id="quickRegEmail" name="email" required placeholder="ban@example.com">
+          </div>
+          <div class="rpg-modal-row">
+            <div class="rpg-modal-field">
+              <label for="quickRegPass">Mật khẩu</label>
+              <input class="pixel-input" type="password" id="quickRegPass" name="password" required minlength="6" placeholder=">= 6 ký tự">
+            </div>
+            <div class="rpg-modal-field">
+              <label for="quickRegConfirm">Nhập lại mật khẩu</label>
+              <input class="pixel-input" type="password" id="quickRegConfirm" name="confirmPassword" required minlength="6" placeholder="Xác nhận">
+            </div>
+          </div>
+          <button class="pixel-btn pixel-btn--emerald" type="submit" style="width:100%"><i class="bi bi-stars"></i> Khởi Tạo &amp; Lưu DB</button>
+        </form>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:0.78rem">
+          <span style="color:#5c4636">Lưu Lv, XP, Cây Kỹ Năng vào SQL Server</span>
+          <a href="/app/auth" style="color:#281b12;font-weight:800;text-decoration:underline">Trang cổng đầy đủ →</a>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+
+    const setFeedback = (tone, text) => {
+      const box = overlay.querySelector('#rpgModalFeedback');
+      if (box) box.innerHTML = `<div class="inline-message" data-tone="${tone}" style="margin-bottom:10px">${escapeHtml(text)}</div>`;
+    };
+
+    overlay.querySelectorAll('[data-auth-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.authTab;
+        overlay.querySelectorAll('[data-auth-tab]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        overlay.querySelector('#rpgQuickLoginForm')?.classList.toggle('is-active', tab === 'login');
+        overlay.querySelector('#rpgQuickRegisterForm')?.classList.toggle('is-active', tab === 'register');
+        const box = overlay.querySelector('#rpgModalFeedback');
+        if (box) box.innerHTML = '';
+      });
+    });
+
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        document.removeEventListener('keydown', onKey);
+        closeActiveModal(overlay);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay || e.target.closest('[data-modal-close]')) {
+        document.removeEventListener('keydown', onKey);
+        closeActiveModal(overlay);
+      }
+    });
+
+    overlay.querySelector('#rpgQuickLoginForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"]');
+      const body = Object.fromEntries(new FormData(e.target).entries());
+      btn?.classList.add('is-loading');
+      try {
+        const res = await request('/api/v1/auth/login', { method: 'POST', body });
+        saveAuth(res);
+        renderNavUser();
+        document.removeEventListener('keydown', onKey);
+        closeActiveModal(overlay);
+        window.dispatchEvent(new CustomEvent('glp:auth-changed', { detail: { auth: res } }));
+        showGameToast({
+          title: `Chào mừng ${res.displayName || res.username}!`,
+          message: `Đã kết nối SQL Server · Lv ${res.levelCurrent || 1} (${Number(res.xpTotal || 0).toLocaleString('vi-VN')} XP)`,
+          tone: 'success',
+          icon: '/ui/assets/ui/kibyra/icon17.png'
+        });
+      } catch (err) {
+        setFeedback('danger', err.message || 'Không thể đăng nhập. Hãy kiểm tra kết nối Backend.');
+      } finally {
+        btn?.classList.remove('is-loading');
+      }
+    });
+
+    overlay.querySelector('#rpgQuickRegisterForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"]');
+      const body = Object.fromEntries(new FormData(e.target).entries());
+      if (body.password !== body.confirmPassword) {
+        setFeedback('danger', 'Mật khẩu xác nhận chưa khớp.');
+        return;
+      }
+      delete body.confirmPassword;
+      btn?.classList.add('is-loading');
+      try {
+        const res = await request('/api/v1/auth/register', { method: 'POST', body });
+        saveAuth(res);
+        renderNavUser();
+        document.removeEventListener('keydown', onKey);
+        closeActiveModal(overlay);
+        window.dispatchEvent(new CustomEvent('glp:auth-changed', { detail: { auth: res } }));
+        showGameToast({
+          title: 'Khởi tạo Hiệp Sĩ thành công!',
+          message: `${res.displayName || res.username} đã sẵn sàng lưu tiến trình trên SQL Server.`,
+          tone: 'success',
+          icon: '/ui/assets/ui/kibyra/icon36.png'
+        });
+      } catch (err) {
+        setFeedback('danger', err.message || 'Không thể tạo tài khoản.');
+      } finally {
+        btn?.classList.remove('is-loading');
+      }
+    });
+  }
+
   function renderNavUser(){
     const el=document.getElementById('navUserArea');
     if(!el) return;
     const auth=getAuth();
     const prefs = getAccountPreferences() || {};
     if(!auth){
-      el.innerHTML='<a class="nav-auth-pill" href="/app/auth"><i class="bi bi-box-arrow-in-right"></i><span>Đăng nhập</span></a>';
+      el.innerHTML='<a class="nav-auth-pill" id="navLoginBtn" href="/app/auth"><i class="bi bi-box-arrow-in-right"></i><span>Đăng nhập</span></a>';
+      const loginLink = document.getElementById('navLoginBtn');
+      if (loginLink && !location.pathname.includes('/app/auth')) {
+        loginLink.addEventListener('click', (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          openAuthModal('login');
+        });
+      }
       return;
     }
     const name=escapeHtml(auth.displayName||auth.username||'Learner');
     const level=Number(auth.levelCurrent||1);
     const xp=Number(auth.xpTotal||0).toLocaleString('vi-VN');
     const avatar = getAvatarUrl(prefs.avatarCode);
-    el.innerHTML=`<div class="nav-user-cluster"><a class="nav-user-chip" href="/app/account"><div class="nav-user-chip__avatar nav-user-chip__avatar--image"><img src="${avatar}" alt="avatar"></div><div class="nav-user-chip__meta"><strong>${name}</strong><span>Lv ${level} · ${xp} XP</span></div></a><button class="nav-pill-button" id="logoutBtn" type="button"><i class="bi bi-door-open"></i><span>Đăng xuất</span></button></div>`;
-    document.getElementById('logoutBtn')?.addEventListener('click',()=>{clearAuth();location.href='/app/auth'});
+    const sqlBadge = isBackendConnected() ? '<span class="nav-db-tag" title="Đã đồng bộ SQL Server">SQL</span>' : '';
+    el.innerHTML=`<div class="nav-user-cluster"><a class="nav-user-chip" href="/app/account"><div class="nav-user-chip__avatar nav-user-chip__avatar--image"><img src="${avatar}" alt="avatar"></div><div class="nav-user-chip__meta"><strong>${name} ${sqlBadge}</strong><span>Lv ${level} · ${xp} XP</span></div></a><button class="nav-pill-button" id="logoutBtn" type="button"><i class="bi bi-door-open"></i><span>Đăng xuất</span></button></div>`;
+    document.getElementById('logoutBtn')?.addEventListener('click',()=>openLogoutModal());
   }
 
   function bindMobileNav(){const t=document.getElementById('mobileNavToggle'); const l=document.getElementById('mainNavLinks'); if(!t||!l||t.dataset.bound) return; t.dataset.bound='true'; t.addEventListener('click',()=>l.classList.toggle('is-open'))}
@@ -137,8 +507,8 @@
   }
   document.addEventListener('DOMContentLoaded', initFancyCursor);
 
-  window.appApi={request,getAuth,saveAuth,clearAuth,escapeHtml,getUserInitials,getCurrentUserId,isBackendConnected,renderNavUser,bindMobileNav,getAccountPreferences,saveAccountPreferences,getAvatarUrl,normalizeUnitCode,normalizeAvatarCode,toDbAvatarKey,
-    login:(body)=>request('/api/v1/auth/login',{method:'POST',body}), register:(body)=>request('/api/v1/auth/register',{method:'POST',body}),
+  window.appApi={request,getAuth,saveAuth,clearAuth,escapeHtml,getUserInitials,getCurrentUserId,isBackendConnected,checkServerHealth,syncAuthSession,showGameToast,openAuthModal,openLogoutModal,logout:performLogout,renderNavUser,bindMobileNav,getAccountPreferences,saveAccountPreferences,getAvatarUrl,normalizeUnitCode,normalizeAvatarCode,toDbAvatarKey,
+    login:(body)=>request('/api/v1/auth/login',{method:'POST',body}), register:(body)=>request('/api/v1/auth/register',{method:'POST',body}), getMe:()=>request('/api/v1/auth/me'),
     getHomeOverview:()=>request('/api/v1/home/overview'), getGames:()=>request('/api/v1/games'),
     getStages:()=>request('/api/v1/lex-raid/stages'), getRecommendedStage:()=>request('/api/v1/lex-raid/stages/recommended'), getStageDetail:(id)=>request(`/api/v1/lex-raid/stages/${id}`), getStageRuntime:(id)=>request(`/api/v1/lex-raid/stages/${id}/runtime`), startRaidSession:(body)=>request('/api/v1/lex-raid/sessions/start',{method:'POST',body}), getRaidSession:(id)=>request(`/api/v1/lex-raid/sessions/${id}`), syncRaidSession:(id,body)=>request(`/api/v1/lex-raid/sessions/${id}/sync`,{method:'POST',body}), finishRaidSession:(id,body)=>request(`/api/v1/lex-raid/sessions/${id}/finish`,{method:'POST',body}), submitRaidWord:(id,body)=>request(`/api/v1/lex-raid/sessions/${id}/submit-word`,{method:'POST',body}), guessCoreWord:(id,body)=>request(`/api/v1/lex-raid/sessions/${id}/guess-core-word`,{method:'POST',body}), castRaidSkill:(id,body)=>request(`/api/v1/lex-raid/sessions/${id}/cast-skill`,{method:'POST',body}),
     getQuizSets:()=>request('/api/v1/quiz/sets'), getQuizSet:(id)=>request(`/api/v1/quiz/sets/${id}`), startQuizSession:(body)=>request('/api/v1/quiz/sessions/start',{method:'POST',body}), submitQuizAnswer:(id,body)=>request(`/api/v1/quiz/sessions/${id}/submit`,{method:'POST',body}),

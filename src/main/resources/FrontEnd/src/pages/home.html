@@ -60,56 +60,87 @@
       <div id="navUserArea"></div>
     </nav>
   </div></header>
-  <main class="page-container">
+
+  <main class="page-container home-main">
     <section class="page-section page-section--first">
       <div class="hero-grid">
         <article class="soft-card hero-copy">
-          <span class="section-kicker"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon36.png" alt=""> Vương Quốc Ngôn Từ · Kingdom of Words</span>
-          <h1 class="section-title" id="heroGreeting">Chinh Phục Tiếng Anh Qua Thế Giới Fantasy Pixel RPG</h1>
-          <p class="section-text" id="heroSubtitle">Hóa thân thành Hiệp Sĩ Vương Quốc, chiến đấu với quái vật bằng sức mạnh từ vựng tiếng Anh &amp; IT, mở khóa kỹ năng và viết nên truyền thuyết của riêng bạn!</p>
-          <div class="hero-actions">
-            <a href="/app/minigame" class="pixel-btn pixel-btn--primary" style="min-height: 46px; font-size: 0.95rem;"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon17.png" alt=""> Vào Đấu Boss</a>
-            <a href="/app/volcard" class="pixel-btn pixel-btn--wood" style="min-height: 46px; font-size: 0.95rem;"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon32.png" alt=""> Cổ Thư Volcard</a>
+          <div class="hero-meta-row">
+            <span class="rpg-status-pill" id="homeServerPill" data-mode="demo">
+              <span class="rpg-status-dot"></span>
+              <span id="homeServerText">Đang kiểm tra máy chủ...</span>
+            </span>
+            <span class="hero-tag-chip">CEFR A1–C2 · IT English</span>
           </div>
-          <div class="hero-crest">
-            <img class="hero-crest__logo" src="/ui/assets/imgs/logo.png" alt="Lex Raid crest">
-            <div>
-              <strong style="font-size:1.18rem;display:block;margin-bottom:6px;font-family:var(--font-fantasy);font-weight:700;">Hành Trình Rèn Luyện Toàn Diện</strong>
-              <p class="muted" style="margin:0 0 12px">Từ vựng chuyên ngành IT, chuẩn CEFR A1–C2, đấu boss theo lượt, giải mã code và khảo hạch học viện.</p>
-              <div class="avatar-stack">
-                <img src="/ui/assets/ui/avatars/avatar-ts-1.png" alt="Warrior avatar"><img src="/ui/assets/ui/avatars/avatar-ts-18.png" alt="Lancer avatar"><img src="/ui/assets/ui/avatars/avatar-ts-8.png" alt="Archer avatar">
+
+          <h1 class="section-title hero-headline" id="heroGreeting">Ghép Từ Đấu Boss. Lên Cấp Tiếng Anh &amp; IT.</h1>
+          <p class="section-text hero-lead" id="heroSubtitle">Nối chữ trên bàn cờ 5×5 để tung kỹ năng RPG, nhớ sâu từ vựng thực chiến chỉ với vài phút mỗi ngày.</p>
+
+          <div class="hero-actions">
+            <a href="/app/minigame" class="pixel-btn pixel-btn--primary hero-cta-main"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon17.png" alt=""> Vào Đấu Boss</a>
+            <a href="/app/volcard" class="pixel-btn pixel-btn--wood"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon32.png" alt=""> Lật Thẻ Nhanh</a>
+            <button type="button" class="pixel-btn pixel-btn--emerald" id="heroQuickAuthBtn"><i class="bi bi-cloud-arrow-up-fill"></i> Lưu Tiến Trình</button>
+          </div>
+
+          <div class="hero-companion-dock" id="heroPlayerDock">
+            <button type="button" class="companion-stage" id="companionSpriteBtn" title="Chạm để tung đòn!">
+              <div class="pixel-unit pixel-unit--warrior is-idle" id="homeHeroSprite"></div>
+              <span class="companion-tap-hint">TAP!</span>
+            </button>
+            <div class="companion-info">
+              <div class="companion-top">
+                <strong id="homePlayerName">Hiệp Sĩ Tập Sự</strong>
+                <span class="level-pill" id="homeLevelBadge">Lv 1</span>
+              </div>
+              <div class="pixel-bar companion-xp-bar" aria-label="Thanh kinh nghiệm">
+                <div class="pixel-bar__fill pixel-bar__fill--xp" id="homeXpFill" style="width: 30%;"></div>
+              </div>
+              <div class="companion-sub" id="homePlayerStats">3 SP · 4 Lớp nhân vật · 27 Kỹ năng</div>
+              <div class="hero-class-pills" role="group" aria-label="Đổi nhanh lớp nhân vật">
+                <button type="button" class="hero-class-chip is-active" data-hero-pick="warrior">Knight</button>
+                <button type="button" class="hero-class-chip" data-hero-pick="archer">Archer</button>
+                <button type="button" class="hero-class-chip" data-hero-pick="lancer">Lancer</button>
+                <button type="button" class="hero-class-chip" data-hero-pick="arcane_mage">Mage</button>
               </div>
             </div>
           </div>
+
           <div id="homeStatus"></div>
         </article>
-        <article class="soft-card pixel-panel-wood hero-panel" id="recommendedStageCard"><div class="hero-empty">Đang tải stage gợi ý...</div></article>
+
+        <article class="soft-card pixel-panel-wood hero-panel" id="recommendedStageCard">
+          <div class="hero-empty">Đang tải nhiệm vụ...</div>
+        </article>
       </div>
     </section>
+
     <section class="page-section" id="games-section">
-      <div class="home-section-head">
+      <div class="home-bar-head">
         <div>
-          <span class="section-kicker"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon35.png" alt=""> Bản Đồ Hoạt Động</span>
-          <h2 class="home-section-title">Các Đấu Trường Vương Quốc</h2>
-          <p class="home-section-sub">Mỗi đấu trường dùng chung một ngôn ngữ Pixel Fantasy rõ nét trên mọi màn hình.</p>
+          <span class="section-kicker"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon35.png" alt=""> Chế Độ Chơi</span>
+          <h2 class="home-bar-title">Chọn Nhiệm Vụ Hôm Nay</h2>
         </div>
-        <a href="/app/minigame" class="pixel-btn pixel-btn--primary"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon1.png" alt=""> Chơi Lex Raid Ngay</a>
+        <a href="/app/account" class="pixel-btn pixel-btn--wood"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon4.png" alt=""> Cây Kỹ Năng (27)</a>
       </div>
       <div class="card-grid card-grid--3" id="featuredGamesGrid"></div>
     </section>
+
     <section class="page-section">
       <div class="card-grid card-grid--2">
         <article class="soft-card leaderboard-card">
-          <div class="pixel-ribbon pixel-ribbon--gold" style="margin-bottom:14px"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon53.png" alt=""> Bảng Vinh Danh Tuần</div>
-          <p class="muted" style="margin:0 0 12px">Vinh danh những dũng sĩ có thành tích chiến đấu và rèn luyện từ vựng xuất sắc nhất.</p>
+          <div class="leaderboard-head">
+            <div class="pixel-ribbon pixel-ribbon--gold"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon53.png" alt=""> Top Hiệp Sĩ</div>
+            <button type="button" class="leaderboard-join-btn" id="leaderboardJoinBtn">Ghi danh →</button>
+          </div>
           <div class="leaderboard-list" id="leaderboardList"></div>
         </article>
         <div class="stage-preview-grid" id="stagePreviewGrid"></div>
       </div>
     </section>
-    <footer class="footer-note" style="text-align: center; font-size: 0.85rem; padding: 18px 20px;">
+
+    <footer class="footer-note home-footer">
       <div>Lex Raid · Kingdom of Words · Fantasy Pixel RPG English Learning Platform.</div>
-      <nav aria-label="Liên kết trang" style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:8px;">
+      <nav aria-label="Liên kết trang" class="home-footer__links">
         <a href="/">Trang chủ</a>
         <a href="/app/minigame">Đấu Boss</a>
         <a href="/app/volcard">Kho từ vựng</a>
@@ -121,5 +152,9 @@
     </footer>
   </main>
 </div>
-<script src="/ui/assets/js/world-environment.js"></script><script src="/ui/assets/js/api.js"></script><script src="/ui/assets/js/home.js"></script>
+<script src="/ui/assets/js/world-environment.js"></script>
+<script src="/ui/assets/js/raid-registry.js"></script>
+<script src="/ui/assets/js/progression-store.js"></script>
+<script src="/ui/assets/js/api.js"></script>
+<script src="/ui/assets/js/home.js"></script>
 </body></html>

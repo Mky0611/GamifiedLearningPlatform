@@ -81,6 +81,14 @@ public class AuthServiceImpl implements AuthService {
         return toAuthResponse(savedUser, token, true);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public AuthResponse getCurrentSession(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("Phien dang nhap khong con hop le"));
+        return toAuthResponse(user, null, true);
+    }
+
     private AuthResponse toAuthResponse(User user, String accessToken, boolean jwtEnabled) {
         return AuthResponse.builder()
                 .userId(user.getUserId())
@@ -89,6 +97,8 @@ public class AuthServiceImpl implements AuthService {
                 .displayName(user.getDisplayName())
                 .levelCurrent(user.getLevelCurrent())
                 .xpTotal(user.getXpTotal())
+                .coins(user.getCoins())
+                .streakDays(user.getStreakDays())
                 .accessToken(accessToken)
                 .tokenType(jwtEnabled ? "Bearer" : null)
                 .jwtEnabled(jwtEnabled)
