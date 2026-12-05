@@ -44,7 +44,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&family=Lora:wght@600;700&family=Pixelify+Sans:wght@500;700&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="/ui/assets/css/pixel-rpg.css"><link rel="stylesheet" href="/ui/assets/css/base.css"><link rel="stylesheet" href="/ui/assets/css/theme.css"><link rel="stylesheet" href="/ui/assets/css/home.css"><script src="/ui/assets/js/theme-system.js"></script>
+  <link rel="stylesheet" href="/ui/assets/css/pixel-rpg.css"><link rel="stylesheet" href="/ui/assets/css/base.css"><link rel="stylesheet" href="/ui/assets/css/theme.css"><link rel="stylesheet" href="/ui/assets/css/home.css"><link rel="stylesheet" href="/ui/assets/css/christmas-festival.css"><script src="/ui/assets/js/theme-system.js"></script>
 </head>
 <body class="home-body pixel-cursor" data-world="village">
 <div class="app-shell">
@@ -63,8 +63,21 @@
 
   <main class="page-container home-main">
     <section class="page-section page-section--first">
+      <section class="festival-banner winter-snowcap-card christmas-only" aria-label="Christmas Pixel Festival">
+        <div class="festival-banner__tree xmas-pixel-art" data-xmas-svg="tree"></div>
+        <div class="festival-banner__copy">
+          <span class="festival-banner__kicker"><i class="bi bi-stars" aria-hidden="true"></i> CHRISTMAS PIXEL FESTIVAL</span>
+          <p class="festival-banner__title">A MAGICAL WINTER ADVENTURE AWAITS</p>
+          <p class="festival-banner__sub">Hòa mình vào đêm hội Giáng sinh tại Vương Quốc Ngôn Từ: săn Boss giữa tuyết rơi, ôn thẻ bài thần chú và rinh quà XP mùa đông.</p>
+        </div>
+        <div class="festival-banner__props" aria-hidden="true">
+          <span class="xmas-pixel-art" data-xmas-svg="snowman"></span>
+          <span class="xmas-pixel-art" data-xmas-svg="gifts"></span>
+        </div>
+        <a href="/app/minigame" class="festival-banner__cta"><i class="bi bi-snow2" aria-hidden="true"></i> Tham Gia Lễ Hội</a>
+      </section>
       <div class="hero-grid">
-        <article class="soft-card hero-copy">
+        <article class="soft-card hero-copy winter-snowcap-card">
           <div class="hero-meta-row">
             <span class="rpg-status-pill" id="homeServerPill" data-mode="demo">
               <span class="rpg-status-dot"></span>
@@ -82,7 +95,7 @@
             <button type="button" class="pixel-btn pixel-btn--emerald" id="heroQuickAuthBtn"><i class="bi bi-cloud-arrow-up-fill"></i> Lưu Tiến Trình</button>
           </div>
 
-          <div class="hero-companion-dock" id="heroPlayerDock">
+          <div class="hero-companion-dock home-companion-winter" id="heroPlayerDock">
             <button type="button" class="companion-stage" id="companionSpriteBtn" title="Chạm để tung đòn!">
               <div class="pixel-unit pixel-unit--warrior is-idle" id="homeHeroSprite"></div>
               <span class="companion-tap-hint">TAP!</span>
@@ -108,7 +121,7 @@
           <div id="homeStatus"></div>
         </article>
 
-        <article class="soft-card pixel-panel-wood hero-panel" id="recommendedStageCard">
+        <article class="soft-card pixel-panel-wood hero-panel winter-snowcap-card" id="recommendedStageCard">
           <div class="hero-empty">Đang tải nhiệm vụ...</div>
         </article>
       </div>
@@ -153,6 +166,7 @@
   </main>
 </div>
 <script src="/ui/assets/js/world-environment.js"></script>
+<script src="/ui/assets/js/christmas-festival.js"></script>
 <script src="/ui/assets/js/raid-registry.js"></script>
 <script src="/ui/assets/js/progression-store.js"></script>
 <script src="/ui/assets/js/api.js"></script>

@@ -262,21 +262,32 @@
       ctx.drawImage(fx.img, frameIdx * fx.fw, 0, fx.fw, fx.fh, dx, dy, dw, dh);
     }
 
-    if (spec.motes) {
-      ctx.fillStyle = spec.motes;
+    const isChristmas = (document.documentElement.dataset.season || 'christmas') === 'christmas';
+    if (spec.motes || isChristmas) {
+      ctx.fillStyle = isChristmas ? '#e6f4ff' : spec.motes;
       for (let i = 0; i < motes.length; i++) {
         const m = motes[i];
         const t = reducedMotion ? 0 : animTimeSec;
         const px = Math.round(((m.x + Math.sin(t + i) * 0.015 + t * m.drift) % 1 + 1) % 1 * cw);
-        const py = Math.round(((m.y - t * m.speedY) % 1 + 1) % 1 * ch);
-        ctx.globalAlpha = 0.45;
+        const pyRatio = isChristmas ? (m.y + t * m.speedY) : (m.y - t * m.speedY);
+        const py = Math.round((pyRatio % 1 + 1) % 1 * ch);
+        ctx.globalAlpha = isChristmas ? 0.58 : 0.45;
         ctx.fillRect(px, py, m.size, m.size);
       }
       ctx.globalAlpha = 1;
     }
 
     const activeTheme = document.documentElement.dataset.theme;
-    if (activeTheme === 'daylight') {
+    if (isChristmas) {
+      if (activeTheme === 'daylight') {
+        ctx.fillStyle = 'rgba(218, 232, 246, 0.22)';
+      } else if (activeTheme === 'combat') {
+        ctx.fillStyle = 'rgba(10, 22, 40, 0.38)';
+      } else {
+        ctx.fillStyle = 'rgba(14, 25, 43, 0.42)';
+      }
+      ctx.fillRect(0, 0, cw, ch);
+    } else if (activeTheme === 'daylight') {
       ctx.fillStyle = 'rgba(243, 238, 220, 0.24)';
       ctx.fillRect(0, 0, cw, ch);
     } else if (activeTheme === 'moonlight') {
@@ -341,6 +352,9 @@
     });
 
     window.addEventListener('glp:themechange', () => {
+      drawFrame(true);
+    });
+    window.addEventListener('glp:seasonchange', () => {
       drawFrame(true);
     });
 

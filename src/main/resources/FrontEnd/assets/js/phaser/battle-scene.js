@@ -138,6 +138,8 @@
         .setDisplaySize(cfg.canvasWidth, cfg.canvasHeight)
         .setAlpha(0.95);
 
+      this.initChristmasAtmosphere();
+
       this.heroShadow = this.add.ellipse(cfg.heroX, groundY + 2, 96, 16, 0x000000, 0.25).setDepth(2);
       this.bossShadow = this.add.ellipse(cfg.bossX, groundY + 2, 108, 18, 0x000000, 0.28).setDepth(2);
 
@@ -179,7 +181,128 @@
           if (this.bossShadow) this.bossShadow.setPosition(this.boss.x, base.bossY + 2);
         }
       };
+      this._onSeasonChange = () => this.syncChristmasAtmosphere();
+      window.addEventListener('glp:seasonchange', this._onSeasonChange);
       this.scale.on('resize', this._onScaleResize);
+    }
+
+    initChristmasAtmosphere() {
+      const cfg = window.RaidPhaserConfig;
+      const w = cfg.canvasWidth || 960;
+      const h = cfg.canvasHeight || 360;
+      const groundY = cfg.groundY || 302;
+
+      this.xmasTintOverlay = this.add.rectangle(w / 2, h / 2, w, h, 0x0a1c36, 0.24).setDepth(1);
+
+      const prop = this.add.graphics().setDepth(1);
+      // Light snow crust along ground baseline behind combat shadows (non-interactive)
+      prop.fillStyle(0xe6f2ff, 0.36);
+      prop.fillRect(0, groundY - 2, w, 4);
+
+      // Left corner mini pixel pine tree + lantern post (strictly x <= 84, clear of heroX=300)
+      prop.fillStyle(0x144d2a, 0.92);
+      prop.fillRect(30, groundY - 40, 20, 14);
+      prop.fillStyle(0x1e6b3a, 0.92);
+      prop.fillRect(24, groundY - 26, 32, 16);
+      prop.fillStyle(0x6d4c35, 0.95);
+      prop.fillRect(37, groundY - 10, 6, 10);
+      prop.fillStyle(0xf6c344, 0.95);
+      prop.fillRect(38, groundY - 46, 4, 6);
+      prop.fillStyle(0xe03c44, 0.95);
+      prop.fillRect(31, groundY - 20, 4, 4);
+      prop.fillRect(46, groundY - 32, 4, 4);
+      // Left glowing lantern post
+      prop.fillStyle(0x1c120c, 0.92);
+      prop.fillRect(72, groundY - 42, 4, 42);
+      prop.fillRect(68, groundY - 44, 12, 4);
+      prop.fillStyle(0xf6c344, 0.9);
+      prop.fillRect(69, groundY - 38, 10, 10);
+
+      // Right corner mini pixel pine tree + lantern post (strictly x >= w - 84, clear of bossX=660)
+      prop.fillStyle(0x144d2a, 0.92);
+      prop.fillRect(w - 50, groundY - 38, 20, 14);
+      prop.fillStyle(0x1e6b3a, 0.92);
+      prop.fillRect(w - 56, groundY - 24, 32, 14);
+      prop.fillStyle(0x6d4c35, 0.95);
+      prop.fillRect(w - 43, groundY - 10, 6, 10);
+      prop.fillStyle(0xf6c344, 0.95);
+      prop.fillRect(w - 42, groundY - 44, 4, 6);
+      prop.fillStyle(0x8be0ff, 0.95);
+      prop.fillRect(w - 49, groundY - 18, 4, 4);
+      prop.fillStyle(0xe03c44, 0.95);
+      prop.fillRect(w - 38, groundY - 30, 4, 4);
+      prop.fillStyle(0x1c120c, 0.92);
+      prop.fillRect(w - 76, groundY - 40, 4, 40);
+      prop.fillRect(w - 80, groundY - 42, 12, 4);
+      prop.fillStyle(0x8be0ff, 0.9);
+      prop.fillRect(w - 79, groundY - 36, 10, 10);
+
+      this.xmasPropGfx = prop;
+      this.xmasSnowGfx = this.add.graphics().setDepth(85);
+      this.xmasSnowAccMs = 0;
+      this.xmasFlakes = [];
+      for (let i = 0; i < 22; i++) {
+        this.xmasFlakes.push({
+          x: (i * 43.7) % w,
+          y: (i * 29.3) % h,
+          vy: 18 + (i % 4) * 7,
+          vx: (i % 2 === 0 ? 1 : -1) * (4 + (i % 3) * 2),
+          size: i % 3 === 0 ? 3 : 2,
+          sparkle: i % 5 === 0
+        });
+      }
+      this.syncChristmasAtmosphere();
+    }
+
+    syncChristmasAtmosphere() {
+      const active = (document.documentElement.dataset.season || 'christmas') === 'christmas';
+      if (this.xmasTintOverlay) this.xmasTintOverlay.setVisible(active);
+      if (this.xmasPropGfx) this.xmasPropGfx.setVisible(active);
+      if (this.xmasSnowGfx) {
+        this.xmasSnowGfx.setVisible(active);
+        if (!active) {
+          this.xmasSnowGfx.clear();
+        } else {
+          this.drawChristmasSnow();
+        }
+      }
+    }
+
+    drawChristmasSnow() {
+      if (!this.xmasSnowGfx || !this.xmasSnowGfx.visible || !this.xmasFlakes) return;
+      this.xmasSnowGfx.clear();
+      for (let i = 0; i < this.xmasFlakes.length; i++) {
+        const f = this.xmasFlakes[i];
+        this.xmasSnowGfx.fillStyle(f.sparkle ? 0x8be0ff : 0xf4f9ff, f.size >= 3 ? 0.78 : 0.56);
+        this.xmasSnowGfx.fillRect(Math.round(f.x), Math.round(f.y), f.size, f.size);
+      }
+    }
+
+    update(time, delta) {
+      if (!this.xmasSnowGfx || !this.xmasSnowGfx.visible || !this.xmasFlakes || document.hidden) return;
+      const reduced = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+      if (reduced) return;
+
+      this.xmasSnowAccMs += delta || 16;
+      if (this.xmasSnowAccMs < 33) return;
+      const dtSec = Math.min(0.1, this.xmasSnowAccMs / 1000);
+      this.xmasSnowAccMs = 0;
+
+      const cfg = window.RaidPhaserConfig;
+      const w = cfg.canvasWidth || 960;
+      const h = cfg.canvasHeight || 360;
+      for (let i = 0; i < this.xmasFlakes.length; i++) {
+        const f = this.xmasFlakes[i];
+        f.y += f.vy * dtSec;
+        f.x += f.vx * dtSec;
+        if (f.y > h) {
+          f.y = -4;
+          f.x = (f.x + 53) % w;
+        }
+        if (f.x < 0) f.x = w - 2;
+        if (f.x > w) f.x = 0;
+      }
+      this.drawChristmasSnow();
     }
 
     cleanupScene() {
@@ -190,6 +313,23 @@
       this.cleanupTempObjects();
       if (this.hero) this.tweens.killTweensOf(this.hero);
       if (this.boss) this.tweens.killTweensOf(this.boss);
+      if (this._onSeasonChange) {
+        window.removeEventListener('glp:seasonchange', this._onSeasonChange);
+        this._onSeasonChange = null;
+      }
+      if (this.xmasTintOverlay) {
+        this.xmasTintOverlay.destroy();
+        this.xmasTintOverlay = null;
+      }
+      if (this.xmasPropGfx) {
+        this.xmasPropGfx.destroy();
+        this.xmasPropGfx = null;
+      }
+      if (this.xmasSnowGfx) {
+        this.xmasSnowGfx.destroy();
+        this.xmasSnowGfx = null;
+      }
+      this.xmasFlakes = [];
       if (this._onVisibility) {
         document.removeEventListener('visibilitychange', this._onVisibility);
         this._onVisibility = null;

@@ -11,6 +11,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Lora:wght@600;700&family=Pixelify+Sans:wght@500;700&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;600;700&family=VT323&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/ui/assets/css/pixel-rpg.css">
   <link rel="stylesheet" href="/ui/assets/css/base.css">
+  <link rel="stylesheet" href="/ui/assets/css/theme.css">
+  <link rel="stylesheet" href="/ui/assets/css/christmas-festival.css">
+  <script src="/ui/assets/js/theme-system.js"></script>
   <style>
     .spec-grid { display: grid; gap: 20px; padding: 24px 0; }
     .spec-card { padding: 20px; background: #efe0bf; border: 4px solid #1c120c; color: #1c120c; }
@@ -28,7 +31,18 @@
   </style>
 </head>
 <body>
+  <div class="app-shell">
   <main class="page-container spec-grid">
+    <div class="christmas-stage-ribbon christmas-only">
+      <div class="christmas-stage-ribbon__left">
+        <span class="xmas-pixel-art" data-xmas-svg="bell"></span>
+        <div>
+          <span class="christmas-stage-ribbon__title">WINTER TYPOGRAPHY · CHRISTMAS PIXEL FESTIVAL</span>
+          <span class="christmas-stage-ribbon__sub">Hệ thống phông chữ Pixel RPG kết hợp tiếng Việt đầy đủ dấu</span>
+        </div>
+      </div>
+      <span class="christmas-stage-ribbon__tag"><span class="xmas-pixel-art" data-xmas-svg="snow" style="width:16px;height:16px"></span>Typography</span>
+    </div>
     <section class="spec-card spec-card--dark">
       <h1>Lex Raid Typography Specimen (Real Chromium Font Evaluation)</h1>
       <p id="fontLoadSummary">Đang kiểm tra trạng thái nạp webfonts...</p>
@@ -64,6 +78,8 @@
       <div class="sample-row fallback-sim" data-sample="vn-diacritics">Ắ Ằ Ẳ Ẵ Ặ Ế Ề Ệ Ứ Ừ Ự · POLYMORPHISM · CONTINUOUS INTEGRATION</div>
     </section>
   </main>
+  </div>
+  <script src="/ui/assets/js/christmas-festival.js"></script>
   <script>
     window.addEventListener('load', async () => {
       await document.fonts.ready;

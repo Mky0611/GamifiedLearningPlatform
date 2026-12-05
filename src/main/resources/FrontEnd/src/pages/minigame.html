@@ -38,6 +38,7 @@
   <link rel="stylesheet" href="/ui/assets/css/base.css">
   <link rel="stylesheet" href="/ui/assets/css/theme.css">
   <link rel="stylesheet" href="/ui/assets/css/minigame.css">
+  <link rel="stylesheet" href="/ui/assets/css/christmas-festival.css">
   <script src="/ui/assets/js/theme-system.js"></script>
 </head>
 <body class="raid-body pixel-cursor" data-world="mountain-dusk">
@@ -58,15 +59,19 @@
   </header>
 
   <main class="page-container raid-shell">
-    <section class="soft-card pixel-panel-wood raid-header">
+    <section class="soft-card pixel-panel-wood raid-header winter-snowcap-card">
       <div class="raid-header__grid">
         <div class="raid-header__title-wrap">
-          <span class="section-kicker" id="raidModeBadge"><i class="bi bi-shield-shaded"></i> Campaign · Boss Hunt</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="section-kicker" id="raidModeBadge"><i class="bi bi-shield-shaded"></i> Campaign · Boss Hunt</span>
+            <span class="xmas-pixel-art christmas-only" data-xmas-svg="wreath" style="width:20px;height:20px"></span>
+          </div>
           <h1 class="raid-title" id="stageTitle">Đang tải ải...</h1>
           <p class="raid-sub" id="stageSubtitle" style="margin: 2px 0 0;">Ghép từ tiếng Anh bất kỳ để tấn công và hồi Mana; từ thuộc chủ đề gây +30% sát thương!</p>
         </div>
         <div class="raid-header__brand">
           <div class="raid-mode-switch" role="group" aria-label="Chế độ chơi">
+            <span class="xmas-pixel-art christmas-only" data-xmas-svg="lantern" style="width:20px;height:20px;margin-right:4px"></span>
             <button class="pixel-chip-btn is-active" id="modeCampaignBtn" type="button">Campaign</button>
             <button class="pixel-chip-btn" id="modePracticeBtn" type="button">Practice</button>
           </div>
@@ -272,6 +277,7 @@
 
 <script src="/ui/assets/vendor/phaser.min.js"></script>
 <script src="/ui/assets/js/world-environment.js"></script>
+<script src="/ui/assets/js/christmas-festival.js"></script>
 <script src="/ui/assets/js/api.js"></script>
 <script src="/ui/assets/js/phaser/raid-config.js"></script>
 <script src="/ui/assets/js/raid-registry.js"></script>

@@ -1,9 +1,9 @@
 {
   "project": "GamifiedLearningPlatform — Lex Raid",
-  "release": "P5.1 — Progression Integrity",
+  "release": "P5 — Christmas Pixel Festival",
   "branch": "feature/p4b3-rpg-combat-learning",
-  "codeCommit": "5906f12",
-  "builtAt": "2026-11-27T19:25:00+07:00",
-  "mode": "demo-static",
+  "codeCommit": "p5-christmas-pixel-festival",
+  "builtAt": "2026-12-05T21:10:00+07:00",
+  "mode": "vercel-production-static",
   "canonicalOrigin": "https://gamified-learning-platform-sandy.vercel.app"
 }

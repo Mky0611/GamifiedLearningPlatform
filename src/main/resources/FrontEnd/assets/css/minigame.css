@@ -400,3 +400,7 @@ body.raid-body{
   .pixel-chip-btn{min-height:44px;padding:4px 8px;font-size:.68rem}
   .board-tile__letter{font-size:1.1rem}
 }
+@media (max-height:820px) and (min-width:1024px){
+  .raid-header{padding:4px 12px}
+  .battle-stage{--stage-h:clamp(198px,26vh,232px)}
+}
