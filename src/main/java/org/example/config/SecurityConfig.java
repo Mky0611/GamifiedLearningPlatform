@@ -47,6 +47,7 @@ public class SecurityConfig {
                                 "/ui/**",
                                 "/assets/**",
                                 "/error",
+                                "/404.html",
                                 "/favicon.ico",
                                 "/sitemap.xml",
                                 "/robots.txt",

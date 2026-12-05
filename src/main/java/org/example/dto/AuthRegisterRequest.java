@@ -2,6 +2,7 @@ package org.example.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -22,6 +23,7 @@ public class AuthRegisterRequest {
     private String password;
 
     @NotBlank(message = "Display name khong duoc de trong")
-    @Size(min = 2, max = 100, message = "Display name phai tu 2 den 100 ky tu")
+    @Size(min = 2, max = 40, message = "Display name phai tu 2 den 40 ky tu")
+    @Pattern(regexp = "^[^<>]+$", message = "Display name khong duoc chua ky tu < hoac >")
     private String displayName;
 }

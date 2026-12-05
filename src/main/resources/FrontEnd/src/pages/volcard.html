@@ -28,7 +28,7 @@
     "inLanguage": ["vi", "en"]
   }
   </script>
-  <link rel="icon" type="image/png" href="/ui/assets/imgs/logo-mark.png">
+  <link rel="icon" type="image/png" href="/ui/assets/imgs/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&family=Lora:wght@600;700&family=Pixelify+Sans:wght@500;700&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
@@ -61,21 +61,33 @@
 
     <main class="page-container volcard-shell">
       <div class="volcard-grid">
-        <aside class="soft-card topic-panel pixel-panel-wood">
-          <span class="section-kicker"><i class="bi bi-book-half"></i> Cổ Thư & Chuyên Đề</span>
-          <h2 style="margin:14px 0 8px; color: var(--gold-bright, #f6c344); font-family: var(--font-display); font-weight: 800; font-size: 1.25rem;">Chọn bộ kinh thư</h2>
-          <p class="muted" style="color: #eeddc5; font-size: 0.9rem;">Lựa chọn chuyên đề Anh ngữ hoặc Miền kiến thức IT để tôi luyện thần chú trước trận chiến.</p>
-          <div id="topicList" class="topic-list"></div>
-          <div id="setList" class="set-list"></div>
-        </aside>
-
         <section class="soft-card card-stage pixel-panel-parchment">
-          <span class="section-kicker"><i class="bi bi-journal-richtext"></i> Thẻ Bài Thần Chú · Spellbook Lexicon</span>
-          <h1 style="margin:12px 0 16px; color: var(--text-primary); font-family: var(--font-display); font-weight: 900; font-size: 1.35rem;">Ôn tập từ vựng chuẩn CEFR &amp; IT English</h1>
+          <div class="volcard-header-top">
+            <div>
+              <span class="section-kicker"><i class="bi bi-journal-richtext"></i> Thẻ Bài Thần Chú · Spellbook Lexicon</span>
+              <h1 style="margin:10px 0 4px; color: var(--text-primary); font-family: var(--font-display); font-weight: 900; font-size: 1.35rem;">Ôn tập từ vựng chuẩn CEFR &amp; IT English</h1>
+            </div>
+            <span class="rpg-status-pill" id="volcardServerBadge" data-mode="demo">
+              <span class="rpg-status-dot"></span>
+              <span id="volcardServerText">Đang tải...</span>
+            </span>
+          </div>
+
+          <div class="volcard-progress-wrap" aria-label="Tiến độ xem bộ thẻ">
+            <div class="volcard-progress-meta">
+              <span id="volcardProgressText">Thẻ 0 / 0</span>
+              <span id="volcardMasteryText">Đăng nhập để đồng bộ Word Mastery</span>
+            </div>
+            <div class="pixel-bar volcard-progress-bar">
+              <div class="pixel-bar__fill pixel-bar__fill--xp" id="volcardProgressFill" style="width:0%"></div>
+            </div>
+          </div>
+
+          <div id="volcardNoticeBanner" hidden></div>
 
           <!-- CEFR Filter & Search Bar -->
           <div class="volcard-filter-bar">
-            <div class="cefr-pills" id="cefrPills">
+            <div class="cefr-pills" id="cefrPills" role="group" aria-label="Lọc cấp độ CEFR">
               <button class="cefr-pill is-active" data-level="ALL" type="button">Tất cả</button>
               <button class="cefr-pill cefr-pill--a1" data-level="A1" type="button">A1</button>
               <button class="cefr-pill cefr-pill--a2" data-level="A2" type="button">A2</button>
@@ -83,68 +95,99 @@
               <button class="cefr-pill cefr-pill--b2" data-level="B2" type="button">B2</button>
               <button class="cefr-pill cefr-pill--c1" data-level="C1" type="button">C1</button>
               <button class="cefr-pill cefr-pill--c2" data-level="C2" type="button">C2</button>
-              <button class="cefr-pill cefr-pill--unknown" data-level="UNKNOWN" type="button">Chưa gán</button>
+              <button class="cefr-pill cefr-pill--unknown" data-level="UNKNOWN" type="button">Chưa phân cấp CEFR</button>
             </div>
             <div class="volcard-search-box">
-              <i class="bi bi-search volcard-search-icon"></i>
+              <i class="bi bi-search volcard-search-icon" aria-hidden="true"></i>
+              <label for="volcardSearch" class="sr-only">Tìm kiếm từ vựng</label>
               <input type="text" id="volcardSearch" class="volcard-search-input" placeholder="Tìm kiếm từ tiếng Anh, thuật ngữ IT hoặc nghĩa tiếng Việt...">
             </div>
           </div>
 
           <div class="flash-stage">
-            <div class="flash-card" id="flashCard">
-              <div class="flash-card__inner">
-                <!-- Mặt trước: Từ tiếng Anh, POS, CEFR, IT Domain, Âm thanh -->
-                <div class="flash-face flash-face--front">
-                  <div class="flash-face__content">
-                    <div class="flash-badges">
-                      <span class="pixel-badge" id="flashPos">noun</span>
-                      <span class="pixel-badge pixel-badge--cefr" id="flashCefr">CEFR: --</span>
-                      <span class="pixel-badge pixel-badge--tier" id="flashTier">Foundation</span>
-                    </div>
-                    <div class="flash-word-wrap">
-                      <div class="flash-word" id="flashWord">loading</div>
-                      <button class="tts-btn" id="ttsBtn" type="button" title="Nghe phát âm chuẩn (Web Speech API)"><i class="bi bi-volume-up-fill"></i><span>Nghe phát âm</span></button>
-                    </div>
-                    <div class="flash-meta">
-                      <span id="flashDomain">General</span>
-                      <span id="flashSet">Vocabulary set</span>
-                      <span id="flashIndex">1/1</span>
+            <div>
+              <div class="flash-card" id="flashCard" tabindex="0" role="button" aria-label="Thẻ từ vựng, nhấn Enter hoặc Space để lật thẻ">
+                <div class="flash-card__inner">
+                  <!-- Mặt trước: Từ tiếng Anh, POS, CEFR, IT Domain, Âm thanh -->
+                  <div class="flash-face flash-face--front">
+                    <div class="flash-face__content">
+                      <div class="flash-badges">
+                        <span class="pixel-badge" id="flashPos">noun</span>
+                        <span class="pixel-badge pixel-badge--cefr" id="flashCefr">CEFR: --</span>
+                        <span class="pixel-badge pixel-badge--tier" id="flashTier">Foundation</span>
+                        <span class="pixel-badge pixel-badge--mastery" id="flashMasteryBadge" hidden></span>
+                      </div>
+                      <div class="flash-word-wrap">
+                        <div class="flash-word" id="flashWord">Đang tải...</div>
+                        <button class="tts-btn" id="ttsBtn" type="button" title="Nghe phát âm chuẩn (Web Speech API)"><i class="bi bi-volume-up-fill" aria-hidden="true"></i><span>Nghe phát âm</span></button>
+                      </div>
+                      <div class="flash-meta">
+                        <span id="flashDomain">General</span>
+                        <span id="flashSet">Vocabulary set</span>
+                        <span id="flashIndex">0/0</span>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <!-- Mặt sau: Nghĩa tiếng Việt, Định nghĩa tiếng Anh -->
-                <div class="flash-face flash-face--back">
-                  <div class="flash-face__content">
-                    <div class="flash-badges">
-                      <span class="pixel-badge" id="flashPosBack">noun</span>
-                    </div>
-                    <div>
-                      <div class="flash-meaning" id="flashMeaning">Nghĩa sẽ hiện ở đây</div>
-                      <div class="flash-meaning-en" id="flashMeaningEn">English definition will appear here</div>
-                    </div>
-                    <div class="flash-meta">
-                      <span id="flashMeaningVi">Vietnamese meaning</span>
+                  <!-- Mặt sau: Nghĩa tiếng Việt, Định nghĩa tiếng Anh -->
+                  <div class="flash-face flash-face--back">
+                    <div class="flash-face__content">
+                      <div class="flash-badges">
+                        <span class="pixel-badge" id="flashPosBack">noun</span>
+                        <span class="pixel-badge pixel-badge--tier" id="flashBoardTag" hidden>Đủ chuẩn Đấu Boss</span>
+                      </div>
+                      <div>
+                        <div class="flash-meaning" id="flashMeaning">Nghĩa sẽ hiện ở đây</div>
+                        <div class="flash-meaning-en" id="flashMeaningEn">English definition will appear here</div>
+                      </div>
+                      <div class="flash-meta">
+                        <span id="flashMeaningVi">Tiếng Việt</span>
+                      </div>
                     </div>
                   </div>
                 </div>
+              </div>
+
+              <div class="volcard-page-nav" id="volcardPageNav" hidden>
+                <button class="pixel-btn pixel-btn--wood" id="prevPageBtn" type="button">Trang trước</button>
+                <span class="volcard-page-label" id="volcardPageLabel">Trang 1</span>
+                <button class="pixel-btn pixel-btn--wood" id="nextPageBtn" type="button">Trang sau</button>
               </div>
             </div>
 
             <aside class="volcard-side">
-              <div class="empty-state" id="volcardStatus">Đang mở cổ thư tra cứu từ vựng...</div>
+              <div class="empty-state" id="volcardStatus" role="status" aria-live="polite">Đang mở cổ thư tra cứu từ vựng...</div>
               <div class="volcard-actions">
-                <button class="pixel-btn pixel-btn--wood" id="prevBtn" type="button"><i class="bi bi-arrow-left"></i> Trước</button>
-                <button class="pixel-btn pixel-btn--primary" id="flipBtn" type="button"><i class="bi bi-arrow-repeat"></i> Lật thẻ</button>
-                <button class="pixel-btn pixel-btn--wood" id="nextBtn" type="button"><i class="bi bi-arrow-right"></i> Tiếp</button>
+                <button class="pixel-btn pixel-btn--wood" id="prevBtn" type="button"><i class="bi bi-arrow-left" aria-hidden="true"></i> Trước</button>
+                <button class="pixel-btn pixel-btn--primary" id="flipBtn" type="button"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Lật thẻ</button>
+                <button class="pixel-btn pixel-btn--wood" id="nextBtn" type="button"><i class="bi bi-arrow-right" aria-hidden="true"></i> Tiếp</button>
+              </div>
+
+              <div class="volcard-utility-actions">
+                <button class="pixel-btn pixel-btn--emerald" id="volcardRecallBtn" type="button" hidden><i class="bi bi-patch-check-fill" aria-hidden="true"></i> Kiểm tra ghi nhớ (SQL)</button>
+                <button class="pixel-btn pixel-btn--wood" id="resetFilterBtn" type="button" hidden><i class="bi bi-funnel" aria-hidden="true"></i> Xóa bộ lọc</button>
+                <button class="pixel-btn pixel-btn--primary" id="volcardRetryBtn" type="button" hidden><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Thử lại</button>
+              </div>
+
+              <div class="volcard-recall-box" id="volcardRecallBox" aria-live="polite" hidden></div>
+
+              <div class="volcard-shortcut-hint">
+                <i class="bi bi-keyboard" aria-hidden="true"></i> Phím tắt: <strong>Space / Enter</strong> lật thẻ · <strong>← / →</strong> chuyển thẻ
               </div>
               <div class="tts-disclaimer">
-                <i class="bi bi-shield-check"></i> <strong>Lưu ý học thuật:</strong> Phát âm sử dụng công nghệ Web Speech API của trình duyệt. Không gán nhãn CEFR ước tính nếu chưa có nguồn kiểm định độc lập.
+                <i class="bi bi-shield-check" aria-hidden="true"></i> <strong>Lưu ý học thuật:</strong> Phát âm dùng Web Speech API của trình duyệt. Trạng thái ghi nhớ chỉ hiển thị khi được SQL Server Word Mastery xác nhận.
               </div>
             </aside>
           </div>
         </section>
+
+        <aside class="soft-card topic-panel pixel-panel-wood">
+          <span class="section-kicker"><i class="bi bi-book-half" aria-hidden="true"></i> Cổ Thư &amp; Chuyên Đề</span>
+          <h2 style="margin:14px 0 8px; color: var(--gold-bright, #f6c344); font-family: var(--font-display); font-weight: 800; font-size: 1.25rem;">Chọn bộ kinh thư</h2>
+          <p class="muted" style="color: #eeddc5; font-size: 0.9rem;">Lựa chọn chuyên đề Anh ngữ hoặc Miền kiến thức IT để tôi luyện trước trận chiến.</p>
+          <div id="topicList" class="topic-list" role="region" aria-label="Danh sách chủ đề từ vựng"></div>
+          <div id="setList" class="set-list" role="region" aria-label="Danh sách bộ từ vựng"></div>
+        </aside>
       </div>
     </main>
   </div>

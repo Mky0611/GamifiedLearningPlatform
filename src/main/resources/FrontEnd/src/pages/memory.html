@@ -18,7 +18,7 @@
   <meta name="twitter:title" content="Cổ Ngữ Ma Thuật · Memory Match · Lex Raid">
   <meta name="twitter:description" content="Thử thách ghép cặp thẻ ma thuật rèn trí nhớ từ vựng trên Lex Raid.">
   <meta name="twitter:image" content="https://gamified-learning-platform-sandy.vercel.app/ui/assets/imgs/og-preview.png">
-  <link rel="icon" type="image/png" href="/ui/assets/imgs/logo-mark.png">
+  <link rel="icon" type="image/png" href="/ui/assets/imgs/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&family=Lora:wght@600;700&family=Pixelify+Sans:wght@500;700&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
@@ -42,7 +42,7 @@
           <a class="nav-link-soft" href="/app/home"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon40.png" alt=""><span>Trang chủ</span></a>
           <a class="nav-link-soft" href="/app/minigame"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon26.png" alt=""><span>Đấu Boss</span></a>
           <a class="nav-link-soft" href="/app/volcard"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon32.png" alt=""><span>Kho từ vựng</span></a>
-          <a class="nav-link-soft is-active" href="/app/quiz"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon37.png" alt=""><span>Quiz</span></a>
+          <a class="nav-link-soft" href="/app/quiz"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon37.png" alt=""><span>Quiz</span></a>
           <a class="nav-link-soft" href="/app/account"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon4.png" alt=""><span>Nhân vật</span></a>
           <div id="navUserArea"></div>
         </nav>
@@ -74,7 +74,7 @@
         <section class="soft-card game-card-lite pixel-panel-parchment">
           <div class="module-heading">
             <div>
-              <span class="module-pill">Đấu Ma Trận</span>
+              <span class="module-pill">Đấu Ma Trận · Luyện Tập Offline</span>
               <h2 style="margin:10px 0 6px;font-size:1.35rem; font-family: var(--font-display); font-weight: 800; color: var(--text-primary);">Tìm cặp thẻ trùng khớp</h2>
               <p class="small-muted" style="margin:0; color: var(--text-muted);">Nhấp vào 2 ô bất kỳ để tìm ra cặp cổ ngữ đồng nhất.</p>
             </div>
@@ -91,7 +91,7 @@
             <div class="mini-stat-card"><strong>Thời gian</strong><div id="memoryTimer">00:00</div></div>
             <div class="mini-stat-card"><strong>Trạng thái</strong><div id="memoryState" style="font-size: 1.1rem; color: #fff;">Đang chờ</div></div>
           </div>
-          <div class="side-note" id="memoryNote">Tìm hết tất cả các cặp thẻ ma thuật với số lượt lật ít nhất có thể.</div>
+          <div class="side-note" id="memoryNote" role="status" aria-live="polite">Tìm hết tất cả các cặp thẻ ma thuật với số lượt lật ít nhất có thể.</div>
           <div class="quick-nav">
             <a class="pixel-btn pixel-btn--wood" href="/app/quiz" style="flex:1; text-align:center;">Qua Quiz</a>
             <a class="pixel-btn pixel-btn--wood" href="/app/speed-math" style="flex:1; text-align:center;">Speed Math</a>

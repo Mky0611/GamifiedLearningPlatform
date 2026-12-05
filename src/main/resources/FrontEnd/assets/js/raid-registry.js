@@ -255,6 +255,27 @@
         skillUnlock: 'heavens_pillar',
         badge: 'Huy Chương Đường Huyền Thoại'
       }
+    },
+    {
+      stageId: 6,
+      chapter: 5,
+      title: 'Lab Abyss',
+      subtitle: 'Chapter 5.2 • Độc tố khoa học',
+      biome: 'forest',
+      bossTheme: 'slime',
+      bossRarity: 'CHAPTER_BOSS',
+      topicBias: 'science',
+      waves: 5,
+      bossHpBase: 150,
+      minTopicWordsForClear: 3,
+      unlockAfterStage: 5,
+      lore: 'Phòng thí nghiệm bị Toxic Bloom Tyrant bao phủ với bào tử độc học thuật và khiên giáp dày.',
+      rewards: {
+        skillPoints: 4,
+        heroUnlock: null,
+        skillUnlock: null,
+        badge: 'Ấn Ký Lab Abyss'
+      }
     }
   ];
 
@@ -430,7 +451,7 @@
     {
       id: 'quick_shot', name: 'Quick Shot', heroId: 'archer', allowedHeroes: ['archer'],
       branch: 'Marksman Path', deckGroup: 'knight', tier: 1, rarity: 'COMMON', isUltimate: false,
-      icon: '/ui/assets/ui/kibyra/icon17.png', manaCost: 0, cooldown: 0, isRemoteSpell: true,
+      icon: '/ui/assets/ui/questwood/Skills/quick_shot.png', manaCost: 0, cooldown: 0, isRemoteSpell: true,
       animationProfile: 'PROJECTILE', heroAnim: 'attack', vfxAnim: 'vfx-proj-steel', vfxHitAnim: 'vfx-impact-steel', vfxScale: 1.9,
       prerequisites: [], unlockRule: { type: 'STARTER', label: 'Đòn bắn cơ bản của Archer' },
       levels: {
@@ -443,7 +464,7 @@
     {
       id: 'piercing_arrow', name: 'Piercing Arrow', heroId: 'archer', allowedHeroes: ['archer'],
       branch: 'Marksman Path', deckGroup: 'knight', tier: 2, rarity: 'RARE', isUltimate: false,
-      icon: '/ui/assets/ui/kibyra/icon20.png', manaCost: 2, cooldown: 2, isRemoteSpell: true,
+      icon: '/ui/assets/ui/questwood/Skills/piercing_arrow.png', manaCost: 2, cooldown: 2, isRemoteSpell: true,
       animationProfile: 'PROJECTILE', heroAnim: 'attack2', vfxAnim: 'vfx-proj-arcane', vfxHitAnim: 'vfx-impact-arcane', vfxScale: 2.1,
       prerequisites: ['quick_shot'], unlockRule: { type: 'STARTER', label: 'Mũi tên xuyên giáp Archer' },
       levels: {

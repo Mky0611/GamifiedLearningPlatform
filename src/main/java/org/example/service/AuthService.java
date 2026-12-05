@@ -8,4 +8,5 @@ public interface AuthService {
     AuthResponse register(AuthRegisterRequest request);
     AuthResponse login(AuthLoginRequest request);
     AuthResponse getCurrentSession(Long userId);
+    void logout(String authorizationHeader);
 }

@@ -6,7 +6,7 @@
   <title>Cánh Cổng Hiệp Sĩ · Đăng Nhập · Lex Raid</title>
   <meta name="description" content="Đăng nhập hoặc đăng ký tài khoản Lex Raid để lưu cấp độ, EXP và tiến trình qua ải.">
   <meta name="robots" content="noindex, nofollow">
-  <link rel="icon" type="image/png" href="/ui/assets/imgs/logo-mark.png">
+  <link rel="icon" type="image/png" href="/ui/assets/imgs/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&family=Lora:wght@600;700&family=Pixelify+Sans:wght@500;700&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
@@ -73,7 +73,7 @@
             <button class="auth-tab" id="registerTab" type="button">Đăng ký</button>
           </div>
 
-          <div id="authMessage"></div>
+          <div id="authMessage" role="status" aria-live="polite"></div>
 
           <!-- Form Đăng Nhập -->
           <form id="loginForm" class="auth-form is-active">
@@ -85,7 +85,7 @@
               <label class="form-label-soft" for="loginPassword">Mật khẩu</label>
               <div class="password-wrap">
                 <input class="form-control-soft" type="password" id="loginPassword" name="password" required placeholder="Nhập mật khẩu...">
-                <button class="password-toggle" data-password-toggle="loginPassword" type="button"><i class="bi bi-eye"></i></button>
+                <button class="password-toggle" data-password-toggle="loginPassword" type="button" aria-label="Hiện mật khẩu" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
               </div>
             </div>
             <div class="auth-helper-row">
@@ -116,14 +116,14 @@
                 <label class="form-label-soft" for="registerPassword">Mật khẩu</label>
                 <div class="password-wrap">
                   <input class="form-control-soft" type="password" id="registerPassword" name="password" required placeholder="Tối thiểu 6 ký tự">
-                  <button class="password-toggle" data-password-toggle="registerPassword" type="button"><i class="bi bi-eye"></i></button>
+                  <button class="password-toggle" data-password-toggle="registerPassword" type="button" aria-label="Hiện mật khẩu" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
                 </div>
               </div>
               <div>
                 <label class="form-label-soft" for="registerConfirmPassword">Xác nhận mật khẩu</label>
                 <div class="password-wrap">
                   <input class="form-control-soft" type="password" id="registerConfirmPassword" name="confirmPassword" required placeholder="Nhập lại mật khẩu">
-                  <button class="password-toggle" data-password-toggle="registerConfirmPassword" type="button"><i class="bi bi-eye"></i></button>
+                  <button class="password-toggle" data-password-toggle="registerConfirmPassword" type="button" aria-label="Hiện mật khẩu xác nhận" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
                 </div>
               </div>
             </div>

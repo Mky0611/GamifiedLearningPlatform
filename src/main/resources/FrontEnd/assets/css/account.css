@@ -404,7 +404,7 @@
 .skill-node-title{font-family:var(--font-pixel,monospace);font-size:.82rem;font-weight:700;color:#fff7e6}
 .skill-node-stars{display:inline-flex;align-items:center;gap:2px}
 .skill-node-stars img{width:14px;height:14px;image-rendering:pixelated}
-.skill-state-pill{font-family:var(--font-pixel,monospace);font-size:.64rem;font-weight:700;padding:1px 6px;border:1px solid #000;display:inline-flex;align-items:center;gap:3px;width:fit-content}
+.skill-state-pill{font-family:var(--font-display,'Be Vietnam Pro',sans-serif);font-size:.66rem;font-weight:800;letter-spacing:.03em;padding:2px 7px;border:1px solid #000;display:inline-flex;align-items:center;gap:3px;width:fit-content}
 .skill-state-pill.st-LOCKED{background:#374151;color:#f3f4f6}
 .skill-state-pill.st-AVAILABLE{background:#0369a1;color:#fff}
 .skill-state-pill.st-LEARNED,.skill-state-pill.st-EQUIPPED{background:#15803d;color:#fff}
@@ -420,7 +420,7 @@
 .training-dummy-card{background:#1c120c;border:3px solid #3c2a1a;padding:12px;margin-bottom:16px;color:#f7ebd4}
 .training-stage-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .training-stage-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.training-badge{font-family:var(--font-pixel,monospace);font-size:.72rem;background:#3a2517;color:#fde047;border:1px solid #d49b29;padding:3px 8px}
+.training-badge{font-family:var(--font-display,'Be Vietnam Pro',sans-serif);font-size:.72rem;font-weight:800;background:#3a2517;color:#fde047;border:1px solid #d49b29;padding:3px 8px}
 .training-stage-mount{width:100%;aspect-ratio:16/6;min-height:175px;max-height:270px;background:#120b07;border:2px solid #5b3e2b;overflow:hidden;position:relative}
 .training-stage-mount canvas{width:100% !important;height:100% !important;object-fit:contain;image-rendering:pixelated}
 
@@ -446,10 +446,11 @@
 .chapter-card.is-mastered{border-color:var(--primary,#d49b29);box-shadow:inset 0 0 0 2px #fde047}
 .chapter-head{display:flex;align-items:center;gap:10px}
 .chapter-head img{width:46px;height:46px;image-rendering:pixelated;border:2px solid #3c2a1a;background:#1e130c}
-.chapter-status-badge{font-family:var(--font-pixel,monospace);font-size:.68rem;font-weight:700;padding:2px 7px;background:#1c120c;color:#fde047;display:inline-block}
+.chapter-status-badge{font-family:var(--font-display,'Be Vietnam Pro',sans-serif);font-size:.7rem;font-weight:800;letter-spacing:.03em;padding:2px 8px;background:#1c120c;color:#fde047;display:inline-block}
 .chapter-status-badge.st-MASTERED,.chapter-status-badge.st-COMPLETED{background:#15803d;color:#fff}
 .chapter-status-badge.st-LOCKED{background:#374151;color:#f9fafb}
-.chapter-locked-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border:2px dashed var(--border,#8b6d43);background:var(--surface-elevated,#efe3c8);color:var(--text-secondary,#4d3927);font-family:var(--font-pixel,monospace);font-size:.84rem;font-weight:700;text-decoration:none;cursor:not-allowed}
+.chapter-locked-btn{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 14px;border:2px dashed var(--border,#8b6d43);background:var(--surface-elevated,#efe3c8);color:var(--text-secondary,#4d3927);font-family:var(--font-display,'Be Vietnam Pro',sans-serif);font-size:.82rem;font-weight:800;text-decoration:none;cursor:not-allowed}
+@media (max-width:960px){.hall-tab,.pixel-chip-btn{min-height:44px;padding:8px 12px}}
 
 /* Word Mastery */
 .mastery-stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}

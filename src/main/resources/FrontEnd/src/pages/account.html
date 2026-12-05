@@ -6,7 +6,7 @@
   <title>Character Hall &amp; Skill Tree · Lex Raid</title>
   <meta name="description" content="Path of Legends Character Hall: Chọn Warrior, Lancer, Archer, Arcane Mage, nâng cấp Cây Kỹ Năng, thử nghiệm Spellbook Training Dummy và bản đồ Chapter.">
   <meta name="robots" content="noindex, nofollow">
-  <link rel="icon" type="image/png" href="/ui/assets/imgs/logo-mark.png">
+  <link rel="icon" type="image/png" href="/ui/assets/imgs/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&family=Lora:wght@600;700&family=Pixelify+Sans:wght@500;700&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
@@ -42,13 +42,13 @@
         <article class="soft-card account-hero pixel-panel-wood">
           <div class="hall-hero-top">
             <div>
-              <span class="section-kicker"><i class="bi bi-person-badge"></i> Path of Legends · Character Hall</span>
-              <h1 class="section-title" style="margin: 10px 0 6px; color: var(--gold-bright, #f6c344); font-family: var(--font-display); font-weight: 900; font-size: 1.55rem;">Character Hall, Skill Tree &amp; Spellbook</h1>
-              <p class="section-text" style="color: #eeddc5; margin: 0; font-size: 0.94rem;">Quản lý anh hùng, nâng cấp nhánh kỹ năng Lv 1–3, tập luyện Training Dummy và theo dõi tiến trình Chapter.</p>
+              <span class="section-kicker"><i class="bi bi-person-badge"></i> Path of Legends · Sảnh Hiệp Sĩ</span>
+              <h1 class="section-title" style="margin: 10px 0 6px; color: var(--gold-bright, #f6c344); font-family: var(--font-display); font-weight: 900; font-size: 1.55rem;">Hồ Sơ Nhân Vật, Cây Kỹ Năng &amp; Sách Phép</h1>
+              <p class="section-text" style="color: #eeddc5; margin: 0; font-size: 0.94rem;">Quản lý anh hùng, nâng cấp nhánh kỹ năng Lv 1–3, tập luyện Hình Nộm và theo dõi tiến trình Chapter.</p>
             </div>
             <div class="hall-demo-status" id="demoProgBanner">
               <span class="hall-sp-pill" id="demoSpBadge"><i class="bi bi-gem"></i> 3 SP</span>
-              <span class="hall-mode-note">Demo Progression (chưa đồng bộ SQL Server)</span>
+              <span class="hall-mode-note" id="hallModeNote">Chế độ Demo cục bộ (chưa đồng bộ SQL Server)</span>
             </div>
           </div>
         </article>
@@ -101,19 +101,19 @@
                 <a href="/app/minigame" id="goBattleBtn" class="pixel-btn pixel-btn--primary" style="flex: 1; text-align: center;"><i class="bi bi-lightning-charge-fill"></i> Đấu Boss</a>
                 <a href="/app/auth" class="pixel-btn pixel-btn--wood" id="authActionBtn"><i class="bi bi-shield-lock"></i> Tài khoản</a>
               </div>
-              <button class="pixel-chip-btn" id="resetDemoProgBtn" type="button" style="width: 100%; justify-content: center;"><i class="bi bi-arrow-counterclockwise"></i> Reset Demo Progression</button>
+              <button class="pixel-chip-btn" id="resetDemoProgBtn" type="button" style="width: 100%; justify-content: center;"><i class="bi bi-arrow-counterclockwise"></i> Đặt lại Tiến trình Demo</button>
               <div class="hall-attribution-note">UI Icons: Byte Progression Kit (Oğuzhan Girgin, CC-BY-4.0)</div>
             </div>
           </aside>
 
           <div class="soft-card option-panel pixel-panel-parchment">
-            <div class="hall-tabs" id="hallTabs" role="tablist" aria-label="Character Hall Sections">
-              <button class="hall-tab is-active" data-hall-tab="heroes" role="tab" aria-selected="true" type="button"><i class="bi bi-people-fill"></i> <span>Heroes &amp; Avatar</span></button>
-              <button class="hall-tab" data-hall-tab="tree" role="tab" aria-selected="false" type="button"><i class="bi bi-diagram-3-fill"></i> <span>Skill Tree</span></button>
-              <button class="hall-tab" data-hall-tab="spellbook" role="tab" aria-selected="false" type="button"><i class="bi bi-magic"></i> <span>Spellbook &amp; Dummy</span></button>
-              <button class="hall-tab" data-hall-tab="loadout" role="tab" aria-selected="false" type="button"><i class="bi bi-grid-fill"></i> <span>Loadout (4+1)</span></button>
-              <button class="hall-tab" data-hall-tab="chapters" role="tab" aria-selected="false" type="button"><i class="bi bi-map-fill"></i> <span>Chapter Map</span></button>
-              <button class="hall-tab" data-hall-tab="mastery" role="tab" aria-selected="false" type="button"><i class="bi bi-journal-check"></i> <span>Word Mastery</span></button>
+            <div class="hall-tabs" id="hallTabs" role="tablist" aria-label="Danh mục Quản lý Nhân vật">
+              <button class="hall-tab is-active" data-hall-tab="heroes" role="tab" aria-selected="true" type="button"><i class="bi bi-people-fill"></i> <span>Anh hùng &amp; Chân dung</span></button>
+              <button class="hall-tab" data-hall-tab="tree" role="tab" aria-selected="false" type="button"><i class="bi bi-diagram-3-fill"></i> <span>Cây Kỹ Năng</span></button>
+              <button class="hall-tab" data-hall-tab="spellbook" role="tab" aria-selected="false" type="button"><i class="bi bi-magic"></i> <span>Sách Phép &amp; Hình Nộm</span></button>
+              <button class="hall-tab" data-hall-tab="loadout" role="tab" aria-selected="false" type="button"><i class="bi bi-grid-fill"></i> <span>Bộ Chiêu (4+1)</span></button>
+              <button class="hall-tab" data-hall-tab="chapters" role="tab" aria-selected="false" type="button"><i class="bi bi-map-fill"></i> <span>Bản Đồ Chapter</span></button>
+              <button class="hall-tab" data-hall-tab="mastery" role="tab" aria-selected="false" type="button"><i class="bi bi-journal-check"></i> <span>Từ Vựng Đã Học</span></button>
             </div>
 
             <!-- TAB 1: HEROES & AVATARS -->
@@ -144,7 +144,7 @@
               <div class="account-toolbar">
                 <div>
                   <span class="section-kicker"><i class="bi bi-diagram-3"></i> Cây Tiến Hóa Kỹ Năng (Lv 1–3)</span>
-                  <h2 class="hall-heading">Skill Tree Theo Hệ Anh Hùng</h2>
+                  <h2 class="hall-heading">Cây Kỹ Năng Theo Hệ Anh Hùng</h2>
                   <p class="hall-sub">Học và nâng cấp kỹ năng bằng Skill Point (SP). Biểu tượng trạng thái dùng cả khung, sao và nhãn.</p>
                 </div>
                 <div class="hall-filter-row" id="treeHeroSelector"></div>
@@ -158,16 +158,16 @@
               <div class="account-toolbar">
                 <div>
                   <span class="section-kicker"><i class="bi bi-stars"></i> Sách Phép &amp; Sa Bàn Thử Chiêu</span>
-                  <h2 class="hall-heading">Spellbook &amp; Training Dummy Preview</h2>
-                  <p class="hall-sub">Thử nghiệm toàn bộ 10 hồ sơ hoạt ảnh (bao gồm Arcane Mage). Không cộng XP, Gold, SP hay thay đổi DB.</p>
+                  <h2 class="hall-heading">Sách Phép &amp; Sa Bàn Hình Nộm</h2>
+                  <p class="hall-sub">Thử nghiệm toàn bộ 10 hồ sơ hoạt ảnh (bao gồm Arcane Mage). Không cộng XP, Vàng, SP hay thay đổi DB.</p>
                 </div>
                 <div class="hall-filter-row" id="spellbookFilterBar"></div>
               </div>
               <div class="training-dummy-card">
                 <div class="training-stage-head">
-                  <strong id="trainingHeroLabel">Training Dummy: Knight vs Crabby</strong>
+                  <strong id="trainingHeroLabel">Sa bàn Hình Nộm: Knight vs Crabby</strong>
                   <div class="training-stage-actions">
-                    <span class="training-badge">Preview Only · Không tính thưởng</span>
+                    <span class="training-badge">Thử Chiêu · Không tính thưởng</span>
                     <button class="pixel-chip-btn" id="replayDummyBtn" type="button"><i class="bi bi-play-fill"></i> Phát lại chiêu</button>
                   </div>
                 </div>
@@ -181,7 +181,7 @@
               <div class="account-toolbar">
                 <div>
                   <span class="section-kicker"><i class="bi bi-grid-3x2-gap-fill"></i> Bộ Chiêu Xuất Trận</span>
-                  <h2 class="hall-heading">Loadout (4 Active + 1 Ultimate)</h2>
+                  <h2 class="hall-heading">Bộ Chiêu Xuất Trận (4 Active + 1 Ultimate)</h2>
                   <p class="hall-sub">Hệ thống tự động kiểm tra tương thích Class, điều kiện tiên quyết và giới hạn tối đa 4 Active + 1 Ultimate.</p>
                 </div>
                 <div class="hall-filter-row" id="loadoutHeroSelector"></div>
@@ -196,7 +196,7 @@
             <section class="hall-pane" id="hallPane-chapters">
               <div class="account-toolbar">
                 <div>
-                  <span class="section-kicker"><i class="bi bi-compass-fill"></i> Đường Huyền Thoại · Stage 1–5</span>
+                  <span class="section-kicker"><i class="bi bi-compass-fill"></i> Đường Huyền Thoại · Stage 1–6</span>
                   <h2 class="hall-heading">Bản Đồ Chapter &amp; Phần Thưởng Boss</h2>
                   <p class="hall-sub">Chinh phục Stage Boss và giải từ Topic để mở khóa Arcane Mage, kỹ năng Lv cao và Stage tiếp theo.</p>
                 </div>
@@ -209,7 +209,7 @@
               <div class="account-toolbar">
                 <div>
                   <span class="section-kicker"><i class="bi bi-journal-bookmark-fill"></i> Nhật Ký Học Từ Vựng</span>
-                  <h2 class="hall-heading">Word Mastery &amp; Ôn Tập</h2>
+                  <h2 class="hall-heading">Kho Từ Vựng &amp; Ôn Tập</h2>
                   <p class="hall-sub">Theo dõi từ vựng đã khám phá trong Đấu Boss, phát âm audio và ghi nhận mốc ôn tập mở khóa kỹ năng.</p>
                 </div>
                 <a class="pixel-btn pixel-btn--primary" href="/app/volcard"><i class="bi bi-card-text"></i> Mở Kho Volcard</a>
@@ -229,12 +229,6 @@
   <script src="/ui/assets/js/phaser/raid-config.js"></script>
   <script src="/ui/assets/js/raid-registry.js"></script>
   <script src="/ui/assets/js/progression-store.js"></script>
-  <script src="/ui/assets/vendor/phaser.min.js"></script>
-  <script src="/ui/assets/js/phaser/boot-scene.js"></script>
-  <script src="/ui/assets/js/phaser/battle-scene.js"></script>
-  <script src="/ui/assets/js/phaser/ui-scene.js"></script>
-  <script src="/ui/assets/js/phaser/raid-phaser-main.js"></script>
-  <script src="/ui/assets/js/raid-phaser-embed.js"></script>
   <script src="/ui/assets/js/account.js"></script>
 </body>
 </html>

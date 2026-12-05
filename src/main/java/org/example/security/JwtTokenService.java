@@ -13,6 +13,7 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -70,6 +71,7 @@ public class JwtTokenService {
 
         String headerJson = "{\"alg\":\"HS256\",\"typ\":\"JWT\"}";
         String payloadJson = "{"
+                + "\"jti\":\"" + UUID.randomUUID() + "\","
                 + "\"sub\":\"" + user.getUserId() + "\","
                 + "\"userId\":" + user.getUserId() + ","
                 + "\"username\":\"" + safeUser + "\","
@@ -83,6 +85,19 @@ public class JwtTokenService {
         String signingInput = encodedHeader + "." + encodedPayload;
         String encodedSig = B64_ENC.encodeToString(sign(signingInput));
         return signingInput + "." + encodedSig;
+    }
+
+    public record ParsedJwtToken(AuthenticatedUserPrincipal principal, String jti, Instant expiresAt) {
+    }
+
+    public ParsedJwtToken parseTokenDetails(String token) {
+        AuthenticatedUserPrincipal principal = parseAndValidate(token);
+        String[] parts = token.trim().split("\\.");
+        String payloadJson = new String(Base64.getUrlDecoder().decode(parts[1]), StandardCharsets.UTF_8);
+        String jti = extractString(payloadJson, "jti");
+        Long expSec = extractLong(payloadJson, "exp");
+        Instant expiresAt = expSec != null ? Instant.ofEpochSecond(expSec) : null;
+        return new ParsedJwtToken(principal, jti, expiresAt);
     }
 
     public AuthenticatedUserPrincipal parseAndValidate(String token) {

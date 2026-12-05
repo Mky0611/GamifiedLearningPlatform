@@ -101,10 +101,21 @@
     document.getElementById('accountTotalBattles').textContent = totalBattles;
     document.getElementById('accountBestScore').textContent = Number(bestScore || 0).toLocaleString('vi-VN');
 
+    const isConnected = Boolean(window.appApi.isBackendConnected?.());
     const spEl = document.getElementById('demoSpBadge');
     if (spEl && prog) {
-      const modeTag = window.appApi.isBackendConnected?.() ? 'SQL Server' : 'Demo';
-      spEl.innerHTML = `<i class="bi bi-gem"></i> ${modeTag} · ${prog.skillPoints} SP · ${prog.unlockedHeroes.length}/4 Heroes`;
+      const modeTag = isConnected ? 'SQL Server' : 'Demo';
+      spEl.innerHTML = `<i class="bi bi-gem"></i> ${modeTag} · ${prog.skillPoints} SP · ${prog.unlockedHeroes.length}/4 Anh hùng`;
+    }
+    const modeNoteEl = document.getElementById('hallModeNote');
+    if (modeNoteEl) {
+      modeNoteEl.textContent = isConnected
+        ? 'Đã đồng bộ dữ liệu SQL Server · Tài khoản đang hoạt động'
+        : 'Chế độ Demo cục bộ (chưa đăng nhập / chưa đồng bộ SQL Server)';
+    }
+    const resetDemoBtn = document.getElementById('resetDemoProgBtn');
+    if (resetDemoBtn) {
+      resetDemoBtn.hidden = isConnected;
     }
 
     const av = avatars.find((v) => v.code === state.avatarCode) || avatars[0];
@@ -139,7 +150,7 @@
               ${!unlocked ? `<div class="hero-lock-reason"><i class="bi bi-lock-fill"></i> ${window.appApi.escapeHtml(h.unlockRule?.label || '')}</div>` : ''}
               <div class="hero-card-actions">
                 <button class="pixel-chip-btn ${selected ? 'is-active' : ''}" data-select-hero="${h.heroId}" type="button" ${unlocked ? '' : 'disabled'}>${selected ? 'Đang chọn' : (unlocked ? 'Chọn xuất chiến' : 'Đang khóa')}</button>
-                <button class="pixel-chip-btn" data-preview-hero="${h.heroId}" type="button"><i class="bi bi-play-fill"></i> Thử Training Dummy</button>
+                <button class="pixel-chip-btn" data-preview-hero="${h.heroId}" type="button"><i class="bi bi-play-fill"></i> Thử Hình Nộm</button>
               </div>
             </div>
           </div>`;
@@ -371,10 +382,56 @@
     });
   }
 
+  let phaserLoadPromise = null;
+  function loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector(`script[src="${src}"]`)) {
+        resolve();
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = src;
+      script.async = false;
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error(`Không tải được script: ${src}`));
+      document.body.appendChild(script);
+    });
+  }
+
+  function ensureDummyPhaserLoaded() {
+    if (window.RaidPhaserBridge) return Promise.resolve();
+    if (phaserLoadPromise) return phaserLoadPromise;
+    const scripts = [
+      '/ui/assets/vendor/phaser.min.js',
+      '/ui/assets/js/phaser/boot-scene.js',
+      '/ui/assets/js/phaser/battle-scene.js',
+      '/ui/assets/js/phaser/ui-scene.js',
+      '/ui/assets/js/phaser/raid-phaser-main.js',
+      '/ui/assets/js/raid-phaser-embed.js'
+    ];
+    phaserLoadPromise = (async () => {
+      for (const src of scripts) {
+        await loadScriptOnce(src);
+      }
+    })();
+    return phaserLoadPromise;
+  }
+
   async function ensureDummyMounted(heroId = state.lastDummyHeroId) {
     const mount = document.getElementById('trainingStageMount');
-    if (!mount || !window.RaidPhaserBridge) return null;
+    if (!mount) return null;
+    if (!window.RaidPhaserBridge) {
+      mount.innerHTML = '<div class="small-muted" style="padding:18px;text-align:center;color:#eeddc5;">Đang nạp engine Sa bàn Hình Nộm...</div>';
+      try {
+        await ensureDummyPhaserLoaded();
+      } catch (err) {
+        mount.innerHTML = `<div class="small-muted" style="padding:18px;text-align:center;color:#fecaca;">${window.appApi.escapeHtml(err.message)}</div>`;
+        return null;
+      }
+    }
+    if (!window.RaidPhaserBridge) return null;
     if (!state.dummyRenderer) {
+      mount.innerHTML = '';
       state.dummyRenderer = await window.RaidPhaserBridge.mount(mount, {
         unitCode: heroId || 'warrior',
         bossTheme: 'crabby',
@@ -397,7 +454,7 @@
     state.lastDummySkillId = skillId;
 
     const lbl = document.getElementById('trainingHeroLabel');
-    if (lbl) lbl.textContent = `Training Dummy: ${reg().getHero(heroId).shortName} -> ${sk.name} [${sk.animationProfile}]`;
+    if (lbl) lbl.textContent = `Sa bàn Hình Nộm: ${reg().getHero(heroId).shortName} -> ${sk.name} [${sk.animationProfile}]`;
 
     const renderer = await ensureDummyMounted(heroId);
     if (renderer && renderer.setState) {
@@ -449,7 +506,7 @@
             </div>
             <div style="font-size:.78rem">${window.appApi.escapeHtml(sk.desc)}</div>
           </div>
-          <button class="pixel-chip-btn" data-dummy-cast="${sk.id}" type="button"><i class="bi bi-play-fill"></i> Thử hoạt ảnh trên Dummy</button>
+          <button class="pixel-chip-btn" data-dummy-cast="${sk.id}" type="button"><i class="bi bi-play-fill"></i> Thử trên Hình Nộm</button>
         </div>`;
       }).join('');
 
@@ -557,8 +614,8 @@
         <div class="small-muted">Đã vượt: <strong>${stProg.clears}</strong> · Best Score: <strong>${stProg.bestScore}</strong></div>
         <div class="hero-card-actions">
           ${locked
-            ? '<span class="chapter-locked-btn" aria-disabled="true"><i class="bi bi-lock-fill"></i> Chưa mở khóa</span>'
-            : `<a class="pixel-btn pixel-btn--primary" href="/app/minigame?stage=${st.stageId}"><i class="bi bi-swords"></i> Vào Đấu Boss</a>`}
+            ? `<span class="chapter-locked-btn" aria-disabled="true"><i class="bi bi-lock-fill"></i> Chưa mở khóa</span> <a class="pixel-btn pixel-btn--ghost" href="/app/minigame?stageId=${st.stageId}&mode=practice"><i class="bi bi-cup-hot"></i> Luyện tập</a>`
+            : `<a class="pixel-btn pixel-btn--primary" href="/app/minigame?stageId=${st.stageId}"><i class="bi bi-swords"></i> Vào Đấu Boss</a>`}
         </div>
       </div>`;
     }).join('');
@@ -761,9 +818,12 @@
     }
   }
 
-  async function init() {
+  let listenersBound = false;
+
+  async function refreshAccountSession() {
     window.appApi.renderNavUser();
-    window.appApi.bindMobileNav();
+    liveProfile = null;
+    liveMastery = null;
 
     let prog = store()?.loadState();
     const prefs = window.appApi.getAccountPreferences() || {};
@@ -817,6 +877,20 @@
       }
     } catch (_) {}
 
+    switchTab(state.activeTab || 'heroes');
+    renderProfile();
+
+    if (isConnected) {
+      showStatus('Đã kết nối SQL Server (BACKEND_CONNECTED · JWT Authenticated).', 'success');
+    } else if (!userId) {
+      showStatus('Đang chạy chế độ Demo cục bộ trên trình duyệt (chưa đồng bộ SQL Server).', 'warning');
+    }
+  }
+
+  function bindListenersOnce() {
+    if (listenersBound) return;
+    listenersBound = true;
+
     document.querySelectorAll('[data-hall-tab]').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.hallTab));
     });
@@ -831,7 +905,7 @@
       renderProfile();
     });
     document.getElementById('resetDemoProgBtn')?.addEventListener('click', () => {
-      if (isConnected) {
+      if (window.appApi.isBackendConnected?.()) {
         showStatus('Đang ở chế độ SQL Server: tiến trình thật được bảo toàn trên DB.', 'warning');
         return;
       }
@@ -847,17 +921,28 @@
       runDummySkill(state.lastDummySkillId, state.lastDummyHeroId);
     });
 
-    switchTab('heroes');
-    renderProfile();
-
-    if (isConnected) {
-      showStatus('Đã kết nối SQL Server (BACKEND_CONNECTED · JWT Authenticated).', 'success');
-    } else if (!userId) {
-      showStatus('Đang chạy Demo Progression cục bộ trên trình duyệt (chưa đồng bộ SQL Server).', 'warning');
-    }
-    window.addEventListener('glp:auth-changed', () => {
-      setTimeout(() => location.reload(), 280);
+    window.addEventListener('glp:auth-changed', async () => {
+      const nowAuth = window.appApi.getAuth();
+      if (!nowAuth || !window.appApi.isBackendConnected?.()) {
+        liveProfile = null;
+        liveMastery = null;
+        state.unitCode = 'warrior';
+        state.avatarCode = 'avatar1';
+        state.treeHero = 'warrior';
+        state.loadoutHero = 'warrior';
+        renderProfile();
+        switchTab(state.activeTab);
+        showStatus('Đã đăng xuất. Đang hiển thị chế độ Demo cục bộ (không giữ dữ liệu tài khoản trước).', 'warning');
+      } else {
+        await refreshAccountSession();
+      }
     });
+  }
+
+  async function init() {
+    window.appApi.bindMobileNav();
+    bindListenersOnce();
+    await refreshAccountSession();
   }
 
   document.addEventListener('DOMContentLoaded', init);

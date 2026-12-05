@@ -30,15 +30,21 @@ public class VolcardServiceImpl implements VolcardService {
     @Transactional(readOnly = true)
     public List<VolcardTopicDto> getTopics() {
         return vocabularyTopicRepository.findAll().stream()
+                .filter(topic -> !Boolean.FALSE.equals(topic.getIsActive()))
                 .sorted(Comparator.comparing(VocabularyTopic::getName, String.CASE_INSENSITIVE_ORDER))
-                .map(topic -> VolcardTopicDto.builder()
-                        .topicId(topic.getTopicId())
-                        .code(topic.getCode())
-                        .name(topic.getName())
-                        .description(topic.getDescription())
-                        .totalSets((long) vocabularySetRepository.findByTopicTopicIdOrderByTitleAsc(topic.getTopicId()).size())
-                        .totalWords(vocabularyWordRepository.countByVocabularySetTopicTopicId(topic.getTopicId()))
-                        .build())
+                .map(topic -> {
+                    List<VocabularySet> activeSets = vocabularySetRepository.findByTopicTopicIdOrderByTitleAsc(topic.getTopicId()).stream()
+                            .filter(vs -> !Boolean.FALSE.equals(vs.getIsActive()))
+                            .toList();
+                    return VolcardTopicDto.builder()
+                            .topicId(topic.getTopicId())
+                            .code(topic.getCode())
+                            .name(topic.getName())
+                            .description(topic.getDescription())
+                            .totalSets((long) activeSets.size())
+                            .totalWords(vocabularyWordRepository.countByVocabularySetTopicTopicId(topic.getTopicId()))
+                            .build();
+                })
                 .toList();
     }
 
@@ -46,6 +52,7 @@ public class VolcardServiceImpl implements VolcardService {
     @Transactional(readOnly = true)
     public List<VolcardSetDto> getSetsByTopic(Long topicId) {
         return vocabularySetRepository.findByTopicTopicIdOrderByTitleAsc(topicId).stream()
+                .filter(vs -> !Boolean.FALSE.equals(vs.getIsActive()))
                 .map(vs -> VolcardSetDto.builder()
                         .vocabularySetId(vs.getVocabularySetId())
                         .title(vs.getTitle())

@@ -4,7 +4,15 @@ import os
 
 # Add tools directory to sys.path
 sys.path.insert(0, os.path.dirname(__file__))
-from git_security_scanner import inspect_line, mask_secret
+from git_security_scanner import (
+    inspect_line,
+    mask_secret,
+    scan_working_tree,
+    main as scanner_main,
+)
+import tempfile
+import contextlib
+import io
 
 class TestSecurityScanner(unittest.TestCase):
 
@@ -83,8 +91,63 @@ class TestSecurityScanner(unittest.TestCase):
         self.assertNotIn("Secret", masked)
         self.assertIn("***[REDACTED]***", masked)
 
+
+class TestScannerSafetyAndScope(unittest.TestCase):
+
+    def test_synthetic_fixture_detection_and_exit_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env_file = os.path.join(tmp, '.env')
+            key_file = os.path.join(tmp, 'sample.txt')
+            with open(env_file, 'w', encoding='utf-8') as f:
+                f.write("TEST_DB_PASS=FakeUnitFixturePass987!\n")
+            with open(key_file, 'w', encoding='utf-8') as f:
+                f.write("-----BEGIN " + "RSA PRIVATE KEY-----\n")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc_fail = scanner_main(['--path', tmp, '--no-history', '--fail-on-findings'])
+                rc_adv = scanner_main(['--path', tmp, '--no-history'])
+            out = buf.getvalue()
+            self.assertEqual(rc_fail, 1)
+            self.assertEqual(rc_adv, 0)
+            self.assertIn('=== SCAN SUMMARY ===', out)
+            self.assertIn('findings=2', out)
+
+    def test_binary_and_excluded_dirs_skipped_safely(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ignored_sub = os.path.join(tmp, 'test_output')
+            os.makedirs(ignored_sub)
+            with open(os.path.join(ignored_sub, 'leak.txt'), 'w', encoding='utf-8') as f:
+                f.write("api_key=FakeShouldBeExcluded12345\n")
+            bin_path = os.path.join(tmp, 'blob.dat')
+            with open(bin_path, 'wb') as f:
+                f.write(b'\x00\x01\x02password=FakeBinaryIgnore999\x00')
+            clean_txt = os.path.join(tmp, 'clean.properties')
+            with open(clean_txt, 'w', encoding='utf-8') as f:
+                f.write("spring.datasource.password=${SPRING_DATASOURCE_PASSWORD:}\n")
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = scanner_main(['--path', tmp, '--no-history', '--fail-on-findings'])
+            out = buf.getvalue()
+            self.assertEqual(rc, 0)
+            self.assertIn('findings=0', out)
+            self.assertIn('binary=1', out)
+
+    def test_oversized_file_skipped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            big = os.path.join(tmp, 'big.log')
+            with open(big, 'w', encoding='utf-8') as f:
+                f.write("x" * 2048)
+            res = scan_working_tree(paths=[tmp], max_size_bytes=512)
+            self.assertEqual(res['scanned'], 0)
+            self.assertEqual(res['skipped_detail']['oversized'], 1)
+
+
 def run_tests():
-    suite = unittest.TestLoader().loadTestsFromTestCase(TestSecurityScanner)
+    loader = unittest.TestLoader()
+    suite = unittest.TestSuite([
+        loader.loadTestsFromTestCase(TestSecurityScanner),
+        loader.loadTestsFromTestCase(TestScannerSafetyAndScope),
+    ])
     runner = unittest.TextTestRunner(verbosity=2)
     result = runner.run(suite)
     if not result.wasSuccessful():

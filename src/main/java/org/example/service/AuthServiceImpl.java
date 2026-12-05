@@ -4,8 +4,10 @@ import lombok.RequiredArgsConstructor;
 import org.example.dto.AuthLoginRequest;
 import org.example.dto.AuthRegisterRequest;
 import org.example.dto.AuthResponse;
+import org.example.entity.RevokedJwtToken;
 import org.example.entity.Role;
 import org.example.entity.User;
+import org.example.repository.RevokedJwtTokenRepository;
 import org.example.repository.RoleRepository;
 import org.example.repository.UserRepository;
 import org.example.security.JwtTokenService;
@@ -14,6 +16,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
@@ -26,6 +30,7 @@ public class AuthServiceImpl implements AuthService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenService jwtTokenService;
+    private final RevokedJwtTokenRepository revokedJwtTokenRepository;
 
     @Override
     @Transactional
@@ -74,6 +79,8 @@ public class AuthServiceImpl implements AuthService {
             throw new IllegalArgumentException("Mat khau khong dung");
         }
 
+        ensureActiveAccount(user);
+
         user.setLastLoginAt(LocalDateTime.now());
         User savedUser = userRepository.save(user);
 
@@ -86,7 +93,54 @@ public class AuthServiceImpl implements AuthService {
     public AuthResponse getCurrentSession(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("Phien dang nhap khong con hop le"));
+        ensureActiveAccount(user);
         return toAuthResponse(user, null, true);
+    }
+
+    @Override
+    @Transactional
+    public void logout(String authorizationHeader) {
+        if (authorizationHeader == null || authorizationHeader.isBlank()) {
+            return;
+        }
+        String token = authorizationHeader.trim();
+        if (token.regionMatches(true, 0, "Bearer ", 0, 7)) {
+            token = token.substring(7).trim();
+        }
+        if (token.isBlank()) {
+            return;
+        }
+        JwtTokenService.ParsedJwtToken parsed = jwtTokenService.parseTokenDetails(token);
+        String jti = parsed.jti();
+        if (jti == null || jti.isBlank()) {
+            throw new IllegalArgumentException("Token khong co dinh danh jti de thu hoi");
+        }
+        LocalDateTime nowUtc = LocalDateTime.now(ZoneOffset.UTC);
+        if (!revokedJwtTokenRepository.existsById(jti)) {
+            RevokedJwtToken revoked = new RevokedJwtToken();
+            revoked.setJti(jti);
+            revoked.setUserId(parsed.principal().userId());
+            revoked.setExpiresAt(parsed.expiresAt() != null
+                    ? LocalDateTime.ofInstant(parsed.expiresAt(), ZoneOffset.UTC)
+                    : nowUtc.plusDays(1));
+            revoked.setRevokedAt(nowUtc);
+            revoked.setReason("LOGOUT");
+            revokedJwtTokenRepository.save(revoked);
+        }
+        revokedJwtTokenRepository.deleteExpiredTokens(nowUtc.minusMinutes(5));
+    }
+
+    private static void ensureActiveAccount(User user) {
+        String status = user.getStatus() == null ? "UNKNOWN" : user.getStatus().trim().toUpperCase(Locale.ROOT);
+        if (!"ACTIVE".equals(status)) {
+            if ("BANNED".equals(status)) {
+                throw new SecurityException("Tai khoan da bi khoa (BANNED). Vui long lien he quan tri vien.");
+            }
+            if ("PENDING_VERIFICATION".equals(status)) {
+                throw new SecurityException("Tai khoan chua xac minh (PENDING_VERIFICATION).");
+            }
+            throw new SecurityException("Tai khoan hien khong hoat dong (" + status + ").");
+        }
     }
 
     private AuthResponse toAuthResponse(User user, String accessToken, boolean jwtEnabled) {

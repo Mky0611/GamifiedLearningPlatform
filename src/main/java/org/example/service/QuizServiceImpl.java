@@ -31,6 +31,9 @@ public class QuizServiceImpl implements QuizService {
     private final QuizAttemptRepository quizAttemptRepository;
     private final RpgProgressionService rpgProgressionService;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private RewardTransactionRepository rewardTransactionRepository;
+
     @Override
     @Transactional(readOnly = true)
     public List<QuizSetDto> getActiveQuestionSets() {
@@ -187,6 +190,18 @@ public class QuizServiceImpl implements QuizService {
                 newLevel = rewardResult.getNewLevel();
                 newXpTotal = rewardResult.getNewXpTotal();
                 newCoins = rewardResult.getNewCoins();
+                if (rewardTransactionRepository != null
+                        && (finalXp > 0 || finalCoins > 0)
+                        && !rewardTransactionRepository.existsBySourceTypeAndSourceId("QUIZ_COMPLETE", session.getGameSessionId())) {
+                    RewardTransaction tx = new RewardTransaction();
+                    tx.setUser(user);
+                    tx.setSourceType("QUIZ_COMPLETE");
+                    tx.setSourceId(session.getGameSessionId());
+                    tx.setXpDelta(finalXp);
+                    tx.setCoinDelta(finalCoins);
+                    tx.setDescription("Hoan thanh Quiz #" + questionSet.getQuestionSetId() + " (" + updatedScore + " diem)");
+                    rewardTransactionRepository.save(tx);
+                }
             }
         } else {
             session.setXpEarned(rpgProgressionService.calculateQuizXp(updatedScore));

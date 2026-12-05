@@ -3,6 +3,8 @@
   const PREFS_KEY='glp.account.prefs';
   let __serverHealthCache = null;
   let __serverHealthPromise = null;
+  let __authSessionEpoch = 0;
+  const __shownRewardEventKeys = new Set();
 
   async function request(path,options={}){
     const hasBody = options.body !== undefined;
@@ -20,12 +22,18 @@
     const text=await res.text();
     let payload=null;
     try{payload=text?JSON.parse(text):null}catch(e){payload=null}
-    if (res.status === 401 && !isAuthPublic && auth?.accessToken && !options.silentAuthExpire) {
+    const isAccountBlocked = res.status === 403 && payload?.errorCode === 'ACCOUNT_INACTIVE';
+    if ((res.status === 401 || isAccountBlocked) && !isAuthPublic && auth?.accessToken && !options.silentAuthExpire) {
       clearAuth();
       renderNavUser();
+      window.dispatchEvent(new CustomEvent('glp:auth-changed', {
+        detail: { auth: null, reason: isAccountBlocked ? 'account_inactive' : 'unauthorized' }
+      }));
       showGameToast({
-        title: 'Phiên đăng nhập hết hạn',
-        message: 'Vui lòng đăng nhập lại để tiếp tục đồng bộ SQL Server.',
+        title: isAccountBlocked ? 'Tài khoản không khả dụng' : 'Phiên đăng nhập hết hạn',
+        message: isAccountBlocked
+          ? (payload?.message || 'Tài khoản đã bị khóa hoặc ngừng hoạt động.')
+          : 'Vui lòng đăng nhập lại để tiếp tục đồng bộ SQL Server.',
         tone: 'warning',
         icon: '/ui/assets/ui/kibyra/icon4.png'
       });
@@ -35,8 +43,18 @@
   }
 
   function getAuth(){const raw=localStorage.getItem(STORAGE_KEY); if(!raw) return null; try{return JSON.parse(raw)}catch(e){localStorage.removeItem(STORAGE_KEY);return null}}
-  function saveAuth(auth){localStorage.setItem(STORAGE_KEY,JSON.stringify({...auth,savedAt:new Date().toISOString()}))}
-  function clearAuth(){localStorage.removeItem(STORAGE_KEY)}
+  function getAuthEpoch(){return __authSessionEpoch}
+  function saveAuth(auth){
+    const prev = getAuth();
+    if (!prev || prev.userId !== auth?.userId || prev.accessToken !== auth?.accessToken) {
+      __authSessionEpoch += 1;
+    }
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({...auth,savedAt:new Date().toISOString()}));
+  }
+  function clearAuth(){
+    __authSessionEpoch += 1;
+    localStorage.removeItem(STORAGE_KEY);
+  }
   function escapeHtml(input){const map={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};return String(input??'').replace(/[&<>"']/g,ch=>map[ch])}
   function getUserInitials(auth){const s=(auth?.displayName||auth?.username||'Learner').trim().split(/\s+/); return s.slice(0,2).map(v=>v.charAt(0).toUpperCase()).join('')}
   function getCurrentUserId(){const value=Number(getAuth()?.userId); return Number.isFinite(value) && value>0 ? value : null}
@@ -122,19 +140,26 @@
   async function syncAuthSession() {
     const auth = getAuth();
     if (!auth?.accessToken) return null;
+    const capturedEpoch = __authSessionEpoch;
+    const capturedUserId = Number(auth.userId || 0);
+    const capturedToken = auth.accessToken;
     try {
       const me = await request('/api/v1/auth/me', { silentAuthExpire: false });
+      const latest = getAuth();
+      if (__authSessionEpoch !== capturedEpoch || !latest || latest.accessToken !== capturedToken || Number(latest.userId || 0) !== capturedUserId) {
+        return latest;
+      }
       if (me && me.userId) {
         const merged = {
-          ...auth,
+          ...latest,
           userId: me.userId,
-          username: me.username || auth.username,
-          email: me.email || auth.email,
-          displayName: me.displayName || auth.displayName,
-          levelCurrent: me.levelCurrent ?? auth.levelCurrent ?? 1,
-          xpTotal: me.xpTotal ?? auth.xpTotal ?? 0,
-          coins: me.coins ?? auth.coins ?? 0,
-          streakDays: me.streakDays ?? auth.streakDays ?? 0,
+          username: me.username || latest.username,
+          email: me.email || latest.email,
+          displayName: me.displayName || latest.displayName,
+          levelCurrent: me.levelCurrent ?? latest.levelCurrent ?? 1,
+          xpTotal: me.xpTotal ?? latest.xpTotal ?? 0,
+          coins: me.coins ?? latest.coins ?? 0,
+          streakDays: me.streakDays ?? latest.streakDays ?? 0,
           jwtEnabled: true
         };
         saveAuth(merged);
@@ -145,6 +170,53 @@
       return getAuth();
     }
     return getAuth();
+  }
+
+  function applyBackendRewardToAuth(expectedSession, reward = {}) {
+    if (!expectedSession) return null;
+    const current = getAuth();
+    if (!current || __authSessionEpoch !== expectedSession.epoch || Number(current.userId || 0) !== Number(expectedSession.userId || 0) || current.accessToken !== expectedSession.accessToken) {
+      return null;
+    }
+    const updated = {
+      ...current,
+      levelCurrent: reward.newLevel ?? current.levelCurrent ?? 1,
+      xpTotal: reward.newXpTotal ?? current.xpTotal ?? 0,
+      coins: reward.newCoins ?? current.coins ?? 0
+    };
+    saveAuth(updated);
+    renderNavUser();
+    window.dispatchEvent(new CustomEvent('glp:auth-changed', { detail: { auth: updated, reason: 'reward' } }));
+    return updated;
+  }
+
+  function showXpRewardToast(opts = {}) {
+    const xpEarned = Number(opts.xpEarned || 0);
+    const coinsEarned = Number(opts.coinsEarned || 0);
+    const levelUp = Boolean(opts.levelUpOccurred);
+    if (xpEarned <= 0 && coinsEarned <= 0 && !levelUp) return false;
+    const eventKey = opts.eventKey ? String(opts.eventKey) : '';
+    if (eventKey) {
+      if (__shownRewardEventKeys.has(eventKey)) return false;
+      __shownRewardEventKeys.add(eventKey);
+    }
+    const parts = [];
+    if (xpEarned > 0) parts.push(`+${xpEarned.toLocaleString('vi-VN')} XP`);
+    if (coinsEarned > 0) parts.push(`+${coinsEarned.toLocaleString('vi-VN')} Xu`);
+    if (Number.isFinite(Number(opts.newXpTotal)) && Number(opts.newXpTotal) > 0) {
+      parts.push(`Tổng: ${Number(opts.newXpTotal).toLocaleString('vi-VN')} XP`);
+    }
+    const title = levelUp
+      ? `Thăng Cấp Lv ${Number(opts.newLevel || 1)}!`
+      : (opts.sourceLabel ? `${opts.sourceLabel} · Đã lưu SQL` : 'Nhận XP Thành Công!');
+    showGameToast({
+      title,
+      message: parts.join(' · ') || 'Tiến trình đã được xác nhận trên SQL Server.',
+      tone: levelUp ? 'levelup' : 'success',
+      icon: levelUp ? '/ui/assets/ui/kibyra/icon53.png' : '/ui/assets/ui/kibyra/icon36.png',
+      duration: Number(opts.duration || (levelUp ? 4600 : 3800))
+    });
+    return true;
   }
 
   function ensureToastStack() {
@@ -170,6 +242,8 @@
 
     const toast = document.createElement('div');
     toast.className = 'rpg-toast';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-atomic', 'true');
     toast.setAttribute('data-tone', tone);
     toast.innerHTML = `
       <div class="rpg-toast__icon"><img src="${escapeHtml(icon)}" alt=""></div>
@@ -194,13 +268,24 @@
   function closeActiveModal(overlay) {
     if (!overlay || overlay.dataset.closing) return;
     overlay.dataset.closing = '1';
+    const prev = overlay.__prevFocus;
     overlay.classList.add('is-closing');
-    setTimeout(() => overlay.remove(), 180);
+    setTimeout(() => {
+      overlay.remove();
+      if (prev && typeof prev.focus === 'function' && prev.isConnected) {
+        prev.focus();
+      }
+    }, 180);
   }
 
   async function performLogout(options = {}) {
+    const currentAuth = getAuth();
     try {
-      await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'same-origin' });
+      const headers = {};
+      if (currentAuth?.accessToken) {
+        headers['Authorization'] = `Bearer ${currentAuth.accessToken}`;
+      }
+      await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'same-origin', headers });
     } catch (_) {}
     clearAuth();
     renderNavUser();
@@ -232,6 +317,7 @@
     const overlay = document.createElement('div');
     overlay.id = 'rpgActiveModal';
     overlay.className = 'rpg-modal-overlay';
+    overlay.__prevFocus = document.activeElement;
     overlay.innerHTML = `
       <div class="rpg-modal-dialog rpg-modal-dialog--wood" role="dialog" aria-modal="true" aria-labelledby="rpgLogoutTitle">
         <div class="rpg-modal-head">
@@ -267,6 +353,9 @@
       </div>
     `;
     document.body.appendChild(overlay);
+    requestAnimationFrame(() => {
+      overlay.querySelector('.rpg-modal-close, input, button')?.focus();
+    });
     overlay.addEventListener('click', (e) => {
       if (e.target === overlay || e.target.closest('[data-modal-close]')) closeActiveModal(overlay);
     });
@@ -293,6 +382,7 @@
     const overlay = document.createElement('div');
     overlay.id = 'rpgActiveModal';
     overlay.className = 'rpg-modal-overlay';
+    overlay.__prevFocus = document.activeElement;
     overlay.innerHTML = `
       <div class="rpg-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="rpgAuthModalTitle">
         <div class="rpg-modal-head">
@@ -309,7 +399,7 @@
           <button class="rpg-modal-tab ${initialTab === 'login' ? 'is-active' : ''}" type="button" data-auth-tab="login">Đăng nhập</button>
           <button class="rpg-modal-tab ${initialTab === 'register' ? 'is-active' : ''}" type="button" data-auth-tab="register">Tạo nhân vật</button>
         </div>
-        <div id="rpgModalFeedback"></div>
+        <div id="rpgModalFeedback" role="status" aria-live="polite"></div>
         ${!dbReady ? `<div class="inline-message" data-tone="preview" style="margin-bottom:12px;font-size:0.8rem"><i class="bi bi-info-circle"></i> Backend SQL Server chưa chạy trên môi trường này. Hãy khởi chạy <code>start_local_p6_test.ps1</code> trên máy local để đăng nhập lưu DB thật, hoặc đóng hộp thoại để chơi chế độ Demo ngay!</div>` : ''}
         <form class="rpg-modal-form ${initialTab === 'login' ? 'is-active' : ''}" id="rpgQuickLoginForm">
           <div class="rpg-modal-field">
@@ -356,6 +446,9 @@
       </div>
     `;
     document.body.appendChild(overlay);
+    requestAnimationFrame(() => {
+      overlay.querySelector('.rpg-modal-close, input, button')?.focus();
+    });
 
     const setFeedback = (tone, text) => {
       const box = overlay.querySelector('#rpgModalFeedback');
@@ -507,7 +600,7 @@
   }
   document.addEventListener('DOMContentLoaded', initFancyCursor);
 
-  window.appApi={request,getAuth,saveAuth,clearAuth,escapeHtml,getUserInitials,getCurrentUserId,isBackendConnected,checkServerHealth,syncAuthSession,showGameToast,openAuthModal,openLogoutModal,logout:performLogout,renderNavUser,bindMobileNav,getAccountPreferences,saveAccountPreferences,getAvatarUrl,normalizeUnitCode,normalizeAvatarCode,toDbAvatarKey,
+  window.appApi={request,getAuth,getAuthEpoch,saveAuth,clearAuth,escapeHtml,getUserInitials,getCurrentUserId,isBackendConnected,checkServerHealth,syncAuthSession,applyBackendRewardToAuth,showGameToast,showXpRewardToast,openAuthModal,openLogoutModal,logout:performLogout,renderNavUser,bindMobileNav,getAccountPreferences,saveAccountPreferences,getAvatarUrl,normalizeUnitCode,normalizeAvatarCode,toDbAvatarKey,
     login:(body)=>request('/api/v1/auth/login',{method:'POST',body}), register:(body)=>request('/api/v1/auth/register',{method:'POST',body}), getMe:()=>request('/api/v1/auth/me'),
     getHomeOverview:()=>request('/api/v1/home/overview'), getGames:()=>request('/api/v1/games'),
     getStages:()=>request('/api/v1/lex-raid/stages'), getRecommendedStage:()=>request('/api/v1/lex-raid/stages/recommended'), getStageDetail:(id)=>request(`/api/v1/lex-raid/stages/${id}`), getStageRuntime:(id)=>request(`/api/v1/lex-raid/stages/${id}/runtime`), startRaidSession:(body)=>request('/api/v1/lex-raid/sessions/start',{method:'POST',body}), getRaidSession:(id)=>request(`/api/v1/lex-raid/sessions/${id}`), syncRaidSession:(id,body)=>request(`/api/v1/lex-raid/sessions/${id}/sync`,{method:'POST',body}), finishRaidSession:(id,body)=>request(`/api/v1/lex-raid/sessions/${id}/finish`,{method:'POST',body}), submitRaidWord:(id,body)=>request(`/api/v1/lex-raid/sessions/${id}/submit-word`,{method:'POST',body}), guessCoreWord:(id,body)=>request(`/api/v1/lex-raid/sessions/${id}/guess-core-word`,{method:'POST',body}), castRaidSkill:(id,body)=>request(`/api/v1/lex-raid/sessions/${id}/cast-skill`,{method:'POST',body}),

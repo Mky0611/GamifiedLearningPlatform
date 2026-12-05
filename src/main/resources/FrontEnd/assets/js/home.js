@@ -330,29 +330,42 @@
     });
   }
 
+  let homeRefreshEpoch = 0;
+
   async function refreshHomeData() {
+    const myEpoch = ++homeRefreshEpoch;
     const health = await window.appApi.checkServerHealth(true);
     await window.appApi.syncAuthSession?.();
+    if (myEpoch !== homeRefreshEpoch) return;
     updateServerStatusPill(health);
     renderPlayerDock();
 
     const auth = window.appApi.getAuth();
+    const capturedEpoch = window.appApi.getAuthEpoch?.() ?? 0;
+    const capturedUserId = Number(auth?.userId || 0);
+    const capturedToken = auth?.accessToken || null;
     if (auth?.userId && health.online) {
       Promise.allSettled([
         window.appApi.getAccountProfile(auth.userId),
         window.appApi.isBackendConnected() ? window.appApi.getProgression() : Promise.resolve(null)
       ]).then(([profRes, progRes]) => {
+        if (myEpoch !== homeRefreshEpoch) return;
+        const latestAuth = window.appApi.getAuth();
+        const latestEpoch = window.appApi.getAuthEpoch?.() ?? 0;
+        if (!latestAuth || latestEpoch !== capturedEpoch || Number(latestAuth.userId || 0) !== capturedUserId || (latestAuth.accessToken || null) !== capturedToken) {
+          return;
+        }
         const profile = profRes.status === 'fulfilled' ? profRes.value : null;
         const snap = progRes.status === 'fulfilled' ? progRes.value : null;
         if (snap) {
           window.RaidProgressionStore?.hydrateFromServerSnapshot?.(snap, null);
         }
         if (profile) {
-          auth.levelCurrent = profile.levelCurrent;
-          auth.xpTotal = profile.xpTotal;
-          auth.coins = profile.coins;
-          auth.streakDays = profile.streakDays;
-          window.appApi.saveAuth(auth);
+          latestAuth.levelCurrent = profile.levelCurrent;
+          latestAuth.xpTotal = profile.xpTotal;
+          latestAuth.coins = profile.coins;
+          latestAuth.streakDays = profile.streakDays;
+          window.appApi.saveAuth(latestAuth);
           window.appApi.renderNavUser();
         }
         renderPlayerDock(profile);

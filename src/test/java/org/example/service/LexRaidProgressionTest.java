@@ -268,4 +268,35 @@ class LexRaidProgressionTest {
         assertEquals(2, existingProgress.getClearCount());
         verify(userStageProgressRepository).save(existingProgress);
     }
+
+    @Test
+    void testGetStageDetailPreservesConfiguredBossDeterministically() {
+        Boss assignedBoss = new Boss();
+        assignedBoss.setBossId(1L);
+        assignedBoss.setCode("BOSS_ARCHIVE_PHANTOM");
+        assignedBoss.setName("Archive Phantom");
+        assignedBoss.setBaseHp(100);
+        assignedBoss.setBaseShield(30);
+
+        Boss decoyBoss = new Boss();
+        decoyBoss.setBossId(8L);
+        decoyBoss.setCode("BOSS_MUSHDOOM_ELDER");
+        decoyBoss.setName("Mushdoom Elder");
+
+        Stage stage = new Stage();
+        stage.setStageId(1L);
+        stage.setCode("STAGE_TECH_01");
+        stage.setName("Compiler Gate");
+        stage.setChapterNo(1);
+        stage.setStageNo(1);
+        stage.setBoss(assignedBoss);
+
+        when(stageRepository.findById(1L)).thenReturn(Optional.of(stage));
+
+        org.example.dto.StageCardDto card = lexRaidService.getStageDetail(1L);
+        assertNotNull(card.getBoss());
+        assertEquals("BOSS_ARCHIVE_PHANTOM", card.getBoss().getCode());
+        assertEquals("Archive Phantom", card.getBoss().getName());
+        verify(bossRepository, never()).findAll();
+    }
 }

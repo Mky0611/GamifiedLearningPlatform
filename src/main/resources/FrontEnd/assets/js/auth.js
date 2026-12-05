@@ -11,11 +11,37 @@
     document.getElementById('registerForm')?.classList.toggle('is-active', !isLogin);
   }
 
+  function sanitizeReturnUrl(raw, baseOrigin = location.origin) {
+    const fallback = '/app/home';
+    if (typeof raw !== 'string') return fallback;
+    const candidate = raw.trim();
+    if (!candidate || !candidate.startsWith('/') || candidate.startsWith('//')) return fallback;
+    if (/[\u0000-\u001f\u007f\\]/.test(candidate)) return fallback;
+    let decoded = candidate;
+    try {
+      decoded = decodeURIComponent(candidate);
+    } catch (_) {
+      return fallback;
+    }
+    if (!decoded.startsWith('/') || decoded.startsWith('//') || decoded.includes('\\')) return fallback;
+    const pathOnly = candidate.split(/[?#]/)[0];
+    if (/%2f|%5c/i.test(pathOnly) || /%5c/i.test(candidate)) return fallback;
+    try {
+      const resolved = new URL(candidate, baseOrigin);
+      if (resolved.origin !== baseOrigin) return fallback;
+      if (!resolved.pathname.startsWith('/') || resolved.pathname.startsWith('//')) return fallback;
+      return `${resolved.pathname}${resolved.search}${resolved.hash}`;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
   function getReturnUrl() {
     const params = new URLSearchParams(location.search);
-    const next = params.get('returnTo') || '/app/home';
-    return next.startsWith('/') && !next.startsWith('//') ? next : '/app/home';
+    return sanitizeReturnUrl(params.get('returnTo'), location.origin);
   }
+
+  window.__glpAuthHelpers = { sanitizeReturnUrl };
 
   async function renderServerBanner() {
     const auth = window.appApi.getAuth();
@@ -97,8 +123,11 @@
       btn.addEventListener('click', () => {
         const input = document.getElementById(btn.dataset.passwordToggle);
         if (!input) return;
-        input.type = input.type === 'password' ? 'text' : 'password';
-        btn.innerHTML = `<i class="bi bi-eye${input.type === 'password' ? '' : '-slash'}"></i>`;
+        const nextVisible = input.type === 'password';
+        input.type = nextVisible ? 'text' : 'password';
+        btn.setAttribute('aria-pressed', String(nextVisible));
+        btn.setAttribute('aria-label', nextVisible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+        btn.innerHTML = `<i class="bi bi-eye${nextVisible ? '-slash' : ''}" aria-hidden="true"></i>`;
       })
     );
   }

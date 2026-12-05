@@ -36,7 +36,8 @@
         2: { status: 'LOCKED', clears: 0, bestScore: 0, stars: 0 },
         3: { status: 'LOCKED', clears: 0, bestScore: 0, stars: 0 },
         4: { status: 'LOCKED', clears: 0, bestScore: 0, stars: 0 },
-        5: { status: 'LOCKED', clears: 0, bestScore: 0, stars: 0 }
+        5: { status: 'LOCKED', clears: 0, bestScore: 0, stars: 0 },
+        6: { status: 'LOCKED', clears: 0, bestScore: 0, stars: 0 }
       },
       learningStats: {
         validWordsSolved: 0,

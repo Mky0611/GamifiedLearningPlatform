@@ -85,6 +85,11 @@
   function mountToggleButton() {
     const navLinks = document.getElementById('mainNavLinks');
     const navUserArea = document.getElementById('navUserArea');
+    if (isCombatRoute()) {
+      const existing = document.getElementById('themeToggleBtn');
+      if (existing) existing.remove();
+      return;
+    }
     if (!navLinks || document.getElementById('themeToggleBtn')) {
       updateToggleButtons();
       return;

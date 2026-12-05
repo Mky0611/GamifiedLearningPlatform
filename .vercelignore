@@ -2,6 +2,7 @@ UI Extra/
 UI Extra.zip
 target/
 test_output/
+qa-reports/
 .git/
 .idea/
 .mvn/

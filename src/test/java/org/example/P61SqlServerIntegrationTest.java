@@ -90,13 +90,24 @@ class P61SqlServerIntegrationTest {
                         .content("{\"usernameOrEmail\":\"p61a_" + suffix + "\",\"password\":\"TestPass123!\"}"))
                 .andExpect(status().isOk());
 
-        // Session check (/api/v1/auth/me) & logout (/api/v1/auth/logout)
+        // Session check (/api/v1/auth/me) & persistent logout revocation (/api/v1/auth/logout)
         mockMvc.perform(get("/api/v1/auth/me").header("Authorization", "Bearer " + tokenA))
                 .andExpect(status().isOk());
         mockMvc.perform(get("/api/v1/auth/me"))
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(post("/api/v1/auth/logout").header("Authorization", "Bearer " + tokenA))
                 .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/auth/me").header("Authorization", "Bearer " + tokenA))
+                .andExpect(status().isUnauthorized());
+
+        // Re-authenticate after logout to obtain fresh tokenA for downstream protected endpoint tests
+        MvcResult reloginRes = mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"usernameOrEmail\":\"p61a_" + suffix + "\",\"password\":\"TestPass123!\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        tokenA = extractString(reloginRes.getResponse().getContentAsString(), "accessToken");
+        assertNotNull(tokenA);
 
         // 1. Security HTTP 401 checks (no token, invalid token, expired token)
         mockMvc.perform(get("/api/v1/progression")).andExpect(status().isUnauthorized());

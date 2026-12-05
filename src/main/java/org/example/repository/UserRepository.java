@@ -29,4 +29,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select u from User u where u.userId = :userId")
     Optional<User> findByIdForUpdate(@Param("userId") Long userId);
+
+    @Query("SELECT u.status FROM User u WHERE u.userId = :userId")
+    Optional<String> findStatusByUserId(@Param("userId") Long userId);
 }

@@ -87,13 +87,14 @@ body.home-body {
 .hero-companion-dock {
   margin-top: auto;
   display: grid;
-  grid-template-columns: 88px 1fr;
+  grid-template-columns: 88px minmax(0, 1fr);
   gap: 14px;
   align-items: center;
   padding: 12px 14px;
   background: var(--surface-elevated, #efe3c8);
   border: 3px solid var(--border, #8b6d43);
   box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.2), 0 3px 0 rgba(0, 0, 0, 0.25);
+  max-width: 100%;
 }
 
 .companion-stage {
@@ -174,15 +175,14 @@ body.home-body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .companion-top strong {
   font-size: 0.96rem;
   font-weight: 800;
   color: var(--text-primary, #281b12);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .companion-xp-bar {
@@ -201,22 +201,26 @@ body.home-body {
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--text-secondary, #4d3927);
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .hero-class-pills {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
+  max-width: 100%;
 }
 
 .hero-class-chip {
-  min-height: 28px;
-  padding: 3px 10px;
+  min-height: 40px;
+  min-width: 44px;
+  padding: 6px 12px;
   border: 2px solid #1c120c;
   background: #dcc497;
   color: #1c120c;
   font-family: var(--font-pixel, monospace);
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.1s ease, background-color 0.12s ease;
@@ -650,12 +654,17 @@ body.home-body {
     padding: 16px;
   }
   .hero-companion-dock {
-    grid-template-columns: 74px 1fr;
+    grid-template-columns: 74px minmax(0, 1fr);
     padding: 10px;
   }
   .companion-stage {
     width: 72px;
     height: 72px;
+  }
+  .hero-class-chip {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 8px 12px;
   }
   .hero-actions-row,
   .loop-steps {

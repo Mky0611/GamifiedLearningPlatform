@@ -57,6 +57,9 @@ public class LexRaidServiceImpl implements LexRaidService {
     private final SkillCastEventRepository skillCastEventRepository;
     private final ProgressionService progressionService;
 
+    @Autowired(required = false)
+    private RewardTransactionRepository rewardTransactionRepository;
+
     public LexRaidServiceImpl(
             StageRepository stageRepository,
             StageObjectiveRepository stageObjectiveRepository,
@@ -1084,6 +1087,19 @@ public class LexRaidServiceImpl implements LexRaidService {
         User user = lockedGameSession.getUser();
         if (user != null && (xpReward > 0 || coinReward > 0)) {
             rpgProgressionService.applyReward(user, xpReward, coinReward);
+            if (rewardTransactionRepository != null
+                    && !rewardTransactionRepository.existsBySourceTypeAndSourceId("LEX_RAID_FINISH", raidSession.getRaidSessionId())) {
+                RewardTransaction tx = new RewardTransaction();
+                tx.setUser(user);
+                tx.setSourceType("LEX_RAID_FINISH");
+                tx.setSourceId(raidSession.getRaidSessionId());
+                tx.setXpDelta(xpReward);
+                tx.setCoinDelta(coinReward);
+                String stageCode = raidSession.getStage() != null ? raidSession.getStage().getCode() : "LEX_RAID";
+                String modeTag = "PRACTICE".equalsIgnoreCase(raidSession.getPlayMode()) ? "PRACTICE" : "CAMPAIGN";
+                tx.setDescription("Lex Raid " + stageCode + " (" + modeTag + " · " + resultCode + ")");
+                rewardTransactionRepository.save(tx);
+            }
         }
 
         updateStageProgressOnCompletion(raidSession, verifiedWon);
@@ -1480,11 +1496,12 @@ public class LexRaidServiceImpl implements LexRaidService {
     }
 
     private StageCardDto toStageCardDto(Stage stage) {
-        List<Boss> allBosses = bossRepository.findAll();
         Boss boss = stage.getBoss();
-        if (allBosses != null && !allBosses.isEmpty()) {
-            Random random = new Random(stage.getStageId() != null ? stage.getStageId() + 99L : 42L);
-            boss = allBosses.get(random.nextInt(allBosses.size()));
+        if (boss == null) {
+            List<Boss> allBosses = bossRepository.findAll();
+            if (allBosses != null && !allBosses.isEmpty()) {
+                boss = allBosses.get(0);
+            }
         }
         return StageCardDto.builder()
                 .stageId(stage.getStageId())
@@ -1498,7 +1515,7 @@ public class LexRaidServiceImpl implements LexRaidService {
                 .turnLimit(stage.getTurnLimit())
                 .timePerRoundSec(stage.getTimePerRoundSec())
                 .description(stage.getDescription())
-                .boss(BossSummaryDto.builder()
+                .boss(boss == null ? null : BossSummaryDto.builder()
                         .bossId(boss.getBossId())
                         .code(boss.getCode())
                         .name(boss.getName())
