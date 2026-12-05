@@ -1,10 +1,10 @@
 # CURRENT PROJECT STATE — LEX RAID PIXEL RPG
 
-**Thời điểm cập nhật:** 2026-11-28  
-**Chủ sở hữu GitHub:** `Mky0611`  
-**Repository:** `https://github.com/Mky0611/GamifiedLearningPlatform.git`  
-**Nhánh phát hành:** `feature/p4b3-rpg-combat-learning`  
-**Trạng thái hiện tại:** **PHASE P6.1 COMPLETE (LOCAL FULL-STACK VERIFIED) — `41/41` JAVA UNIT PASS, `2/2` LIVE SQL SERVER + JWT HTTP IT PASS (`GamifiedLearningPlatform_P6_Test`), `43/43` STATIC PASS, LOCAL CHROMIUM E2E `BACKEND_CONNECTED` RE-LOGIN PASS; VERCEL PROD GIỮ AN TOÀN `demo-static` (`5906f12`)**
+- **Thời điểm cập nhật:** 2026-12-05
+- **Chủ sở hữu GitHub:** `Mky0611`
+- **Repository:** `https://github.com/Mky0611/GamifiedLearningPlatform.git`
+- **Nhánh phát hành:** `feature/p4b3-rpg-combat-learning` (P4 `0cf8e510` -> P5 `c3cb4a43`)
+- **Trạng thái hiện tại:** **PHASE P4 & P5 CHRISTMAS PIXEL FESTIVAL COMPLETE — `54/54` JAVA + SQL IT PASS (`GamifiedLearningPlatform_P6_Test`), `43/43` STATIC PASS, `34/34` CONTRAST PASS, `P5_BROWSER_ALL_GREEN` CHROME+EDGE+10 VIEWPORTS, VERCEL PRODUCTION LIVE (`dpl_35JiU7SNofyFE117h1A9Rc2HtL2h`) AT `https://gamified-learning-platform-sandy.vercel.app/`**
 
 ---
 
@@ -22,4 +22,4 @@
 
 ## 2. HIỆN TRẠNG FRONTEND & PRODUCTION
 - **Local `BACKEND_CONNECTED` (`api.js`, `progression-store.js`, `account.js`, `minigame.js`):** Tự động đính kèm `Authorization: Bearer <token>` khi đăng nhập có JWT, đồng bộ Character Hall / Skill Tree / Loadout / 5-Wave Battle / Word Mastery Recall với SQL Server, đã verify đăng nhập lại trên Chrome context mới vẫn còn `2 SP` và `knight_slash Lv 2`.
-- **Vercel Production (`https://gamified-learning-platform-sandy.vercel.app/`):** Giữ nguyên trạng thái `demo-static` (`5906f12`) lành mạnh (`verify_live_prod.js` PASS), không public backend hoặc SQL Server ra Internet.
+- **Vercel Production (`https://gamified-learning-platform-sandy.vercel.app/`):** Đã deploy trực tiếp bản P5 Christmas Pixel Festival (`dpl_35JiU7SNofyFE117h1A9Rc2HtL2h`, `build-info.json`: `P5 — Christmas Pixel Festival`, `LIVE_PRODUCTION_ALL_GREEN` across HTTP + Chrome + Edge + mobile). Chi tiết chuẩn trong [DEPLOYMENT_STATUS.md](../DEPLOYMENT_STATUS.md). Backend Spring Boot và SQL Server vẫn chạy local/cô lập, không public ra Internet.

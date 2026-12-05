@@ -21,10 +21,15 @@ Giai đoạn **P4-A Vercel Preview** cung cấp môi trường trực tiếp tr�
 
 ## 2. THÔNG TIN TRIỂN KHAI THỰC TẾ (LIVE DEPLOYMENT STATUS)
 
+> **Cập nhật Production mới nhất (`2026-12-05` — P5 Christmas Pixel Festival):**
+> - **Link Production chính thức duy nhất:** [https://gamified-learning-platform-sandy.vercel.app/](https://gamified-learning-platform-sandy.vercel.app/)
+> - **Vercel Project:** `mky0624/gamified-learning-platform` (`prj_wQvdlNqINg7kBqQpaecFBx9UIeTf`, Team `team_8S8EEO5JhdkP28t0wjVGYkL3`)
+> - **Production Deployment ID hiện hành:** `dpl_35JiU7SNofyFE117h1A9Rc2HtL2h` (`https://gamified-learning-platform-aozbohw95-mky0624.vercel.app`, `READY`, thay thế `dpl_4e6DrfBhgkU6in16sJMNgo9emKrz` và lịch sử P4-A `dpl_C3Vqob2As8xs3CAX71DWcyjrRBk2`)
+> - **Commit nguồn (P5):** `c3cb4a433f3f3f9391edc9aa2c299f79359d3001` trên nhánh `feature/p4b3-rpg-combat-learning` (sau P4 `0cf8e510d430fafaa3784bc7428f68df695a2030`)
+> - **Chi tiết & nghiệm thu live:** Xem [DEPLOYMENT_STATUS.md](../../DEPLOYMENT_STATUS.md).
+
 - **Tài khoản Vercel:** `mky0611` (Team: `mky0624`)
 - **Tên dự án:** `gamified-learning-platform`
-- **Mã triển khai (Deployment ID):** `dpl_C3Vqob2As8xs3CAX71DWcyjrRBk2`
-- **Deployment URL:** [https://gamified-learning-platform-82avq2pma-mky0624.vercel.app](https://gamified-learning-platform-82avq2pma-mky0624.vercel.app)
 - **Production Alias URL:** [https://gamified-learning-platform-sandy.vercel.app](https://gamified-learning-platform-sandy.vercel.app)
 - **Trạng thái:** `READY` (Hoạt động ổn định trên toàn cầu qua Vercel Edge Network).
 

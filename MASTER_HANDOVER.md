@@ -1,10 +1,10 @@
 # LEX RAID — MASTER PROJECT KNOWLEDGE & AI HANDOVER (`MASTER_HANDOVER.md`)
 
 > **Tài liệu Bộ nhớ Dự án & Bàn giao AI Chính thức — Gamified Learning Platform ("Lex Raid: Kingdom of Words")**
-> **Cập nhật lần cuối:** `2026-11-28`
+> **Cập nhật lần cuối:** `2026-12-05`
 > **Repository:** `https://github.com/Mky0611/GamifiedLearningPlatform` (`Mky0611/GamifiedLearningPlatform`)
-> **Nhánh hiện hành:** `feature/p4b3-rpg-combat-learning` (Verified doc HEAD trước handover: `1133db3`; Frontend production `build-info.json` code SHA: `5906f12`)
-> **Production Public Demo (`demo-static`):** `https://gamified-learning-platform-sandy.vercel.app/`
+> **Nhánh hiện hành:** `feature/p4b3-rpg-combat-learning` (P4 `0cf8e510` -> P5 `c3cb4a43`; xem trạng thái deploy chính thức tại `DEPLOYMENT_STATUS.md`)
+> **Production Public Canonical URL (`vercel-production-static`):** `https://gamified-learning-platform-sandy.vercel.app/`
 > **Cảnh báo bảo mật:** Tài liệu này KHÔNG chứa mật khẩu, JWT secret, token hay chuỗi kết nối nhạy cảm. Mọi cấu hình bí mật chỉ dùng tên biến môi trường và placeholder (`REPLACE_WITH_LOCAL_SECRET`).
 
 ---
@@ -67,12 +67,12 @@ Mọi nhận định trạng thái trong tài liệu này bắt buộc dùng nh�
 
 | Chiều thông tin | Trạng thái thực tế (`2026-11-28`) | Mức chứng nhận |
 | :--- | :--- | :---: |
-| **Phase mới nhất đã hoàn tất** | **P6.1 (Database Test Clone + HS256 JWT + Integrity Fixes + Local Full-Stack E2E)** | `SQL + HTTP + LOCAL E2E PASS` |
-| **Backend Test Suite** | `41/41` Unit/JWT tests PASS + `2/2` (`MainTests`, `P61SqlServerIntegrationTest`) PASS trên SQL Server 16.0 (`GamifiedLearningPlatform_P6_Test`) | `UNIT PASS` + `SQL INTEGRATION PASS` + `HTTP INTEGRATION PASS` |
-| **Frontend Static & Assets** | `43/43` checks PASS (`test_p4b_verification.py`), `544` assets trên đĩa, `134` Phaser URLs, `0` case mismatches | `STATIC PASS` |
-| **Frontend UI & Progression** | `4` Hero playable, `27` Skills (`Lv 1..3`), `10` Animation Profiles, 6-Tab Character Hall (`/app/account`), `0` contrast issues Daylight/Moonlight, `9/9` viewports no-scroll combat | `BROWSER PASS` |
+| **Phase mới nhất đã hoàn tất** | **P4 Stabilization & P5 Christmas Pixel Festival (`c3cb4a43`) + Vercel Live Prod** | `SQL + BROWSER + PROD PASS` |
+| **Backend Test Suite** | `54/54` Java 21 Unit + SQL IT tests PASS trên `GamifiedLearningPlatform_P6_Test` (`29.822 s`) | `UNIT PASS` + `SQL INTEGRATION PASS` |
+| **Frontend Static & Assets** | `43/43` checks PASS (`test_p4b_verification.py`), `548` assets trên đĩa, `134` Phaser URLs, `0` case mismatches | `STATIC PASS` |
+| **Frontend UI & Progression** | P5 Christmas Pixel Festival (`glp.season` + `#christmasSnowCanvas` + SVG pixel art + Phaser winter edges), `34/34` contrast PASS (`issues=0`), `50/50` 10-viewport checks PASS (`clipped=0`) | `BROWSER PASS` (`P5_BROWSER_ALL_GREEN`) |
 | **Từ điển & Học tập** | `77,017` từ Global Lexicon (`english-words.txt`), `2,789` từ thông dụng (`common-words.txt`), `2,098` từ DB seed, Word Mastery Recall chống farm | `UNIT PASS` + `BROWSER PASS` |
-| **Vercel Production (`demo-static`)** | Live tại `https://gamified-learning-platform-sandy.vercel.app/` (`build-info.json` code SHA `5906f12`, P5.1 Progression Integrity, `failedAssets: 0`) | `PRODUCTION VERIFIED` (`DEMO_STATIC`) |
+| **Vercel Production (`vercel-production-static`)** | Live tại `https://gamified-learning-platform-sandy.vercel.app/` (`dpl_35JiU7SNofyFE117h1A9Rc2HtL2h`, `P5 — Christmas Pixel Festival`, `LIVE_PRODUCTION_ALL_GREEN`) | `PRODUCTION VERIFIED` |
 | **SQL Server Gốc (`GamifiedLearningPlatform`)** | `57` base tables + `2` views (`ONLINE`, `MSSQL$SQL2022`), được bảo toàn **100% nguyên vẹn** (chưa áp P6.1 migration); đã có backup `COPY_ONLY` `GamifiedLearningPlatform_P6_PreMigration.bak` | `PROTECTED` |
 | **Blocker Production Public Backend** | Chưa có cloud/VPS host Spring Boot + SQL Server công khai; `GamifiedLearningPlatform` gốc chưa chạy DDL P6.1 | `BLOCKED` / `PENDING INFRA` |
 
@@ -591,7 +591,7 @@ node "Agent & Skill\scripts\chromium_p4b2_acceptance.js"
 
 ### 16.2. Vercel Deployment & Technical SEO (`src/main/resources/FrontEnd/vercel.json`)
 - **Domain Canonical:** `https://gamified-learning-platform-sandy.vercel.app`.
-- **Production Guard (`demo-static`):** Deployment ID ổn định ở P4-B.3 (`dpl_HsUgDxCtZ6TkdBKsadrYqRD8PR2m`, rollback `dpl_6Y5RBeGt29g2QvEU59ccvvFa2kPk`) và bản P5.1 đang live (`build-info.json` `codeCommit: "5906f12"`, `mode: "demo-static"`).
+- **Production Guard (`vercel-production-static`):** Deployment ID Production hiện hành là `dpl_35JiU7SNofyFE117h1A9Rc2HtL2h` (`P5 — Christmas Pixel Festival`, thay thế `dpl_4e6DrfBhgkU6in16sJMNgo9emKrz`). Chi tiết đầy đủ ghi trong `DEPLOYMENT_STATUS.md`.
 - **Routing & 404 Cleanliness:** `/app` và `/app/` redirect `permanent: true` về `/`. Tuyệt đối không dùng catch-all `* -> home.html` vì `/api/**` cần trả về HTTP `404` thật để kích hoạt Preview Fallback trong `api.js`. Các đường dẫn không tồn tại trả về HTTP `404` kèm `404.html`.
 - **SEO Matrix:**
   - `sitemap.xml` chứa `7` URL indexable công khai.
