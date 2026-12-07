@@ -25,4 +25,7 @@ public interface LexRaidService {
     LexRaidActionResultDto submitWord(Long raidSessionId, LexRaidSubmitWordRequest request);
     LexRaidActionResultDto guessCoreWord(Long raidSessionId, LexRaidGuessCoreWordRequest request);
     LexRaidActionResultDto castSkill(Long raidSessionId, LexRaidCastSkillRequest request);
+    default LexRaidActionResultDto endTurn(Long raidSessionId, LexRaidEndTurnRequest request) {
+        throw new UnsupportedOperationException("endTurn not implemented");
+    }
 }

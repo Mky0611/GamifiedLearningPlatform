@@ -17,6 +17,8 @@ public class LexRaidSessionDto {
     private String status;
     private String resultCode;
     private Integer currentRound;
+    private Integer maxTurns;
+    private Integer remainingTurns;
     private Integer bossHpRemaining;
     private Integer bossShieldRemaining;
     private Integer rageValue;

@@ -32,7 +32,10 @@ public class LexRaidActionResultDto {
     private List<String> unlockedClues;
     private Integer activeCoreIndex;
     private Long activeStageCoreWordId;
+    @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
     private String activeCoreWord;
+    private Integer activeCoreWordLength;
+    private String activeCoreWordMask;
     private String activeClueText;
     private boolean coreSolved;
     private String wordCategory;
@@ -47,6 +50,14 @@ public class LexRaidActionResultDto {
     private Integer playerMaxHp;
     private Integer waveIndex;
     private Integer totalWaves;
+    private Integer previousWaveIndex;
+    private boolean waveAdvanced;
+    private Integer currentRound;
+    private Integer maxTurns;
+    private Integer remainingTurns;
+    private String bossActionType;
+    private Integer bossDamageToPlayer;
+    private String defeatedBy;
     private List<Integer> hitDamages;
     private String statusApplied;
     private java.util.Map<String, Integer> skillCooldowns;

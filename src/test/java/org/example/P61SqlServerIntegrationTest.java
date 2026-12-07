@@ -37,6 +37,7 @@ class P61SqlServerIntegrationTest {
 
     @Autowired private WebApplicationContext wac;
     @Autowired private Filter springSecurityFilterChain;
+    @Autowired private org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
     @Autowired private JwtTokenService jwtTokenService;
     @Autowired private UserRepository userRepository;
     @Autowired private ProgressionService progressionService;
@@ -53,6 +54,9 @@ class P61SqlServerIntegrationTest {
 
     @BeforeEach
     void setUpMvc() {
+        String connectedDb = jdbcTemplate.queryForObject("SELECT DB_NAME()", String.class);
+        assertEquals("GamifiedLearningPlatform_P6_Test", connectedDb,
+                "ABORT: Integration test must ONLY execute against GamifiedLearningPlatform_P6_Test");
         mockMvc = MockMvcBuilders.webAppContextSetup(wac)
                 .addFilters(springSecurityFilterChain)
                 .build();
@@ -194,13 +198,15 @@ class P61SqlServerIntegrationTest {
                         .content("{\"skillCode\":\"knight_slash\",\"actionId\":\"intruder-1\"}"))
                 .andExpect(status().isForbidden());
 
-        // Practice win must NOT increment clearCount
+        // Practice win must NOT increment clearCount and must award 0 XP / 0 Coins (D-01A)
         var rsPrac = raidSessionRepository.findById(pracSession.getRaidSessionId()).orElseThrow();
         rsPrac.setWaveIndex(5);
         rsPrac.setBossHpRemaining(0);
         rsPrac.setStatus("ACTIVE");
         raidSessionRepository.save(rsPrac);
-        lexRaidService.finishSession(rsPrac.getRaidSessionId(), null, userAId);
+        LexRaidSessionDto pracFinish = lexRaidService.finishSession(rsPrac.getRaidSessionId(), null, userAId);
+        assertEquals(0, pracFinish.getXpEarned(), "Practice victory must award 0 XP (D-01A)");
+        assertEquals(0, pracFinish.getCoinsEarned(), "Practice victory must award 0 Coins (D-01A)");
         int pracClearCount = stageProgressRepository.findByUserUserIdAndStageStageId(userAId, 1L)
                 .map(p -> p.getClearCount() != null ? p.getClearCount() : 0).orElse(0);
         assertEquals(0, pracClearCount, "Practice victory must not grant Campaign clearCount");

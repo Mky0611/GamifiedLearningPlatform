@@ -87,7 +87,9 @@ class P3RpgIntegrationTest {
 
         mockMvc.perform(get("/api/v1/lex-raid/stages/6/runtime"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.coreWord").isString());
+                .andExpect(jsonPath("$.data.coreWord").doesNotExist())
+                .andExpect(jsonPath("$.data.coreWordMask").isString())
+                .andExpect(jsonPath("$.data.coreWordLength").isNumber());
 
         MvcResult pracRes = mockMvc.perform(post("/api/v1/lex-raid/sessions/start")
                         .header("Authorization", "Bearer " + token)
@@ -135,6 +137,23 @@ class P3RpgIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.accepted").value(false))
                 .andExpect(jsonPath("$.data.clueProgressJson").value("[]"));
+
+        // D-02A: Authoritative end-turn executes server boss counterattack and persists RaidRound & BossActionEvent
+        // Round was 1 -> 2 after wrong core-word guess counterattack, now advances 2 -> 3 on manual end-turn
+        mockMvc.perform(post("/api/v1/lex-raid/sessions/" + pracSessionId + "/end-turn")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"reason\":\"MANUAL_END_TURN\",\"actionId\":\"p3-endturn-1\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.accepted").value(true))
+                .andExpect(jsonPath("$.data.currentRound").value(3));
+
+        Integer bossActions = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM dbo.boss_action_events WHERE raid_session_id = ?", Integer.class, pracSessionId);
+        Integer raidRounds = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM dbo.raid_rounds WHERE raid_session_id = ?", Integer.class, pracSessionId);
+        assertTrue(bossActions != null && bossActions >= 2, "BossActionEvent must be persisted in SQL Server");
+        assertTrue(raidRounds != null && raidRounds >= 2, "RaidRound must be persisted in SQL Server");
     }
 
     private static String extractString(String json, String key) {

@@ -60,6 +60,9 @@ public class WordSubmitEvent {
     @Column(name = "rejection_reason", length = 255)
     private String rejectionReason;
 
+    @Column(name = "action_id", length = 80)
+    private String actionId;
+
     @Column(name = "submitted_at", insertable = false, updatable = false)
     private LocalDateTime submittedAt;
 }

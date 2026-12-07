@@ -100,6 +100,16 @@ public class LexRaidController {
                 .data(lexRaidService.castSkill(raidSessionId, request)).build();
     }
 
+    @PostMapping("/sessions/{raidSessionId}/end-turn")
+    public ApiResponse<LexRaidActionResultDto> endTurn(@PathVariable Long raidSessionId,
+                                                       @RequestBody(required = false) LexRaidEndTurnRequest request,
+                                                       Authentication authentication) {
+        LexRaidEndTurnRequest safeReq = request != null ? request : new LexRaidEndTurnRequest();
+        safeReq.setUserId(SecurityPrincipalUtils.resolveOwnerUserId(authentication, safeReq.getUserId()));
+        return ApiResponse.<LexRaidActionResultDto>builder().success(true).message("Xu ly ket thuc luot thanh cong")
+                .data(lexRaidService.endTurn(raidSessionId, safeReq)).build();
+    }
+
     @ExceptionHandler(SecurityException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public ApiResponse<Void> handleForbidden(SecurityException ex) {

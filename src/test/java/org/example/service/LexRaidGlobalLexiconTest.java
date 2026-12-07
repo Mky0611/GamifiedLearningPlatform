@@ -395,7 +395,10 @@ class LexRaidGlobalLexiconTest {
 
         LexRaidActionResultDto guessRes = service.guessCoreWord(200L, guessReq);
         assertTrue(guessRes.isAccepted());
-        assertEquals("STACK", guessRes.getActiveCoreWord());
+        assertNull(guessRes.getActiveCoreWord(), "D-04A: unsolved active core word must stay masked");
+        assertEquals(302L, guessRes.getActiveStageCoreWordId());
+        assertEquals(5, guessRes.getActiveCoreWordLength());
+        assertEquals("_ _ _ _ _", guessRes.getActiveCoreWordMask());
         assertNotNull(guessRes.getBoard());
         assertEquals(5, guessRes.getBoard().size());
         assertEquals("POST_SUBMIT", latestSnap.get().getReasonCode());
@@ -493,7 +496,9 @@ class LexRaidGlobalLexiconTest {
 
         LexRaidActionResultDto res = service.guessCoreWord(200L, guessReq);
         assertTrue(res.isAccepted());
-        assertEquals("STACK", res.getActiveCoreWord());
+        assertNull(res.getActiveCoreWord(), "D-04A: unsolved active core word must stay masked");
+        assertEquals(311L, res.getActiveStageCoreWordId());
+        assertEquals(5, res.getActiveCoreWordLength());
         assertEquals(500 - res.getDamageDealt(), session.getBossHpRemaining(), "Remaining Boss HP must carry over instead of resetting to baseHp");
         assertTrue(session.getBossHpRemaining() < 500 && session.getBossHpRemaining() > 0);
         assertEquals("ACTIVE", session.getStatus());
