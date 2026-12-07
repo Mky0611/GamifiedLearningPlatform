@@ -1,0 +1,921 @@
+# git ls-tree -r --name-only 2d65b2158a99444b2437f03f21aa45e542423dcd (total=920)
+.env.example
+.gitignore
+.vercelignore
+Agent & Skill/.agents/agents/mobile-battle-tester.md
+Agent & Skill/.agents/agents/phaser-3-sprite-investigator.md
+Agent & Skill/.agents/agents/pixel-layout-auditor.md
+Agent & Skill/.agents/agents/sqlserver-backend-reviewer.md
+Agent & Skill/.agents/rules/00-safety-boundaries.md
+Agent & Skill/.agents/rules/10-pixel-mobile-ui.md
+Agent & Skill/.agents/rules/20-phaser-animation.md
+Agent & Skill/.agents/rules/30-spring-sqlserver.md
+Agent & Skill/.agents/rules/40-skill-supply-chain.md
+Agent & Skill/.agents/rules/50-git-workflow.md
+Agent & Skill/.agents/skills/mobile-battle-viewport/SKILL.md
+Agent & Skill/.agents/skills/phaser3-sprite-alignment/SKILL.md
+Agent & Skill/.agents/skills/pixel-design-review/SKILL.md
+Agent & Skill/.agents/skills/safe-sqlserver-changes/SKILL.md
+Agent & Skill/.agents/skills/vetted-skill-install/SKILL.md
+Agent & Skill/.agents/skills/visual-regression-browser/SKILL.md
+Agent & Skill/.claude/agents/english-it-curriculum.md
+Agent & Skill/.claude/agents/mobile-game-ux.md
+Agent & Skill/.claude/agents/pixel-ui-director.md
+Agent & Skill/.claude/agents/qa-release-guardian.md
+Agent & Skill/.claude/agents/spring-architecture-devops.md
+Agent & Skill/.claude/agents/sprite-animation-engineer.md
+Agent & Skill/.claude/skills/cefr-it-lexicon/SKILL.md
+Agent & Skill/.claude/skills/game-e2e-accessibility/SKILL.md
+Agent & Skill/.claude/skills/learning-combat-loop/SKILL.md
+Agent & Skill/.claude/skills/mobile-word-battle/SKILL.md
+Agent & Skill/.claude/skills/phaser-sprite-pivots/SKILL.md
+Agent & Skill/.claude/skills/pixel-visual-system/SKILL.md
+Agent & Skill/.claude/skills/spring-docker-vercel/SKILL.md
+Agent & Skill/.gemini/agents/english-it-curriculum.md
+Agent & Skill/.gemini/agents/mobile-game-ux.md
+Agent & Skill/.gemini/agents/pixel-ui-director.md
+Agent & Skill/.gemini/agents/qa-release-guardian.md
+Agent & Skill/.gemini/agents/spring-architecture-devops.md
+Agent & Skill/.gemini/agents/sprite-animation-engineer.md
+Agent & Skill/.gemini/skills/cefr-it-lexicon/SKILL.md
+Agent & Skill/.gemini/skills/game-e2e-accessibility/SKILL.md
+Agent & Skill/.gemini/skills/learning-combat-loop/SKILL.md
+Agent & Skill/.gemini/skills/mobile-word-battle/SKILL.md
+Agent & Skill/.gemini/skills/phaser-sprite-pivots/SKILL.md
+Agent & Skill/.gemini/skills/pixel-visual-system/SKILL.md
+Agent & Skill/.gemini/skills/spring-docker-vercel/SKILL.md
+Agent & Skill/AGENTS.md
+Agent & Skill/CLAUDE.md
+Agent & Skill/GEMINI.md
+Agent & Skill/LexRaid_Pixel_RPG_Agent_Pack_v2_Antigravity.zip
+Agent & Skill/README_VI.md
+Agent & Skill/data/README.md
+Agent & Skill/data/vocabulary_import_template.json
+Agent & Skill/docs/ANTIGRAVITY_RESEARCH_DELTA.md
+Agent & Skill/docs/ARCHITECTURE_DEPLOY.md
+Agent & Skill/docs/CHANGELOG_DEV.md
+Agent & Skill/docs/CURRENT_STATE.md
+Agent & Skill/docs/DESIGN_SYSTEM.md
+Agent & Skill/docs/IT_VOCAB_TAXONOMY.md
+Agent & Skill/docs/NEXT_STEPS_CHECKLIST.md
+Agent & Skill/docs/P0_QA_AUDIT.md
+Agent & Skill/docs/P2_IMPORT_DRY_RUN_REPORT.json
+Agent & Skill/docs/P2_VOCABULARY_AUDIT.md
+Agent & Skill/docs/P2_VOCABULARY_DESIGN.md
+Agent & Skill/docs/P3_PROGRESSION_DESIGN.md
+Agent & Skill/docs/P3_REWARD_TEST_REPORT.md
+Agent & Skill/docs/P4B2_ASSET_MANIFEST.json
+Agent & Skill/docs/P4B2_CHECKPOINT.md
+Agent & Skill/docs/P4B2_COMPONENT_ASSET_MAP.csv
+Agent & Skill/docs/P4B2_DECISIONS.md
+Agent & Skill/docs/P4B2_EXECUTION_PLAN.md
+Agent & Skill/docs/P4B2_QA_REPORT.md
+Agent & Skill/docs/P4B2_THIRD_PARTY_ASSETS.md
+Agent & Skill/docs/P4B3_CHECKPOINT.md
+Agent & Skill/docs/P4B3_QA_REPORT.md
+Agent & Skill/docs/P4B3_SEO_RELEASE_REPORT.md
+Agent & Skill/docs/P4B_ASSET_AUDIT.md
+Agent & Skill/docs/P4B_ASSET_INVENTORY.csv
+Agent & Skill/docs/P4B_ASSET_MANIFEST.json
+Agent & Skill/docs/P4B_ASSET_RENAME_MAP.csv
+Agent & Skill/docs/P4B_TYPOGRAPHY_RESEARCH.md
+Agent & Skill/docs/P4B_UI_COMPONENT_CATALOG.md
+Agent & Skill/docs/P4B_UI_UX_RESEARCH.md
+Agent & Skill/docs/P4B_VISUAL_QA_REPORT.md
+Agent & Skill/docs/P5_ASSET_DELTA.json
+Agent & Skill/docs/P5_BACKEND_DRAFT.md
+Agent & Skill/docs/P5_CHECKPOINT.md
+Agent & Skill/docs/P5_EXECUTION_PLAN.md
+Agent & Skill/docs/P5_QA_REPORT.md
+Agent & Skill/docs/P5_SKILL_DESIGN.md
+Agent & Skill/docs/P6_API_CONTRACT.md
+Agent & Skill/docs/P6_CHECKPOINT.md
+Agent & Skill/docs/P6_DATABASE_AUDIT.md
+Agent & Skill/docs/P6_EXECUTION_PLAN.md
+Agent & Skill/docs/P6_QA_REPORT.md
+Agent & Skill/docs/QA_REPORT.md
+Agent & Skill/docs/REPOS_SKILLS.md
+Agent & Skill/docs/SOURCE_AUDIT.md
+Agent & Skill/docs/TASK_TRACKER.md
+Agent & Skill/docs/TEST_MATRIX.md
+Agent & Skill/docs/UX_UI_SPEC.md
+Agent & Skill/docs/VERCEL_DEPLOYMENT.md
+Agent & Skill/prompts/ANTIGRAVITY_P0_START.md
+Agent & Skill/prompts/MASTER_PROMPT.md
+Agent & Skill/prompts/PHASE_0_PIXEL_UI.md
+Agent & Skill/scripts/audit_pixel_assets.py
+Agent & Skill/scripts/check_dom_refs.py
+Agent & Skill/scripts/chromium_p4b2_acceptance.js
+Agent & Skill/scripts/chromium_p4b_acceptance.js
+Agent & Skill/scripts/playwright_p0_acceptance.js
+Agent & Skill/scripts/test_p0_verification.py
+Agent & Skill/scripts/validate_antigravity_pack.py
+DEPLOYMENT_STATUS.md
+MASTER_HANDOVER.md
+P0_QA_AUDIT.md
+docs/CHANGELOG_DEV.md
+docs/CURRENT_STATE.md
+docs/DESIGN_SYSTEM.md
+docs/P2_IMPORT_DRY_RUN_REPORT.json
+docs/P2_VOCABULARY_AUDIT.md
+docs/P2_VOCABULARY_DESIGN.md
+docs/P3_PROGRESSION_DESIGN.md
+docs/P3_REWARD_TEST_REPORT.md
+docs/P4B2_ASSET_MANIFEST.json
+docs/P4B2_CHECKPOINT.md
+docs/P4B2_COMPONENT_ASSET_MAP.csv
+docs/P4B2_DECISIONS.md
+docs/P4B2_EXECUTION_PLAN.md
+docs/P4B2_QA_REPORT.md
+docs/P4B2_THIRD_PARTY_ASSETS.md
+docs/P4B3_BACKEND_DRAFT.md
+docs/P4B3_CHECKPOINT.md
+docs/P4B3_COMBAT_BALANCE.md
+docs/P4B3_EXECUTION_PLAN.md
+docs/P4B3_QA_REPORT.md
+docs/P4B3_SEO_RELEASE_REPORT.md
+docs/P4B_ASSET_AUDIT.md
+docs/P4B_ASSET_INVENTORY.csv
+docs/P4B_ASSET_MANIFEST.json
+docs/P4B_ASSET_RENAME_MAP.csv
+docs/P4B_TYPOGRAPHY_RESEARCH.md
+docs/P4B_UI_COMPONENT_CATALOG.md
+docs/P4B_UI_UX_RESEARCH.md
+docs/P4B_VISUAL_QA_REPORT.md
+docs/P5_ASSET_DELTA.json
+docs/P5_BACKEND_DRAFT.md
+docs/P5_CHECKPOINT.md
+docs/P5_EXECUTION_PLAN.md
+docs/P5_QA_REPORT.md
+docs/P5_SKILL_DESIGN.md
+docs/P6_API_CONTRACT.md
+docs/P6_CHECKPOINT.md
+docs/P6_DATABASE_AUDIT.md
+docs/P6_EXECUTION_PLAN.md
+docs/P6_QA_REPORT.md
+docs/QA_REPORT.md
+docs/TASK_TRACKER.md
+docs/VERCEL_DEPLOYMENT.md
+docs/p4b_actual_renames.json
+docs/sql/P3_SECURITY_MIGRATION_ROLLBACK.sql
+docs/sql/P3_SECURITY_MIGRATION_UP.sql
+docs/sql/P4_CONTENT_MIGRATION_ROLLBACK.sql
+docs/sql/P4_CONTENT_MIGRATION_UP.sql
+docs/sql/P6_1_MIGRATION_ROLLBACK.sql
+docs/sql/P6_1_MIGRATION_UP.sql
+pom.xml
+preview-server.js
+script_GPL_v2.sql
+src/main/java/org/example/Main.java
+src/main/java/org/example/config/CorsConfig.java
+src/main/java/org/example/config/DatasourceSafetyPostProcessor.java
+src/main/java/org/example/config/LexRaidBalanceConfig.java
+src/main/java/org/example/config/RpgCatalogRegistry.java
+src/main/java/org/example/config/SecurityConfig.java
+src/main/java/org/example/config/WebResourceConfig.java
+src/main/java/org/example/controller/AccountController.java
+src/main/java/org/example/controller/AuthController.java
+src/main/java/org/example/controller/GameController.java
+src/main/java/org/example/controller/HealthController.java
+src/main/java/org/example/controller/HomeController.java
+src/main/java/org/example/controller/LexRaidController.java
+src/main/java/org/example/controller/MasteryController.java
+src/main/java/org/example/controller/ProgressionController.java
+src/main/java/org/example/controller/QuizController.java
+src/main/java/org/example/controller/ViewController.java
+src/main/java/org/example/controller/VolcardController.java
+src/main/java/org/example/dto/AccountCatalogDto.java
+src/main/java/org/example/dto/AccountLoadoutDto.java
+src/main/java/org/example/dto/AccountLoadoutRequest.java
+src/main/java/org/example/dto/AccountOptionDto.java
+src/main/java/org/example/dto/ApiResponse.java
+src/main/java/org/example/dto/AuthLoginRequest.java
+src/main/java/org/example/dto/AuthRegisterRequest.java
+src/main/java/org/example/dto/AuthResponse.java
+src/main/java/org/example/dto/BossSummaryDto.java
+src/main/java/org/example/dto/GameCardDto.java
+src/main/java/org/example/dto/HomeOverviewDto.java
+src/main/java/org/example/dto/LevelProgressDto.java
+src/main/java/org/example/dto/LexRaidActionResultDto.java
+src/main/java/org/example/dto/LexRaidCastSkillRequest.java
+src/main/java/org/example/dto/LexRaidCoreWordDto.java
+src/main/java/org/example/dto/LexRaidEncounterWaveDto.java
+src/main/java/org/example/dto/LexRaidGuessCoreWordRequest.java
+src/main/java/org/example/dto/LexRaidSessionDto.java
+src/main/java/org/example/dto/LexRaidSessionStartRequest.java
+src/main/java/org/example/dto/LexRaidSessionSyncRequest.java
+src/main/java/org/example/dto/LexRaidStageRuntimeDto.java
+src/main/java/org/example/dto/LexRaidSubmitWordRequest.java
+src/main/java/org/example/dto/MasteryRecallRequest.java
+src/main/java/org/example/dto/MasterySummaryDto.java
+src/main/java/org/example/dto/PlayerProfileDto.java
+src/main/java/org/example/dto/ProgressionLoadoutSaveRequest.java
+src/main/java/org/example/dto/ProgressionSkillActionRequest.java
+src/main/java/org/example/dto/ProgressionSnapshotDto.java
+src/main/java/org/example/dto/QuizAnswerOptionDto.java
+src/main/java/org/example/dto/QuizQuestionDto.java
+src/main/java/org/example/dto/QuizSessionDto.java
+src/main/java/org/example/dto/QuizSessionStartRequest.java
+src/main/java/org/example/dto/QuizSetDto.java
+src/main/java/org/example/dto/QuizSubmitAnswerRequest.java
+src/main/java/org/example/dto/QuizSubmitAnswerResultDto.java
+src/main/java/org/example/dto/StageCardDto.java
+src/main/java/org/example/dto/StageObjectiveDto.java
+src/main/java/org/example/dto/UserRewardResultDto.java
+src/main/java/org/example/dto/UserSummaryDto.java
+src/main/java/org/example/dto/VocabularyWordDto.java
+src/main/java/org/example/dto/VolcardPageDto.java
+src/main/java/org/example/dto/VolcardSetDto.java
+src/main/java/org/example/dto/VolcardTopicDto.java
+src/main/java/org/example/dto/WordPathTileDto.java
+src/main/java/org/example/entity/Answer.java
+src/main/java/org/example/entity/BoardSnapshot.java
+src/main/java/org/example/entity/Boss.java
+src/main/java/org/example/entity/BossActionEvent.java
+src/main/java/org/example/entity/ContentPackage.java
+src/main/java/org/example/entity/CoreWordGuessEvent.java
+src/main/java/org/example/entity/Game.java
+src/main/java/org/example/entity/GameMode.java
+src/main/java/org/example/entity/GameSession.java
+src/main/java/org/example/entity/HeroOwnership.java
+src/main/java/org/example/entity/MasteryRecallChallenge.java
+src/main/java/org/example/entity/Question.java
+src/main/java/org/example/entity/QuestionSet.java
+src/main/java/org/example/entity/QuizAttempt.java
+src/main/java/org/example/entity/RaidRound.java
+src/main/java/org/example/entity/RaidSession.java
+src/main/java/org/example/entity/RevokedJwtToken.java
+src/main/java/org/example/entity/RewardTransaction.java
+src/main/java/org/example/entity/Role.java
+src/main/java/org/example/entity/SkillCastEvent.java
+src/main/java/org/example/entity/Stage.java
+src/main/java/org/example/entity/StageCoreWord.java
+src/main/java/org/example/entity/StageObjective.java
+src/main/java/org/example/entity/User.java
+src/main/java/org/example/entity/UserHeroLoadout.java
+src/main/java/org/example/entity/UserLoadout.java
+src/main/java/org/example/entity/UserMilestoneReward.java
+src/main/java/org/example/entity/UserProgressionWallet.java
+src/main/java/org/example/entity/UserSkillUnlock.java
+src/main/java/org/example/entity/UserStageProgress.java
+src/main/java/org/example/entity/UserWordMastery.java
+src/main/java/org/example/entity/VocabularySet.java
+src/main/java/org/example/entity/VocabularyTopic.java
+src/main/java/org/example/entity/VocabularyWord.java
+src/main/java/org/example/entity/WordSubmitEvent.java
+src/main/java/org/example/repository/AnswerRepository.java
+src/main/java/org/example/repository/BoardSnapshotRepository.java
+src/main/java/org/example/repository/BossActionEventRepository.java
+src/main/java/org/example/repository/BossRepository.java
+src/main/java/org/example/repository/CoreWordGuessEventRepository.java
+src/main/java/org/example/repository/GameModeRepository.java
+src/main/java/org/example/repository/GameRepository.java
+src/main/java/org/example/repository/GameSessionRepository.java
+src/main/java/org/example/repository/HeroOwnershipRepository.java
+src/main/java/org/example/repository/MasteryRecallChallengeRepository.java
+src/main/java/org/example/repository/QuestionRepository.java
+src/main/java/org/example/repository/QuestionSetRepository.java
+src/main/java/org/example/repository/QuizAttemptRepository.java
+src/main/java/org/example/repository/RaidRoundRepository.java
+src/main/java/org/example/repository/RaidSessionRepository.java
+src/main/java/org/example/repository/RevokedJwtTokenRepository.java
+src/main/java/org/example/repository/RewardTransactionRepository.java
+src/main/java/org/example/repository/RoleRepository.java
+src/main/java/org/example/repository/SkillCastEventRepository.java
+src/main/java/org/example/repository/StageCoreWordRepository.java
+src/main/java/org/example/repository/StageObjectiveRepository.java
+src/main/java/org/example/repository/StageRepository.java
+src/main/java/org/example/repository/UserHeroLoadoutRepository.java
+src/main/java/org/example/repository/UserLoadoutRepository.java
+src/main/java/org/example/repository/UserMilestoneRewardRepository.java
+src/main/java/org/example/repository/UserProgressionWalletRepository.java
+src/main/java/org/example/repository/UserRepository.java
+src/main/java/org/example/repository/UserSkillUnlockRepository.java
+src/main/java/org/example/repository/UserStageProgressRepository.java
+src/main/java/org/example/repository/UserWordMasteryRepository.java
+src/main/java/org/example/repository/VocabularySetRepository.java
+src/main/java/org/example/repository/VocabularyTopicRepository.java
+src/main/java/org/example/repository/VocabularyWordRepository.java
+src/main/java/org/example/repository/WordSubmitEventRepository.java
+src/main/java/org/example/security/AuthenticatedUserPrincipal.java
+src/main/java/org/example/security/JwtAuthenticationFilter.java
+src/main/java/org/example/security/JwtTokenService.java
+src/main/java/org/example/security/RestAuthenticationEntryPoint.java
+src/main/java/org/example/security/SecurityPrincipalUtils.java
+src/main/java/org/example/service/AccountService.java
+src/main/java/org/example/service/AccountServiceImpl.java
+src/main/java/org/example/service/AuthService.java
+src/main/java/org/example/service/AuthServiceImpl.java
+src/main/java/org/example/service/EnglishLexiconService.java
+src/main/java/org/example/service/GameService.java
+src/main/java/org/example/service/GameServiceImpl.java
+src/main/java/org/example/service/HomeService.java
+src/main/java/org/example/service/HomeServiceImpl.java
+src/main/java/org/example/service/LexRaidService.java
+src/main/java/org/example/service/LexRaidServiceImpl.java
+src/main/java/org/example/service/MasteryService.java
+src/main/java/org/example/service/MasteryServiceImpl.java
+src/main/java/org/example/service/ProgressionService.java
+src/main/java/org/example/service/ProgressionServiceImpl.java
+src/main/java/org/example/service/QuizService.java
+src/main/java/org/example/service/QuizServiceImpl.java
+src/main/java/org/example/service/RpgProgressionService.java
+src/main/java/org/example/service/RpgProgressionServiceImpl.java
+src/main/java/org/example/service/VolcardService.java
+src/main/java/org/example/service/VolcardServiceImpl.java
+src/main/resources/FrontEnd/.gitignore
+src/main/resources/FrontEnd/404.html
+src/main/resources/FrontEnd/assets/audio/fx-slash-swing.wav
+src/main/resources/FrontEnd/assets/backgrounds/fantasy-arena-bg.png
+src/main/resources/FrontEnd/assets/backgrounds/haunted-rain.gif
+src/main/resources/FrontEnd/assets/backgrounds/worlds/gothicvania-town/background.png
+src/main/resources/FrontEnd/assets/backgrounds/worlds/gothicvania-town/environment-preview.png
+src/main/resources/FrontEnd/assets/backgrounds/worlds/gothicvania-town/middleground.png
+src/main/resources/FrontEnd/assets/backgrounds/worlds/gothicvania-town/sign.png
+src/main/resources/FrontEnd/assets/backgrounds/worlds/gothicvania-town/street-lamp.png
+src/main/resources/FrontEnd/assets/backgrounds/worlds/mountain-dusk/far-clouds.png
+src/main/resources/FrontEnd/assets/backgrounds/worlds/mountain-dusk/far-mountains.png
+src/main/resources/FrontEnd/assets/backgrounds/worlds/mountain-dusk/mountain-dusk-a.png
+src/main/resources/FrontEnd/assets/backgrounds/worlds/mountain-dusk/mountain-dusk-b.png
+src/main/resources/FrontEnd/assets/backgrounds/worlds/mountain-dusk/mountains.png
+src/main/resources/FrontEnd/assets/backgrounds/worlds/mountain-dusk/near-clouds.png
+src/main/resources/FrontEnd/assets/backgrounds/worlds/mountain-dusk/sky.png
+src/main/resources/FrontEnd/assets/backgrounds/worlds/mountain-dusk/trees.png
+src/main/resources/FrontEnd/assets/backgrounds/worlds/tall-forest/back.png
+src/main/resources/FrontEnd/assets/backgrounds/worlds/tall-forest/far.png
+src/main/resources/FrontEnd/assets/backgrounds/worlds/tall-forest/forest-preview.png
+src/main/resources/FrontEnd/assets/backgrounds/worlds/tall-forest/middle.png
+src/main/resources/FrontEnd/assets/backgrounds/worlds/waterfall/animation.json
+src/main/resources/FrontEnd/assets/backgrounds/worlds/waterfall/waterfall_spritesheet.png
+src/main/resources/FrontEnd/assets/bosses/cannon/boss-cannon-attack-01.png
+src/main/resources/FrontEnd/assets/bosses/cannon/boss-cannon-attack-02.png
+src/main/resources/FrontEnd/assets/bosses/cannon/boss-cannon-attack-03.png
+src/main/resources/FrontEnd/assets/bosses/cannon/boss-cannon-attack-04.png
+src/main/resources/FrontEnd/assets/bosses/cannon/boss-cannon-attack-05.png
+src/main/resources/FrontEnd/assets/bosses/cannon/boss-cannon-attack-06.png
+src/main/resources/FrontEnd/assets/bosses/cannon/boss-cannon-hit-01.png
+src/main/resources/FrontEnd/assets/bosses/cannon/boss-cannon-hit-02.png
+src/main/resources/FrontEnd/assets/bosses/cannon/boss-cannon-hit-03.png
+src/main/resources/FrontEnd/assets/bosses/cannon/boss-cannon-hit-04.png
+src/main/resources/FrontEnd/assets/bosses/cannon/boss-cannon-idle-01.png
+src/main/resources/FrontEnd/assets/bosses/captain/boss-captain-attack-01.png
+src/main/resources/FrontEnd/assets/bosses/captain/boss-captain-attack-02.png
+src/main/resources/FrontEnd/assets/bosses/captain/boss-captain-attack-03.png
+src/main/resources/FrontEnd/assets/bosses/captain/boss-captain-hit-01.png
+src/main/resources/FrontEnd/assets/bosses/captain/boss-captain-hit-02.png
+src/main/resources/FrontEnd/assets/bosses/captain/boss-captain-hit-03.png
+src/main/resources/FrontEnd/assets/bosses/captain/boss-captain-hit-04.png
+src/main/resources/FrontEnd/assets/bosses/captain/boss-captain-idle-01.png
+src/main/resources/FrontEnd/assets/bosses/captain/boss-captain-idle-02.png
+src/main/resources/FrontEnd/assets/bosses/captain/boss-captain-idle-03.png
+src/main/resources/FrontEnd/assets/bosses/captain/boss-captain-idle-04.png
+src/main/resources/FrontEnd/assets/bosses/captain/boss-captain-idle-05.png
+src/main/resources/FrontEnd/assets/bosses/crabby/boss-crabby-attack-01.png
+src/main/resources/FrontEnd/assets/bosses/crabby/boss-crabby-attack-02.png
+src/main/resources/FrontEnd/assets/bosses/crabby/boss-crabby-attack-03.png
+src/main/resources/FrontEnd/assets/bosses/crabby/boss-crabby-attack-04.png
+src/main/resources/FrontEnd/assets/bosses/crabby/boss-crabby-hit-01.png
+src/main/resources/FrontEnd/assets/bosses/crabby/boss-crabby-hit-02.png
+src/main/resources/FrontEnd/assets/bosses/crabby/boss-crabby-hit-03.png
+src/main/resources/FrontEnd/assets/bosses/crabby/boss-crabby-hit-04.png
+src/main/resources/FrontEnd/assets/bosses/crabby/boss-crabby-idle-01.png
+src/main/resources/FrontEnd/assets/bosses/crabby/boss-crabby-idle-02.png
+src/main/resources/FrontEnd/assets/bosses/crabby/boss-crabby-idle-03.png
+src/main/resources/FrontEnd/assets/bosses/crabby/boss-crabby-idle-04.png
+src/main/resources/FrontEnd/assets/bosses/crabby/boss-crabby-idle-05.png
+src/main/resources/FrontEnd/assets/bosses/crabby/boss-crabby-idle-06.png
+src/main/resources/FrontEnd/assets/bosses/crabby/boss-crabby-idle-07.png
+src/main/resources/FrontEnd/assets/bosses/crabby/boss-crabby-idle-08.png
+src/main/resources/FrontEnd/assets/bosses/crabby/boss-crabby-idle-09.png
+src/main/resources/FrontEnd/assets/bosses/fierce/boss-fierce-attack-01.png
+src/main/resources/FrontEnd/assets/bosses/fierce/boss-fierce-attack-02.png
+src/main/resources/FrontEnd/assets/bosses/fierce/boss-fierce-attack-03.png
+src/main/resources/FrontEnd/assets/bosses/fierce/boss-fierce-attack-04.png
+src/main/resources/FrontEnd/assets/bosses/fierce/boss-fierce-attack-05.png
+src/main/resources/FrontEnd/assets/bosses/fierce/boss-fierce-hit-01.png
+src/main/resources/FrontEnd/assets/bosses/fierce/boss-fierce-hit-02.png
+src/main/resources/FrontEnd/assets/bosses/fierce/boss-fierce-hit-03.png
+src/main/resources/FrontEnd/assets/bosses/fierce/boss-fierce-hit-04.png
+src/main/resources/FrontEnd/assets/bosses/fierce/boss-fierce-idle-01.png
+src/main/resources/FrontEnd/assets/bosses/fierce/boss-fierce-idle-02.png
+src/main/resources/FrontEnd/assets/bosses/fierce/boss-fierce-idle-03.png
+src/main/resources/FrontEnd/assets/bosses/fierce/boss-fierce-idle-04.png
+src/main/resources/FrontEnd/assets/bosses/fierce/boss-fierce-idle-05.png
+src/main/resources/FrontEnd/assets/bosses/fierce/boss-fierce-idle-06.png
+src/main/resources/FrontEnd/assets/bosses/fierce/boss-fierce-idle-07.png
+src/main/resources/FrontEnd/assets/bosses/fierce/boss-fierce-idle-08.png
+src/main/resources/FrontEnd/assets/bosses/pink/boss-pink-attack-01.png
+src/main/resources/FrontEnd/assets/bosses/pink/boss-pink-attack-02.png
+src/main/resources/FrontEnd/assets/bosses/pink/boss-pink-attack-03.png
+src/main/resources/FrontEnd/assets/bosses/pink/boss-pink-attack-04.png
+src/main/resources/FrontEnd/assets/bosses/pink/boss-pink-hit-01.png
+src/main/resources/FrontEnd/assets/bosses/pink/boss-pink-hit-02.png
+src/main/resources/FrontEnd/assets/bosses/pink/boss-pink-hit-03.png
+src/main/resources/FrontEnd/assets/bosses/pink/boss-pink-hit-04.png
+src/main/resources/FrontEnd/assets/bosses/pink/boss-pink-idle-01.png
+src/main/resources/FrontEnd/assets/bosses/pink/boss-pink-idle-02.png
+src/main/resources/FrontEnd/assets/bosses/pink/boss-pink-idle-03.png
+src/main/resources/FrontEnd/assets/bosses/pink/boss-pink-idle-04.png
+src/main/resources/FrontEnd/assets/bosses/pink/boss-pink-idle-05.png
+src/main/resources/FrontEnd/assets/bosses/pink/boss-pink-idle-06.png
+src/main/resources/FrontEnd/assets/bosses/pink/boss-pink-idle-07.png
+src/main/resources/FrontEnd/assets/bosses/pink/boss-pink-idle-08.png
+src/main/resources/FrontEnd/assets/bosses/seashell/boss-seashell-attack-01.png
+src/main/resources/FrontEnd/assets/bosses/seashell/boss-seashell-attack-02.png
+src/main/resources/FrontEnd/assets/bosses/seashell/boss-seashell-attack-03.png
+src/main/resources/FrontEnd/assets/bosses/seashell/boss-seashell-attack-04.png
+src/main/resources/FrontEnd/assets/bosses/seashell/boss-seashell-attack-05.png
+src/main/resources/FrontEnd/assets/bosses/seashell/boss-seashell-attack-06.png
+src/main/resources/FrontEnd/assets/bosses/seashell/boss-seashell-hit-01.png
+src/main/resources/FrontEnd/assets/bosses/seashell/boss-seashell-hit-02.png
+src/main/resources/FrontEnd/assets/bosses/seashell/boss-seashell-hit-03.png
+src/main/resources/FrontEnd/assets/bosses/seashell/boss-seashell-hit-04.png
+src/main/resources/FrontEnd/assets/bosses/seashell/boss-seashell-idle-01.png
+src/main/resources/FrontEnd/assets/bosses/totem1/boss-totem1-attack-01.png
+src/main/resources/FrontEnd/assets/bosses/totem1/boss-totem1-attack-02.png
+src/main/resources/FrontEnd/assets/bosses/totem1/boss-totem1-attack-03.png
+src/main/resources/FrontEnd/assets/bosses/totem1/boss-totem1-attack-04.png
+src/main/resources/FrontEnd/assets/bosses/totem1/boss-totem1-attack-05.png
+src/main/resources/FrontEnd/assets/bosses/totem1/boss-totem1-attack-06.png
+src/main/resources/FrontEnd/assets/bosses/totem1/boss-totem1-hit-01.png
+src/main/resources/FrontEnd/assets/bosses/totem1/boss-totem1-hit-02.png
+src/main/resources/FrontEnd/assets/bosses/totem1/boss-totem1-hit-03.png
+src/main/resources/FrontEnd/assets/bosses/totem1/boss-totem1-hit-04.png
+src/main/resources/FrontEnd/assets/bosses/totem1/boss-totem1-idle-01.png
+src/main/resources/FrontEnd/assets/bosses/totem2/boss-totem2-attack-01.png
+src/main/resources/FrontEnd/assets/bosses/totem2/boss-totem2-attack-02.png
+src/main/resources/FrontEnd/assets/bosses/totem2/boss-totem2-attack-03.png
+src/main/resources/FrontEnd/assets/bosses/totem2/boss-totem2-attack-04.png
+src/main/resources/FrontEnd/assets/bosses/totem2/boss-totem2-attack-05.png
+src/main/resources/FrontEnd/assets/bosses/totem2/boss-totem2-attack-06.png
+src/main/resources/FrontEnd/assets/bosses/totem2/boss-totem2-hit-01.png
+src/main/resources/FrontEnd/assets/bosses/totem2/boss-totem2-hit-02.png
+src/main/resources/FrontEnd/assets/bosses/totem2/boss-totem2-hit-03.png
+src/main/resources/FrontEnd/assets/bosses/totem2/boss-totem2-hit-04.png
+src/main/resources/FrontEnd/assets/bosses/totem2/boss-totem2-idle-01.png
+src/main/resources/FrontEnd/assets/bosses/totem3/boss-totem3-attack-01.png
+src/main/resources/FrontEnd/assets/bosses/totem3/boss-totem3-attack-02.png
+src/main/resources/FrontEnd/assets/bosses/totem3/boss-totem3-attack-03.png
+src/main/resources/FrontEnd/assets/bosses/totem3/boss-totem3-attack-04.png
+src/main/resources/FrontEnd/assets/bosses/totem3/boss-totem3-attack-05.png
+src/main/resources/FrontEnd/assets/bosses/totem3/boss-totem3-attack-06.png
+src/main/resources/FrontEnd/assets/bosses/totem3/boss-totem3-hit-01.png
+src/main/resources/FrontEnd/assets/bosses/totem3/boss-totem3-hit-02.png
+src/main/resources/FrontEnd/assets/bosses/totem3/boss-totem3-hit-03.png
+src/main/resources/FrontEnd/assets/bosses/totem3/boss-totem3-hit-04.png
+src/main/resources/FrontEnd/assets/bosses/totem3/boss-totem3-idle-01.png
+src/main/resources/FrontEnd/assets/css/account.css
+src/main/resources/FrontEnd/assets/css/auth.css
+src/main/resources/FrontEnd/assets/css/base.css
+src/main/resources/FrontEnd/assets/css/christmas-festival.css
+src/main/resources/FrontEnd/assets/css/components.css
+src/main/resources/FrontEnd/assets/css/games-lite.css
+src/main/resources/FrontEnd/assets/css/home.css
+src/main/resources/FrontEnd/assets/css/minigame.css
+src/main/resources/FrontEnd/assets/css/pixel-rpg.css
+src/main/resources/FrontEnd/assets/css/theme.css
+src/main/resources/FrontEnd/assets/css/volcard.css
+src/main/resources/FrontEnd/assets/data/build-info.json
+src/main/resources/FrontEnd/assets/data/common-words.txt
+src/main/resources/FrontEnd/assets/data/english-words.txt
+src/main/resources/FrontEnd/assets/data/lexicon-manifest.json
+src/main/resources/FrontEnd/assets/effects/vfx/acid_splash_64x64.png
+src/main/resources/FrontEnd/assets/effects/vfx/campfire_64x64.png
+src/main/resources/FrontEnd/assets/effects/vfx/dash_dust_mono.png
+src/main/resources/FrontEnd/assets/effects/vfx/explosion_ember.png
+src/main/resources/FrontEnd/assets/effects/vfx/fire_explosion_64x64.png
+src/main/resources/FrontEnd/assets/effects/vfx/fx-slash-clean.atlas.json
+src/main/resources/FrontEnd/assets/effects/vfx/fx-slash-clean.png
+src/main/resources/FrontEnd/assets/effects/vfx/fx-slash.png
+src/main/resources/FrontEnd/assets/effects/vfx/heal_plus_arcane.png
+src/main/resources/FrontEnd/assets/effects/vfx/heal_plus_frost.png
+src/main/resources/FrontEnd/assets/effects/vfx/hit_spark_arcane.png
+src/main/resources/FrontEnd/assets/effects/vfx/hit_spark_ember.png
+src/main/resources/FrontEnd/assets/effects/vfx/hit_spark_frost.png
+src/main/resources/FrontEnd/assets/effects/vfx/ice_spikes_64x64.png
+src/main/resources/FrontEnd/assets/effects/vfx/impact_ring_arcane.png
+src/main/resources/FrontEnd/assets/effects/vfx/impact_ring_ember.png
+src/main/resources/FrontEnd/assets/effects/vfx/impact_ring_frost.png
+src/main/resources/FrontEnd/assets/effects/vfx/p5/impact-arcane-64.png
+src/main/resources/FrontEnd/assets/effects/vfx/p5/impact-steel-64.png
+src/main/resources/FrontEnd/assets/effects/vfx/p5/proj-arcane-64.png
+src/main/resources/FrontEnd/assets/effects/vfx/p5/proj-plasma-64.png
+src/main/resources/FrontEnd/assets/effects/vfx/p5/proj-steel-64.png
+src/main/resources/FrontEnd/assets/effects/vfx/p5/pvfx-arcane-beam.png
+src/main/resources/FrontEnd/assets/effects/vfx/p5/pvfx-blink-dash.png
+src/main/resources/FrontEnd/assets/effects/vfx/p5/pvfx-divine-beam.png
+src/main/resources/FrontEnd/assets/effects/vfx/p5/pvfx-ground-slam.png
+src/main/resources/FrontEnd/assets/effects/vfx/p5/pvfx-holy-cast.png
+src/main/resources/FrontEnd/assets/effects/vfx/p5/pvfx-holy-heal.png
+src/main/resources/FrontEnd/assets/effects/vfx/p5/pvfx-holy-sword-fall.png
+src/main/resources/FrontEnd/assets/effects/vfx/p5/pvfx-magic-circle.png
+src/main/resources/FrontEnd/assets/effects/vfx/p5/pvfx-meteor-strike.png
+src/main/resources/FrontEnd/assets/effects/vfx/p5/pvfx-rune-trap.png
+src/main/resources/FrontEnd/assets/effects/vfx/p5/pvfx-shield-bubble.png
+src/main/resources/FrontEnd/assets/effects/vfx/p5/pvfx-unlock-burst.png
+src/main/resources/FrontEnd/assets/effects/vfx/p5/spell-fire-burst-64.png
+src/main/resources/FrontEnd/assets/effects/vfx/p5/spell-fireball-64.png
+src/main/resources/FrontEnd/assets/effects/vfx/p5/spell-ice-shard-64.png
+src/main/resources/FrontEnd/assets/effects/vfx/p5/spell-ice-shatter-64.png
+src/main/resources/FrontEnd/assets/effects/vfx/p5/spell-lightning-strike-64.png
+src/main/resources/FrontEnd/assets/effects/vfx/p5/spell-rune-ring-64.png
+src/main/resources/FrontEnd/assets/effects/vfx/p5/spell-spark-orb-64.png
+src/main/resources/FrontEnd/assets/effects/vfx/parry_flash_ember.png
+src/main/resources/FrontEnd/assets/effects/vfx/parry_flash_frost.png
+src/main/resources/FrontEnd/assets/effects/vfx/slash_arc_arcane.png
+src/main/resources/FrontEnd/assets/effects/vfx/slash_arc_ember.png
+src/main/resources/FrontEnd/assets/effects/vfx/slash_arc_frost.png
+src/main/resources/FrontEnd/assets/effects/vfx/thunder_burst_64x64.png
+src/main/resources/FrontEnd/assets/effects/vfx/torch_flame_32x32.png
+src/main/resources/FrontEnd/assets/imgs/avatar1.png
+src/main/resources/FrontEnd/assets/imgs/avatar2.png
+src/main/resources/FrontEnd/assets/imgs/avatar3.png
+src/main/resources/FrontEnd/assets/imgs/backgroud2.png
+src/main/resources/FrontEnd/assets/imgs/background.png
+src/main/resources/FrontEnd/assets/imgs/banner.png
+src/main/resources/FrontEnd/assets/imgs/banner_clean.png
+src/main/resources/FrontEnd/assets/imgs/banner_title.png
+src/main/resources/FrontEnd/assets/imgs/favicon.png
+src/main/resources/FrontEnd/assets/imgs/life_bar.png
+src/main/resources/FrontEnd/assets/imgs/life_bar_clear.png
+src/main/resources/FrontEnd/assets/imgs/life_bar_frame.png
+src/main/resources/FrontEnd/assets/imgs/logo-clean.png
+src/main/resources/FrontEnd/assets/imgs/logo-mark.png
+src/main/resources/FrontEnd/assets/imgs/logo.png
+src/main/resources/FrontEnd/assets/imgs/map1.gif
+src/main/resources/FrontEnd/assets/imgs/map2.gif
+src/main/resources/FrontEnd/assets/imgs/map3.gif
+src/main/resources/FrontEnd/assets/imgs/menu_info.png
+src/main/resources/FrontEnd/assets/imgs/menu_info_clean.png
+src/main/resources/FrontEnd/assets/imgs/menu_info_fixed.png
+src/main/resources/FrontEnd/assets/imgs/menu_info_trans.png
+src/main/resources/FrontEnd/assets/imgs/og-preview.png
+src/main/resources/FrontEnd/assets/js/account.js
+src/main/resources/FrontEnd/assets/js/api.js
+src/main/resources/FrontEnd/assets/js/auth.js
+src/main/resources/FrontEnd/assets/js/christmas-festival.js
+src/main/resources/FrontEnd/assets/js/combat-balance.js
+src/main/resources/FrontEnd/assets/js/components-loader.js
+src/main/resources/FrontEnd/assets/js/encounter-registry.js
+src/main/resources/FrontEnd/assets/js/games-lite.js
+src/main/resources/FrontEnd/assets/js/home.js
+src/main/resources/FrontEnd/assets/js/minigame.js
+src/main/resources/FrontEnd/assets/js/phaser/battle-scene.js
+src/main/resources/FrontEnd/assets/js/phaser/boot-scene.js
+src/main/resources/FrontEnd/assets/js/phaser/cursor-system.js
+src/main/resources/FrontEnd/assets/js/phaser/raid-config.js
+src/main/resources/FrontEnd/assets/js/phaser/raid-phaser-main.js
+src/main/resources/FrontEnd/assets/js/phaser/ui-scene.js
+src/main/resources/FrontEnd/assets/js/progression-store.js
+src/main/resources/FrontEnd/assets/js/raid-phaser-embed.js
+src/main/resources/FrontEnd/assets/js/raid-registry.js
+src/main/resources/FrontEnd/assets/js/theme-system.js
+src/main/resources/FrontEnd/assets/js/volcard.js
+src/main/resources/FrontEnd/assets/js/world-environment.js
+src/main/resources/FrontEnd/assets/monsters/crabby/attack/Attack 01.png
+src/main/resources/FrontEnd/assets/monsters/crabby/attack/Attack 02.png
+src/main/resources/FrontEnd/assets/monsters/crabby/attack/Attack 03.png
+src/main/resources/FrontEnd/assets/monsters/crabby/attack/Attack 04.png
+src/main/resources/FrontEnd/assets/monsters/crabby/hit/Hit 01.png
+src/main/resources/FrontEnd/assets/monsters/crabby/hit/Hit 02.png
+src/main/resources/FrontEnd/assets/monsters/crabby/hit/Hit 03.png
+src/main/resources/FrontEnd/assets/monsters/crabby/hit/Hit 04.png
+src/main/resources/FrontEnd/assets/monsters/crabby/idle/Idle 01.png
+src/main/resources/FrontEnd/assets/monsters/crabby/idle/Idle 02.png
+src/main/resources/FrontEnd/assets/monsters/crabby/idle/Idle 03.png
+src/main/resources/FrontEnd/assets/monsters/crabby/idle/Idle 04.png
+src/main/resources/FrontEnd/assets/monsters/crabby/idle/Idle 05.png
+src/main/resources/FrontEnd/assets/monsters/crabby/idle/Idle 06.png
+src/main/resources/FrontEnd/assets/monsters/crabby/idle/Idle 07.png
+src/main/resources/FrontEnd/assets/monsters/crabby/idle/Idle 08.png
+src/main/resources/FrontEnd/assets/monsters/crabby/idle/Idle 09.png
+src/main/resources/FrontEnd/assets/monsters/fierce/attack/Attack 01.png
+src/main/resources/FrontEnd/assets/monsters/fierce/attack/Attack 02.png
+src/main/resources/FrontEnd/assets/monsters/fierce/attack/Attack 03.png
+src/main/resources/FrontEnd/assets/monsters/fierce/attack/Attack 04.png
+src/main/resources/FrontEnd/assets/monsters/fierce/attack/Attack 05.png
+src/main/resources/FrontEnd/assets/monsters/fierce/hit/Hit 01.png
+src/main/resources/FrontEnd/assets/monsters/fierce/hit/Hit 02.png
+src/main/resources/FrontEnd/assets/monsters/fierce/hit/Hit 03.png
+src/main/resources/FrontEnd/assets/monsters/fierce/hit/Hit 04.png
+src/main/resources/FrontEnd/assets/monsters/fierce/idle/Idle 01.png
+src/main/resources/FrontEnd/assets/monsters/fierce/idle/Idle 02.png
+src/main/resources/FrontEnd/assets/monsters/fierce/idle/Idle 03.png
+src/main/resources/FrontEnd/assets/monsters/fierce/idle/Idle 04.png
+src/main/resources/FrontEnd/assets/monsters/fierce/idle/Idle 05.png
+src/main/resources/FrontEnd/assets/monsters/fierce/idle/Idle 06.png
+src/main/resources/FrontEnd/assets/monsters/fierce/idle/Idle 07.png
+src/main/resources/FrontEnd/assets/monsters/fierce/idle/Idle 08.png
+src/main/resources/FrontEnd/assets/monsters/mushroom/attack.png
+src/main/resources/FrontEnd/assets/monsters/mushroom/hit.png
+src/main/resources/FrontEnd/assets/monsters/mushroom/idle.png
+src/main/resources/FrontEnd/assets/monsters/mushroom/run.png
+src/main/resources/FrontEnd/assets/monsters/skeleton/attack.png
+src/main/resources/FrontEnd/assets/monsters/skeleton/death.png
+src/main/resources/FrontEnd/assets/monsters/skeleton/hit.png
+src/main/resources/FrontEnd/assets/monsters/skeleton/idle.png
+src/main/resources/FrontEnd/assets/monsters/skeleton/run.png
+src/main/resources/FrontEnd/assets/monsters/slime/attack.png
+src/main/resources/FrontEnd/assets/monsters/slime/death.png
+src/main/resources/FrontEnd/assets/monsters/slime/hit.png
+src/main/resources/FrontEnd/assets/monsters/slime/idle.png
+src/main/resources/FrontEnd/assets/monsters/slime/run.png
+src/main/resources/FrontEnd/assets/sprites/forest-monsters/Forest_Monsters_FREE/Mushroom/Mushroom with VFX/Mushroom-Attack.png
+src/main/resources/FrontEnd/assets/sprites/forest-monsters/Forest_Monsters_FREE/Mushroom/Mushroom with VFX/Mushroom-AttackWithStun.png
+src/main/resources/FrontEnd/assets/sprites/forest-monsters/Forest_Monsters_FREE/Mushroom/Mushroom with VFX/Mushroom-Die.png
+src/main/resources/FrontEnd/assets/sprites/forest-monsters/Forest_Monsters_FREE/Mushroom/Mushroom with VFX/Mushroom-Hit.png
+src/main/resources/FrontEnd/assets/sprites/forest-monsters/Forest_Monsters_FREE/Mushroom/Mushroom with VFX/Mushroom-Idle.png
+src/main/resources/FrontEnd/assets/sprites/forest-monsters/Forest_Monsters_FREE/Mushroom/Mushroom with VFX/Mushroom-Run.png
+src/main/resources/FrontEnd/assets/sprites/forest-monsters/Forest_Monsters_FREE/Mushroom/Mushroom with VFX/Mushroom-Stun.png
+src/main/resources/FrontEnd/assets/sprites/forest-monsters/Forest_Monsters_FREE/Mushroom/Mushroom without VFX/Mushroom-Attack.png
+src/main/resources/FrontEnd/assets/sprites/forest-monsters/Forest_Monsters_FREE/Mushroom/Mushroom without VFX/Mushroom-AttackWithStun.png
+src/main/resources/FrontEnd/assets/sprites/forest-monsters/Forest_Monsters_FREE/Mushroom/Mushroom without VFX/Mushroom-Die.png
+src/main/resources/FrontEnd/assets/sprites/forest-monsters/Forest_Monsters_FREE/Mushroom/Mushroom without VFX/Mushroom-Hit.png
+src/main/resources/FrontEnd/assets/sprites/forest-monsters/Forest_Monsters_FREE/Mushroom/Mushroom without VFX/Mushroom-Idle.png
+src/main/resources/FrontEnd/assets/sprites/forest-monsters/Forest_Monsters_FREE/Mushroom/Mushroom without VFX/Mushroom-Run.png
+src/main/resources/FrontEnd/assets/sprites/forest-monsters/Forest_Monsters_FREE/Mushroom/Mushroom without VFX/Mushroom-Stun.png
+src/main/resources/FrontEnd/assets/sprites/monsters/mushroom-attack.png
+src/main/resources/FrontEnd/assets/sprites/monsters/mushroom-hit.png
+src/main/resources/FrontEnd/assets/sprites/monsters/mushroom-idle.png
+src/main/resources/FrontEnd/assets/sprites/tiny-swords/Warrior_Attack1.png
+src/main/resources/FrontEnd/assets/sprites/tiny-swords/Warrior_Attack2.png
+src/main/resources/FrontEnd/assets/sprites/tiny-swords/Warrior_Guard.png
+src/main/resources/FrontEnd/assets/sprites/tiny-swords/Warrior_Run.png
+src/main/resources/FrontEnd/assets/sprites/tiny-swords/boss-warrior-attack.png
+src/main/resources/FrontEnd/assets/sprites/tiny-swords/boss-warrior-guard.png
+src/main/resources/FrontEnd/assets/sprites/tiny-swords/boss-warrior-idle.png
+src/main/resources/FrontEnd/assets/sprites/tiny-swords/hero-attack.png
+src/main/resources/FrontEnd/assets/sprites/tiny-swords/hero-guard.png
+src/main/resources/FrontEnd/assets/sprites/tiny-swords/hero-idle.png
+src/main/resources/FrontEnd/assets/sprites/tiny-swords/hero-run.png
+src/main/resources/FrontEnd/assets/sprites/tiny-swords/hero-warrior-attack.png
+src/main/resources/FrontEnd/assets/sprites/tiny-swords/hero-warrior-attack2.png
+src/main/resources/FrontEnd/assets/sprites/tiny-swords/hero-warrior-guard.png
+src/main/resources/FrontEnd/assets/sprites/tiny-swords/hero-warrior-idle.png
+src/main/resources/FrontEnd/assets/sprites/tiny-swords/hero-warrior-run.png
+src/main/resources/FrontEnd/assets/ui/avatars/avatar-ts-1.png
+src/main/resources/FrontEnd/assets/ui/avatars/avatar-ts-18.png
+src/main/resources/FrontEnd/assets/ui/avatars/avatar-ts-8.png
+src/main/resources/FrontEnd/assets/ui/avatars/portrait-boss-cannon.png
+src/main/resources/FrontEnd/assets/ui/avatars/portrait-boss-captain.png
+src/main/resources/FrontEnd/assets/ui/avatars/portrait-boss-crabby.png
+src/main/resources/FrontEnd/assets/ui/avatars/portrait-boss-fierce.png
+src/main/resources/FrontEnd/assets/ui/avatars/portrait-boss-pink.png
+src/main/resources/FrontEnd/assets/ui/avatars/portrait-boss-seashell.png
+src/main/resources/FrontEnd/assets/ui/avatars/portrait-boss-skeleton.png
+src/main/resources/FrontEnd/assets/ui/avatars/portrait-boss-slime.png
+src/main/resources/FrontEnd/assets/ui/avatars/portrait-boss-totem1.png
+src/main/resources/FrontEnd/assets/ui/avatars/portrait-boss-totem2.png
+src/main/resources/FrontEnd/assets/ui/avatars/portrait-boss-totem3.png
+src/main/resources/FrontEnd/assets/ui/avatars/portrait-hero-arcane_mage.png
+src/main/resources/FrontEnd/assets/ui/avatars/portrait-hero-archer.png
+src/main/resources/FrontEnd/assets/ui/avatars/portrait-hero-lancer.png
+src/main/resources/FrontEnd/assets/ui/avatars/portrait-hero-warrior.png
+src/main/resources/FrontEnd/assets/ui/banners/banner.png
+src/main/resources/FrontEnd/assets/ui/banners/big-ribbons.png
+src/main/resources/FrontEnd/assets/ui/bars/bigbar-base.png
+src/main/resources/FrontEnd/assets/ui/bars/bigbar-fill.png
+src/main/resources/FrontEnd/assets/ui/bars/smallbar-base.png
+src/main/resources/FrontEnd/assets/ui/bars/smallbar-fill.png
+src/main/resources/FrontEnd/assets/ui/buttons/big-blue.png
+src/main/resources/FrontEnd/assets/ui/buttons/big-red.png
+src/main/resources/FrontEnd/assets/ui/buttons/small-blue-round.png
+src/main/resources/FrontEnd/assets/ui/cursors/cursor-action.png
+src/main/resources/FrontEnd/assets/ui/cursors/cursor-default.png
+src/main/resources/FrontEnd/assets/ui/cursors/cursor-forbidden.png
+src/main/resources/FrontEnd/assets/ui/cursors/cursor-hover.png
+src/main/resources/FrontEnd/assets/ui/custom/banner-clean.png
+src/main/resources/FrontEnd/assets/ui/custom/banner-title-clean.png
+src/main/resources/FrontEnd/assets/ui/custom/icon-11.png
+src/main/resources/FrontEnd/assets/ui/custom/menu-info-clean-trans.png
+src/main/resources/FrontEnd/assets/ui/custom/menu-info-clean.png
+src/main/resources/FrontEnd/assets/ui/effects/explosion1.png
+src/main/resources/FrontEnd/assets/ui/effects/tiny-dust.png
+src/main/resources/FrontEnd/assets/ui/effects/tiny-explosion.png
+src/main/resources/FrontEnd/assets/ui/fx/dust_01.png
+src/main/resources/FrontEnd/assets/ui/fx/explosion_01.png
+src/main/resources/FrontEnd/assets/ui/hero-attack.png
+src/main/resources/FrontEnd/assets/ui/hero-idle.png
+src/main/resources/FrontEnd/assets/ui/hero-run.png
+src/main/resources/FrontEnd/assets/ui/icons/icon-cross-red.png
+src/main/resources/FrontEnd/assets/ui/icons/icon-info.png
+src/main/resources/FrontEnd/assets/ui/icons/icon-mallet.png
+src/main/resources/FrontEnd/assets/ui/icons/icon-settings.png
+src/main/resources/FrontEnd/assets/ui/icons/icon-sword.png
+src/main/resources/FrontEnd/assets/ui/icons/icon_shield.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon1.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon10.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon11.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon12.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon14.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon17.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon18.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon19.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon2.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon20.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon23.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon25.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon26.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon27.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon28.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon3.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon30.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon32.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon33.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon35.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon36.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon37.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon4.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon40.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon42.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon5.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon53.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon57.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon58.png
+src/main/resources/FrontEnd/assets/ui/kibyra/icon59.png
+src/main/resources/FrontEnd/assets/ui/monster-mushroom-attack.png
+src/main/resources/FrontEnd/assets/ui/monster-mushroom-hit.png
+src/main/resources/FrontEnd/assets/ui/monster-mushroom-idle.png
+src/main/resources/FrontEnd/assets/ui/monster-sheets/crabby-attack.png
+src/main/resources/FrontEnd/assets/ui/monster-sheets/crabby-hit.png
+src/main/resources/FrontEnd/assets/ui/monster-sheets/crabby-idle.png
+src/main/resources/FrontEnd/assets/ui/monster-sheets/crabby-run.png
+src/main/resources/FrontEnd/assets/ui/monster-sheets/fierce-tooth-attack.png
+src/main/resources/FrontEnd/assets/ui/monster-sheets/fierce-tooth-hit.png
+src/main/resources/FrontEnd/assets/ui/monster-sheets/fierce-tooth-idle.png
+src/main/resources/FrontEnd/assets/ui/monster-sheets/fierce-tooth-run.png
+src/main/resources/FrontEnd/assets/ui/monster-sheets/pink-star-attack.png
+src/main/resources/FrontEnd/assets/ui/monster-sheets/pink-star-hit.png
+src/main/resources/FrontEnd/assets/ui/monster-sheets/pink-star-idle.png
+src/main/resources/FrontEnd/assets/ui/monster-sheets/pink-star-run.png
+src/main/resources/FrontEnd/assets/ui/papers/regular-paper.png
+src/main/resources/FrontEnd/assets/ui/papers/special-paper.png
+src/main/resources/FrontEnd/assets/ui/phase2/Icon_10.png
+src/main/resources/FrontEnd/assets/ui/phase2/Icon_11.png
+src/main/resources/FrontEnd/assets/ui/phase2/banner.png
+src/main/resources/FrontEnd/assets/ui/phase2/banner_title.png
+src/main/resources/FrontEnd/assets/ui/phase2/icon-11.png
+src/main/resources/FrontEnd/assets/ui/phase2/menu_info.png
+src/main/resources/FrontEnd/assets/ui/progression/level-badge@2x.png
+src/main/resources/FrontEnd/assets/ui/progression/link-elbow-active@2x.png
+src/main/resources/FrontEnd/assets/ui/progression/link-elbow@2x.png
+src/main/resources/FrontEnd/assets/ui/progression/link-straight-active@2x.png
+src/main/resources/FrontEnd/assets/ui/progression/link-straight@2x.png
+src/main/resources/FrontEnd/assets/ui/progression/mastery-locked@2x.png
+src/main/resources/FrontEnd/assets/ui/progression/mastery-unlocked@2x.png
+src/main/resources/FrontEnd/assets/ui/progression/skill-available@2x.png
+src/main/resources/FrontEnd/assets/ui/progression/skill-locked@2x.png
+src/main/resources/FrontEnd/assets/ui/progression/skill-maxed@2x.png
+src/main/resources/FrontEnd/assets/ui/progression/skill-unlocked@2x.png
+src/main/resources/FrontEnd/assets/ui/progression/star-empty@2x.png
+src/main/resources/FrontEnd/assets/ui/progression/star-full@2x.png
+src/main/resources/FrontEnd/assets/ui/questwood/Buttons/slot_disabled.png
+src/main/resources/FrontEnd/assets/ui/questwood/Buttons/slot_normal.png
+src/main/resources/FrontEnd/assets/ui/questwood/Buttons/slot_selected.png
+src/main/resources/FrontEnd/assets/ui/questwood/Skills/arcane_orb.png
+src/main/resources/FrontEnd/assets/ui/questwood/Skills/arrow_volley.png
+src/main/resources/FrontEnd/assets/ui/questwood/Skills/earth_spike.png
+src/main/resources/FrontEnd/assets/ui/questwood/Skills/fireball.png
+src/main/resources/FrontEnd/assets/ui/questwood/Skills/healing_spark.png
+src/main/resources/FrontEnd/assets/ui/questwood/Skills/holy_beam.png
+src/main/resources/FrontEnd/assets/ui/questwood/Skills/ice_spike.png
+src/main/resources/FrontEnd/assets/ui/questwood/Skills/lightning_burst.png
+src/main/resources/FrontEnd/assets/ui/questwood/Skills/magic_barrier.png
+src/main/resources/FrontEnd/assets/ui/questwood/Skills/piercing_arrow.png
+src/main/resources/FrontEnd/assets/ui/questwood/Skills/quick_shot.png
+src/main/resources/FrontEnd/assets/ui/questwood/Skills/shadow_step.png
+src/main/resources/FrontEnd/assets/ui/questwood/Windows/portrait_frame.png
+src/main/resources/FrontEnd/assets/ui/questwood/Windows/reward_panel.png
+src/main/resources/FrontEnd/assets/ui/questwood/Windows/skill_tree_panel.png
+src/main/resources/FrontEnd/assets/ui/slices/banner-scroll.png
+src/main/resources/FrontEnd/assets/ui/slices/bigbar-track.png
+src/main/resources/FrontEnd/assets/ui/slices/btn-blue-pressed.png
+src/main/resources/FrontEnd/assets/ui/slices/btn-red-pressed.png
+src/main/resources/FrontEnd/assets/ui/slices/kenney/brown.png
+src/main/resources/FrontEnd/assets/ui/slices/kenney/brown_inlay.png
+src/main/resources/FrontEnd/assets/ui/slices/kenney/brown_pressed.png
+src/main/resources/FrontEnd/assets/ui/slices/kenney/grey.png
+src/main/resources/FrontEnd/assets/ui/slices/kenney/grey_pressed.png
+src/main/resources/FrontEnd/assets/ui/slices/kenney/tan.png
+src/main/resources/FrontEnd/assets/ui/slices/kenney/tan_inlay.png
+src/main/resources/FrontEnd/assets/ui/slices/kenney/tan_pressed.png
+src/main/resources/FrontEnd/assets/ui/slices/paper-regular.png
+src/main/resources/FrontEnd/assets/ui/slices/paper-special.png
+src/main/resources/FrontEnd/assets/ui/slices/ribbon-blue.png
+src/main/resources/FrontEnd/assets/ui/slices/ribbon-purple.png
+src/main/resources/FrontEnd/assets/ui/slices/ribbon-red.png
+src/main/resources/FrontEnd/assets/ui/slices/ribbon-steel.png
+src/main/resources/FrontEnd/assets/ui/slices/ribbon-yellow.png
+src/main/resources/FrontEnd/assets/ui/slices/smallbar-track.png
+src/main/resources/FrontEnd/assets/ui/slices/wood-board.png
+src/main/resources/FrontEnd/assets/ui/table/woodtable.png
+src/main/resources/FrontEnd/assets/ui/tiny/avatar-a.png
+src/main/resources/FrontEnd/assets/ui/tiny/avatar-b.png
+src/main/resources/FrontEnd/assets/ui/tiny/avatar-c.png
+src/main/resources/FrontEnd/assets/ui/tiny/banner.png
+src/main/resources/FrontEnd/assets/ui/tiny/bar-base.png
+src/main/resources/FrontEnd/assets/ui/tiny/bar-fill.png
+src/main/resources/FrontEnd/assets/ui/tiny/button-blue-pressed.png
+src/main/resources/FrontEnd/assets/ui/tiny/button-blue.png
+src/main/resources/FrontEnd/assets/ui/tiny/button-red-pressed.png
+src/main/resources/FrontEnd/assets/ui/tiny/button-red.png
+src/main/resources/FrontEnd/assets/ui/tiny/icon-book.png
+src/main/resources/FrontEnd/assets/ui/tiny/icon-star.png
+src/main/resources/FrontEnd/assets/ui/tiny/icon-sword.png
+src/main/resources/FrontEnd/assets/ui/tiny/paper-special.png
+src/main/resources/FrontEnd/assets/ui/tiny/paper.png
+src/main/resources/FrontEnd/assets/ui/tiny/ribbons.png
+src/main/resources/FrontEnd/assets/ui/tiny/wood-table.png
+src/main/resources/FrontEnd/assets/units/arcane_mage/attack1.png
+src/main/resources/FrontEnd/assets/units/arcane_mage/attack2.png
+src/main/resources/FrontEnd/assets/units/arcane_mage/attack3.png
+src/main/resources/FrontEnd/assets/units/arcane_mage/death.png
+src/main/resources/FrontEnd/assets/units/arcane_mage/drink.png
+src/main/resources/FrontEnd/assets/units/arcane_mage/hit.png
+src/main/resources/FrontEnd/assets/units/arcane_mage/idle.png
+src/main/resources/FrontEnd/assets/units/arcane_mage/jump.png
+src/main/resources/FrontEnd/assets/units/arcane_mage/run.png
+src/main/resources/FrontEnd/assets/units/archer/arrow.png
+src/main/resources/FrontEnd/assets/units/archer/attack.png
+src/main/resources/FrontEnd/assets/units/archer/idle.png
+src/main/resources/FrontEnd/assets/units/archer/run.png
+src/main/resources/FrontEnd/assets/units/lancer/attack.png
+src/main/resources/FrontEnd/assets/units/lancer/guard.png
+src/main/resources/FrontEnd/assets/units/lancer/idle.png
+src/main/resources/FrontEnd/assets/units/lancer/normalized/attack.png
+src/main/resources/FrontEnd/assets/units/lancer/normalized/guard.png
+src/main/resources/FrontEnd/assets/units/lancer/normalized/idle.png
+src/main/resources/FrontEnd/assets/units/lancer/normalized/run.png
+src/main/resources/FrontEnd/assets/units/lancer/run.png
+src/main/resources/FrontEnd/assets/units/warrior/attack.png
+src/main/resources/FrontEnd/assets/units/warrior/guard.png
+src/main/resources/FrontEnd/assets/units/warrior/idle.png
+src/main/resources/FrontEnd/assets/units/warrior/run.png
+src/main/resources/FrontEnd/assets/vendor/README_PHASER.txt
+src/main/resources/FrontEnd/assets/vendor/phaser.min.js
+src/main/resources/FrontEnd/robots.txt
+src/main/resources/FrontEnd/sitemap.xml
+src/main/resources/FrontEnd/src/components/auth/welcome-panel.html
+src/main/resources/FrontEnd/src/components/home/quick-stats.html
+src/main/resources/FrontEnd/src/components/minigame/raid-sidebar.html
+src/main/resources/FrontEnd/src/components/shared/footer.html
+src/main/resources/FrontEnd/src/components/shared/navbar.html
+src/main/resources/FrontEnd/src/pages/account.html
+src/main/resources/FrontEnd/src/pages/auth.html
+src/main/resources/FrontEnd/src/pages/code-puzzle.html
+src/main/resources/FrontEnd/src/pages/home.html
+src/main/resources/FrontEnd/src/pages/memory.html
+src/main/resources/FrontEnd/src/pages/minigame.html
+src/main/resources/FrontEnd/src/pages/quiz.html
+src/main/resources/FrontEnd/src/pages/speed-math.html
+src/main/resources/FrontEnd/src/pages/typography-specimen.html
+src/main/resources/FrontEnd/src/pages/volcard.html
+src/main/resources/FrontEnd/vercel.json
+src/main/resources/application-dev.properties
+src/main/resources/application-prod.properties
+src/main/resources/application.properties
+src/main/resources/application.properties.example
+src/main/resources/db/migration/V2__vocabulary_senses_cefr_it.sql
+src/main/resources/lexicon/LICENSE_EN_WL.txt
+src/main/resources/lexicon/common-words.txt
+src/main/resources/lexicon/english-words.txt
+src/main/resources/lexicon/lexicon-manifest.json
+src/main/resources/preview-server.js
+src/main/resources/tools/audit_assets.py
+src/main/resources/tools/audit_contrast_chromium.js
+src/main/resources/tools/audit_p5_assets.py
+src/main/resources/tools/audit_ui_extra.py
+src/main/resources/tools/audit_vocabulary_db.py
+src/main/resources/tools/build_common_vocab.py
+src/main/resources/tools/build_en_wl_lexicon.py
+src/main/resources/tools/check_case_sensitivity.py
+src/main/resources/tools/curate_p4b2_assets.py
+src/main/resources/tools/generate_portraits.py
+src/main/resources/tools/git_security_scanner.py
+src/main/resources/tools/optimize_logo.py
+src/main/resources/tools/probe_deployment.py
+src/main/resources/tools/smoke_check.py
+src/main/resources/tools/start_local_p6_test.ps1
+src/main/resources/tools/test_p4b_verification.py
+src/main/resources/tools/test_security_scanner.py
+src/main/resources/tools/test_typography.py
+src/main/resources/tools/test_vocabulary_importer.py
+src/main/resources/tools/verify_seo.js
+src/main/resources/tools/vocabulary_importer.py
+src/test/java/org/example/MainTests.java
+src/test/java/org/example/P2VolcardQuizIntegrationTest.java
+src/test/java/org/example/P3RpgIntegrationTest.java
+src/test/java/org/example/P3SecurityIntegrationTest.java
+src/test/java/org/example/P61SqlServerIntegrationTest.java
+src/test/java/org/example/config/DatasourceSafetyTest.java
+src/test/java/org/example/security/JwtSecurityTest.java
+src/test/java/org/example/security/P3SecurityUnitTest.java
+src/test/java/org/example/service/AccountProfileServiceTest.java
+src/test/java/org/example/service/LexRaidGlobalLexiconTest.java
+src/test/java/org/example/service/LexRaidP6CombatTest.java
+src/test/java/org/example/service/LexRaidProgressionTest.java
+src/test/java/org/example/service/MasteryServiceTest.java
+src/test/java/org/example/service/ProgressionServiceTest.java
+src/test/java/org/example/service/QuizProgressionTest.java
+src/test/java/org/example/service/RpgProgressionServiceTest.java
+vercel.json

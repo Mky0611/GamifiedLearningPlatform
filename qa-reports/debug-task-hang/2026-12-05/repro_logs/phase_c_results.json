@@ -1,0 +1,97 @@
+[
+  {
+    "name": "test0_os_walk_without_pruning",
+    "elapsed_s": 0.757,
+    "walk_dirs_visited": 5437,
+    "files_not_skipped_by_root_filter": 14145,
+    "exit_code": 0
+  },
+  {
+    "name": "test1_source_folder",
+    "started": "2026-12-05T13:01:58.062846+00:00",
+    "ended": "2026-12-05T13:01:58.186018+00:00",
+    "elapsed_s": 0.113,
+    "timeout_s": 10,
+    "timed_out": false,
+    "exit_code": 0,
+    "stdout_bytes": 40,
+    "stderr_bytes": 0
+  },
+  {
+    "name": "test2_small_text",
+    "started": "2026-12-05T13:01:58.187112+00:00",
+    "ended": "2026-12-05T13:01:58.279899+00:00",
+    "elapsed_s": 0.093,
+    "timeout_s": 10,
+    "timed_out": false,
+    "exit_code": 0,
+    "stdout_bytes": 36,
+    "stderr_bytes": 0
+  },
+  {
+    "name": "test3_small_binary",
+    "started": "2026-12-05T13:01:58.280404+00:00",
+    "ended": "2026-12-05T13:01:58.384409+00:00",
+    "elapsed_s": 0.104,
+    "timeout_s": 10,
+    "timed_out": false,
+    "exit_code": 0,
+    "stdout_bytes": 43,
+    "stderr_bytes": 0
+  },
+  {
+    "name": "test4_large_chrome_binaries",
+    "started": "2026-12-05T13:01:58.384409+00:00",
+    "ended": "2026-12-05T13:01:59.349541+00:00",
+    "elapsed_s": 0.965,
+    "timeout_s": 12,
+    "timed_out": false,
+    "exit_code": 0,
+    "stdout_bytes": 424,
+    "stderr_bytes": 0
+  },
+  {
+    "name": "test4b_full_walk_with_12s_cap",
+    "started": "2026-12-05T13:01:59.349541+00:00",
+    "ended": "2026-12-05T13:02:11.387976+00:00",
+    "elapsed_s": 12.038,
+    "timeout_s": 12,
+    "timed_out": true,
+    "exit_code": -9,
+    "stdout_bytes": 433,
+    "stderr_bytes": 0
+  },
+  {
+    "name": "test5_tracked_only",
+    "started": "2026-12-05T13:02:11.387976+00:00",
+    "ended": "2026-12-05T13:02:12.996010+00:00",
+    "elapsed_s": 1.608,
+    "timeout_s": 12,
+    "timed_out": false,
+    "exit_code": 0,
+    "stdout_bytes": 144,
+    "stderr_bytes": 0
+  },
+  {
+    "name": "test6a_stdout_buffering",
+    "started": "2026-12-05T13:02:12.997006+00:00",
+    "ended": "2026-12-05T13:02:13.241545+00:00",
+    "elapsed_s": 0.245,
+    "timeout_s": 5,
+    "timed_out": false,
+    "exit_code": 0,
+    "stdout_bytes": 26,
+    "stderr_bytes": 0
+  },
+  {
+    "name": "test6b_git_history_scan",
+    "started": "2026-12-05T13:02:13.241545+00:00",
+    "ended": "2026-12-05T13:02:17.553179+00:00",
+    "elapsed_s": 4.312,
+    "timeout_s": 12,
+    "timed_out": false,
+    "exit_code": 0,
+    "stdout_bytes": 779,
+    "stderr_bytes": 0
+  }
+]

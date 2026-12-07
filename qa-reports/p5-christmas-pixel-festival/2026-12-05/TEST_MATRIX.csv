@@ -1,0 +1,15 @@
+CheckID,Area,Scope,CommandOrScript,Result,MetricSummary
+P5-STATIC-01,Static & Assets,9 HTML pages + sprites + typography,python src/main/resources/tools/test_p4b_verification.py,PASS,43/43 checks passed
+P5-CASE-01,Case Sensitivity,548 assets + 134 Phaser URLs,python src/main/resources/tools/check_case_sensitivity.py,PASS,0 missing 0 mismatch
+P5-SEC-01,Scanner Self-Test,16 unit tests,python src/main/resources/tools/test_security_scanner.py,PASS,16/16 ok
+P5-SEC-02,Repo & History Secret Scan,427 files scanned + git log,python -u src/main/resources/tools/git_security_scanner.py,PASS,0 errors 0 new P5 leaks exit 0
+P5-DIFF-01,Whitespace Hygiene,Working tree diff,git diff --check,PASS,exit 0
+P5-SEO-01,SEO & Routes,11 routes + sitemap + robots + 404,node src/main/resources/tools/verify_seo.js,PASS,exit 0
+P5-CONTRAST-01,WCAG Contrast,34 screens Daylight/Moonlight/Combat,node src/main/resources/tools/audit_contrast_chromium.js,PASS,34/34 issues=0 exit 0
+P5-MVN-01,Backend Unit + SQL IT,Java 21 + GamifiedLearningPlatform_P6_Test,mvn -B -o test (RUN_P61_SQL_IT=true),PASS,54/54 passed in 29.822s
+P5-E2E-01,Chrome 11 Routes + A11y + Perf,1366x768 desktop,verify_p5_browser.mjs,PASS,11/11 0 console/page errors CLS<=0.0458
+P5-E2E-02,Edge Cross-Browser,7 core routes 1366x768,verify_p5_browser.mjs,PASS,7/7 overflow<=0 0 errors
+P5-RESP-01,Responsive Matrix,10 viewports x 5 pages (320..1920),verify_p5_browser.mjs,PASS,50/50 clipped=0 navWrapped=false
+P5-TOGGLE-01,Seasonal Toggle Persistence,Christmas <-> Classic + Reload + Minigame,verify_p5_browser.mjs,PASS,localStorage['glp.season'] synced across routes
+P5-A11Y-01,Reduced Motion,prefers-reduced-motion: reduce,verify_p5_browser.mjs,PASS,snow RAF paused bulb anim=none resumed on reset
+P5-SQL-01,Gameplay & SQL Rewards,user_id=141 Quiz + Lex Raid Finish,run_p5_browser_qa.ps1,PASS,xp_total=20 coins=8 orig DB untouched (20 stages)

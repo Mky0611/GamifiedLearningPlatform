@@ -1,0 +1,1601 @@
+# CLAUDE REVIEW BATCH 5A (ACCOUNT, PROGRESSION, VOLCARD, LEXICON, HOME, GAME SERVICES)
+# Commit: 2d65b2158a99444b2437f03f21aa45e542423dcd
+# Files (14):
+#   - src/main/java/org/example/service/AccountService.java
+#   - src/main/java/org/example/service/AccountServiceImpl.java
+#   - src/main/java/org/example/service/EnglishLexiconService.java
+#   - src/main/java/org/example/service/GameService.java
+#   - src/main/java/org/example/service/GameServiceImpl.java
+#   - src/main/java/org/example/service/HomeService.java
+#   - src/main/java/org/example/service/HomeServiceImpl.java
+#   - src/main/java/org/example/service/LexRaidService.java
+#   - src/main/java/org/example/service/ProgressionService.java
+#   - src/main/java/org/example/service/ProgressionServiceImpl.java
+#   - src/main/java/org/example/service/RpgProgressionService.java
+#   - src/main/java/org/example/service/RpgProgressionServiceImpl.java
+#   - src/main/java/org/example/service/VolcardService.java
+#   - src/main/java/org/example/service/VolcardServiceImpl.java
+
+===== FILE: src/main/java/org/example/service/AccountService.java =====
+package org.example.service;
+
+import org.example.dto.AccountCatalogDto;
+import org.example.dto.AccountLoadoutDto;
+import org.example.dto.AccountLoadoutRequest;
+import org.example.dto.PlayerProfileDto;
+
+public interface AccountService {
+    AccountCatalogDto getCatalog();
+    AccountLoadoutDto getLoadout(Long userId);
+    AccountLoadoutDto saveLoadout(AccountLoadoutRequest request);
+    PlayerProfileDto getProfile(Long userId);
+}
+
+===== FILE: src/main/java/org/example/service/AccountServiceImpl.java =====
+package org.example.service;
+
+import lombok.RequiredArgsConstructor;
+import org.example.dto.AccountCatalogDto;
+import org.example.dto.AccountLoadoutDto;
+import org.example.dto.AccountLoadoutRequest;
+import org.example.dto.AccountOptionDto;
+import org.example.dto.LevelProgressDto;
+import org.example.dto.PlayerProfileDto;
+import org.example.entity.User;
+import org.example.entity.UserLoadout;
+import org.example.entity.UserStageProgress;
+import org.example.repository.GameSessionRepository;
+import org.example.repository.UserLoadoutRepository;
+import org.example.repository.UserRepository;
+import org.example.repository.UserStageProgressRepository;
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
+
+@Service
+@RequiredArgsConstructor
+public class AccountServiceImpl implements AccountService {
+
+    private static final Set<String> ALLOWED_UNITS = Set.of("warrior", "lancer", "archer");
+    private static final Set<String> ALLOWED_AVATARS = Set.of("avatar1", "avatar2", "avatar3", "avatar-a", "avatar-b", "avatar-c");
+
+    private final UserRepository userRepository;
+    private final UserLoadoutRepository userLoadoutRepository;
+    private final UserStageProgressRepository userStageProgressRepository;
+    private final GameSessionRepository gameSessionRepository;
+    private final RpgProgressionService rpgProgressionService;
+    private final JdbcTemplate jdbcTemplate;
+
+    @Override
+    @Transactional
+    public PlayerProfileDto getProfile(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("Khong tim thay user voi id = " + userId));
+
+        int xpTotal = user.getXpTotal() != null ? user.getXpTotal() : 0;
+        LevelProgressDto levelProgress = rpgProgressionService.getLevelProgress(xpTotal);
+
+        if (user.getLevelCurrent() == null || !user.getLevelCurrent().equals(levelProgress.getLevel())) {
+            user.setLevelCurrent(levelProgress.getLevel());
+            userRepository.save(user);
+        }
+
+        AccountLoadoutDto loadout = getLoadout(userId);
+
+        long stagesCleared = userStageProgressRepository.countByUserUserIdAndClearCountGreaterThan(userId, 0);
+
+        List<UserStageProgress> userStages = userStageProgressRepository.findByUserUserId(userId);
+        int bestScore = userStages.stream()
+                .map(s -> s.getBestScore() != null ? s.getBestScore() : 0)
+                .max(Integer::compareTo)
+                .orElse(0);
+
+        long totalBattles = gameSessionRepository.countByUserUserId(userId);
+
+        return PlayerProfileDto.builder()
+                .userId(user.getUserId())
+                .username(user.getUsername())
+                .displayName(user.getDisplayName())
+                .avatarUrl(user.getAvatarUrl())
+                .unitCode(loadout != null ? loadout.getUnitCode() : "warrior")
+                .avatarKey(loadout != null ? loadout.getAvatarCode() : "avatar1")
+                .levelCurrent(levelProgress.getLevel())
+                .xpTotal(xpTotal)
+                .xpCurrentInLevel(levelProgress.getXpCurrentInLevel())
+                .xpNeededForNextLevel(levelProgress.getXpNeededForNextLevel())
+                .levelProgressPercent(levelProgress.getProgressPercent())
+                .coins(user.getCoins() != null ? user.getCoins() : 0)
+                .streakDays(user.getStreakDays() != null ? user.getStreakDays() : 0)
+                .stagesCleared((int) stagesCleared)
+                .totalBattles((int) totalBattles)
+                .bestScore(bestScore)
+                .build();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AccountCatalogDto getCatalog() {
+        return AccountCatalogDto.builder()
+                .units(List.of(
+                        AccountOptionDto.builder().code("warrior").name("Warrior").imageUrl("/ui/assets/ui/avatars/avatar-ts-1.png").role("Cận chiến chủ lực").note("Sát thương ổn định, animation đầy đủ nhất cho Boss Hunt.").build(),
+                        AccountOptionDto.builder().code("lancer").name("Lancer").imageUrl("/ui/assets/ui/avatars/avatar-ts-8.png").role("Phòng tuyến / phản đòn").note("Giữ nhịp giao tranh, hợp với state Guard và counter.").build(),
+                        AccountOptionDto.builder().code("archer").name("Archer").imageUrl("/ui/assets/ui/avatars/avatar-ts-18.png").role("Tầm xa / áp lực mục tiêu").note("Dùng shoot animation để tạo cảm giác đánh boss từ xa.").build()
+                ))
+                .avatars(List.of(
+                        AccountOptionDto.builder().code("avatar1").name("Knight Crest").imageUrl("/ui/assets/imgs/avatar1.png").build(),
+                        AccountOptionDto.builder().code("avatar2").name("Lancer Crest").imageUrl("/ui/assets/imgs/avatar2.png").build(),
+                        AccountOptionDto.builder().code("avatar3").name("Archer Crest").imageUrl("/ui/assets/imgs/avatar3.png").build()
+                ))
+                .build();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AccountLoadoutDto getLoadout(Long userId) {
+        userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("Khong tim thay user voi id = " + userId));
+
+        try {
+            Optional<UserLoadout> entityLoadout = userLoadoutRepository.findByUserUserId(userId);
+            if (entityLoadout.isPresent()) {
+                return toDto(entityLoadout.get());
+            }
+        } catch (Exception ignored) {
+            // Fall through to JDBC fallback for schema mismatches.
+        }
+
+        AccountLoadoutDto jdbcLoadout = getLoadoutViaJdbc(userId);
+        if (jdbcLoadout != null) {
+            return jdbcLoadout;
+        }
+
+        return AccountLoadoutDto.builder()
+                .userId(userId)
+                .unitCode("warrior")
+                .avatarCode("avatar1")
+                .build();
+    }
+
+    @Override
+    @Transactional
+    public AccountLoadoutDto saveLoadout(AccountLoadoutRequest request) {
+        String unitCode = normalize(request.getUnitCode());
+        String avatarCode = canonicalizeAvatar(normalize(request.getAvatarCode()));
+        String dbAvatarCode = toDbAvatarKey(avatarCode);
+        if ("arcane_mage".equals(unitCode)) {
+            throw new IllegalArgumentException("Arcane Mage hien chi ho tro o che do Demo Progression (cho ban cap nhat SQL Server).");
+        }
+        if (!ALLOWED_UNITS.contains(unitCode)) {
+            throw new IllegalArgumentException("Unit code khong hop le: " + request.getUnitCode());
+        }
+        if (!ALLOWED_AVATARS.contains(avatarCode)) {
+            throw new IllegalArgumentException("Avatar code khong hop le: " + request.getAvatarCode());
+        }
+
+        User user = resolveUserForLoadoutSave(request.getUserId());
+
+        try {
+            UserLoadout loadout = userLoadoutRepository.findByUserUserId(user.getUserId())
+                    .orElseGet(() -> {
+                        UserLoadout created = new UserLoadout();
+                        created.setUser(user);
+                        return created;
+                    });
+            loadout.setUnitCode(unitCode);
+            loadout.setAvatarCode(dbAvatarCode);
+            UserLoadout saved = userLoadoutRepository.saveAndFlush(loadout);
+            return AccountLoadoutDto.builder()
+                    .userId(user.getUserId())
+                    .unitCode(normalize(saved.getUnitCode()))
+                    .avatarCode(canonicalizeAvatar(normalize(saved.getAvatarCode())))
+                    .build();
+        } catch (Exception ignored) {
+            saveLoadoutViaJdbc(user.getUserId(), unitCode, dbAvatarCode);
+            return AccountLoadoutDto.builder()
+                    .userId(user.getUserId())
+                    .unitCode(unitCode)
+                    .avatarCode(canonicalizeAvatar(dbAvatarCode))
+                    .build();
+        }
+    }
+
+
+    private User resolveUserForLoadoutSave(Long requestedUserId) {
+        if (requestedUserId == null || requestedUserId <= 0) {
+            throw new IllegalArgumentException("Thieu userId hop le khi luu loadout");
+        }
+        return userRepository.findById(requestedUserId)
+                .orElseThrow(() -> new IllegalArgumentException("Khong tim thay user voi id = " + requestedUserId));
+    }
+
+    private AccountLoadoutDto toDto(UserLoadout loadout) {
+        return AccountLoadoutDto.builder()
+                .userId(loadout.getUser().getUserId())
+                .unitCode(normalize(loadout.getUnitCode()))
+                .avatarCode(canonicalizeAvatar(normalize(loadout.getAvatarCode())))
+                .build();
+    }
+
+    private AccountLoadoutDto getLoadoutViaJdbc(Long userId) {
+        String unitColumn = resolveFirstExistingColumn("selected_unit_code", "unit_code");
+        String avatarColumn = resolveFirstExistingColumn("selected_avatar_key", "avatar_code", "avatar_key");
+        if (unitColumn == null || avatarColumn == null) {
+            return null;
+        }
+        try {
+            List<AccountLoadoutDto> rows = jdbcTemplate.query(
+                    "select user_id, " + unitColumn + " as unit_code, " + avatarColumn + " as avatar_code from dbo.user_loadouts where user_id = ?",
+                    (rs, rowNum) -> AccountLoadoutDto.builder()
+                            .userId(rs.getLong("user_id"))
+                            .unitCode(normalize(rs.getString("unit_code")))
+                            .avatarCode(canonicalizeAvatar(normalize(rs.getString("avatar_code"))))
+                            .build(),
+                    userId
+            );
+            return rows.isEmpty() ? null : rows.get(0);
+        } catch (DataAccessException ex) {
+            return null;
+        }
+    }
+
+    private void saveLoadoutViaJdbc(Long userId, String unitCode, String avatarCode) {
+        String unitColumn = resolveFirstExistingColumn("selected_unit_code", "unit_code");
+        String avatarColumn = resolveFirstExistingColumn("selected_avatar_key", "avatar_code", "avatar_key");
+        if (unitColumn == null || avatarColumn == null) {
+            throw new IllegalArgumentException("Khong the xac dinh schema user_loadouts de luu loadout");
+        }
+
+        List<String> columns = jdbcTemplate.queryForList(
+                "select COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS where TABLE_SCHEMA = 'dbo' and TABLE_NAME = 'user_loadouts' order by ORDINAL_POSITION",
+                String.class
+        );
+        if (columns.isEmpty()) {
+            throw new IllegalArgumentException("Bang user_loadouts chua san sang");
+        }
+
+        Integer count = jdbcTemplate.queryForObject(
+                "select count(*) from dbo.user_loadouts where user_id = ?",
+                Integer.class,
+                userId
+        );
+        if (count != null && count > 0) {
+            StringBuilder sql = new StringBuilder("update dbo.user_loadouts set " + unitColumn + " = ?, " + avatarColumn + " = ?");
+            List<Object> args = new java.util.ArrayList<>();
+            args.add(unitCode);
+            args.add(avatarCode);
+            if (columns.contains("updated_at")) {
+                sql.append(", updated_at = CURRENT_TIMESTAMP");
+            }
+            sql.append(" where user_id = ?");
+            args.add(userId);
+            jdbcTemplate.update(sql.toString(), args.toArray());
+            return;
+        }
+
+        java.util.LinkedHashMap<String, Object> values = new java.util.LinkedHashMap<>();
+        values.put("user_id", userId);
+        values.put(unitColumn, unitCode);
+        values.put(avatarColumn, avatarCode);
+        if (columns.contains("created_at")) values.put("created_at", java.sql.Timestamp.valueOf(java.time.LocalDateTime.now()));
+        if (columns.contains("updated_at")) values.put("updated_at", java.sql.Timestamp.valueOf(java.time.LocalDateTime.now()));
+        if (columns.contains("is_active")) values.put("is_active", Boolean.TRUE);
+        if (columns.contains("status")) values.put("status", "ACTIVE");
+
+        String columnSql = String.join(", ", values.keySet());
+        String placeholders = String.join(", ", java.util.Collections.nCopies(values.size(), "?"));
+        jdbcTemplate.update(
+                "insert into dbo.user_loadouts (" + columnSql + ") values (" + placeholders + ")",
+                values.values().toArray()
+        );
+    }
+
+    private String resolveFirstExistingColumn(String... candidates) {
+        for (String candidate : candidates) {
+            try {
+                Integer count = jdbcTemplate.queryForObject(
+                        "select count(*) from INFORMATION_SCHEMA.COLUMNS where TABLE_SCHEMA = 'dbo' and TABLE_NAME = 'user_loadouts' and COLUMN_NAME = ?",
+                        Integer.class,
+                        candidate
+                );
+                if (count != null && count > 0) {
+                    return candidate;
+                }
+            } catch (DataAccessException ignored) {
+                // continue
+            }
+        }
+        return null;
+    }
+
+    private String normalize(String input) {
+        return input == null ? "" : input.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private String canonicalizeAvatar(String input) {
+        return switch (input) {
+            case "avatar-ts-1", "avatar-a", "avatar1" -> "avatar1";
+            case "avatar-ts-8", "avatar-b", "avatar2" -> "avatar2";
+            case "avatar-ts-18", "avatar-c", "avatar3" -> "avatar3";
+            default -> input;
+        };
+    }
+
+    private String toDbAvatarKey(String input) {
+        return switch (canonicalizeAvatar(input)) {
+            case "avatar1" -> "avatar-a";
+            case "avatar2" -> "avatar-b";
+            case "avatar3" -> "avatar-c";
+            default -> input;
+        };
+    }
+}
+
+===== FILE: src/main/java/org/example/service/EnglishLexiconService.java =====
+package org.example.service;
+
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.stereotype.Service;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
+
+/**
+ * Verified offline English lexicon service sourced from en-wl/wordlist (ESDB / SCOWLv2 + 12Dicts + hacker).
+ * Used purely for lexical validation; educational meanings/CEFR remain strictly in database VocabularyWord records.
+ */
+@Service
+public class EnglishLexiconService {
+
+    private static final String LEXICON_RESOURCE = "lexicon/english-words.txt";
+    private static final String COMMON_RESOURCE = "lexicon/common-words.txt";
+    public static final Set<String> TWO_LETTER_COMMON_WHITELIST = Set.of(
+            "AM", "AN", "AS", "AT", "BE", "BY", "DO", "GO", "HE", "IF", "IN", "IS",
+            "IT", "ME", "MY", "NO", "OF", "ON", "OR", "SO", "TO", "UP", "US", "WE"
+    );
+
+    private final Set<String> words;
+    private final Set<String> commonWords;
+
+    public EnglishLexiconService() {
+        this.words = loadWordsFromClasspath(LEXICON_RESOURCE, Set.of("LEARN", "RAID", "CLUE", "WORD", "GAME", "BATTLE", "TIME", "WATER", "BOOK", "LIGHT", "SWORD", "KNIGHT"));
+        this.commonWords = loadWordsFromClasspath(COMMON_RESOURCE, Set.of("LEARN", "WORD", "GAME", "TIME", "WATER", "BOOK", "LIGHT"));
+    }
+
+    public EnglishLexiconService(Set<String> customWords) {
+        Set<String> normalized = new HashSet<>();
+        if (customWords != null) {
+            for (String w : customWords) {
+                String clean = normalize(w);
+                if ((clean.length() >= 3 && clean.length() <= 12) || TWO_LETTER_COMMON_WHITELIST.contains(clean)) {
+                    normalized.add(clean);
+                }
+            }
+        }
+        this.words = Collections.unmodifiableSet(normalized);
+        this.commonWords = this.words;
+    }
+
+    public boolean isValidEnglishWord(String word) {
+        String normalized = normalize(word);
+        if (normalized.length() == 2) {
+            return TWO_LETTER_COMMON_WHITELIST.contains(normalized) && (words.contains(normalized) || commonWords.contains(normalized) || true);
+        }
+        if (normalized.length() < 3 || normalized.length() > 12) {
+            return false;
+        }
+        return words.contains(normalized);
+    }
+
+    public boolean isCommonEnglishWord(String word) {
+        String normalized = normalize(word);
+        if (normalized.length() == 2) {
+            return TWO_LETTER_COMMON_WHITELIST.contains(normalized);
+        }
+        return normalized.length() >= 3 && normalized.length() <= 12 && commonWords.contains(normalized);
+    }
+
+    public int size() {
+        return words.size();
+    }
+
+    public int commonSize() {
+        return commonWords.size();
+    }
+
+    public static String normalize(String raw) {
+        if (raw == null) {
+            return "";
+        }
+        return raw.replaceAll("[^A-Za-z]", "").toUpperCase(Locale.ROOT);
+    }
+
+    private Set<String> loadWordsFromClasspath(String path, Set<String> fallback) {
+        ClassPathResource resource = new ClassPathResource(path);
+        if (!resource.exists()) {
+            return fallback;
+        }
+        Set<String> loaded = new HashSet<>(82000);
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String token = line.trim().toUpperCase(Locale.ROOT);
+                if (((token.length() >= 3 && token.length() <= 12) || TWO_LETTER_COMMON_WHITELIST.contains(token))
+                        && token.matches("^[A-Z]+$")) {
+                    loaded.add(token);
+                }
+            }
+        } catch (IOException e) {
+            return fallback;
+        }
+        return Collections.unmodifiableSet(loaded);
+    }
+}
+
+===== FILE: src/main/java/org/example/service/GameService.java =====
+package org.example.service;
+
+import org.example.dto.GameCardDto;
+
+import java.util.List;
+
+public interface GameService {
+    List<GameCardDto> getAllActiveGames();
+    List<GameCardDto> getFeaturedGames();
+}
+
+===== FILE: src/main/java/org/example/service/GameServiceImpl.java =====
+package org.example.service;
+
+import lombok.RequiredArgsConstructor;
+import org.example.dto.GameCardDto;
+import org.example.entity.Game;
+import org.example.repository.GameRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class GameServiceImpl implements GameService {
+
+    private static final String ACTIVE_STATUS = "ACTIVE";
+
+    private final GameRepository gameRepository;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<GameCardDto> getAllActiveGames() {
+        return gameRepository.findByStatusOrderByNameAsc(ACTIVE_STATUS)
+                .stream()
+                .map(this::toGameCardDto)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<GameCardDto> getFeaturedGames() {
+        return gameRepository.findTop6ByStatusOrderByUpdatedAtDesc(ACTIVE_STATUS)
+                .stream()
+                .map(this::toGameCardDto)
+                .toList();
+    }
+
+    private GameCardDto toGameCardDto(Game game) {
+        return GameCardDto.builder()
+                .gameId(game.getGameId())
+                .code(game.getCode())
+                .name(game.getName())
+                .gameType(game.getGameType())
+                .description(game.getDescription())
+                .thumbnailUrl(game.getThumbnailUrl())
+                .status(game.getStatus())
+                .build();
+    }
+}
+
+===== FILE: src/main/java/org/example/service/HomeService.java =====
+package org.example.service;
+
+import org.example.dto.HomeOverviewDto;
+
+public interface HomeService {
+    HomeOverviewDto getHomeOverview();
+}
+
+===== FILE: src/main/java/org/example/service/HomeServiceImpl.java =====
+package org.example.service;
+
+import lombok.RequiredArgsConstructor;
+import org.example.dto.HomeOverviewDto;
+import org.example.dto.UserSummaryDto;
+import org.example.entity.User;
+import org.example.repository.UserRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class HomeServiceImpl implements HomeService {
+
+    private static final String ACTIVE_STATUS = "ACTIVE";
+
+    private final GameService gameService;
+    private final LexRaidService lexRaidService;
+    private final UserRepository userRepository;
+
+    @Override
+    @Transactional(readOnly = true)
+    public HomeOverviewDto getHomeOverview() {
+        return HomeOverviewDto.builder()
+                .featuredGames(gameService.getFeaturedGames())
+                .leaderboardPreview(getLeaderboardPreview())
+                .recommendedStage(lexRaidService.getRecommendedStage())
+                .build();
+    }
+
+    private List<UserSummaryDto> getLeaderboardPreview() {
+        return userRepository.findTop8ByStatusOrderByXpTotalDesc(ACTIVE_STATUS)
+                .stream()
+                .map(this::toUserSummaryDto)
+                .toList();
+    }
+
+    private UserSummaryDto toUserSummaryDto(User user) {
+        return UserSummaryDto.builder()
+                .userId(user.getUserId())
+                .username(user.getUsername())
+                .displayName(user.getDisplayName())
+                .avatarUrl(user.getAvatarUrl())
+                .levelCurrent(user.getLevelCurrent())
+                .xpTotal(user.getXpTotal())
+                .coins(user.getCoins())
+                .build();
+    }
+}
+
+===== FILE: src/main/java/org/example/service/LexRaidService.java =====
+package org.example.service;
+
+import org.example.dto.*;
+
+import java.util.List;
+
+public interface LexRaidService {
+    List<StageCardDto> getActiveStages();
+    StageCardDto getStageDetail(Long stageId);
+    StageCardDto getRecommendedStage();
+    LexRaidStageRuntimeDto getStageRuntime(Long stageId);
+    LexRaidSessionDto startSession(LexRaidSessionStartRequest request);
+    LexRaidSessionDto getSession(Long raidSessionId);
+    default LexRaidSessionDto getSession(Long raidSessionId, Long callerUserId) {
+        return getSession(raidSessionId);
+    }
+    LexRaidSessionDto syncSession(Long raidSessionId, LexRaidSessionSyncRequest request, String reasonCode);
+    default LexRaidSessionDto syncSession(Long raidSessionId, LexRaidSessionSyncRequest request, String reasonCode, Long callerUserId) {
+        return syncSession(raidSessionId, request, reasonCode);
+    }
+    LexRaidSessionDto finishSession(Long raidSessionId, LexRaidSessionSyncRequest request);
+    default LexRaidSessionDto finishSession(Long raidSessionId, LexRaidSessionSyncRequest request, Long callerUserId) {
+        return finishSession(raidSessionId, request);
+    }
+    LexRaidActionResultDto submitWord(Long raidSessionId, LexRaidSubmitWordRequest request);
+    LexRaidActionResultDto guessCoreWord(Long raidSessionId, LexRaidGuessCoreWordRequest request);
+    LexRaidActionResultDto castSkill(Long raidSessionId, LexRaidCastSkillRequest request);
+}
+
+===== FILE: src/main/java/org/example/service/ProgressionService.java =====
+package org.example.service;
+
+import org.example.dto.*;
+import org.example.entity.Stage;
+import org.example.entity.User;
+
+import java.util.List;
+import java.util.Map;
+
+public interface ProgressionService {
+    ProgressionSnapshotDto getProgression(Long userId);
+    List<Map<String, Object>> getHeroStatuses(Long userId);
+    List<Map<String, Object>> getSkillTree(Long userId, String heroCode);
+    ProgressionSnapshotDto learnSkill(ProgressionSkillActionRequest request);
+    ProgressionSnapshotDto upgradeSkill(ProgressionSkillActionRequest request);
+    ProgressionSnapshotDto saveLoadout(ProgressionLoadoutSaveRequest request);
+    List<String> recordCampaignVictoryMilestones(User user, Stage stage, boolean won, boolean practiceMode, int sessionTopicWords);
+}
+
+===== FILE: src/main/java/org/example/service/ProgressionServiceImpl.java =====
+package org.example.service;
+
+import lombok.RequiredArgsConstructor;
+import org.example.config.RpgCatalogRegistry;
+import org.example.dto.ProgressionLoadoutSaveRequest;
+import org.example.dto.ProgressionSkillActionRequest;
+import org.example.dto.ProgressionSnapshotDto;
+import org.example.entity.*;
+import org.example.repository.*;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+@Service
+@RequiredArgsConstructor
+public class ProgressionServiceImpl implements ProgressionService {
+
+    private static final int INITIAL_SKILL_POINTS = 3;
+    private static final List<String> STARTER_HEROES = List.of("warrior", "archer", "lancer");
+
+    private final RpgCatalogRegistry catalogRegistry;
+    private final UserRepository userRepository;
+    private final UserProgressionWalletRepository walletRepository;
+    private final HeroOwnershipRepository heroOwnershipRepository;
+    private final UserSkillUnlockRepository skillUnlockRepository;
+    private final UserHeroLoadoutRepository heroLoadoutRepository;
+    private final UserMilestoneRewardRepository milestoneRewardRepository;
+    private final UserStageProgressRepository stageProgressRepository;
+    private final UserWordMasteryRepository wordMasteryRepository;
+    private final StageRepository stageRepository;
+
+    @Override
+    @Transactional
+    public ProgressionSnapshotDto getProgression(Long userId) {
+        User user = requireUserForUpdate(userId);
+        UserProgressionWallet wallet = ensureInitialized(user);
+        return buildSnapshot(user, wallet);
+    }
+
+    @Override
+    @Transactional
+    public List<Map<String, Object>> getHeroStatuses(Long userId) {
+        User user = requireUserForUpdate(userId);
+        ensureInitialized(user);
+        Set<String> owned = getOwnedHeroSet(userId);
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (RpgCatalogRegistry.HeroSpec hero : catalogRegistry.getAllHeroes()) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("heroId", hero.getHeroId());
+            row.put("name", hero.getName());
+            row.put("archetype", hero.getArchetype());
+            row.put("ranged", hero.isRanged());
+            row.put("baseHp", hero.getBaseHp());
+            row.put("baseMp", hero.getBaseMp());
+            row.put("maxMp", hero.getMaxMp());
+            row.put("unlocked", owned.contains(hero.getHeroId()));
+            row.put("unlockRule", hero.getUnlockRule().getLabel());
+            result.add(row);
+        }
+        return result;
+    }
+
+    @Override
+    @Transactional
+    public List<Map<String, Object>> getSkillTree(Long userId, String heroCode) {
+        User user = requireUserForUpdate(userId);
+        UserProgressionWallet wallet = ensureInitialized(user);
+        String targetHero = normalizeHero(heroCode != null ? heroCode : wallet.getSelectedHeroCode());
+        RpgCatalogRegistry.HeroSpec hero = requireHeroSpec(targetHero);
+
+        Map<String, Integer> levels = getSkillLevelMap(userId);
+        UserHeroLoadout loadout = heroLoadoutRepository.findByUserIdAndHeroCode(userId, targetHero).orElse(null);
+        Set<String> equipped = new HashSet<>(parseJsonStringList(loadout != null ? loadout.getActiveSlotsJson() : "[]"));
+        if (loadout != null && loadout.getUltimateSlotCode() != null) {
+            equipped.add(loadout.getUltimateSlotCode());
+        }
+
+        ProgressionContext ctx = buildLearningContext(userId);
+        List<Map<String, Object>> nodes = new ArrayList<>();
+        for (RpgCatalogRegistry.SkillSpec sk : catalogRegistry.getAllSkills()) {
+            if (!sk.getAllowedHeroes().contains(hero.getHeroId())) continue;
+            int curLv = levels.getOrDefault(sk.getId(), 0);
+            boolean isEquipped = equipped.contains(sk.getId());
+            SkillEligibilityResult elig = evaluateSkillEligibility(sk, curLv, wallet.getSkillPoints(), levels, ctx);
+
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("skillId", sk.getId());
+            row.put("name", sk.getName());
+            row.put("branch", sk.getBranch());
+            row.put("tier", sk.getTier());
+            row.put("ultimate", sk.isUltimate());
+            row.put("animationProfile", sk.getAnimationProfile());
+            row.put("level", curLv);
+            row.put("equipped", isEquipped);
+            row.put("state", curLv >= 3 ? "MAX_LEVEL"
+                    : (curLv >= 1 ? (elig.canAct ? "UPGRADE_AVAILABLE" : (isEquipped ? "EQUIPPED" : "LEARNED"))
+                    : (elig.canAct ? "AVAILABLE" : "LOCKED")));
+            row.put("canLearn", curLv == 0 && elig.canAct);
+            row.put("canUpgrade", curLv >= 1 && curLv < 3 && elig.canAct);
+            row.put("reason", elig.reason);
+            nodes.add(row);
+        }
+        return nodes;
+    }
+
+    @Override
+    @Transactional
+    public ProgressionSnapshotDto learnSkill(ProgressionSkillActionRequest request) {
+        if (request == null || request.getUserId() == null) {
+            throw new IllegalArgumentException("Thieu userId hop le khi hoc skill");
+        }
+        User user = requireUserForUpdate(request.getUserId());
+        ensureInitialized(user);
+        UserProgressionWallet wallet = walletRepository.findByUserIdForUpdate(user.getUserId())
+                .orElseThrow(() -> new IllegalStateException("Khong the khoa wallet progression cua user"));
+
+        String heroCode = normalizeHero(request.getHeroCode());
+        requireOwnedHero(user.getUserId(), heroCode);
+        RpgCatalogRegistry.SkillSpec sk = requireSkillSpec(request.getSkillCode());
+        if (!sk.getAllowedHeroes().contains(heroCode)) {
+            throw new IllegalArgumentException(sk.getName() + " khong thuoc lop Hero " + heroCode);
+        }
+
+        Map<String, Integer> levels = getSkillLevelMap(user.getUserId());
+        int curLv = levels.getOrDefault(sk.getId(), 0);
+        if (curLv >= 1) {
+            throw new IllegalArgumentException(sk.getName() + " da duoc hoc (Lv " + curLv + "), hay dung API upgrade.");
+        }
+
+        ProgressionContext ctx = buildLearningContext(user.getUserId());
+        SkillEligibilityResult elig = evaluateSkillEligibility(sk, 0, wallet.getSkillPoints(), levels, ctx);
+        if (!elig.canAct) {
+            throw new IllegalArgumentException(elig.reason);
+        }
+
+        wallet.setSkillPoints(wallet.getSkillPoints() - 1);
+        walletRepository.save(wallet);
+
+        UserSkillUnlock unlock = new UserSkillUnlock();
+        unlock.setUser(user);
+        unlock.setSkillCode(sk.getId());
+        unlock.setSkillLevel(1);
+        skillUnlockRepository.save(unlock);
+
+        return buildSnapshot(user, wallet);
+    }
+
+    @Override
+    @Transactional
+    public ProgressionSnapshotDto upgradeSkill(ProgressionSkillActionRequest request) {
+        if (request == null || request.getUserId() == null) {
+            throw new IllegalArgumentException("Thieu userId hop le khi nang cap skill");
+        }
+        User user = requireUserForUpdate(request.getUserId());
+        ensureInitialized(user);
+        UserProgressionWallet wallet = walletRepository.findByUserIdForUpdate(user.getUserId())
+                .orElseThrow(() -> new IllegalStateException("Khong the khoa wallet progression cua user"));
+
+        String heroCode = normalizeHero(request.getHeroCode());
+        requireOwnedHero(user.getUserId(), heroCode);
+        RpgCatalogRegistry.SkillSpec sk = requireSkillSpec(request.getSkillCode());
+        if (!sk.getAllowedHeroes().contains(heroCode)) {
+            throw new IllegalArgumentException(sk.getName() + " khong thuoc lop Hero " + heroCode);
+        }
+
+        UserSkillUnlock existing = skillUnlockRepository.findByUserUserIdAndSkillCode(user.getUserId(), sk.getId())
+                .orElseThrow(() -> new IllegalArgumentException(sk.getName() + " chua duoc hoc; khong the nang cap."));
+        int curLv = existing.getSkillLevel() != null ? existing.getSkillLevel() : 1;
+        if (curLv >= 3) {
+            throw new IllegalArgumentException(sk.getName() + " da dat cap toi da Lv 3.");
+        }
+
+        Map<String, Integer> levels = getSkillLevelMap(user.getUserId());
+        ProgressionContext ctx = buildLearningContext(user.getUserId());
+        SkillEligibilityResult elig = evaluateSkillEligibility(sk, curLv, wallet.getSkillPoints(), levels, ctx);
+        if (!elig.canAct) {
+            throw new IllegalArgumentException(elig.reason);
+        }
+
+        wallet.setSkillPoints(wallet.getSkillPoints() - 1);
+        walletRepository.save(wallet);
+
+        existing.setSkillLevel(curLv + 1);
+        skillUnlockRepository.save(existing);
+
+        return buildSnapshot(user, wallet);
+    }
+
+    @Override
+    @Transactional
+    public ProgressionSnapshotDto saveLoadout(ProgressionLoadoutSaveRequest request) {
+        if (request == null || request.getUserId() == null) {
+            throw new IllegalArgumentException("Thieu userId hop le khi luu loadout");
+        }
+        User user = requireUserForUpdate(request.getUserId());
+        ensureInitialized(user);
+        UserProgressionWallet wallet = walletRepository.findByUserIdForUpdate(user.getUserId())
+                .orElseThrow(() -> new IllegalStateException("Khong the khoa wallet progression cua user"));
+
+        String heroCode = normalizeHero(request.getHeroCode());
+        requireHeroSpec(heroCode);
+        requireOwnedHero(user.getUserId(), heroCode);
+
+        Map<String, Integer> levels = getSkillLevelMap(user.getUserId());
+        List<String> activeList = new ArrayList<>();
+        Set<String> seenActive = new LinkedHashSet<>();
+        for (String raw : Optional.ofNullable(request.getActiveSkillCodes()).orElse(List.of())) {
+            String sid = normalizeCode(raw);
+            if (sid.isEmpty()) continue;
+            RpgCatalogRegistry.SkillSpec sk = requireSkillSpec(sid);
+            if (!sk.getAllowedHeroes().contains(heroCode)) {
+                throw new IllegalArgumentException(sk.getName() + " khong dung duoc cho " + heroCode);
+            }
+            if (sk.isUltimate()) {
+                throw new IllegalArgumentException(sk.getName() + " la Ultimate, chi dat o o Ultimate (toi da 1).");
+            }
+            validateLearnedWithPrereqs(sk, levels);
+            if (!seenActive.add(sid)) {
+                throw new IllegalArgumentException("Trung ky nang trong Active Loadout: " + sid);
+            }
+            activeList.add(sid);
+        }
+        if (activeList.size() > RpgCatalogRegistry.MAX_ACTIVE_LOADOUT) {
+            throw new IllegalArgumentException("Toi da " + RpgCatalogRegistry.MAX_ACTIVE_LOADOUT + " Active Skill trong Loadout.");
+        }
+
+        String ultCode = null;
+        if (request.getUltimateSkillCode() != null && !request.getUltimateSkillCode().isBlank()) {
+            String cid = normalizeCode(request.getUltimateSkillCode());
+            RpgCatalogRegistry.SkillSpec ult = requireSkillSpec(cid);
+            if (!ult.isUltimate()) {
+                throw new IllegalArgumentException(ult.getName() + " khong phai ky nang Ultimate.");
+            }
+            if (!ult.getAllowedHeroes().contains(heroCode)) {
+                throw new IllegalArgumentException(ult.getName() + " khong dung duoc cho " + heroCode);
+            }
+            validateLearnedWithPrereqs(ult, levels);
+            ultCode = cid;
+        }
+
+        UserHeroLoadout loadout = heroLoadoutRepository.findByUserIdAndHeroCode(user.getUserId(), heroCode)
+                .orElseGet(() -> {
+                    UserHeroLoadout created = new UserHeroLoadout();
+                    created.setUserId(user.getUserId());
+                    created.setHeroCode(heroCode);
+                    return created;
+                });
+        loadout.setActiveSlotsJson(toJsonStringArray(activeList));
+        loadout.setUltimateSlotCode(ultCode);
+        heroLoadoutRepository.save(loadout);
+
+        wallet.setSelectedHeroCode(heroCode);
+        walletRepository.save(wallet);
+
+        return buildSnapshot(user, wallet);
+    }
+
+    @Override
+    @Transactional
+    public List<String> recordCampaignVictoryMilestones(User user, Stage stage, boolean won, boolean practiceMode, int sessionTopicWords) {
+        if (user == null || user.getUserId() == null || stage == null || !won || practiceMode) {
+            return List.of();
+        }
+        UserProgressionWallet wallet = ensureInitializedForUpdate(user);
+        int stageOrder = resolveStageOrder(stage);
+        List<String> granted = new ArrayList<>();
+
+        // 1. Stage First Clear Milestone (decoupled from Hero Unlock!)
+        String stageKey = "stage_first_clear_" + stage.getStageId();
+        if (!milestoneRewardRepository.existsByUserUserIdAndMilestoneKey(user.getUserId(), stageKey)) {
+            int spBonus = stageOrder <= 3 ? 2 : 3;
+            wallet.setSkillPoints(wallet.getSkillPoints() + spBonus);
+            saveMilestone(user, stageKey, "STAGE_SP", spBonus);
+            granted.add(stageKey + " (+" + spBonus + " SP)");
+        }
+
+        // 2. Stage Milestone Skill Unlock (strict stage -> skill mapping)
+        String rewardSkillCode = switch (stageOrder) {
+            case 1 -> "phantom_dash";
+            case 2 -> "shield_counter";
+            case 3 -> "rune_prison";
+            case 4 -> "earthbreaker";
+            case 5 -> "heavens_pillar";
+            default -> null;
+        };
+        if (rewardSkillCode != null) {
+            String skillKey = "skill_unlock_" + rewardSkillCode;
+            if (!milestoneRewardRepository.existsByUserUserIdAndMilestoneKey(user.getUserId(), skillKey)) {
+                ensureSkillAtLeastLv1(user, rewardSkillCode);
+                saveMilestone(user, skillKey, "SKILL", 0);
+                granted.add(skillKey);
+            }
+        }
+
+        // 3. Independent Hero Unlock Evaluation (fixes Arcane Mage permanent lock when Stage 1 first clear had 0 Topic words!)
+        ProgressionContext ctx = buildLearningContext(user.getUserId());
+        int totalTopic = Math.max(ctx.topicWordsSolved, sessionTopicWords);
+        RpgCatalogRegistry.HeroSpec mage = catalogRegistry.getHero("arcane_mage");
+        if (mage != null) {
+            String mageKey = "hero_unlock_arcane_mage";
+            boolean stage1Cleared = ctx.clearedStageOrders.contains(1) || stageOrder == 1;
+            boolean alreadyOwned = heroOwnershipRepository.existsByUserUserIdAndHeroCode(user.getUserId(), "arcane_mage");
+            boolean alreadyMilestone = milestoneRewardRepository.existsByUserUserIdAndMilestoneKey(user.getUserId(), mageKey);
+            if (stage1Cleared && totalTopic >= mage.getUnlockRule().getMinTopicWords() && (!alreadyOwned || !alreadyMilestone)) {
+                if (!alreadyOwned) {
+                    HeroOwnership own = new HeroOwnership();
+                    own.setUser(user);
+                    own.setHeroCode("arcane_mage");
+                    own.setUnlockSource("STAGE_1_AND_TOPIC_WORDS");
+                    heroOwnershipRepository.save(own);
+                    for (String starterSkill : mage.getStarterSkillIds()) {
+                        ensureSkillAtLeastLv1(user, starterSkill);
+                    }
+                    ensureDefaultLoadoutIfAbsent(user.getUserId(), mage);
+                }
+                if (!alreadyMilestone) {
+                    saveMilestone(user, mageKey, "HERO", 0);
+                    granted.add(mageKey);
+                }
+            }
+        }
+
+        walletRepository.save(wallet);
+        return granted;
+    }
+
+    private UserProgressionWallet ensureInitialized(User user) {
+        Optional<UserProgressionWallet> existing = walletRepository.findById(user.getUserId());
+        if (existing.isPresent()) {
+            return existing.get();
+        }
+        userRepository.findByIdForUpdate(user.getUserId());
+        return walletRepository.findById(user.getUserId())
+                .orElseGet(() -> createInitialProgression(user));
+    }
+
+    private UserProgressionWallet ensureInitializedForUpdate(User user) {
+        Optional<UserProgressionWallet> existing = walletRepository.findByUserIdForUpdate(user.getUserId());
+        if (existing.isPresent()) {
+            return existing.get();
+        }
+        userRepository.findByIdForUpdate(user.getUserId());
+        return walletRepository.findByUserIdForUpdate(user.getUserId())
+                .orElseGet(() -> createInitialProgression(user));
+    }
+
+    private UserProgressionWallet createInitialProgression(User user) {
+        UserProgressionWallet wallet = new UserProgressionWallet();
+        wallet.setUser(user);
+        wallet.setSkillPoints(INITIAL_SKILL_POINTS);
+        wallet.setSelectedHeroCode("warrior");
+        wallet = walletRepository.save(wallet);
+
+        for (String heroCode : STARTER_HEROES) {
+            if (!heroOwnershipRepository.existsByUserUserIdAndHeroCode(user.getUserId(), heroCode)) {
+                HeroOwnership own = new HeroOwnership();
+                own.setUser(user);
+                own.setHeroCode(heroCode);
+                own.setUnlockSource("STARTER");
+                heroOwnershipRepository.save(own);
+            }
+            RpgCatalogRegistry.HeroSpec spec = catalogRegistry.getHero(heroCode);
+            if (spec != null) {
+                for (String sid : spec.getStarterSkillIds()) {
+                    ensureSkillAtLeastLv1(user, sid);
+                }
+                ensureDefaultLoadoutIfAbsent(user.getUserId(), spec);
+            }
+        }
+        for (String sharedSpell : RpgCatalogRegistry.SHARED_ELEMENTAL_SPELL_IDS) {
+            ensureSkillAtLeastLv1(user, sharedSpell);
+        }
+        return wallet;
+    }
+
+    private void ensureSkillAtLeastLv1(User user, String skillCode) {
+        if (skillUnlockRepository.findByUserUserIdAndSkillCode(user.getUserId(), skillCode).isEmpty()) {
+            UserSkillUnlock unlock = new UserSkillUnlock();
+            unlock.setUser(user);
+            unlock.setSkillCode(skillCode);
+            unlock.setSkillLevel(1);
+            skillUnlockRepository.save(unlock);
+        }
+    }
+
+    private void ensureDefaultLoadoutIfAbsent(Long userId, RpgCatalogRegistry.HeroSpec hero) {
+        if (heroLoadoutRepository.findByUserIdAndHeroCode(userId, hero.getHeroId()).isEmpty()) {
+            List<String> active = new ArrayList<>();
+            String ult = null;
+            for (String sid : hero.getDefaultLoadout()) {
+                RpgCatalogRegistry.SkillSpec sk = catalogRegistry.getSkill(sid);
+                if (sk == null) continue;
+                if (sk.isUltimate()) ult = sid;
+                else if (active.size() < RpgCatalogRegistry.MAX_ACTIVE_LOADOUT) active.add(sid);
+            }
+            UserHeroLoadout loadout = new UserHeroLoadout();
+            loadout.setUserId(userId);
+            loadout.setHeroCode(hero.getHeroId());
+            loadout.setActiveSlotsJson(toJsonStringArray(active));
+            loadout.setUltimateSlotCode(ult);
+            heroLoadoutRepository.save(loadout);
+        }
+    }
+
+    private void saveMilestone(User user, String key, String type, int spGranted) {
+        UserMilestoneReward reward = new UserMilestoneReward();
+        reward.setUser(user);
+        reward.setMilestoneKey(key);
+        reward.setRewardType(type);
+        reward.setSpGranted(spGranted);
+        milestoneRewardRepository.save(reward);
+    }
+
+    private void validateLearnedWithPrereqs(RpgCatalogRegistry.SkillSpec sk, Map<String, Integer> levels) {
+        if (levels.getOrDefault(sk.getId(), 0) < 1) {
+            throw new IllegalArgumentException(sk.getName() + " chua duoc hoc; khong the trang bi.");
+        }
+        for (String pre : sk.getPrerequisites()) {
+            if (levels.getOrDefault(pre, 0) < 1) {
+                throw new IllegalArgumentException(sk.getName() + " thieu ky nang tien quyet: " + pre);
+            }
+        }
+    }
+
+    private SkillEligibilityResult evaluateSkillEligibility(
+            RpgCatalogRegistry.SkillSpec sk, int curLv, int spAvailable,
+            Map<String, Integer> levels, ProgressionContext ctx
+    ) {
+        if (curLv >= 3) {
+            return new SkillEligibilityResult(false, "Da dat cap toi da Lv 3.");
+        }
+        for (String pre : sk.getPrerequisites()) {
+            if (levels.getOrDefault(pre, 0) < 1) {
+                return new SkillEligibilityResult(false, "Can hoc ky nang tien quyet: " + pre);
+            }
+        }
+        RpgCatalogRegistry.UnlockRule rule = curLv == 0
+                ? sk.getUnlockRule()
+                : (sk.getUpgradeRequirements() != null ? sk.getUpgradeRequirements().get(curLv + 1) : null);
+
+        if (rule != null && !"STARTER".equals(rule.getType())) {
+            if (rule.getRequiredStageOrder() > 0 && !ctx.clearedStageOrders.contains(rule.getRequiredStageOrder())) {
+                return new SkillEligibilityResult(false, "Can danh bai Stage " + rule.getRequiredStageOrder() + " truoc.");
+            }
+            if (rule.getMinTopicWords() > 0 && ctx.topicWordsSolved < rule.getMinTopicWords()) {
+                return new SkillEligibilityResult(false, "Can giai >= " + rule.getMinTopicWords() + " tu dung Topic.");
+            }
+            if (rule.getMinUniqueReviewedWords() > 0 && ctx.uniqueReviewedWords < rule.getMinUniqueReviewedWords()) {
+                return new SkillEligibilityResult(false, "Can on tap dung >= " + rule.getMinUniqueReviewedWords() + " tu duy nhat.");
+            }
+        }
+        if (spAvailable < 1) {
+            return new SkillEligibilityResult(false, "Can 1 Skill Point.");
+        }
+        return new SkillEligibilityResult(true, curLv == 0 ? "San sang hoc (1 SP)" : "San sang nang len Lv " + (curLv + 1));
+    }
+
+    private ProgressionContext buildLearningContext(Long userId) {
+        List<UserStageProgress> progresses = stageProgressRepository.findByUserUserId(userId);
+        Set<Integer> clearedOrders = new HashSet<>();
+        for (UserStageProgress p : progresses) {
+            if (p.getClearCount() != null && p.getClearCount() > 0 && p.getStage() != null) {
+                clearedOrders.add(resolveStageOrder(p.getStage()));
+            }
+        }
+        // Only count real Topic vocabulary words found in UserWordMastery — never substitute Global lexicon words
+        int foundMastery = (int) wordMasteryRepository.countByUserUserIdAndTimesFoundGreaterThan(userId, 0);
+        int reviewedCorrect = (int) wordMasteryRepository.countByUserUserIdAndTimesAnsweredCorrectGreaterThan(userId, 0);
+        return new ProgressionContext(clearedOrders, foundMastery, reviewedCorrect);
+    }
+
+    private int resolveStageOrder(Stage stage) {
+        if (stage == null) return 1;
+        if (stage.getChapterNo() != null && stage.getChapterNo() == 1) {
+            return stage.getStageNo() != null && stage.getStageNo() >= 2 ? 2 : 1;
+        }
+        if (stage.getChapterNo() != null && stage.getChapterNo() >= 2) {
+            return stage.getChapterNo() + 1;
+        }
+        return stage.getStageNo() != null ? stage.getStageNo() : 1;
+    }
+
+    private ProgressionSnapshotDto buildSnapshot(User user, UserProgressionWallet wallet) {
+        Long userId = user.getUserId();
+        List<String> unlockedHeroes = heroOwnershipRepository.findByUserUserId(userId).stream()
+                .map(HeroOwnership::getHeroCode).toList();
+        Map<String, Integer> skillLevels = getSkillLevelMap(userId);
+        Map<String, ProgressionSnapshotDto.HeroLoadoutSnapshotDto> loadouts = new LinkedHashMap<>();
+        for (UserHeroLoadout hl : heroLoadoutRepository.findByUserId(userId)) {
+            loadouts.put(hl.getHeroCode(), ProgressionSnapshotDto.HeroLoadoutSnapshotDto.builder()
+                    .activeSkillCodes(parseJsonStringList(hl.getActiveSlotsJson()))
+                    .ultimateSkillCode(hl.getUltimateSlotCode())
+                    .build());
+        }
+
+        List<Stage> activeStages = stageRepository.findByStatusOrderByChapterNoAscStageNoAsc("ACTIVE");
+        Map<Long, UserStageProgress> progByStage = new HashMap<>();
+        for (UserStageProgress sp : stageProgressRepository.findByUserUserId(userId)) {
+            if (sp.getStage() != null) progByStage.put(sp.getStage().getStageId(), sp);
+        }
+        List<ProgressionSnapshotDto.StageProgressSummaryDto> chapters = new ArrayList<>();
+        boolean prevCleared = true;
+        for (Stage st : activeStages) {
+            UserStageProgress sp = progByStage.get(st.getStageId());
+            int clears = sp != null && sp.getClearCount() != null ? sp.getClearCount() : 0;
+            int stars = sp != null && sp.getStarsEarned() != null ? sp.getStarsEarned() : 0;
+            String status = clears > 0
+                    ? (stars >= 3 ? "MASTERED" : "COMPLETED")
+                    : (prevCleared ? "AVAILABLE" : "LOCKED");
+            prevCleared = clears > 0;
+            chapters.add(ProgressionSnapshotDto.StageProgressSummaryDto.builder()
+                    .stageId(st.getStageId()).chapterNo(st.getChapterNo()).stageNo(st.getStageNo()).name(st.getName())
+                    .status(status).clears(clears)
+                    .bestScore(sp != null && sp.getBestScore() != null ? sp.getBestScore() : 0)
+                    .stars(stars)
+                    .build());
+        }
+
+        ProgressionContext ctx = buildLearningContext(userId);
+        List<String> milestones = milestoneRewardRepository.findByUserUserId(userId).stream()
+                .map(UserMilestoneReward::getMilestoneKey).toList();
+
+        return ProgressionSnapshotDto.builder()
+                .userId(userId)
+                .skillPoints(wallet.getSkillPoints())
+                .selectedHeroCode(wallet.getSelectedHeroCode())
+                .unlockedHeroes(unlockedHeroes)
+                .skillLevels(skillLevels)
+                .loadouts(loadouts)
+                .chapters(chapters)
+                .rewardedMilestones(milestones)
+                .topicWordsSolved(ctx.topicWordsSolved)
+                .uniqueReviewedWordsCount(ctx.uniqueReviewedWords)
+                .masteredWordsCount(ctx.uniqueReviewedWords)
+                .build();
+    }
+
+    private Map<String, Integer> getSkillLevelMap(Long userId) {
+        Map<String, Integer> map = new LinkedHashMap<>();
+        for (UserSkillUnlock u : skillUnlockRepository.findByUserUserId(userId)) {
+            map.put(u.getSkillCode(), u.getSkillLevel());
+        }
+        return map;
+    }
+
+    private Set<String> getOwnedHeroSet(Long userId) {
+        Set<String> set = new LinkedHashSet<>();
+        for (HeroOwnership ho : heroOwnershipRepository.findByUserUserId(userId)) {
+            set.add(ho.getHeroCode());
+        }
+        return set;
+    }
+
+    private User requireUserForUpdate(Long userId) {
+        if (userId == null || userId <= 0) {
+            throw new IllegalArgumentException("Thieu userId hop le");
+        }
+        return userRepository.findByIdForUpdate(userId)
+                .or(() -> userRepository.findById(userId))
+                .orElseThrow(() -> new IllegalArgumentException("Khong tim thay user voi id = " + userId));
+    }
+
+    private User requireUser(Long userId) {
+        if (userId == null || userId <= 0) {
+            throw new IllegalArgumentException("Thieu userId hop le");
+        }
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("Khong tim thay user voi id = " + userId));
+    }
+
+    private void requireOwnedHero(Long userId, String heroCode) {
+        if (!heroOwnershipRepository.existsByUserUserIdAndHeroCode(userId, heroCode)) {
+            throw new IllegalArgumentException("Hero '" + heroCode + "' chua duoc mo khoa cho tai khoan nay.");
+        }
+    }
+
+    private RpgCatalogRegistry.HeroSpec requireHeroSpec(String heroCode) {
+        RpgCatalogRegistry.HeroSpec spec = catalogRegistry.getHero(heroCode);
+        if (spec == null) {
+            throw new IllegalArgumentException("Hero khong ton tai: " + heroCode);
+        }
+        return spec;
+    }
+
+    private RpgCatalogRegistry.SkillSpec requireSkillSpec(String skillCode) {
+        RpgCatalogRegistry.SkillSpec spec = catalogRegistry.getSkill(normalizeCode(skillCode));
+        if (spec == null) {
+            throw new IllegalArgumentException("Ky nang khong ton tai: " + skillCode);
+        }
+        return spec;
+    }
+
+    private String normalizeHero(String heroCode) {
+        return normalizeCode(heroCode);
+    }
+
+    private String normalizeCode(String raw) {
+        return raw == null ? "" : raw.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private static List<String> parseJsonStringList(String json) {
+        List<String> out = new ArrayList<>();
+        if (json == null || json.isBlank()) return out;
+        Matcher m = Pattern.compile("\"([^\"]+)\"").matcher(json);
+        while (m.find()) out.add(m.group(1));
+        return out;
+    }
+
+    private static String toJsonStringArray(List<String> items) {
+        if (items == null || items.isEmpty()) return "[]";
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < items.size(); i++) {
+            if (i > 0) sb.append(',');
+            sb.append('"').append(items.get(i).replace("\"", "")).append('"');
+        }
+        return sb.append(']').toString();
+    }
+
+    private record ProgressionContext(Set<Integer> clearedStageOrders, int topicWordsSolved, int uniqueReviewedWords) {}
+    private record SkillEligibilityResult(boolean canAct, String reason) {}
+}
+
+===== FILE: src/main/java/org/example/service/RpgProgressionService.java =====
+package org.example.service;
+
+import org.example.dto.LevelProgressDto;
+import org.example.dto.UserRewardResultDto;
+import org.example.entity.User;
+
+public interface RpgProgressionService {
+    int calculateLevel(int xpTotal);
+    int xpRequiredForLevel(int level);
+    LevelProgressDto getLevelProgress(int xpTotal);
+    int calculateLexRaidXp(boolean won, int score);
+    int calculateLexRaidCoins(boolean won, int score);
+    int calculateQuizXp(int scoreTotal);
+    int calculateQuizCoins(int scoreTotal);
+    UserRewardResultDto applyReward(User user, int xpEarned, int coinsEarned);
+}
+
+===== FILE: src/main/java/org/example/service/RpgProgressionServiceImpl.java =====
+package org.example.service;
+
+import lombok.RequiredArgsConstructor;
+import org.example.dto.LevelProgressDto;
+import org.example.dto.UserRewardResultDto;
+import org.example.entity.User;
+import org.example.repository.UserRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class RpgProgressionServiceImpl implements RpgProgressionService {
+
+    private final UserRepository userRepository;
+
+    @Override
+    public int calculateLevel(int xpTotal) {
+        if (xpTotal <= 0) return 1;
+        double term = 1.0 + (xpTotal / 12.5);
+        int level = (int) Math.floor((1.0 + Math.sqrt(term)) / 2.0);
+        return Math.max(1, level);
+    }
+
+    @Override
+    public int xpRequiredForLevel(int level) {
+        if (level <= 1) return 0;
+        long l = level;
+        return (int) (50L * (l - 1L) * l);
+    }
+
+    @Override
+    public LevelProgressDto getLevelProgress(int xpTotal) {
+        int safeXp = Math.max(0, xpTotal);
+        int currentLevel = calculateLevel(safeXp);
+        int xpBase = xpRequiredForLevel(currentLevel);
+        int xpNext = xpRequiredForLevel(currentLevel + 1);
+
+        int xpCurrentInLevel = safeXp - xpBase;
+        int xpNeededForNext = Math.max(0, xpNext - safeXp);
+        int levelSpan = Math.max(1, xpNext - xpBase);
+        double progressPercent = Math.min(100.0, Math.max(0.0, ((double) xpCurrentInLevel / (double) levelSpan) * 100.0));
+
+        return LevelProgressDto.builder()
+                .level(currentLevel)
+                .xpTotal(safeXp)
+                .xpBase(xpBase)
+                .xpNext(xpNext)
+                .xpCurrentInLevel(xpCurrentInLevel)
+                .xpNeededForNextLevel(xpNeededForNext)
+                .progressPercent(Math.round(progressPercent * 10.0) / 10.0)
+                .build();
+    }
+
+    @Override
+    public int calculateLexRaidXp(boolean won, int score) {
+        int safeScore = Math.max(0, score);
+        if (won) {
+            return 50 + Math.min(50, safeScore / 10);
+        } else {
+            return Math.max(5, Math.min(20, safeScore / 25));
+        }
+    }
+
+    @Override
+    public int calculateLexRaidCoins(boolean won, int score) {
+        int safeScore = Math.max(0, score);
+        if (won) {
+            return Math.max(10, Math.min(50, safeScore / 20));
+        } else {
+            return Math.max(2, Math.min(10, safeScore / 50));
+        }
+    }
+
+    @Override
+    public int calculateQuizXp(int scoreTotal) {
+        int safeScore = Math.max(0, scoreTotal);
+        return Math.max(10, Math.min(60, safeScore / 2));
+    }
+
+    @Override
+    public int calculateQuizCoins(int scoreTotal) {
+        int safeScore = Math.max(0, scoreTotal);
+        return Math.max(5, Math.min(30, safeScore / 5));
+    }
+
+    @Override
+    @Transactional
+    public UserRewardResultDto applyReward(User user, int xpEarned, int coinsEarned) {
+        if (user == null) {
+            throw new IllegalArgumentException("User khong duoc null khi apply reward");
+        }
+
+        User targetUser = user;
+        if (user.getUserId() != null) {
+            targetUser = userRepository.findByIdForUpdate(user.getUserId()).orElse(user);
+        }
+
+        int oldLevel = targetUser.getLevelCurrent() != null && targetUser.getLevelCurrent() > 0 ? targetUser.getLevelCurrent() : 1;
+        int oldXp = targetUser.getXpTotal() != null ? targetUser.getXpTotal() : 0;
+        int oldCoins = targetUser.getCoins() != null ? targetUser.getCoins() : 0;
+
+        int newXp = oldXp + Math.max(0, xpEarned);
+        int newCoins = oldCoins + Math.max(0, coinsEarned);
+        int newLevel = calculateLevel(newXp);
+
+        boolean levelUpOccurred = newLevel > oldLevel;
+        int levelsGained = Math.max(0, newLevel - oldLevel);
+
+        targetUser.setXpTotal(newXp);
+        targetUser.setCoins(newCoins);
+        targetUser.setLevelCurrent(newLevel);
+        userRepository.save(targetUser);
+
+        if (user != targetUser) {
+            user.setXpTotal(newXp);
+            user.setCoins(newCoins);
+            user.setLevelCurrent(newLevel);
+        }
+
+        return UserRewardResultDto.builder()
+                .oldLevel(oldLevel)
+                .newLevel(newLevel)
+                .levelUpOccurred(levelUpOccurred)
+                .levelsGained(levelsGained)
+                .xpEarned(xpEarned)
+                .coinsEarned(coinsEarned)
+                .newXpTotal(newXp)
+                .newCoins(newCoins)
+                .build();
+    }
+}
+
+===== FILE: src/main/java/org/example/service/VolcardService.java =====
+package org.example.service;
+
+import org.example.dto.VolcardPageDto;
+import org.example.dto.VolcardSetDto;
+import org.example.dto.VolcardTopicDto;
+
+import java.util.List;
+
+public interface VolcardService {
+    List<VolcardTopicDto> getTopics();
+    List<VolcardSetDto> getSetsByTopic(Long topicId);
+    VolcardPageDto getCards(Long vocabularySetId, Integer offset, Integer limit);
+    VolcardPageDto getCards(Long vocabularySetId, Integer offset, Integer limit, String cefrLevel, String search);
+}
+
+===== FILE: src/main/java/org/example/service/VolcardServiceImpl.java =====
+package org.example.service;
+
+import lombok.RequiredArgsConstructor;
+import org.example.dto.VolcardPageDto;
+import org.example.dto.VolcardSetDto;
+import org.example.dto.VolcardTopicDto;
+import org.example.dto.VocabularyWordDto;
+import org.example.entity.VocabularySet;
+import org.example.entity.VocabularyTopic;
+import org.example.entity.VocabularyWord;
+import org.example.repository.VocabularySetRepository;
+import org.example.repository.VocabularyTopicRepository;
+import org.example.repository.VocabularyWordRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+
+@Service
+@RequiredArgsConstructor
+public class VolcardServiceImpl implements VolcardService {
+
+    private final VocabularyTopicRepository vocabularyTopicRepository;
+    private final VocabularySetRepository vocabularySetRepository;
+    private final VocabularyWordRepository vocabularyWordRepository;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VolcardTopicDto> getTopics() {
+        return vocabularyTopicRepository.findAll().stream()
+                .filter(topic -> !Boolean.FALSE.equals(topic.getIsActive()))
+                .sorted(Comparator.comparing(VocabularyTopic::getName, String.CASE_INSENSITIVE_ORDER))
+                .map(topic -> {
+                    List<VocabularySet> activeSets = vocabularySetRepository.findByTopicTopicIdOrderByTitleAsc(topic.getTopicId()).stream()
+                            .filter(vs -> !Boolean.FALSE.equals(vs.getIsActive()))
+                            .toList();
+                    return VolcardTopicDto.builder()
+                            .topicId(topic.getTopicId())
+                            .code(topic.getCode())
+                            .name(topic.getName())
+                            .description(topic.getDescription())
+                            .totalSets((long) activeSets.size())
+                            .totalWords(vocabularyWordRepository.countByVocabularySetTopicTopicId(topic.getTopicId()))
+                            .build();
+                })
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VolcardSetDto> getSetsByTopic(Long topicId) {
+        return vocabularySetRepository.findByTopicTopicIdOrderByTitleAsc(topicId).stream()
+                .filter(vs -> !Boolean.FALSE.equals(vs.getIsActive()))
+                .map(vs -> VolcardSetDto.builder()
+                        .vocabularySetId(vs.getVocabularySetId())
+                        .title(vs.getTitle())
+                        .difficulty(vs.getDifficulty())
+                        .totalWords(vs.getTotalWords())
+                        .topicName(vs.getTopic() != null ? vs.getTopic().getName() : null)
+                        .languageCode(vs.getLanguageCode() != null ? vs.getLanguageCode() : (vs.getContentPackage() != null ? vs.getContentPackage().getLanguageCode() : null))
+                        .description(vs.getDescription())
+                        .build())
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public VolcardPageDto getCards(Long vocabularySetId, Integer offset, Integer limit) {
+        return getCards(vocabularySetId, offset, limit, null, null);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public VolcardPageDto getCards(Long vocabularySetId, Integer offset, Integer limit, String cefrLevel, String search) {
+        VocabularySet set = vocabularySetRepository.findById(vocabularySetId)
+                .orElseThrow(() -> new IllegalArgumentException("Khong tim thay vocabulary set voi id = " + vocabularySetId));
+
+        int safeOffset = offset == null || offset < 0 ? 0 : offset;
+        int safeLimit = limit == null || limit <= 0 ? 20 : Math.min(limit, 100);
+
+        List<VocabularyWord> allWords = vocabularyWordRepository.findByVocabularySetVocabularySetIdOrderByWordTextAsc(vocabularySetId);
+        List<VocabularyWord> filteredWords = allWords.stream()
+                .filter(word -> matchesCefr(word, cefrLevel))
+                .filter(word -> matchesSearch(word, search))
+                .toList();
+
+        List<VocabularyWordDto> cards = filteredWords.stream()
+                .skip(safeOffset)
+                .limit(safeLimit)
+                .map(word -> toDto(word, set))
+                .toList();
+
+        return VolcardPageDto.builder()
+                .vocabularySetId(set.getVocabularySetId())
+                .title(set.getTitle())
+                .offset(safeOffset)
+                .limit(safeLimit)
+                .total((long) filteredWords.size())
+                .cards(cards)
+                .build();
+    }
+
+    private boolean matchesCefr(VocabularyWord word, String cefrFilter) {
+        if (cefrFilter == null || cefrFilter.isBlank() || "ALL".equalsIgnoreCase(cefrFilter.trim())) {
+            return true;
+        }
+        String trimmed = cefrFilter.trim().toUpperCase(Locale.ROOT);
+        if ("UNKNOWN".equals(trimmed) || "UNVERIFIED".equals(trimmed) || "NULL".equals(trimmed)) {
+            return word.getLevelCefr() == null || word.getLevelCefr().isBlank();
+        }
+        return word.getLevelCefr() != null && word.getLevelCefr().equalsIgnoreCase(trimmed);
+    }
+
+    private boolean matchesSearch(VocabularyWord word, String search) {
+        if (search == null || search.isBlank()) {
+            return true;
+        }
+        String q = search.trim().toLowerCase(Locale.ROOT);
+        if (word.getWordText() != null && word.getWordText().toLowerCase(Locale.ROOT).contains(q)) {
+            return true;
+        }
+        if (word.getMeaningVi() != null && word.getMeaningVi().toLowerCase(Locale.ROOT).contains(q)) {
+            return true;
+        }
+        return word.getMeaningEn() != null && word.getMeaningEn().toLowerCase(Locale.ROOT).contains(q);
+    }
+
+    private VocabularyWordDto toDto(VocabularyWord word, VocabularySet set) {
+        String pos = standardizePos(word.getPartOfSpeech());
+        String topicCode = (set != null && set.getTopic() != null) ? set.getTopic().getCode() : "GENERAL";
+        String tier = mapTier(set != null ? set.getDifficulty() : null);
+        boolean eligible = isBoardEligible(word.getWordText());
+
+        return VocabularyWordDto.builder()
+                .wordId(word.getWordId())
+                .wordText(word.getWordText())
+                .normalizedText(word.getNormalizedText())
+                .partOfSpeech(pos)
+                .meaningVi(word.getMeaningVi())
+                .meaningEn(word.getMeaningEn() != null && !word.getMeaningEn().isBlank() ? word.getMeaningEn() : null)
+                .levelCefr(word.getLevelCefr())
+                .itDomain(topicCode)
+                .itTier(tier)
+                .boardEligible(eligible)
+                .build();
+    }
+
+    private String standardizePos(String rawPos) {
+        if (rawPos == null || rawPos.isBlank()) return "noun";
+        String cleaned = rawPos.trim().toLowerCase(Locale.ROOT);
+        return switch (cleaned) {
+            case "n.", "n", "noun" -> "noun";
+            case "v.", "v", "verb" -> "verb";
+            case "adj.", "adj", "adjective" -> "adjective";
+            case "adv.", "adv", "adverb" -> "adverb";
+            case "prep.", "prep", "preposition" -> "preposition";
+            case "conj.", "conj", "conjunction" -> "conjunction";
+            case "phr.", "phrase", "idiom" -> "phrase";
+            default -> cleaned;
+        };
+    }
+
+    private String mapTier(String difficulty) {
+        if (difficulty == null) return "Foundation";
+        return switch (difficulty.trim().toUpperCase(Locale.ROOT)) {
+            case "EXPERT", "SPECIALIST" -> "Specialist";
+            case "HARD", "ADVANCED" -> "Advanced";
+            case "MEDIUM", "INTERMEDIATE", "PRACTITIONER" -> "Practitioner";
+            default -> "Foundation";
+        };
+    }
+
+    private boolean isBoardEligible(String wordText) {
+        if (wordText == null) return false;
+        String trimmed = wordText.trim();
+        if (trimmed.length() < 3 || trimmed.length() > 10) return false;
+        return trimmed.matches("^[A-Za-z]+$");
+    }
+
+    private VocabularyWordDto toDto(VocabularyWord word) {
+        return toDto(word, word.getVocabularySet());
+    }
+}
+

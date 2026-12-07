@@ -1,0 +1,218 @@
+{
+  "passed": 13,
+  "total": 13,
+  "results": [
+    {
+      "id": "E2E-REG-HOME",
+      "status": "PASS",
+      "details": {
+        "userId": 78,
+        "navText": "P3 Hero 7882 SQL\nLv 1 · 0 XP\nĐăng xuất"
+      },
+      "ts": "2026-12-04T11:22:22.416Z"
+    },
+    {
+      "id": "BUG-003-PRE-RESTART",
+      "status": "PASS",
+      "details": {
+        "logoutSentBearer": true,
+        "replayStatus": {
+          "me": 401,
+          "progression": 401
+        }
+      },
+      "ts": "2026-12-04T11:22:23.399Z"
+    },
+    {
+      "id": "BUG-003-POST-RESTART",
+      "status": "PASS",
+      "details": {
+        "me": 401,
+        "progression": 401
+      },
+      "ts": "2026-12-04T11:22:36.357Z"
+    },
+    {
+      "id": "BUG-004-BANNED-UI",
+      "status": "PASS",
+      "details": {
+        "preBanCheck": {
+          "status": 403,
+          "errorCode": "ACCOUNT_INACTIVE"
+        },
+        "msg": "Tai khoan da bi khoa (BANNED). Vui long lien he quan tri vien."
+      },
+      "ts": "2026-12-04T11:22:38.504Z"
+    },
+    {
+      "id": "P2-VOLCARD-REGRESSION",
+      "status": "PASS",
+      "details": {
+        "word": "a",
+        "flipped": true,
+        "recallVisible": true,
+        "overflowX": false
+      },
+      "ts": "2026-12-04T11:22:42.702Z"
+    },
+    {
+      "id": "BUG-006-QUIZ-RECOVERY",
+      "status": "PASS",
+      "details": {
+        "disabled": false,
+        "text": "Bắt đầu Khảo Hạch",
+        "err": "Simulated Quiz 500 Server Error"
+      },
+      "ts": "2026-12-04T11:22:44.225Z"
+    },
+    {
+      "id": "P2-QUIZ-COMPLETE-SQL",
+      "status": "PASS",
+      "details": {
+        "score": "30",
+        "progress": "5 / 5",
+        "hasSummary": true,
+        "note": "Đã lưu kết quả Quiz #230 vào SQL Server (+15 XP)."
+      },
+      "ts": "2026-12-04T11:22:46.671Z"
+    },
+    {
+      "id": "BUG-005-MEMORY",
+      "status": "PASS",
+      "details": {
+        "memInitial": {
+          "moves": "0",
+          "matches": "0/6",
+          "timer": "00:00",
+          "state": "Đang chờ"
+        },
+        "memPlaying": {
+          "moves": "1",
+          "matches": "0/6",
+          "timer": "00:02",
+          "state": "Đang chơi"
+        },
+        "memAfterReset": {
+          "moves": "0",
+          "matches": "0/6",
+          "timer": "00:00",
+          "state": "Đang chờ"
+        }
+      },
+      "ts": "2026-12-04T11:22:50.658Z"
+    },
+    {
+      "id": "BUG-002-CAMPAIGN-GUARD",
+      "status": "PASS",
+      "details": {
+        "url": "http://127.0.0.1:18090/ui/src/pages/minigame.html?qa=1&stageId=6",
+        "lockedAttempt": {
+          "requestedStageId": 6,
+          "fallbackStageId": 1
+        },
+        "statusText": "STAGE LOCKED\nStage 6 chưa mở khóa trong Campaign! Đã chuyển an toàn về Stage 1.\nCHƠI PRACTICE STAGE 6",
+        "hasPracticeLink": true
+      },
+      "ts": "2026-12-04T11:22:52.597Z"
+    },
+    {
+      "id": "BUG-002-STAGE6-PRACTICE",
+      "status": "PASS",
+      "details": {
+        "url": "http://127.0.0.1:18090/ui/src/pages/minigame.html?qa=1&stageId=6&mode=practice",
+        "stageTitle": "Lab Abyss",
+        "chips": "Stage 6 · Ch.5\n4 x 6\nPractice ∞\nHARD",
+        "skillBarText": "MP 6/8\nPhép (4)\nKnight Slash\n0MP\nHeavy Slash\n2MP\nRoyal Guard\n1MP\nSacred Recovery\n2MP\nLexical Judgment\nCORE",
+        "hasBackendLockedPill": false,
+        "isBackend": true,
+        "playMode": "practice",
+        "bossHp": 38,
+        "bossShield": 0,
+        "mana": 6,
+        "heavySlashDisabled": false
+      },
+      "ts": "2026-12-04T11:22:55.120Z"
+    },
+    {
+      "id": "BUG-007-WRONG-CORE",
+      "status": "PASS",
+      "details": {
+        "coreGuessValue": "0",
+        "coreObjDone": false,
+        "objText": "○\nTạo 2 từ thuộc đúng chủ đề của stage\n0/2\n○\nDùng ít nhất 1 từ dài từ 6 ký tự\n0/1\n○\nĐoán đúng core word để kết liễu boss\n0/1",
+        "statusText": "Đoán sai core word, boss phản công.",
+        "bossShieldAfterPenalty": 5
+      },
+      "ts": "2026-12-04T11:22:55.995Z"
+    },
+    {
+      "id": "BUG-001-SKILL-BAR",
+      "status": "PASS",
+      "details": {
+        "beforeHpShield": {
+          "hp": 38,
+          "shield": 5,
+          "mana": 6
+        },
+        "afterHeroCast": {
+          "hp": 21,
+          "shield": 0,
+          "mana": 4,
+          "cooldowns": {
+            "heavy_slash": 2
+          },
+          "status": "SERVER SKILL\nHeavy Slash (Lv1): gây 22 sát thương · MP 4/8"
+        },
+        "afterSpellCast": {
+          "mana": 2,
+          "cooldowns": {
+            "heavy_slash": 2,
+            "sacred_recovery": 3
+          },
+          "status": "SERVER SKILL\nSacred Recovery (Lv1): kích hoạt hiệu ứng · MP 2/8"
+        },
+        "castCalls": [
+          {
+            "ts": "2026-12-04T11:22:56.272Z",
+            "page": "http://127.0.0.1:18090/ui/src/pages/minigame.html?qa=1&stageId=6&mode=practice",
+            "method": "POST",
+            "type": "Fetch",
+            "url": "http://127.0.0.1:18090/api/v1/lex-raid/sessions/203/cast-skill",
+            "status": 200,
+            "mimeType": "application/json",
+            "encodedDataLength": 415,
+            "durationMs": 97
+          },
+          {
+            "ts": "2026-12-04T11:22:57.238Z",
+            "page": "http://127.0.0.1:18090/ui/src/pages/minigame.html?qa=1&stageId=6&mode=practice",
+            "method": "POST",
+            "type": "Fetch",
+            "url": "http://127.0.0.1:18090/api/v1/lex-raid/sessions/203/cast-skill",
+            "status": 200,
+            "mimeType": "application/json",
+            "encodedDataLength": 415,
+            "durationMs": 98
+          }
+        ]
+      },
+      "ts": "2026-12-04T11:22:57.831Z"
+    },
+    {
+      "id": "CROSS-BROWSER-EDGE",
+      "status": "PASS",
+      "details": {
+        "stage6TitleInEdge": "Lab Abyss",
+        "consoleErrors": 0,
+        "pageExceptions": 0
+      },
+      "ts": "2026-12-04T11:23:04.965Z"
+    }
+  ],
+  "unexpectedConsoleErrors": [],
+  "pageExceptions": [],
+  "networkSummary": {
+    "totalRequests": 800,
+    "server5xxUnexpected": 0
+  }
+}

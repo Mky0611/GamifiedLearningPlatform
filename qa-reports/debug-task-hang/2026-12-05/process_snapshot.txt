@@ -1,0 +1,16 @@
+Captured: 2026-12-05T20:00:55+07:00
+Note: Command lines redacted for any sensitive keys/tokens/JWT patterns.
+
+=== Sandboxed PowerShell Observation (`BypassSandbox: false`) ===
+- `Get-Process` returned only active sandbox powershell PID=27320 (CPU=0.52s, WS=83.7MB, Path=C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe).
+- `Get-CimInstance Win32_Process -OperationTimeoutSec 4` failed immediately with:
+  `CIM_ERROR=Access to a CIM resource was not available to the client.`
+
+=== Host Process Snapshot (`BypassSandbox: true`, strictly read-only) ===
+- `python.exe`: 0 active processes (previous tasks stopped after Antigravity server restart at 2026-12-05T19:58 / 12:58:31Z).
+- `git.exe`: 0 active processes.
+- `tasklist.exe`: 0 active processes.
+- Antigravity parent/server processes:
+  - PID=29904 PPID=12764 Name=Antigravity.exe (CPU=5.36s, WS=143.6MB, Start=2026-12-05 7:52:20 PM)
+  - PID=28840 PPID=29904 Name=language_server.exe (CPU=25.88s, WS=413.9MB, Path=...\antigravity\resources\bin\language_server.exe)
+  - Child processes under PPID=28840: conhost.exe (PID=24536), sidecar cmd/Antigravity.exe wrappers (device-hub, compose-preview, biomolecular_structure_viewer, quota/other sidecars), and the active tool powershell.exe (PID=31392 / 32424).

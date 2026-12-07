@@ -1,0 +1,107 @@
+[
+  {
+    "route": "/",
+    "initialStatus": 302,
+    "redirectTo": "/app/home",
+    "finalStatus": 200,
+    "isWhitelabel": false
+  },
+  {
+    "route": "/app/home",
+    "initialStatus": 302,
+    "redirectTo": "/ui/src/pages/home.html",
+    "finalStatus": 200,
+    "isWhitelabel": false
+  },
+  {
+    "route": "/app/auth",
+    "initialStatus": 302,
+    "redirectTo": "/ui/src/pages/auth.html",
+    "finalStatus": 200,
+    "isWhitelabel": false
+  },
+  {
+    "route": "/app/account",
+    "initialStatus": 302,
+    "redirectTo": "/ui/src/pages/account.html",
+    "finalStatus": 200,
+    "isWhitelabel": false
+  },
+  {
+    "route": "/app/volcard",
+    "initialStatus": 302,
+    "redirectTo": "/ui/src/pages/volcard.html",
+    "finalStatus": 200,
+    "isWhitelabel": false
+  },
+  {
+    "route": "/app/quiz",
+    "initialStatus": 302,
+    "redirectTo": "/ui/src/pages/quiz.html",
+    "finalStatus": 200,
+    "isWhitelabel": false
+  },
+  {
+    "route": "/app/memory",
+    "initialStatus": 302,
+    "redirectTo": "/ui/src/pages/memory.html",
+    "finalStatus": 200,
+    "isWhitelabel": false
+  },
+  {
+    "route": "/app/speed-math",
+    "initialStatus": 302,
+    "redirectTo": "/ui/src/pages/speed-math.html",
+    "finalStatus": 200,
+    "isWhitelabel": false
+  },
+  {
+    "route": "/app/code-puzzle",
+    "initialStatus": 302,
+    "redirectTo": "/ui/src/pages/code-puzzle.html",
+    "finalStatus": 200,
+    "isWhitelabel": false
+  },
+  {
+    "route": "/app/minigame",
+    "initialStatus": 302,
+    "redirectTo": "/ui/src/pages/minigame.html",
+    "finalStatus": 200,
+    "isWhitelabel": false
+  },
+  {
+    "route": "/app/typography",
+    "initialStatus": 404,
+    "redirectTo": null,
+    "finalStatus": 404,
+    "isWhitelabel": false
+  },
+  {
+    "route": "/404.html",
+    "initialStatus": 401,
+    "redirectTo": null,
+    "finalStatus": 401,
+    "isWhitelabel": false
+  },
+  {
+    "route": "/robots.txt",
+    "initialStatus": 404,
+    "redirectTo": null,
+    "finalStatus": 404,
+    "isWhitelabel": false
+  },
+  {
+    "route": "/sitemap.xml",
+    "initialStatus": 404,
+    "redirectTo": null,
+    "finalStatus": 404,
+    "isWhitelabel": false
+  },
+  {
+    "route": "/app/unknown-audit-route",
+    "initialStatus": 404,
+    "redirectTo": null,
+    "finalStatus": 404,
+    "isWhitelabel": false
+  }
+]

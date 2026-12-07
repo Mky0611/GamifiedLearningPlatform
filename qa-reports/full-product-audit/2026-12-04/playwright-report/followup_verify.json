@@ -1,0 +1,238 @@
+[
+  {
+    "id": "ROUTE-QUERY-DROP",
+    "status": "FAIL",
+    "data": {
+      "request": "/app/minigame?qa=1&stageId=6&mode=practice",
+      "status": 302,
+      "locationHeader": "/ui/src/pages/minigame.html",
+      "dropsQueryParams": true
+    }
+  },
+  {
+    "id": "SEC-403-REAL",
+    "status": "PASS",
+    "data": {
+      "crossLoadoutStatus": 403,
+      "crossQuizStatus": 403
+    }
+  },
+  {
+    "id": "SEC-001-REAL",
+    "status": "FAIL",
+    "data": {
+      "tokenObtained": true,
+      "logoutStatus": 200,
+      "replayMeAfterLogoutStatus": 200,
+      "replayProgAfterLogoutStatus": 200
+    }
+  },
+  {
+    "id": "SEC-005-BANNED-USER",
+    "status": "FAIL",
+    "data": {
+      "userIdBanned": 53,
+      "bannedLoginStatus": 200,
+      "bannedOldJwtMeStatus": 200,
+      "bannedOldJwtQuizStatus": 200
+    }
+  },
+  {
+    "id": "HOME-QUICK-AUTH-ESC",
+    "status": "PASS",
+    "data": {
+      "beforeEsc": [
+        {
+          "id": "rpgActiveModal",
+          "cls": "rpg-modal-overlay",
+          "visible": false
+        },
+        {
+          "id": "",
+          "cls": "rpg-modal-dialog",
+          "visible": true
+        },
+        {
+          "id": "",
+          "cls": "rpg-modal-head",
+          "visible": true
+        },
+        {
+          "id": "rpgAuthModalTitle",
+          "cls": "rpg-modal-title",
+          "visible": true
+        },
+        {
+          "id": "",
+          "cls": "rpg-modal-close",
+          "visible": true
+        },
+        {
+          "id": "",
+          "cls": "rpg-modal-tabs",
+          "visible": true
+        },
+        {
+          "id": "",
+          "cls": "rpg-modal-tab is-active",
+          "visible": true
+        },
+        {
+          "id": "",
+          "cls": "rpg-modal-tab ",
+          "visible": true
+        },
+        {
+          "id": "rpgModalFeedback",
+          "cls": "",
+          "visible": true
+        },
+        {
+          "id": "rpgQuickLoginForm",
+          "cls": "rpg-modal-form is-active",
+          "visible": true
+        },
+        {
+          "id": "",
+          "cls": "rpg-modal-field",
+          "visible": true
+        },
+        {
+          "id": "",
+          "cls": "rpg-modal-field",
+          "visible": true
+        },
+        {
+          "id": "",
+          "cls": "rpg-modal-row",
+          "visible": false
+        },
+        {
+          "id": "",
+          "cls": "rpg-modal-field",
+          "visible": false
+        },
+        {
+          "id": "",
+          "cls": "rpg-modal-field",
+          "visible": false
+        },
+        {
+          "id": "",
+          "cls": "rpg-modal-field",
+          "visible": false
+        },
+        {
+          "id": "",
+          "cls": "rpg-modal-row",
+          "visible": false
+        },
+        {
+          "id": "",
+          "cls": "rpg-modal-field",
+          "visible": false
+        },
+        {
+          "id": "",
+          "cls": "rpg-modal-field",
+          "visible": false
+        }
+      ],
+      "openCountAfterEsc": 0
+    }
+  },
+  {
+    "id": "ACC-CHAPTER-TEXT",
+    "status": "PASS",
+    "data": {
+      "subtitleText": "LEX RAID Trang chủ Đấu Boss Kho từ vựng Quiz Nhân vật Sun QA Follow 1 SQL Lv 1 · 0 XP Đăng xuất",
+      "stageCards": [
+        "AVAILABLE Stage 1: Bến Cảng Khởi Đầu Chapter 1 • Khởi hành · Topic: basic Cửa biển yên ả nơi Cua Khổng Lồ Crabby trấn gi",
+        "AVAILABLE Stage 1: Bến Cảng Khởi Đầu Chapter 1 • Khởi hành · Topic: basic Cửa biển yên ả nơi Cua Khổng Lồ Crabby trấn gi",
+        "AVAILABLE Stage 1: Bến Cảng Khởi Đầu Chapter 1 • Khởi hành · Topic: basic",
+        "AVAILABLE",
+        "LOCKED Stage 2: Đầm Lầy Răng Nanh Chapter 2 • Thử lửa · Topic: nature Rừng rậm u tối bị Fierce Tooth chiếm cứ — nơi rèn ",
+        "LOCKED Stage 2: Đầm Lầy Răng Nanh Chapter 2 • Thử lửa · Topic: nature",
+        "LOCKED",
+        "Chưa mở khóa"
+      ],
+      "lockedBadgeText": [
+        "LOCKED",
+        "LOCKED",
+        "LOCKED",
+        "LOCKED"
+      ]
+    }
+  },
+  {
+    "id": "VOLCARD-RECALL-AND-BTN-STYLE",
+    "status": "PASS",
+    "data": {
+      "btnStyle": {
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(27, 109, 50)",
+        "bgImg": "none",
+        "visible": true
+      },
+      "recallPick": {
+        "clicked": "ALGORITHM",
+        "allCandidates": [
+          "ALGORITHM",
+          "BROWSER",
+          "COMPILE"
+        ]
+      },
+      "recallToast": null
+    }
+  },
+  {
+    "id": "RAID-DIRECT-HOOKS-AND-STAGE6",
+    "status": "FAIL",
+    "data": {
+      "directRaid": {
+        "hasHooks": true,
+        "isBackend": true,
+        "stageTitle": "Compiler Gate",
+        "coreWord": "COMPILE",
+        "validWordsSample": [
+          "ALGORITHM",
+          "BROWSER",
+          "COMPILE",
+          "DATABASE",
+          "DEVICE",
+          "ENCRYPT",
+          "FIREWALL",
+          "INSTALL",
+          "INTERFACE",
+          "MODULE"
+        ],
+        "bossHp": 28,
+        "playerHp": 112
+      },
+      "directStage6": {
+        "stageTitle": "Compiler Gate",
+        "isBackend": true,
+        "bossTheme": "crabby",
+        "coreWord": "COMPILE"
+      },
+      "coreTilePicks": {
+        "target": "COMPILE",
+        "foundAll": true
+      },
+      "afterRightCore": {
+        "status": "Đợt 1/3 hoàn tất! Quái vật tiếp theo đang tiến vào...",
+        "score": 190,
+        "bossHp": 120,
+        "nextCore": "NETWORK",
+        "waveState": {
+          "waveIndex": 2,
+          "totalWaves": 3,
+          "bossRarity": "NORMAL",
+          "bossPhase": 1,
+          "bossTheme": "captain",
+          "wavePlanThemes": []
+        }
+      }
+    }
+  }
+]

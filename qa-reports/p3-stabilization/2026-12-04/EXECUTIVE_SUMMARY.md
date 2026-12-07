@@ -1,0 +1,33 @@
+# Lex Raid — P3 Stabilization Executive Summary (2026-12-04)
+
+## 1. Release Verdict (Strict Layer Separation)
+
+| Environment / Layer | Status | Scope & Notes |
+|---|---|---|
+| **Local Stabilization Implementation** | **PASS (7/7 P1 Fixed)** | Đã khắc phục toàn bộ 7 lỗi P1 (`BUG-001`..`BUG-007`) trên Java 21 / Spring Boot 4.2.0 + Vanilla JS/SQL migration (`docs/sql/P3_SECURITY_MIGRATION_UP.sql`). Chưa commit/push theo nguyên tắc Change Control. |
+| **Java 21 Unit Suite** | **PASS (47/47)** | 11/11 unit test classes pass (`DatasourceSafetyTest`, `JwtSecurityTest`, `P3SecurityUnitTest`, `*ServiceTest`, `*ProgressionTest`, `*GlobalLexiconTest`, `*CombatTest`). |
+| **SQL Server Integration (`GamifiedLearningPlatform_P6_Test`)** | **PASS (6/6)** | `MainTests` (1/1), `P2VolcardQuizIntegrationTest` (1/1), `P3RpgIntegrationTest` (1/1), `P3SecurityIntegrationTest` (2/2), `P61SqlServerIntegrationTest` (1/1). Total Maven `mvn test`: **53/53 PASS** (`0` failures, `0` errors, `0` skipped). Original DB `GamifiedLearningPlatform`: **UNTOUCHED** (`revoked_jwt_tokens = NULL`). |
+| **Browser E2E + Restart Persistence (Chrome CDP & Edge)** | **PASS (13/13)** | Chạy thực tế trên Spring Boot port `18090` (`GamifiedLearningPlatform_P6_Test`) kèm **khởi động lại Spring Boot (Boot run1 -> Boot run2)** chứng minh token đã logout vẫn bị từ chối `401`, user `BANNED` bị chặn `403`, Stage 6 Practice, Skill Bar `/cast-skill`, Core Objective `0/1`, Memory Timer/Reset, Quiz `500` recovery + XP SQL, `0` page exceptions. |
+| **Visual & Contrast QA** | **PASS (P3 Scoped)** | Kiểm tra trực quan 12 PNG screenshots (`01..12`) + `audit_contrast_chromium.js` (`34/34` views `issues=0`) + static P4-B (`43/43`), case-sensitivity (`544` files / `134` URLs / `0` missing), SEO (`11` routes). |
+| **Staging Readiness (`GamifiedLearningPlatform_P6_Test`)** | **GO (P1 Cleared)** | Toàn bộ 7 P1 blockers về Security, RPG Combat, Stage Routing & Learning Recovery đã ổn định trên local staging `P6_Test`. |
+| **Production Vercel (`demo-static`)** | **NOT DEPLOYED / NOT VERIFIED** | Phiên bản live Vercel không chứa commit P1/P2/P3 và chưa deploy lại trong đợt P3. Không suy diễn đạt chuẩn Production Backend. |
+
+---
+
+## 2. Kết quả xử lý 7 Lỗi P1 (Baseline Audit 2026-12-04)
+
+| Bug ID | Module | Tình trạng sau P3 | Tóm tắt nguyên nhân & Cách khắc phục | Bằng chứng xác minh chính |
+|---|---|---|---|---|
+| **BUG-003** | Security (`SEC-001`) | **FIXED & VERIFIED** | `AuthController.logout` trước đó trả tĩnh 200; `api.js:performLogout()` không gửi `Bearer` header. Đã thêm `jti` UUID vào `JwtTokenService`, tạo bảng SQL `dbo.revoked_jwt_tokens` (Migration `UP/ROLLBACK/UP`), persist revocation khi logout, check `revoked_jwt_tokens` trong `JwtAuthenticationFilter` (`401`), gửi `Bearer` header từ `api.js`. | `P3SecurityUnitTest`, `P3SecurityIntegrationTest`, `BUG-003-PRE-RESTART`, **`BUG-003-POST-RESTART` (401 sau restart Boot)**, SQL row `user_id=78, reason='LOGOUT'`. |
+| **BUG-004** | Security (`SEC-005`) | **FIXED & VERIFIED** | `AuthServiceImpl` & `JwtAuthenticationFilter` không kiểm tra `users.status`. Đã ép buộc `"ACTIVE".equalsIgnoreCase(status)` ở `login()` (`403`, không cấp JWT), `getCurrentSession()`, và `JwtAuthenticationFilter` (`403` + `errorCode: "ACCOUNT_INACTIVE"`), kèm auto-clear auth ở `api.js`. | `P3SecurityUnitTest`, `P3SecurityIntegrationTest`, `BUG-004-BANNED-UI` (SQL `user_id=79 BANNED`, pre-ban token `403`, UI login blocked không tạo JWT). |
+| **BUG-002** | Routing & Stage 6 / Practice | **FIXED & VERIFIED** | `ViewController` trước đó `redirect:/ui/...` làm rơi `request.getQueryString()`; `minigame.js` không áp `mode=practice` khi boot & hardcode `[5,4,3,2,1]`. Đã giữ query string tại `ViewController.redirectWithQuery`, đồng bộ `state.playMode` từ `?mode=practice`, fetch `/api/v1/lex-raid/stages` động, bỏ `[5,4,3,2,1]`, bổ sung Stage 6 (`STAGE_SCI_01 · Lab Abyss`) vào `raid-registry.js` & `progression-store.js`. | `P3RpgIntegrationTest` (302 giữ `?qa=1&stageId=6&mode=practice`), `BUG-002-CAMPAIGN-GUARD`, `BUG-002-STAGE6-PRACTICE` (Chrome + Edge), SQL `raid_session_id=203` (`stage_id=6, play_mode='PRACTICE'`). |
+| **BUG-001** | Lex Raid Skill Bar | **FIXED & VERIFIED** | `minigame.js` chặn cứng `BACKEND_LOCKED` & badge `'Backend · Skill Off'`/`LOCK`, giữ `isSubmitting` disabled sau `guessCoreWord`/`submitWord`, và gọi nhầm `finishGame(true)` không tồn tại. Đã gỡ guard khóa cứng, nối trực tiếp `window.appApi.castRaidSkill` theo backend-authority, đồng bộ HP/Shield/MP/Cooldowns/Waves & re-render skill bar trong `finally`. | `P3RpgIntegrationTest`, `BUG-001-SKILL-BAR` (`heavy_slash` Lv1 22 DMG MP `6→4`, `sacred_recovery` Lv1 MP `4→2`, 2x `POST .../cast-skill` `200 OK`), SQL `skill_cast_events` #17 & #18. |
+| **BUG-007** | Lex Raid Core Objective | **FIXED & VERIFIED** | `minigame.js:guessCoreWord()` cộng `state.coreGuess += 1` vô điều kiện trước khi kiểm tra đúng/sai. Đã dời tăng `coreGuess` vào nhánh `accepted === true` / `guess === target`, đồng bộ shield penalty (`+5`) & reset selection khi đoán sai. | `P3RpgIntegrationTest`, `BUG-007-WRONG-CORE` (`coreGuessValue="0"`, `coreObjDone=false`, objective `"0/1"`, `bossShieldAfterPenalty=5`). |
+| **BUG-005** | Memory Mini-game | **FIXED & VERIFIED** | `games-lite.js:mountMemory()` bỏ qua `matchesId`, `timerId`, `stateId`, `resetBtnId` truyền từ `memory.html`. Đã nối đủ 4 trường, chạy timer `MM:SS`, trạng thái `Đang chờ → Đang chơi → Hoàn thành`, và `resetGame()` dọn interval + pending flip timeout + Fisher-Yates shuffle. | `BUG-005-MEMORY` (`00:00 → 00:02 → 00:00`, `moves 1 → 0`, `Đang chơi → Đang chờ`) + screenshots `06_memory_playing.png`, `07_memory_reset.png`. |
+| **BUG-006** | Quiz Recovery UX | **FIXED & VERIFIED** | `games-lite.js:startBackendSession()` gọi `renderIntro()` trong `catch` trước khi `finally` đặt `startingBusy = false`, khóa nút `"ĐANG KHỞI TẠO..."` vĩnh viễn. Đã dời re-render `renderIntro()` vào `finally` sau `startingBusy = false`. | `BUG-006-QUIZ-RECOVERY` (`Simulated Quiz 500`, nút mở khóa `"Bắt đầu Khảo Hạch"`, retry ngay không cần F5 chạy trọn `5/5`, `+15 XP · +6 Xu` SQL `#230`). |
+
+---
+
+## 3. Hạng mục P2 còn mở (Out of P3 P1 Scope)
+
+Các lỗi P2 từ audit `2026-12-04` (`BUG-008`..`BUG-017`: dọn `STAGE_TEST_07..20`, hover contrast `#volcardRecallBtn`, mobile small touch targets `<40px`, `CLS=0.2847` trên `minigame`, Speed Math empty-submit `0`, `dbo.reward_transactions` quiz ledger, `account.js` `glp:auth-changed` listener, navbar long-name clipping, `/app/typography` / root `sitemap.xml`, a11y `Escape` boss modal) **giữ nguyên backlog sang đợt P2/UI-Polish tiếp theo**, đúng phạm vi change control không mở rộng tính năng ngoài 7 lỗi P1.

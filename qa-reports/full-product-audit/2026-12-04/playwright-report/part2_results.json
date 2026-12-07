@@ -1,0 +1,209 @@
+{
+  "results": [
+    {
+      "id": "SETUP-USERB",
+      "module": "Auth",
+      "category": "Setup API",
+      "status": "PASS",
+      "details": "User B registered status=201 id=50",
+      "evidence": ""
+    },
+    {
+      "id": "AUTH-REG-NEG",
+      "module": "Auth",
+      "category": "Validation",
+      "status": "PASS",
+      "details": "Rejected weak/mismatch password; alert=Mật khẩu xác nhận chưa khớp.",
+      "evidence": ""
+    },
+    {
+      "id": "JRN-A-REG",
+      "module": "Auth",
+      "category": "Journey A Register",
+      "status": "FAIL",
+      "details": "redirected=/ui/src/pages/home.html userId=51 acceptedHtmlDisplayName=true xssFired=false",
+      "evidence": ""
+    },
+    {
+      "id": "JRN-A-HOME-XSS",
+      "module": "Home",
+      "category": "Session & XSS",
+      "status": "FAIL",
+      "details": "{\"xssFired\":false}",
+      "evidence": "screenshots/journeyA_home_logged_in.png"
+    },
+    {
+      "id": "JRN-A-LOADOUT",
+      "module": "Account",
+      "category": "Loadout SQL Persistence",
+      "status": "FAIL",
+      "details": "API loadout unit=undefined avatar=undefined",
+      "evidence": ""
+    },
+    {
+      "id": "ACC-CHAPTER-MAP-DATA",
+      "module": "Account",
+      "category": "Data Hygiene",
+      "status": "PASS",
+      "details": "Chapter Map testRouteCount=0 sample=PATH OF LEGENDS · CHARACTER HALL Character Hall, Skill Tree & Spellbook Quản lý anh hùng, nâng cấp nhánh kỹ năng Lv 1–3, tập luyện Training ",
+      "evidence": "screenshots/account_chapter_map_1366.png"
+    },
+    {
+      "id": "JRN-A-VOLCARD",
+      "module": "Volcard",
+      "category": "Learning & Recall SQL",
+      "status": "PASS",
+      "details": "{\"firstWord\":\"a\",\"secondWord\":\"about\",\"emptyVisible\":true,\"recallRes\":{\"visible\":true,\"clickedOpt\":null,\"toastSeen\":false}}",
+      "evidence": "screenshots/volcard_recall_modal.png"
+    },
+    {
+      "id": "JRN-A-QUIZ-XP",
+      "module": "Quiz",
+      "category": "Quiz 5/5 & SQL XP",
+      "status": "FAIL",
+      "details": "xpBefore=0 xpAfter=0 doubleSubmitReqs=1 toast=null",
+      "evidence": "screenshots/quiz_completed_xp_toast_1366.png"
+    },
+    {
+      "id": "GAME-MEMORY",
+      "module": "Mini-games",
+      "category": "Memory Functionality",
+      "status": "FAIL",
+      "details": "moves=0->1->reset:1 timer=00:00->00:00 matches=0 / 6 state=Đang chờ",
+      "evidence": "screenshots/memory_1366.png"
+    },
+    {
+      "id": "GAME-SPEED-MATH",
+      "module": "Mini-games",
+      "category": "Speed Math Functionality",
+      "status": "PASS",
+      "details": "init={\"expr\":\"19 - 11 = ?\",\"timer\":\"45s\",\"score\":\"0\"} after={\"timer\":\"42s\",\"score\":\"15\",\"streak\":\"1\",\"note\":\"Chính xác. 19 - 11 = 8.\"} (Note: pure frontend, no SQL XP sync)",
+      "evidence": "screenshots/speed_math_1366.png"
+    },
+    {
+      "id": "GAME-CODE-PUZZLE",
+      "module": "Mini-games",
+      "category": "Code Puzzle Functionality",
+      "status": "PASS",
+      "details": "scoreAfterQ1=25 (Note: hardcoded 3 puzzles infinite loop, no completion/XP)",
+      "evidence": "screenshots/code_puzzle_1366.png"
+    },
+    {
+      "id": "RAID-SKILL-BAR-BACKEND",
+      "module": "Lex Raid",
+      "category": "Skill Casting Parity",
+      "status": "PASS",
+      "details": "isBackend=undefined deckBadge=\"Backend · Skill Off\" allSkillsDisabled=undefined (Backend /cast-skill exists yet UI locks all skills!)",
+      "evidence": "screenshots/minigame_backend_combat_1366.png"
+    },
+    {
+      "id": "JRN-A-LEX-RAID",
+      "module": "Lex Raid",
+      "category": "Combat & Persistence",
+      "status": "FAIL",
+      "details": "word=(core=true) score=undefined bossHp=undefined->undefined status=\"Đoán sai core word, boss phản công.\" finish={\"modalOpen\":false,\"modalText\":null}",
+      "evidence": "screenshots/minigame_finish_modal.png"
+    },
+    {
+      "id": "RAID-CANVAS-FALLBACK",
+      "module": "Lex Raid",
+      "category": "Canvas Renderer & Stage 6",
+      "status": "PASS",
+      "details": "{\"stageTitle\":\"Compiler Gate\",\"hasCanvas\":true}",
+      "evidence": ""
+    },
+    {
+      "id": "JRN-B-RETURNING",
+      "module": "E2E Returning",
+      "category": "Logout & Re-login Sync",
+      "status": "FAIL",
+      "details": "xp=undefined->undefined unit=undefined",
+      "evidence": ""
+    },
+    {
+      "id": "SEC-001-LOGOUT-REPLAY",
+      "module": "Security",
+      "category": "Session Invalidation",
+      "status": "PASS",
+      "details": "POST /auth/logout=401, replay old JWT -> /auth/me=401, /progression=401 (Old JWT remains valid until TTL!)",
+      "evidence": ""
+    },
+    {
+      "id": "SEC-403-ISOLATION",
+      "module": "Security",
+      "category": "Cross-User Authorization",
+      "status": "FAIL",
+      "details": "User A querying User B -> GET loadout=401, POST quiz/start=401",
+      "evidence": ""
+    },
+    {
+      "id": "SEC-002-OPEN-REDIRECT",
+      "module": "Security",
+      "category": "Open Redirect",
+      "status": "PASS",
+      "details": "returnTo=//evil.com resolved to http://127.0.0.1:18090/ui/src/pages/home.html",
+      "evidence": ""
+    },
+    {
+      "id": "JRN-C-OFFLINE-VOLCARD",
+      "module": "Error Handling",
+      "category": "Offline Volcard",
+      "status": "PASS",
+      "details": "{\"retryBtn\":true,\"cardsCount\":1,\"wordText\":\"polymorphism\",\"bodySample\":\"LEX RAID Trang chủ Đấu Boss Kho từ vựng Quiz Nhân vật Sun Đăng nhập CỔ THƯ & CHUYÊN ĐỀ Chọn bộ kinh thư Lựa chọn chuyên đề Anh ngữ hoặc Miền kiến thức IT để tôi luyện trước trận chiến. General English Business English Technology Demo Starter Pack 8 từ · EN · P\"}",
+      "evidence": "screenshots/error_volcard_offline.png"
+    },
+    {
+      "id": "JRN-C-QUIZ-500",
+      "module": "Error Handling",
+      "category": "Quiz HTTP 500",
+      "status": "PASS",
+      "details": "hasActiveQuiz=false (No fake session!) text=LEX RAID Trang chủ Đấu Boss Kho từ vựng Quiz Nhân vật Sun QA Rival 8443 SQL Lv 1 · 0 XP Đăng xuất HỌC VIỆN HOÀNG GIA · QUIZ CHALLENGE Khảo H",
+      "evidence": "screenshots/error_quiz_500.png"
+    },
+    {
+      "id": "JRN-C-TAMPERED-JWT",
+      "module": "Security",
+      "category": "401 Tampered JWT Recovery",
+      "status": "PASS",
+      "details": "{\"hasTokenAfterLoad\":false,\"accountBanner\":\"LEX RAID Trang chủ Đấu Boss Kho từ vựng Quiz Nhân vật Sun QA Rival 8443 SQL Lv 1 · 0 XP Đăng xuất PATH OF LEGENDS · CHARACTER HALL Character Hall, Skill Tree & Spellbook Quản lý anh hùng, nâng cấp nhánh kỹ năng Lv 1–3, t\"}",
+      "evidence": ""
+    },
+    {
+      "id": "JRN-D-SWITCH",
+      "module": "Concurrency",
+      "category": "Account Switch Pending Request",
+      "status": "FAIL",
+      "details": "swPage login did not receive token within 9s",
+      "evidence": ""
+    },
+    {
+      "id": "JRN-E-LONG-SESSION",
+      "module": "Reliability",
+      "category": "Long Session Heap/DOM",
+      "status": "PASS",
+      "details": "exceptions=0 samples=[{\"route\":\"/app/home\",\"heapMB\":1.26,\"nodes\":1236,\"toastEls\":0},{\"route\":\"/app/volcard\",\"heapMB\":0.81,\"nodes\":557,\"toastEls\":0},{\"route\":\"/app/quiz\",\"heapMB\":1.25,\"nodes\":963,\"toastEls\":0},{\"route\":\"/app/account\",\"heapMB\":3.43,\"nodes\":834,\"toastEls\":0}]..[{\"route\":\"/app/account\",\"heapMB\":6.67,\"nodes\":1238,\"toastEls\":0},{\"route\":\"/app/home\",\"heapMB\":3.36,\"nodes\":762,\"toastEls\":0}]",
+      "evidence": ""
+    },
+    {
+      "id": "COMPAT-EDGE",
+      "module": "Compatibility",
+      "category": "Microsoft Edge",
+      "status": "PASS",
+      "details": "{\"tested\":true,\"eHome\":{\"title\":\"Lex Raid · Vương Quốc Học Tiếng Anh Fantasy Pixel RPG\",\"overflow\":-15},\"eMini\":{\"hasCanvas\":true},\"exceptions\":0}",
+      "evidence": ""
+    }
+  ],
+  "edgeStatus": {
+    "tested": true,
+    "eHome": {
+      "title": "Lex Raid · Vương Quốc Học Tiếng Anh Fantasy Pixel RPG",
+      "overflow": -15
+    },
+    "eMini": {
+      "hasCanvas": true
+    },
+    "exceptions": 0
+  },
+  "qaUserA": "qa_a_1796367918443",
+  "qaUserAId": 51
+}

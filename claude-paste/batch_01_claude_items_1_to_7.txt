@@ -1,0 +1,1551 @@
+# CLAUDE REVIEW BATCH 1 (ITEMS 1-7: JWT, AUTH, GREP SUMMARY, ACCOUNT, MASTERY, QUIZ, CORS, POM)
+# Commit: 2d65b2158a99444b2437f03f21aa45e542423dcd
+# Files (18):
+#   - src/main/java/org/example/security/JwtTokenService.java
+#   - src/main/java/org/example/security/JwtAuthenticationFilter.java
+#   - src/main/java/org/example/security/RestAuthenticationEntryPoint.java
+#   - src/main/java/org/example/security/SecurityPrincipalUtils.java
+#   - src/main/java/org/example/security/AuthenticatedUserPrincipal.java
+#   - src/main/java/org/example/controller/AuthController.java
+#   - src/main/java/org/example/service/AuthService.java
+#   - src/main/java/org/example/service/AuthServiceImpl.java
+#   - src/main/java/org/example/controller/AccountController.java
+#   - src/main/java/org/example/controller/MasteryController.java
+#   - src/main/java/org/example/service/MasteryService.java
+#   - src/main/java/org/example/service/MasteryServiceImpl.java
+#   - src/main/java/org/example/controller/QuizController.java
+#   - src/main/java/org/example/service/QuizService.java
+#   - src/main/java/org/example/service/QuizServiceImpl.java
+#   - src/main/java/org/example/config/CorsConfig.java
+#   - src/main/java/org/example/config/WebResourceConfig.java
+#   - pom.xml
+
+===== FILE: src/main/java/org/example/security/JwtTokenService.java =====
+package org.example.security;
+
+import org.example.entity.User;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.stereotype.Service;
+
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.time.Instant;
+import java.util.Base64;
+import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Minimal RFC 7519 HS256 JWT token issuer and validator using standard JDK crypto.
+ */
+@Service
+public class JwtTokenService {
+
+    private static final String HMAC_ALG = "HmacSHA256";
+    private static final Base64.Encoder B64_ENC = Base64.getUrlEncoder().withoutPadding();
+    private static final Base64.Decoder B64_DEC = Base64.getUrlDecoder();
+
+    private final byte[] signingKey;
+    private final long expirationMs;
+
+    public JwtTokenService(
+            String configuredSecret,
+            long expirationMs
+    ) {
+        this(configuredSecret, expirationMs, null);
+    }
+
+    @Autowired
+    public JwtTokenService(
+            @Value("${app.security.jwt-secret:}") String configuredSecret,
+            @Value("${app.security.jwt-expiration-ms:86400000}") long expirationMs,
+            org.springframework.core.env.Environment environment
+    ) {
+        if (environment != null && java.util.Arrays.asList(environment.getActiveProfiles()).contains("prod")) {
+            if (configuredSecret == null || configuredSecret.trim().length() < 32) {
+                throw new IllegalStateException("Profile prod bat buoc cau hinh APP_JWT_SECRET toi thieu 32 ky tu");
+            }
+        }
+        this.signingKey = deriveKey(configuredSecret);
+        this.expirationMs = expirationMs > 0 ? expirationMs : 86_400_000L;
+    }
+
+    public String generateToken(User user) {
+        return generateTokenWithTtl(user, expirationMs);
+    }
+
+    public String generateTokenWithTtl(User user, long ttlMs) {
+        if (user == null || user.getUserId() == null) {
+            throw new IllegalArgumentException("User khong hop le khi tao JWT");
+        }
+        long nowSec = Instant.now().getEpochSecond();
+        long expSec = nowSec + Math.max(-60L, ttlMs / 1000L);
+        String roleCode = "USER";
+        if (user.getRole() != null && org.hibernate.Hibernate.isInitialized(user.getRole()) && user.getRole().getCode() != null) {
+            roleCode = user.getRole().getCode().trim().toUpperCase();
+        }
+        String safeUser = escapeJson(user.getUsername());
+        String safeRole = escapeJson(roleCode);
+
+        String headerJson = "{\"alg\":\"HS256\",\"typ\":\"JWT\"}";
+        String payloadJson = "{"
+                + "\"jti\":\"" + UUID.randomUUID() + "\","
+                + "\"sub\":\"" + user.getUserId() + "\","
+                + "\"userId\":" + user.getUserId() + ","
+                + "\"username\":\"" + safeUser + "\","
+                + "\"role\":\"" + safeRole + "\","
+                + "\"iat\":" + nowSec + ","
+                + "\"exp\":" + expSec
+                + "}";
+
+        String encodedHeader = B64_ENC.encodeToString(headerJson.getBytes(StandardCharsets.UTF_8));
+        String encodedPayload = B64_ENC.encodeToString(payloadJson.getBytes(StandardCharsets.UTF_8));
+        String signingInput = encodedHeader + "." + encodedPayload;
+        String encodedSig = B64_ENC.encodeToString(sign(signingInput));
+        return signingInput + "." + encodedSig;
+    }
+
+    public record ParsedJwtToken(AuthenticatedUserPrincipal principal, String jti, Instant expiresAt) {
+    }
+
+    public ParsedJwtToken parseTokenDetails(String token) {
+        AuthenticatedUserPrincipal principal = parseAndValidate(token);
+        String[] parts = token.trim().split("\\.");
+        String payloadJson = new String(Base64.getUrlDecoder().decode(parts[1]), StandardCharsets.UTF_8);
+        String jti = extractString(payloadJson, "jti");
+        Long expSec = extractLong(payloadJson, "exp");
+        Instant expiresAt = expSec != null ? Instant.ofEpochSecond(expSec) : null;
+        return new ParsedJwtToken(principal, jti, expiresAt);
+    }
+
+    public AuthenticatedUserPrincipal parseAndValidate(String token) {
+        if (token == null || token.isBlank()) {
+            throw new BadCredentialsException("Thieu JWT token");
+        }
+        String[] parts = token.trim().split("\\.");
+        if (parts.length != 3) {
+            throw new BadCredentialsException("Dinh dang JWT khong hop le");
+        }
+        String signingInput = parts[0] + "." + parts[1];
+        byte[] expectedSig = sign(signingInput);
+        byte[] providedSig;
+        try {
+            providedSig = B64_DEC.decode(parts[2]);
+        } catch (IllegalArgumentException ex) {
+            throw new BadCredentialsException("Chu ky JWT khong hop le");
+        }
+        if (!MessageDigest.isEqual(expectedSig, providedSig)) {
+            throw new BadCredentialsException("Chu ky JWT khong khop");
+        }
+
+        String headerJson;
+        String payloadJson;
+        try {
+            headerJson = new String(B64_DEC.decode(parts[0]), StandardCharsets.UTF_8);
+            payloadJson = new String(B64_DEC.decode(parts[1]), StandardCharsets.UTF_8);
+        } catch (IllegalArgumentException ex) {
+            throw new BadCredentialsException("Payload JWT khong hop le");
+        }
+
+        String alg = extractString(headerJson, "alg");
+        if (!"HS256".equals(alg)) {
+            throw new BadCredentialsException("Thuat toan JWT khong duoc ho tro");
+        }
+
+        Long expSec = extractLong(payloadJson, "exp");
+        if (expSec == null || Instant.now().getEpochSecond() >= expSec) {
+            throw new BadCredentialsException("JWT token da het han");
+        }
+
+        Long userId = extractLong(payloadJson, "userId");
+        if (userId == null) {
+            String sub = extractString(payloadJson, "sub");
+            if (sub != null && sub.matches("\\d+")) {
+                userId = Long.parseLong(sub);
+            }
+        }
+        if (userId == null || userId <= 0) {
+            throw new BadCredentialsException("JWT khong chua userId hop le");
+        }
+        String username = extractString(payloadJson, "username");
+        String role = extractString(payloadJson, "role");
+        return new AuthenticatedUserPrincipal(userId, username != null ? username : "", role != null ? role : "USER");
+    }
+
+    private byte[] sign(String data) {
+        try {
+            Mac mac = Mac.getInstance(HMAC_ALG);
+            mac.init(new SecretKeySpec(signingKey, HMAC_ALG));
+            return mac.doFinal(data.getBytes(StandardCharsets.UTF_8));
+        } catch (Exception ex) {
+            throw new IllegalStateException("Khong the ky HS256 JWT", ex);
+        }
+    }
+
+    private static byte[] deriveKey(String configuredSecret) {
+        if (configuredSecret == null || configuredSecret.isBlank()) {
+            byte[] ephemeral = new byte[32];
+            new SecureRandom().nextBytes(ephemeral);
+            return ephemeral;
+        }
+        try {
+            MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
+            return sha256.digest(configuredSecret.getBytes(StandardCharsets.UTF_8));
+        } catch (Exception ex) {
+            throw new IllegalStateException("Khong the khoi tao JWT key", ex);
+        }
+    }
+
+    private static String extractString(String json, String key) {
+        Matcher m = Pattern.compile("\"" + key + "\"\\s*:\\s*\"([^\"]*)\"").matcher(json);
+        return m.find() ? m.group(1) : null;
+    }
+
+    private static Long extractLong(String json, String key) {
+        Matcher m = Pattern.compile("\"" + key + "\"\\s*:\\s*(-?\\d+)").matcher(json);
+        return m.find() ? Long.parseLong(m.group(1)) : null;
+    }
+
+    private static String escapeJson(String input) {
+        if (input == null) return "";
+        return input.replace("\\", "").replace("\"", "");
+    }
+}
+
+===== FILE: src/main/java/org/example/security/JwtAuthenticationFilter.java =====
+package org.example.security;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.example.repository.RevokedJwtTokenRepository;
+import org.example.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Optional;
+
+@Component
+public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+    private static final String BEARER_PREFIX = "Bearer ";
+
+    private final JwtTokenService jwtTokenService;
+    private final RestAuthenticationEntryPoint authenticationEntryPoint;
+    private final RevokedJwtTokenRepository revokedJwtTokenRepository;
+    private final UserRepository userRepository;
+
+    public JwtAuthenticationFilter(JwtTokenService jwtTokenService,
+                                   RestAuthenticationEntryPoint authenticationEntryPoint) {
+        this(jwtTokenService, authenticationEntryPoint, null, null);
+    }
+
+    @Autowired
+    public JwtAuthenticationFilter(JwtTokenService jwtTokenService,
+                                   RestAuthenticationEntryPoint authenticationEntryPoint,
+                                   RevokedJwtTokenRepository revokedJwtTokenRepository,
+                                   UserRepository userRepository) {
+        this.jwtTokenService = jwtTokenService;
+        this.authenticationEntryPoint = authenticationEntryPoint;
+        this.revokedJwtTokenRepository = revokedJwtTokenRepository;
+        this.userRepository = userRepository;
+    }
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
+        String header = request.getHeader(HttpHeaders.AUTHORIZATION);
+        if (header != null && header.startsWith(BEARER_PREFIX)) {
+            String token = header.substring(BEARER_PREFIX.length()).trim();
+            try {
+                JwtTokenService.ParsedJwtToken parsed = jwtTokenService.parseTokenDetails(token);
+                if (revokedJwtTokenRepository != null) {
+                    String jti = parsed.jti();
+                    if (jti == null || jti.isBlank() || revokedJwtTokenRepository.existsById(jti)) {
+                        throw new BadCredentialsException("Phien dang nhap da dang xuat hoac bi thu hoi");
+                    }
+                }
+                if (userRepository != null) {
+                    Optional<String> statusOpt = userRepository.findStatusByUserId(parsed.principal().userId());
+                    if (statusOpt.isEmpty()) {
+                        throw new BadCredentialsException("Tai khoan khong con ton tai");
+                    }
+                    String status = statusOpt.get() != null ? statusOpt.get().trim() : "";
+                    if (!"ACTIVE".equalsIgnoreCase(status)) {
+                        SecurityContextHolder.clearContext();
+                        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+                        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                        String safeStatus = status.replace("\"", "'");
+                        response.getWriter().write("{\"success\":false,\"errorCode\":\"ACCOUNT_INACTIVE\",\"message\":\"Tai khoan khong o trang thai ACTIVE (" + safeStatus + ")\",\"data\":null}");
+                        return;
+                    }
+                }
+                AuthenticatedUserPrincipal principal = parsed.principal();
+                UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                        principal,
+                        null,
+                        List.of(new SimpleGrantedAuthority("ROLE_" + principal.role()))
+                );
+                SecurityContextHolder.getContext().setAuthentication(authToken);
+            } catch (AuthenticationException ex) {
+                SecurityContextHolder.clearContext();
+                authenticationEntryPoint.commence(request, response, ex);
+                return;
+            }
+        }
+        filterChain.doFilter(request, response);
+    }
+}
+
+===== FILE: src/main/java/org/example/security/RestAuthenticationEntryPoint.java =====
+package org.example.security;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.MediaType;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.stereotype.Component;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+
+@Component
+public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
+
+    @Override
+    public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException authException)
+            throws IOException {
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        String msg = authException != null && authException.getMessage() != null
+                ? authException.getMessage().replace("\"", "'")
+                : "Yeu cau dang nhap JWT hop le";
+        response.getWriter().write("{\"success\":false,\"message\":\"" + msg + "\",\"data\":null}");
+    }
+}
+
+===== FILE: src/main/java/org/example/security/SecurityPrincipalUtils.java =====
+package org.example.security;
+
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+
+import java.util.Objects;
+
+/**
+ * Resolves the authoritative caller userId from the authenticated JWT principal.
+ * Never trusts client-supplied userId when authenticated: mismatched userId throws SecurityException (403).
+ */
+public final class SecurityPrincipalUtils {
+
+    private SecurityPrincipalUtils() {
+    }
+
+    public static Long resolveOwnerUserId(Authentication authentication, Long clientSuppliedUserId) {
+        if (authentication != null && authentication.getPrincipal() instanceof AuthenticatedUserPrincipal principal) {
+            if (clientSuppliedUserId != null && !Objects.equals(clientSuppliedUserId, principal.userId())) {
+                throw new SecurityException("Khong co quyen truy cap tai nguyen cua user khac.");
+            }
+            return principal.userId();
+        }
+        if (authentication != null && authentication instanceof AnonymousAuthenticationToken) {
+            throw new SecurityException("Yeu cau dang nhap JWT hop le.");
+        }
+        if (clientSuppliedUserId == null || clientSuppliedUserId <= 0) {
+            throw new SecurityException("Thieu thong tin xac thuc user.");
+        }
+        return clientSuppliedUserId;
+    }
+}
+
+===== FILE: src/main/java/org/example/security/AuthenticatedUserPrincipal.java =====
+package org.example.security;
+
+/**
+ * Authenticated user principal populated by JwtAuthenticationFilter.
+ */
+public record AuthenticatedUserPrincipal(Long userId, String username, String role) {
+}
+
+===== FILE: src/main/java/org/example/controller/AuthController.java =====
+package org.example.controller;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.example.dto.ApiResponse;
+import org.example.dto.AuthLoginRequest;
+import org.example.dto.AuthRegisterRequest;
+import org.example.dto.AuthResponse;
+import org.example.security.SecurityPrincipalUtils;
+import org.example.service.AuthService;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/v1/auth")
+@RequiredArgsConstructor
+public class AuthController {
+
+    private final AuthService authService;
+
+    @PostMapping("/register")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ApiResponse<AuthResponse> register(@Valid @RequestBody AuthRegisterRequest request) {
+        return ApiResponse.<AuthResponse>builder()
+                .success(true)
+                .message("Dang ky thanh cong")
+                .data(authService.register(request))
+                .build();
+    }
+
+    @PostMapping("/login")
+    public ApiResponse<AuthResponse> login(@Valid @RequestBody AuthLoginRequest request) {
+        return ApiResponse.<AuthResponse>builder()
+                .success(true)
+                .message("Dang nhap thanh cong")
+                .data(authService.login(request))
+                .build();
+    }
+
+    @GetMapping("/me")
+    public ApiResponse<AuthResponse> me(Authentication authentication) {
+        Long userId = SecurityPrincipalUtils.resolveOwnerUserId(authentication, null);
+        return ApiResponse.<AuthResponse>builder()
+                .success(true)
+                .message("Phien dang nhap hop le")
+                .data(authService.getCurrentSession(userId))
+                .build();
+    }
+
+    @PostMapping("/logout")
+    public ApiResponse<Void> logout(@RequestHeader(value = "Authorization", required = false) String authorizationHeader) {
+        authService.logout(authorizationHeader);
+        return ApiResponse.<Void>builder()
+                .success(true)
+                .message("Dang xuat thanh cong")
+                .data(null)
+                .build();
+    }
+
+    @ExceptionHandler(SecurityException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ApiResponse<Void> handleForbidden(SecurityException ex) {
+        return ApiResponse.failure(ex.getMessage());
+    }
+
+    @ExceptionHandler(org.springframework.web.bind.MethodArgumentNotValidException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiResponse<Void> handleValidation(org.springframework.web.bind.MethodArgumentNotValidException ex) {
+        String msg = ex.getBindingResult().getFieldErrors().stream()
+                .map(fe -> fe.getDefaultMessage())
+                .filter(m -> m != null && !m.isBlank())
+                .findFirst()
+                .orElse("Du lieu dang ky khong hop le");
+        return ApiResponse.failure(msg);
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiResponse<Void> handleIllegalArgument(IllegalArgumentException ex) {
+        return ApiResponse.<Void>builder()
+                .success(false)
+                .message(ex.getMessage())
+                .data(null)
+                .build();
+    }
+}
+
+===== FILE: src/main/java/org/example/service/AuthService.java =====
+package org.example.service;
+
+import org.example.dto.AuthLoginRequest;
+import org.example.dto.AuthRegisterRequest;
+import org.example.dto.AuthResponse;
+
+public interface AuthService {
+    AuthResponse register(AuthRegisterRequest request);
+    AuthResponse login(AuthLoginRequest request);
+    AuthResponse getCurrentSession(Long userId);
+    void logout(String authorizationHeader);
+}
+
+===== FILE: src/main/java/org/example/service/AuthServiceImpl.java =====
+package org.example.service;
+
+import lombok.RequiredArgsConstructor;
+import org.example.dto.AuthLoginRequest;
+import org.example.dto.AuthRegisterRequest;
+import org.example.dto.AuthResponse;
+import org.example.entity.RevokedJwtToken;
+import org.example.entity.Role;
+import org.example.entity.User;
+import org.example.repository.RevokedJwtTokenRepository;
+import org.example.repository.RoleRepository;
+import org.example.repository.UserRepository;
+import org.example.security.JwtTokenService;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.Locale;
+
+@Service
+@RequiredArgsConstructor
+public class AuthServiceImpl implements AuthService {
+
+    private static final String DEFAULT_ROLE_CODE = "USER";
+    private static final String DEFAULT_USER_STATUS = "ACTIVE";
+
+    private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtTokenService jwtTokenService;
+    private final RevokedJwtTokenRepository revokedJwtTokenRepository;
+
+    @Override
+    @Transactional
+    public AuthResponse register(AuthRegisterRequest request) {
+        if (userRepository.existsByUsernameIgnoreCase(request.getUsername())) {
+            throw new IllegalArgumentException("Username da ton tai");
+        }
+
+        if (userRepository.existsByEmailIgnoreCase(request.getEmail())) {
+            throw new IllegalArgumentException("Email da ton tai");
+        }
+
+        Role role = roleRepository.findByCode(DEFAULT_ROLE_CODE)
+                .orElseGet(() -> {
+                    Role newRole = new Role();
+                    newRole.setCode(DEFAULT_ROLE_CODE);
+                    newRole.setName("Player");
+                    newRole.setDescription("Default player role");
+                    return roleRepository.save(newRole);
+                });
+
+        User user = new User();
+        user.setRole(role);
+        user.setUsername(request.getUsername().trim());
+        user.setEmail(request.getEmail().trim().toLowerCase());
+        user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
+        user.setDisplayName(request.getDisplayName().trim());
+        user.setStatus(DEFAULT_USER_STATUS);
+        user.setXpTotal(0);
+        user.setLevelCurrent(1);
+        user.setCoins(0);
+        user.setStreakDays(0);
+
+        User savedUser = userRepository.save(user);
+        String token = jwtTokenService.generateToken(savedUser);
+        return toAuthResponse(savedUser, token, true);
+    }
+
+    @Override
+    @Transactional
+    public AuthResponse login(AuthLoginRequest request) {
+        User user = userRepository.findByUsernameOrEmail(request.getUsernameOrEmail().trim())
+                .orElseThrow(() -> new IllegalArgumentException("Tai khoan khong ton tai"));
+
+        if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
+            throw new IllegalArgumentException("Mat khau khong dung");
+        }
+
+        ensureActiveAccount(user);
+
+        user.setLastLoginAt(LocalDateTime.now());
+        User savedUser = userRepository.save(user);
+
+        String token = jwtTokenService.generateToken(savedUser);
+        return toAuthResponse(savedUser, token, true);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AuthResponse getCurrentSession(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("Phien dang nhap khong con hop le"));
+        ensureActiveAccount(user);
+        return toAuthResponse(user, null, true);
+    }
+
+    @Override
+    @Transactional
+    public void logout(String authorizationHeader) {
+        if (authorizationHeader == null || authorizationHeader.isBlank()) {
+            return;
+        }
+        String token = authorizationHeader.trim();
+        if (token.regionMatches(true, 0, "Bearer ", 0, 7)) {
+            token = token.substring(7).trim();
+        }
+        if (token.isBlank()) {
+            return;
+        }
+        JwtTokenService.ParsedJwtToken parsed = jwtTokenService.parseTokenDetails(token);
+        String jti = parsed.jti();
+        if (jti == null || jti.isBlank()) {
+            throw new IllegalArgumentException("Token khong co dinh danh jti de thu hoi");
+        }
+        LocalDateTime nowUtc = LocalDateTime.now(ZoneOffset.UTC);
+        if (!revokedJwtTokenRepository.existsById(jti)) {
+            RevokedJwtToken revoked = new RevokedJwtToken();
+            revoked.setJti(jti);
+            revoked.setUserId(parsed.principal().userId());
+            revoked.setExpiresAt(parsed.expiresAt() != null
+                    ? LocalDateTime.ofInstant(parsed.expiresAt(), ZoneOffset.UTC)
+                    : nowUtc.plusDays(1));
+            revoked.setRevokedAt(nowUtc);
+            revoked.setReason("LOGOUT");
+            revokedJwtTokenRepository.save(revoked);
+        }
+        revokedJwtTokenRepository.deleteExpiredTokens(nowUtc.minusMinutes(5));
+    }
+
+    private static void ensureActiveAccount(User user) {
+        String status = user.getStatus() == null ? "UNKNOWN" : user.getStatus().trim().toUpperCase(Locale.ROOT);
+        if (!"ACTIVE".equals(status)) {
+            if ("BANNED".equals(status)) {
+                throw new SecurityException("Tai khoan da bi khoa (BANNED). Vui long lien he quan tri vien.");
+            }
+            if ("PENDING_VERIFICATION".equals(status)) {
+                throw new SecurityException("Tai khoan chua xac minh (PENDING_VERIFICATION).");
+            }
+            throw new SecurityException("Tai khoan hien khong hoat dong (" + status + ").");
+        }
+    }
+
+    private AuthResponse toAuthResponse(User user, String accessToken, boolean jwtEnabled) {
+        return AuthResponse.builder()
+                .userId(user.getUserId())
+                .username(user.getUsername())
+                .email(user.getEmail())
+                .displayName(user.getDisplayName())
+                .levelCurrent(user.getLevelCurrent())
+                .xpTotal(user.getXpTotal())
+                .coins(user.getCoins())
+                .streakDays(user.getStreakDays())
+                .accessToken(accessToken)
+                .tokenType(jwtEnabled ? "Bearer" : null)
+                .jwtEnabled(jwtEnabled)
+                .build();
+    }
+}
+
+===== FILE: src/main/java/org/example/controller/AccountController.java =====
+package org.example.controller;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.example.dto.AccountCatalogDto;
+import org.example.dto.AccountLoadoutDto;
+import org.example.dto.AccountLoadoutRequest;
+import org.example.dto.ApiResponse;
+import org.example.dto.PlayerProfileDto;
+import org.example.security.SecurityPrincipalUtils;
+import org.example.service.AccountService;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/v1/account")
+@RequiredArgsConstructor
+public class AccountController {
+
+    private final AccountService accountService;
+
+    @GetMapping("/options")
+    public ApiResponse<AccountCatalogDto> getCatalog() {
+        return ApiResponse.success(accountService.getCatalog());
+    }
+
+    @GetMapping("/loadout")
+    public ApiResponse<AccountLoadoutDto> getLoadout(@RequestParam(required = false) Long userId, Authentication authentication) {
+        Long ownerId = SecurityPrincipalUtils.resolveOwnerUserId(authentication, userId);
+        return ApiResponse.success(accountService.getLoadout(ownerId));
+    }
+
+    @GetMapping("/profile")
+    public ApiResponse<PlayerProfileDto> getProfile(@RequestParam(required = false) Long userId, Authentication authentication) {
+        Long ownerId = SecurityPrincipalUtils.resolveOwnerUserId(authentication, userId);
+        return ApiResponse.success(accountService.getProfile(ownerId));
+    }
+
+    @PutMapping("/loadout")
+    public ApiResponse<AccountLoadoutDto> saveLoadout(@Valid @RequestBody AccountLoadoutRequest request,
+                                                      Authentication authentication) {
+        Long ownerId = SecurityPrincipalUtils.resolveOwnerUserId(authentication, request.getUserId());
+        request.setUserId(ownerId);
+        return ApiResponse.success(accountService.saveLoadout(request));
+    }
+
+    @ExceptionHandler(SecurityException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ApiResponse<Void> handleForbidden(SecurityException ex) {
+        return ApiResponse.failure(ex.getMessage());
+    }
+
+    @ExceptionHandler(Exception.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiResponse<Void> handleBadRequest(Exception ex) {
+        Throwable root = ex;
+        while (root.getCause() != null) root = root.getCause();
+        String message = root.getMessage() != null ? root.getMessage() : ex.getMessage();
+        return ApiResponse.<Void>builder()
+                .success(false)
+                .message(message)
+                .data(null)
+                .build();
+    }
+}
+
+===== FILE: src/main/java/org/example/controller/MasteryController.java =====
+package org.example.controller;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.example.dto.ApiResponse;
+import org.example.dto.MasteryRecallRequest;
+import org.example.dto.MasterySummaryDto;
+import org.example.security.SecurityPrincipalUtils;
+import org.example.service.MasteryService;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/v1/mastery")
+@RequiredArgsConstructor
+public class MasteryController {
+
+    private final MasteryService masteryService;
+
+    @GetMapping
+    public ApiResponse<MasterySummaryDto> getMastery(@RequestParam(required = false) Long userId,
+                                                     Authentication authentication) {
+        Long ownerId = SecurityPrincipalUtils.resolveOwnerUserId(authentication, userId);
+        return ApiResponse.success(masteryService.getMasterySummary(ownerId));
+    }
+
+    @PostMapping("/recall-challenge")
+    public ApiResponse<MasterySummaryDto.RecallChallengeDto> getRecallChallenge(@RequestParam(required = false) Long userId,
+                                                                                @RequestParam Long wordId,
+                                                                                Authentication authentication) {
+        Long ownerId = SecurityPrincipalUtils.resolveOwnerUserId(authentication, userId);
+        return ApiResponse.success(masteryService.generateRecallChallenge(ownerId, wordId));
+    }
+
+    @PostMapping("/recall")
+    public ApiResponse<MasterySummaryDto.RecallAttemptResultDto> submitRecall(@Valid @RequestBody MasteryRecallRequest request,
+                                                                              Authentication authentication) {
+        request.setUserId(SecurityPrincipalUtils.resolveOwnerUserId(authentication, request.getUserId()));
+        return ApiResponse.success(masteryService.submitRecallAttempt(request));
+    }
+
+    @ExceptionHandler(SecurityException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ApiResponse<Void> handleForbidden(SecurityException ex) {
+        return ApiResponse.failure(ex.getMessage());
+    }
+
+    @ExceptionHandler({IllegalArgumentException.class, IllegalStateException.class})
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiResponse<Void> handleBadRequest(RuntimeException ex) {
+        return ApiResponse.failure(ex.getMessage());
+    }
+}
+
+===== FILE: src/main/java/org/example/service/MasteryService.java =====
+package org.example.service;
+
+import org.example.dto.MasteryRecallRequest;
+import org.example.dto.MasterySummaryDto;
+
+public interface MasteryService {
+    MasterySummaryDto getMasterySummary(Long userId);
+    MasterySummaryDto.RecallChallengeDto generateRecallChallenge(Long userId, Long wordId);
+    MasterySummaryDto.RecallAttemptResultDto submitRecallAttempt(MasteryRecallRequest request);
+}
+
+===== FILE: src/main/java/org/example/service/MasteryServiceImpl.java =====
+package org.example.service;
+
+import lombok.RequiredArgsConstructor;
+import org.example.dto.MasteryRecallRequest;
+import org.example.dto.MasterySummaryDto;
+import org.example.entity.MasteryRecallChallenge;
+import org.example.entity.User;
+import org.example.entity.UserWordMastery;
+import org.example.entity.VocabularyWord;
+import org.example.repository.MasteryRecallChallengeRepository;
+import org.example.repository.UserRepository;
+import org.example.repository.UserWordMasteryRepository;
+import org.example.repository.VocabularyWordRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.*;
+
+@Service
+@RequiredArgsConstructor(onConstructor_ = @Autowired)
+public class MasteryServiceImpl implements MasteryService {
+
+    private static final long CHALLENGE_TTL_MINUTES = 5L;
+
+    private final UserRepository userRepository;
+    private final UserWordMasteryRepository wordMasteryRepository;
+    private final VocabularyWordRepository vocabularyWordRepository;
+    private final MasteryRecallChallengeRepository challengeRepository;
+
+    @Override
+    @Transactional(readOnly = true)
+    public MasterySummaryDto getMasterySummary(Long userId) {
+        requireUser(userId);
+        List<UserWordMastery> rows = wordMasteryRepository.findByUserUserIdOrderByLastSeenAtDesc(userId);
+        List<MasterySummaryDto.MasteryWordItemDto> items = rows.stream()
+                .map(m -> MasterySummaryDto.MasteryWordItemDto.builder()
+                        .wordId(m.getWord().getWordId())
+                        .wordText(m.getWord().getWordText())
+                        .meaningVi(m.getWord().getMeaningVi())
+                        .meaningEn(m.getWord().getMeaningEn())
+                        .masteryState(m.getMasteryState())
+                        .timesFound(defaultZero(m.getTimesFound()))
+                        .timesGuessed(defaultZero(m.getTimesGuessed()))
+                        .timesReviewed(defaultZero(m.getTimesReviewed()))
+                        .timesAnsweredCorrect(defaultZero(m.getTimesAnsweredCorrect()))
+                        .masteryScore(m.getMasteryScore() != null ? m.getMasteryScore().intValue() : 0)
+                        .build())
+                .toList();
+
+        int uniqueReviewed = (int) rows.stream().filter(m -> defaultZero(m.getTimesAnsweredCorrect()) > 0).count();
+        int mastered = (int) rows.stream().filter(m -> "MASTERED".equalsIgnoreCase(m.getMasteryState())).count();
+        int topicFound = (int) rows.stream().filter(m -> defaultZero(m.getTimesFound()) > 0).count();
+
+        return MasterySummaryDto.builder()
+                .userId(userId)
+                .totalTrackedWords(items.size())
+                .uniqueReviewedCount(uniqueReviewed)
+                .masteredCount(mastered)
+                .topicWordsSolved(topicFound)
+                .items(items)
+                .build();
+    }
+
+    @Override
+    @Transactional
+    public MasterySummaryDto.RecallChallengeDto generateRecallChallenge(Long userId, Long wordId) {
+        User user = requireUser(userId);
+        if (wordId == null) throw new IllegalArgumentException("Thieu wordId de tao thu thach Recall");
+        VocabularyWord target = vocabularyWordRepository.findById(wordId)
+                .orElseThrow(() -> new IllegalArgumentException("Khong tim thay tu vung voi id = " + wordId));
+
+        String targetText = normalize(target.getWordText());
+        List<String> pool = new ArrayList<>();
+        if (target.getVocabularySet() != null) {
+            for (VocabularyWord sibling : vocabularyWordRepository
+                    .findTop40ByVocabularySetVocabularySetIdOrderByWordTextAsc(target.getVocabularySet().getVocabularySetId())) {
+                String cand = normalize(sibling.getWordText());
+                if (!cand.isEmpty() && !cand.equals(targetText) && !pool.contains(cand)) {
+                    pool.add(cand);
+                    if (pool.size() >= 2) break;
+                }
+            }
+        }
+        for (String fallback : List.of("LEARN", "CACHE", "QUERY", "STACK")) {
+            if (pool.size() >= 2) break;
+            if (!fallback.equals(targetText) && !pool.contains(fallback)) pool.add(fallback);
+        }
+
+        List<String> options = new ArrayList<>();
+        options.add(targetText);
+        options.addAll(pool.subList(0, Math.min(2, pool.size())));
+        Collections.sort(options);
+
+        String meaning = target.getMeaningVi() != null && !target.getMeaningVi().isBlank()
+                ? target.getMeaningVi()
+                : target.getMeaningEn();
+
+        LocalDateTime expiresAt = LocalDateTime.now().plusMinutes(CHALLENGE_TTL_MINUTES);
+        MasteryRecallChallenge entity = new MasteryRecallChallenge();
+        entity.setChallengeId(UUID.randomUUID().toString());
+        entity.setUser(user);
+        entity.setWord(target);
+        entity.setOptionsJson(toJsonStringArray(options));
+        entity.setExpiresAt(expiresAt);
+        challengeRepository.save(entity);
+
+        // Strictly do NOT send correctAnswer / isCorrect flag in challenge payload
+        return MasterySummaryDto.RecallChallengeDto.builder()
+                .challengeId(entity.getChallengeId())
+                .wordId(target.getWordId())
+                .promptMeaning(meaning != null ? meaning : targetText)
+                .partOfSpeech(target.getPartOfSpeech())
+                .options(options)
+                .expiresAt(expiresAt.toString())
+                .build();
+    }
+
+    @Override
+    @Transactional
+    public MasterySummaryDto.RecallAttemptResultDto submitRecallAttempt(MasteryRecallRequest request) {
+        if (request == null || request.getUserId() == null || request.getWordId() == null) {
+            throw new IllegalArgumentException("Thieu userId hoac wordId khi kiem tra Recall");
+        }
+        if (request.getChallengeId() == null || request.getChallengeId().isBlank()) {
+            throw new IllegalArgumentException("Thieu challengeId hop le tu server.");
+        }
+        User user = requireUser(request.getUserId());
+        MasteryRecallChallenge challenge = challengeRepository.findByIdForUpdate(request.getChallengeId().trim())
+                .orElseThrow(() -> new IllegalArgumentException("Khong tim thay thu thach Recall: " + request.getChallengeId()));
+
+        if (challenge.getUser() == null || !Objects.equals(challenge.getUser().getUserId(), user.getUserId())) {
+            throw new SecurityException("Thu thach Recall thuoc ve tai khoan khac.");
+        }
+        if (challenge.getWord() == null || !Objects.equals(challenge.getWord().getWordId(), request.getWordId())) {
+            throw new IllegalArgumentException("wordId khong khop voi thu thach Recall.");
+        }
+        if (challenge.getConsumedAt() != null) {
+            throw new IllegalStateException("Thu thach Recall nay da duoc su dung (single-use).");
+        }
+        if (challenge.getExpiresAt() != null && LocalDateTime.now().isAfter(challenge.getExpiresAt())) {
+            throw new IllegalStateException("Thu thach Recall da het han; vui long tao thu thach moi.");
+        }
+
+        VocabularyWord word = vocabularyWordRepository.findById(request.getWordId())
+                .orElseThrow(() -> new IllegalArgumentException("Khong tim thay tu vung voi id = " + request.getWordId()));
+
+        String expected = normalize(word.getWordText());
+        String submitted = normalize(request.getSelectedWord());
+        boolean isCorrect = !submitted.isEmpty() && expected.equals(submitted);
+
+        challenge.setConsumedAt(LocalDateTime.now());
+        challenge.setIsCorrect(isCorrect);
+        challengeRepository.save(challenge);
+
+        UserWordMastery mastery = wordMasteryRepository.findByUserUserIdAndWordWordId(user.getUserId(), word.getWordId())
+                .orElseGet(() -> {
+                    UserWordMastery m = new UserWordMastery();
+                    m.setUser(user);
+                    m.setWord(word);
+                    m.setTimesSeen(1);
+                    m.setTimesFound(0);
+                    m.setTimesGuessed(0);
+                    m.setTimesReviewed(0);
+                    m.setTimesAnsweredCorrect(0);
+                    m.setMasteryScore(BigDecimal.ZERO);
+                    m.setWeaknessScore(BigDecimal.ZERO);
+                    m.setMasteryState("SEEN");
+                    return m;
+                });
+
+        int prevCorrect = defaultZero(mastery.getTimesAnsweredCorrect());
+        mastery.setTimesReviewed(defaultZero(mastery.getTimesReviewed()) + 1);
+        mastery.setLastReviewedAt(LocalDateTime.now());
+
+        boolean newUniqueReview = false;
+        int curScore = mastery.getMasteryScore() != null ? mastery.getMasteryScore().intValue() : 0;
+        if (isCorrect) {
+            mastery.setTimesAnsweredCorrect(prevCorrect + 1);
+            newUniqueReview = prevCorrect == 0;
+            curScore = Math.min(100, curScore + 15);
+            mastery.setMasteryScore(BigDecimal.valueOf(curScore));
+            if (curScore >= 50 || "MASTERED".equalsIgnoreCase(mastery.getMasteryState())) {
+                mastery.setMasteryState("MASTERED");
+                if (mastery.getLastMasteredAt() == null) mastery.setLastMasteredAt(LocalDateTime.now());
+            } else {
+                mastery.setMasteryState("REVIEWED_CORRECT");
+            }
+        } else {
+            BigDecimal weak = mastery.getWeaknessScore() != null ? mastery.getWeaknessScore() : BigDecimal.ZERO;
+            mastery.setWeaknessScore(weak.add(BigDecimal.valueOf(5)));
+        }
+        wordMasteryRepository.save(mastery);
+
+        int uniqueCount = (int) wordMasteryRepository.countByUserUserIdAndTimesAnsweredCorrectGreaterThan(user.getUserId(), 0);
+        int masteredCount = (int) wordMasteryRepository.findByUserUserIdOrderByLastSeenAtDesc(user.getUserId()).stream()
+                .filter(m -> "MASTERED".equalsIgnoreCase(m.getMasteryState())).count();
+
+        return MasterySummaryDto.RecallAttemptResultDto.builder()
+                .userId(user.getUserId())
+                .wordId(word.getWordId())
+                .correct(isCorrect)
+                .newUniqueReview(newUniqueReview)
+                .masteryState(mastery.getMasteryState())
+                .uniqueReviewedCount(uniqueCount)
+                .masteredCount(masteredCount)
+                .message(isCorrect ? "Chinh xac! Da xac nhan Recall tu DB." : "Chua dung, hay thu lai voi challenge moi.")
+                .build();
+    }
+
+    private User requireUser(Long userId) {
+        if (userId == null || userId <= 0) {
+            throw new IllegalArgumentException("Thieu userId hop le");
+        }
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("Khong tim thay user voi id = " + userId));
+    }
+
+    private static int defaultZero(Integer v) {
+        return v != null ? v : 0;
+    }
+
+    private static String normalize(String s) {
+        return s == null ? "" : s.trim().toUpperCase(Locale.ROOT).replaceAll("[^A-Z]", "");
+    }
+
+    private static String toJsonStringArray(List<String> items) {
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < items.size(); i++) {
+            if (i > 0) sb.append(',');
+            sb.append('"').append(items.get(i).replace("\"", "")).append('"');
+        }
+        return sb.append(']').toString();
+    }
+}
+
+===== FILE: src/main/java/org/example/controller/QuizController.java =====
+package org.example.controller;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.example.dto.*;
+import org.example.security.SecurityPrincipalUtils;
+import org.example.service.QuizService;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/v1/quiz")
+@RequiredArgsConstructor
+public class QuizController {
+
+    private final QuizService quizService;
+
+    @GetMapping("/sets")
+    public ApiResponse<List<QuizSetDto>> getQuestionSets() {
+        return ApiResponse.<List<QuizSetDto>>builder().success(true).message("Lay danh sach quiz set thanh cong").data(quizService.getActiveQuestionSets()).build();
+    }
+
+    @GetMapping("/sets/{questionSetId}")
+    public ApiResponse<QuizSessionDto> getQuestionSetDetail(@PathVariable Long questionSetId) {
+        return ApiResponse.<QuizSessionDto>builder().success(true).message("Lay chi tiet quiz set thanh cong").data(quizService.getQuestionSetDetail(questionSetId)).build();
+    }
+
+    @PostMapping("/sessions/start")
+    public ApiResponse<QuizSessionDto> startSession(@Valid @RequestBody QuizSessionStartRequest request,
+                                                    Authentication authentication) {
+        request.setUserId(SecurityPrincipalUtils.resolveOwnerUserId(authentication, request.getUserId()));
+        return ApiResponse.<QuizSessionDto>builder().success(true).message("Tao quiz session thanh cong").data(quizService.startSession(request)).build();
+    }
+
+    @PostMapping("/sessions/{gameSessionId}/submit")
+    public ApiResponse<QuizSubmitAnswerResultDto> submitAnswer(@PathVariable Long gameSessionId,
+                                                               @Valid @RequestBody QuizSubmitAnswerRequest request,
+                                                               Authentication authentication) {
+        Long callerUserId = SecurityPrincipalUtils.resolveOwnerUserId(authentication, null);
+        return ApiResponse.<QuizSubmitAnswerResultDto>builder().success(true).message("Cham diem cau tra loi thanh cong").data(quizService.submitAnswer(gameSessionId, request, callerUserId)).build();
+    }
+
+    @ExceptionHandler(SecurityException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ApiResponse<Void> handleForbidden(SecurityException ex) {
+        return ApiResponse.failure(ex.getMessage());
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiResponse<Void> handleBadRequest(IllegalArgumentException ex) {
+        return ApiResponse.failure(ex.getMessage());
+    }
+}
+
+===== FILE: src/main/java/org/example/service/QuizService.java =====
+package org.example.service;
+
+import org.example.dto.*;
+
+import java.util.List;
+
+public interface QuizService {
+    List<QuizSetDto> getActiveQuestionSets();
+    QuizSessionDto getQuestionSetDetail(Long questionSetId);
+    QuizSessionDto startSession(QuizSessionStartRequest request);
+    QuizSubmitAnswerResultDto submitAnswer(Long gameSessionId, QuizSubmitAnswerRequest request);
+    default QuizSubmitAnswerResultDto submitAnswer(Long gameSessionId, QuizSubmitAnswerRequest request, Long callerUserId) {
+        return submitAnswer(gameSessionId, request);
+    }
+}
+
+===== FILE: src/main/java/org/example/service/QuizServiceImpl.java =====
+package org.example.service;
+
+import lombok.RequiredArgsConstructor;
+import org.example.dto.*;
+import org.example.entity.*;
+import org.example.repository.*;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class QuizServiceImpl implements QuizService {
+
+    private static final String ACTIVE = "ACTIVE";
+    private static final String IN_PROGRESS = "IN_PROGRESS";
+    private static final String COMPLETED = "COMPLETED";
+    private static final String QUIZ_GAME_CODE = "QUIZ";
+    private static final String QUIZ_MODE_CODE = "STANDARD";
+
+    private final QuestionSetRepository questionSetRepository;
+    private final QuestionRepository questionRepository;
+    private final AnswerRepository answerRepository;
+    private final UserRepository userRepository;
+    private final GameRepository gameRepository;
+    private final GameModeRepository gameModeRepository;
+    private final GameSessionRepository gameSessionRepository;
+    private final QuizAttemptRepository quizAttemptRepository;
+    private final RpgProgressionService rpgProgressionService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private RewardTransactionRepository rewardTransactionRepository;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<QuizSetDto> getActiveQuestionSets() {
+        return questionSetRepository.findByStatusOrderByQuestionSetIdAsc(ACTIVE).stream()
+                .map(this::toSetDto)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public QuizSessionDto getQuestionSetDetail(Long questionSetId) {
+        QuestionSet questionSet = questionSetRepository.findById(questionSetId)
+                .orElseThrow(() -> new IllegalArgumentException("Khong tim thay question set voi id = " + questionSetId));
+        return QuizSessionDto.builder()
+                .questionSetId(questionSet.getQuestionSetId())
+                .status(questionSet.getStatus())
+                .totalQuestions(questionSet.getTotalQuestions())
+                .answeredCount(0)
+                .questions(loadQuestions(questionSet.getQuestionSetId()))
+                .build();
+    }
+
+    @Override
+    @Transactional
+    public QuizSessionDto startSession(QuizSessionStartRequest request) {
+        User user = userRepository.findById(request.getUserId())
+                .orElseThrow(() -> new IllegalArgumentException("Khong tim thay user voi id = " + request.getUserId()));
+        QuestionSet questionSet = questionSetRepository.findById(request.getQuestionSetId())
+                .orElseThrow(() -> new IllegalArgumentException("Khong tim thay question set voi id = " + request.getQuestionSetId()));
+
+        Game game = gameRepository.findByStatusOrderByNameAsc(ACTIVE).stream()
+                .filter(g -> QUIZ_GAME_CODE.equalsIgnoreCase(g.getCode()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("DB chua co game QUIZ"));
+
+        GameMode gameMode = gameModeRepository.findByGame_CodeAndCodeIgnoreCase(game.getCode(), QUIZ_MODE_CODE)
+                .orElseGet(() -> gameModeRepository.findAll().stream()
+                        .filter(gm -> gm.getGame().getGameId().equals(game.getGameId()))
+                        .findFirst()
+                        .orElseThrow(() -> new IllegalArgumentException("DB chua co game mode cho QUIZ")));
+
+        GameSession session = new GameSession();
+        session.setUser(user);
+        session.setGame(game);
+        session.setGameMode(gameMode);
+        session.setContentPackage(questionSet.getContentPackage());
+        session.setStatus(IN_PROGRESS);
+        session.setScoreTotal(0);
+        session.setXpEarned(0);
+        session.setCoinsEarned(0);
+        session.setMetadataJson("{\"mode\":\"quiz\",\"questionSetId\":" + questionSet.getQuestionSetId() + "}");
+        session = gameSessionRepository.save(session);
+
+        return QuizSessionDto.builder()
+                .gameSessionId(session.getGameSessionId())
+                .questionSetId(questionSet.getQuestionSetId())
+                .userId(user.getUserId())
+                .status(session.getStatus())
+                .scoreTotal(0)
+                .xpEarned(0)
+                .totalQuestions(questionSet.getTotalQuestions())
+                .answeredCount(0)
+                .questions(loadQuestions(questionSet.getQuestionSetId()))
+                .build();
+    }
+
+    @Override
+    @Transactional
+    public QuizSubmitAnswerResultDto submitAnswer(Long gameSessionId, QuizSubmitAnswerRequest request) {
+        return submitAnswer(gameSessionId, request, null);
+    }
+
+    @Override
+    @Transactional
+    public QuizSubmitAnswerResultDto submitAnswer(Long gameSessionId, QuizSubmitAnswerRequest request, Long callerUserId) {
+        GameSession session = gameSessionRepository.findByIdForUpdate(gameSessionId)
+                .orElseGet(() -> gameSessionRepository.findById(gameSessionId)
+                        .orElseThrow(() -> new IllegalArgumentException("Khong tim thay game session voi id = " + gameSessionId)));
+        if (callerUserId != null && session.getUser() != null && !java.util.Objects.equals(session.getUser().getUserId(), callerUserId)) {
+            throw new SecurityException("Khong co quyen nop bai cho quiz session cua user khac.");
+        }
+        if (COMPLETED.equalsIgnoreCase(session.getStatus())) {
+            throw new IllegalArgumentException("Game session da ket thuc");
+        }
+        if (quizAttemptRepository.existsByGameSessionGameSessionIdAndQuestionQuestionId(gameSessionId, request.getQuestionId())) {
+            throw new IllegalArgumentException("Cau hoi nay da duoc tra loi trong session hien tai");
+        }
+
+        Question question = questionRepository.findById(request.getQuestionId())
+                .orElseThrow(() -> new IllegalArgumentException("Khong tim thay question voi id = " + request.getQuestionId()));
+
+        Long expectedSetId = extractQuestionSetId(session.getMetadataJson());
+        if (expectedSetId != null && (question.getQuestionSet() == null || !expectedSetId.equals(question.getQuestionSet().getQuestionSetId()))) {
+            throw new IllegalArgumentException("Cau hoi khong thuoc ve QuestionSet cua phien quiz hien tai");
+        }
+
+        Answer correctAnswer = answerRepository.findFirstByQuestionQuestionIdAndIsCorrectTrue(question.getQuestionId())
+                .orElseThrow(() -> new IllegalArgumentException("Question chua co dap an dung"));
+
+        Answer selected = null;
+        boolean correct = false;
+        if (request.getSelectedAnswerId() != null) {
+            selected = answerRepository.findById(request.getSelectedAnswerId())
+                    .orElseThrow(() -> new IllegalArgumentException("Khong tim thay answer voi id = " + request.getSelectedAnswerId()));
+            if (selected.getQuestion() == null || !question.getQuestionId().equals(selected.getQuestion().getQuestionId())) {
+                throw new IllegalArgumentException("Dap an duoc chon khong thuoc ve cau hoi nay");
+            }
+            correct = Boolean.TRUE.equals(selected.getIsCorrect());
+        } else if (request.getAnswerTextRaw() != null) {
+            correct = request.getAnswerTextRaw().trim().equalsIgnoreCase(correctAnswer.getAnswerText().trim());
+        }
+
+        int points = correct ? defaultInt(question.getPointsBase(), 10) : 0;
+
+        QuizAttempt attempt = new QuizAttempt();
+        attempt.setGameSession(session);
+        attempt.setQuestion(question);
+        attempt.setSelectedAnswer(selected);
+        attempt.setAnswerTextRaw(blankToNull(request.getAnswerTextRaw()));
+        attempt.setIsCorrect(correct);
+        attempt.setResponseTimeMs(request.getResponseTimeMs());
+        attempt.setPointsEarned(points);
+        quizAttemptRepository.save(attempt);
+
+        int answeredCount = (int) quizAttemptRepository.countByGameSessionGameSessionId(gameSessionId);
+        int updatedScore = defaultInt(session.getScoreTotal(), 0) + points;
+        session.setScoreTotal(updatedScore);
+
+        QuestionSet questionSet = question.getQuestionSet();
+        int finalXp = 0;
+        int finalCoins = 0;
+        boolean levelUpOccurred = false;
+        int newLevel = 1;
+        int newXpTotal = 0;
+        int newCoins = 0;
+
+        if (answeredCount >= defaultInt(questionSet.getTotalQuestions(), 0)) {
+            session.setStatus(COMPLETED);
+            session.setResultCode("WON");
+            session.setEndedAt(LocalDateTime.now());
+            if (session.getStartedAt() != null) {
+                session.setDurationSec((int) Math.max(0, Duration.between(session.getStartedAt(), LocalDateTime.now()).getSeconds()));
+            }
+
+            finalXp = rpgProgressionService.calculateQuizXp(updatedScore);
+            finalCoins = rpgProgressionService.calculateQuizCoins(updatedScore);
+            session.setXpEarned(finalXp);
+            session.setCoinsEarned(finalCoins);
+
+            User user = session.getUser();
+            if (user != null) {
+                UserRewardResultDto rewardResult = rpgProgressionService.applyReward(user, finalXp, finalCoins);
+                levelUpOccurred = rewardResult.isLevelUpOccurred();
+                newLevel = rewardResult.getNewLevel();
+                newXpTotal = rewardResult.getNewXpTotal();
+                newCoins = rewardResult.getNewCoins();
+                if (rewardTransactionRepository != null
+                        && (finalXp > 0 || finalCoins > 0)
+                        && !rewardTransactionRepository.existsBySourceTypeAndSourceId("QUIZ_COMPLETE", session.getGameSessionId())) {
+                    RewardTransaction tx = new RewardTransaction();
+                    tx.setUser(user);
+                    tx.setSourceType("QUIZ_COMPLETE");
+                    tx.setSourceId(session.getGameSessionId());
+                    tx.setXpDelta(finalXp);
+                    tx.setCoinDelta(finalCoins);
+                    tx.setDescription("Hoan thanh Quiz #" + questionSet.getQuestionSetId() + " (" + updatedScore + " diem)");
+                    rewardTransactionRepository.save(tx);
+                }
+            }
+        } else {
+            session.setXpEarned(rpgProgressionService.calculateQuizXp(updatedScore));
+            session.setCoinsEarned(rpgProgressionService.calculateQuizCoins(updatedScore));
+        }
+        gameSessionRepository.save(session);
+
+        return QuizSubmitAnswerResultDto.builder()
+                .correct(correct)
+                .questionId(question.getQuestionId())
+                .selectedAnswerId(selected != null ? selected.getAnswerId() : null)
+                .correctAnswerId(correctAnswer.getAnswerId())
+                .pointsEarned(points)
+                .updatedScore(updatedScore)
+                .answeredCount(answeredCount)
+                .totalQuestions(questionSet.getTotalQuestions())
+                .sessionStatus(session.getStatus())
+                .xpEarned(finalXp)
+                .coinsEarned(finalCoins)
+                .levelUpOccurred(levelUpOccurred)
+                .newLevel(newLevel)
+                .newXpTotal(newXpTotal)
+                .newCoins(newCoins)
+                .build();
+    }
+
+    private List<QuizQuestionDto> loadQuestions(Long questionSetId) {
+        return questionRepository.findByQuestionSetQuestionSetIdAndStatusOrderByOrderNoAsc(questionSetId, ACTIVE).stream()
+                .map(q -> QuizQuestionDto.builder()
+                        .questionId(q.getQuestionId())
+                        .questionType(q.getQuestionType())
+                        .questionText(q.getQuestionText())
+                        .difficulty(q.getDifficulty())
+                        .pointsBase(q.getPointsBase())
+                        .orderNo(q.getOrderNo())
+                        .options(answerRepository.findByQuestionQuestionIdOrderByAnswerOrderAsc(q.getQuestionId()).stream()
+                                .map(a -> QuizAnswerOptionDto.builder()
+                                        .answerId(a.getAnswerId())
+                                        .answerText(a.getAnswerText())
+                                        .answerOrder(a.getAnswerOrder())
+                                        .build())
+                                .toList())
+                        .build())
+                .toList();
+    }
+
+    private QuizSetDto toSetDto(QuestionSet qs) {
+        return QuizSetDto.builder()
+                .questionSetId(qs.getQuestionSetId())
+                .contentPackageId(qs.getContentPackage() != null ? qs.getContentPackage().getContentPackageId() : null)
+                .title(qs.getTitle())
+                .description(qs.getDescription())
+                .totalQuestions(qs.getTotalQuestions())
+                .timeLimitSec(qs.getTimeLimitSec())
+                .status(qs.getStatus())
+                .build();
+    }
+
+    private int defaultInt(Integer value, int fallback) {
+        return value != null ? value : fallback;
+    }
+
+    private String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value;
+    }
+
+    private Long extractQuestionSetId(String metadataJson) {
+        if (metadataJson == null || metadataJson.isBlank()) {
+            return null;
+        }
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"questionSetId\"\\s*:\\s*(\\d+)").matcher(metadataJson);
+        if (m.find()) {
+            return Long.parseLong(m.group(1));
+        }
+        return null;
+    }
+}
+
+===== FILE: src/main/java/org/example/config/CorsConfig.java =====
+package org.example.config;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.Arrays;
+import java.util.List;
+
+@Configuration
+public class CorsConfig {
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource(
+            @Value("${app.security.cors-allowed-origins}") String allowedOrigins
+    ) {
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.setAllowedOrigins(Arrays.stream(allowedOrigins.split(","))
+                .map(String::trim)
+                .filter(value -> !value.isBlank())
+                .toList());
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
+        configuration.setAllowedHeaders(List.of("*"));
+        configuration.setAllowCredentials(true);
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
+    }
+}
+
+===== FILE: src/main/java/org/example/config/WebResourceConfig.java =====
+package org.example.config;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+@Configuration
+public class WebResourceConfig implements WebMvcConfigurer {
+
+    @Value("${app.frontend.base-path:/ui}")
+    private String frontendBasePath;
+
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        registry.addResourceHandler(frontendBasePath + "/**")
+                .addResourceLocations("classpath:/FrontEnd/");
+    }
+}
+
+===== FILE: pom.xml =====
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.2.0</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>org.example</groupId>
+    <artifactId>GamifiedLearningPlatform</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>GamifiedLearningPlatform</name>
+    <description>Gamified Learning Platform - Spring Boot + SQL Server + FrontEnd static pages</description>
+
+    <properties>
+        <java.version>21</java.version>
+        <lombok.version>1.18.36</lombok.version>
+        <mssql-jdbc.version>13.2.1.jre11</mssql-jdbc.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.microsoft.sqlserver</groupId>
+            <artifactId>mssql-jdbc</artifactId>
+            <version>${mssql-jdbc.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>${lombok.version}</version>
+            <optional>true</optional>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-devtools</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+

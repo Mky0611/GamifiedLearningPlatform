@@ -1,0 +1,1791 @@
+# CLAUDE REVIEW BATCH 4 (ALL DTOS, MAIN & REMAINING CONFIGS)
+# Commit: 2d65b2158a99444b2437f03f21aa45e542423dcd
+# Files (49):
+#   - src/main/java/org/example/Main.java
+#   - src/main/java/org/example/config/DatasourceSafetyPostProcessor.java
+#   - src/main/java/org/example/config/LexRaidBalanceConfig.java
+#   - src/main/java/org/example/config/RpgCatalogRegistry.java
+#   - src/main/java/org/example/config/SecurityConfig.java
+#   - src/main/java/org/example/dto/AccountCatalogDto.java
+#   - src/main/java/org/example/dto/AccountLoadoutDto.java
+#   - src/main/java/org/example/dto/AccountLoadoutRequest.java
+#   - src/main/java/org/example/dto/AccountOptionDto.java
+#   - src/main/java/org/example/dto/ApiResponse.java
+#   - src/main/java/org/example/dto/AuthLoginRequest.java
+#   - src/main/java/org/example/dto/AuthRegisterRequest.java
+#   - src/main/java/org/example/dto/AuthResponse.java
+#   - src/main/java/org/example/dto/BossSummaryDto.java
+#   - src/main/java/org/example/dto/GameCardDto.java
+#   - src/main/java/org/example/dto/HomeOverviewDto.java
+#   - src/main/java/org/example/dto/LevelProgressDto.java
+#   - src/main/java/org/example/dto/LexRaidActionResultDto.java
+#   - src/main/java/org/example/dto/LexRaidCastSkillRequest.java
+#   - src/main/java/org/example/dto/LexRaidCoreWordDto.java
+#   - src/main/java/org/example/dto/LexRaidEncounterWaveDto.java
+#   - src/main/java/org/example/dto/LexRaidGuessCoreWordRequest.java
+#   - src/main/java/org/example/dto/LexRaidSessionDto.java
+#   - src/main/java/org/example/dto/LexRaidSessionStartRequest.java
+#   - src/main/java/org/example/dto/LexRaidSessionSyncRequest.java
+#   - src/main/java/org/example/dto/LexRaidStageRuntimeDto.java
+#   - src/main/java/org/example/dto/LexRaidSubmitWordRequest.java
+#   - src/main/java/org/example/dto/MasteryRecallRequest.java
+#   - src/main/java/org/example/dto/MasterySummaryDto.java
+#   - src/main/java/org/example/dto/PlayerProfileDto.java
+#   - src/main/java/org/example/dto/ProgressionLoadoutSaveRequest.java
+#   - src/main/java/org/example/dto/ProgressionSkillActionRequest.java
+#   - src/main/java/org/example/dto/ProgressionSnapshotDto.java
+#   - src/main/java/org/example/dto/QuizAnswerOptionDto.java
+#   - src/main/java/org/example/dto/QuizQuestionDto.java
+#   - src/main/java/org/example/dto/QuizSessionDto.java
+#   - src/main/java/org/example/dto/QuizSessionStartRequest.java
+#   - src/main/java/org/example/dto/QuizSetDto.java
+#   - src/main/java/org/example/dto/QuizSubmitAnswerRequest.java
+#   - src/main/java/org/example/dto/QuizSubmitAnswerResultDto.java
+#   - src/main/java/org/example/dto/StageCardDto.java
+#   - src/main/java/org/example/dto/StageObjectiveDto.java
+#   - src/main/java/org/example/dto/UserRewardResultDto.java
+#   - src/main/java/org/example/dto/UserSummaryDto.java
+#   - src/main/java/org/example/dto/VocabularyWordDto.java
+#   - src/main/java/org/example/dto/VolcardPageDto.java
+#   - src/main/java/org/example/dto/VolcardSetDto.java
+#   - src/main/java/org/example/dto/VolcardTopicDto.java
+#   - src/main/java/org/example/dto/WordPathTileDto.java
+
+===== FILE: src/main/java/org/example/Main.java =====
+package org.example;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class Main {
+
+    public static void main(String[] args) {
+        SpringApplication.run(Main.class, args);
+    }
+}
+
+===== FILE: src/main/java/org/example/config/DatasourceSafetyPostProcessor.java =====
+package org.example.config;
+
+import org.springframework.beans.BeansException;
+import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
+import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
+import org.springframework.context.EnvironmentAware;
+import org.springframework.core.env.Environment;
+import org.springframework.stereotype.Component;
+
+import java.util.Arrays;
+import java.util.regex.Pattern;
+
+/**
+ * Prevents non-prod profiles from accidentally opening a JDBC connection to the primary database
+ * or starting up without an explicit SPRING_DATASOURCE_URL. Runs before DataSource initialization.
+ */
+@Component
+public class DatasourceSafetyPostProcessor implements BeanFactoryPostProcessor, EnvironmentAware {
+
+    private static final Pattern PRIMARY_DB_PATTERN = Pattern.compile(
+            "(?i)(?:^|;)\\s*databaseName\\s*=\\s*GamifiedLearningPlatform\\s*(?:;|$)"
+    );
+
+    private Environment environment;
+
+    @Override
+    public void setEnvironment(Environment environment) {
+        this.environment = environment;
+    }
+
+    @Override
+    public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) throws BeansException {
+        validateEnvironment(this.environment);
+    }
+
+    public static void validateEnvironment(Environment env) {
+        if (env == null) {
+            return;
+        }
+        boolean isProd = Arrays.stream(env.getActiveProfiles())
+                .anyMatch(p -> "prod".equalsIgnoreCase(p != null ? p.trim() : ""));
+        if (isProd) {
+            return;
+        }
+        String url = env.getProperty("spring.datasource.url", "").trim();
+        if (url.isEmpty()) {
+            throw new IllegalStateException(
+                    "Thieu cau hinh SPRING_DATASOURCE_URL an toan (khong tu dong ket noi DB goc). Hay chay qua start_local_p6_test.ps1 hoac dat SPRING_DATASOURCE_URL toi GamifiedLearningPlatform_P6_Test."
+            );
+        }
+        boolean allowPrimary = Boolean.parseBoolean(env.getProperty("APP_ALLOW_PRIMARY_DB", "false"));
+        if (!allowPrimary && PRIMARY_DB_PATTERN.matcher(url).find()) {
+            throw new IllegalStateException(
+                    "Chan ket noi toi database goc GamifiedLearningPlatform trong moi truong dev/test. Hay tro SPRING_DATASOURCE_URL ve GamifiedLearningPlatform_P6_Test."
+            );
+        }
+    }
+}
+
+===== FILE: src/main/java/org/example/config/LexRaidBalanceConfig.java =====
+package org.example.config;
+
+import org.springframework.stereotype.Component;
+
+/**
+ * Centralized gameplay balance configuration for Lex Raid (Phase P4-B.3 / P6).
+ * Keeps combat formulas, mana caps, and chapter pacing consistent in one place.
+ */
+@Component
+public class LexRaidBalanceConfig {
+
+    public static final int MIN_WORD_LENGTH = 3;
+    public static final int ABSOLUTE_MIN_WHITELIST_LENGTH = 2;
+    public static final int MAX_WORD_LENGTH = 12;
+    public static final int DAMAGE_PER_CHAR = 5;
+    public static final int DAMAGE_PER_COMBO = 2;
+    public static final int TOPIC_BONUS_PERCENT = 30;
+    public static final int LONG_WORD_THRESHOLD = 5;
+
+    public static final int MIN_MANA_GAIN = 1;
+    public static final int MAX_MANA_GAIN = 6;
+    public static final int MAX_MANA_CAP = 6;
+    public static final int TOPIC_EXTRA_MANA = 1;
+    public static final int CORE_SOLVE_MANA = 2;
+    public static final int MAX_ZERO_MANA_CASTS_PER_TURN = 1;
+
+    public int computeBaseDamage(int wordLength, int comboAfter) {
+        if (wordLength < ABSOLUTE_MIN_WHITELIST_LENGTH) {
+            return 0;
+        }
+        return (wordLength * DAMAGE_PER_CHAR) + (Math.max(0, comboAfter) * DAMAGE_PER_COMBO);
+    }
+
+    public int computeTotalDamage(int wordLength, int comboAfter, boolean isTopicWord) {
+        int base = computeBaseDamage(wordLength, comboAfter);
+        if (!isTopicWord) {
+            return base;
+        }
+        return Math.round(base * (1.0f + (TOPIC_BONUS_PERCENT / 100.0f)));
+    }
+
+    public int computeManaGain(int wordLength, boolean isTopicWord, boolean isCoreWord) {
+        if (wordLength < ABSOLUTE_MIN_WHITELIST_LENGTH) {
+            return 0;
+        }
+        int baseMana = Math.max(MIN_MANA_GAIN, Math.min(MAX_MANA_GAIN, wordLength / 2));
+        if (isTopicWord) {
+            baseMana += TOPIC_EXTRA_MANA;
+        }
+        if (isCoreWord) {
+            baseMana += CORE_SOLVE_MANA;
+        }
+        return Math.min(MAX_MANA_CAP, baseMana);
+    }
+
+    public int applyManaGainWithCap(int currentMana, int gain) {
+        return Math.min(MAX_MANA_CAP, Math.max(0, currentMana) + Math.max(0, gain));
+    }
+
+    public int resolveWordBaseScore(int wordLength, boolean isTopicWord) {
+        int base = Math.max(10, wordLength * 8);
+        return isTopicWord ? Math.round(base * 1.25f) : base;
+    }
+
+    public int computeCoreWordDamage(int configuredBonusDamage, int wordLength) {
+        return Math.max(55, Math.max(configuredBonusDamage, wordLength * 10));
+    }
+}
+
+===== FILE: src/main/java/org/example/config/RpgCatalogRegistry.java =====
+package org.example.config;
+
+import lombok.Builder;
+import lombok.Getter;
+import org.springframework.stereotype.Component;
+
+import java.util.*;
+
+/**
+ * Authoritative P6 server-side RPG catalog matching raid-registry.js (P5.1 policy).
+ * Single source of truth for 4 Heroes, 27 Skills (Lv 1-3), Unlock Rules & Loadout constraints.
+ */
+@Component
+public class RpgCatalogRegistry {
+
+    public static final int MAX_ACTIVE_LOADOUT = 4;
+    public static final int MAX_ULTIMATE_LOADOUT = 1;
+    public static final Set<String> SHARED_ELEMENTAL_SPELL_IDS = Set.of("fire_blade", "frost_seal", "thunder_strike", "sacred_recovery");
+
+    @Getter
+    @Builder
+    public static class UnlockRule {
+        private String type; // STARTER, STAGE_CLEAR, LEARNING, STAGE_AND_LEARNING
+        private int requiredStageOrder;
+        private int minTopicWords;
+        private int minUniqueReviewedWords;
+        private String label;
+    }
+
+    @Getter
+    @Builder
+    public static class HeroSpec {
+        private String heroId;
+        private String name;
+        private String archetype;
+        private boolean ranged;
+        private int baseHp;
+        private int baseMp;
+        private int maxMp;
+        private UnlockRule unlockRule;
+        private List<String> starterSkillIds;
+        private List<String> defaultLoadout;
+    }
+
+    @Getter
+    @Builder
+    public static class SkillLevelSpec {
+        private int level;
+        private int dmg;
+        private int manaCost;
+        private int cooldown;
+        @Builder.Default
+        private int hitCount = 1;
+        @Builder.Default
+        private double shieldMultiplier = 1.0;
+        private int healHp;
+        private int mitigationPct;
+        private int reflectDmg;
+        private String applyStatus;
+        private int statusTurns;
+        private int timeBonusSec;
+    }
+
+    @Getter
+    @Builder
+    public static class SkillSpec {
+        private String id;
+        private String name;
+        private String heroId;
+        private Set<String> allowedHeroes;
+        private String branch;
+        private String deckGroup; // knight, spell, both
+        private int tier;
+        private boolean ultimate;
+        private boolean selfTarget;
+        private boolean remoteSpell;
+        private boolean requiresCoreClue;
+        private int minCombo;
+        private String animationProfile;
+        private List<String> prerequisites;
+        private UnlockRule unlockRule;
+        private Map<Integer, UnlockRule> upgradeRequirements;
+        private Map<Integer, SkillLevelSpec> levels;
+
+        public SkillLevelSpec levelSpec(int level) {
+            int clamped = Math.max(1, Math.min(3, level));
+            SkillLevelSpec spec = levels.get(clamped);
+            return spec != null ? spec : levels.get(1);
+        }
+    }
+
+    private final Map<String, HeroSpec> heroes;
+    private final Map<String, SkillSpec> skills;
+    private final List<SkillSpec> orderedSkills;
+
+    public RpgCatalogRegistry() {
+        Map<String, HeroSpec> h = new LinkedHashMap<>();
+        h.put("warrior", HeroSpec.builder()
+                .heroId("warrior").name("Knight (Warrior)").archetype("MELEE").ranged(false)
+                .baseHp(112).baseMp(6).maxMp(8)
+                .unlockRule(UnlockRule.builder().type("STARTER").label("Starter").build())
+                .starterSkillIds(List.of("knight_slash", "heavy_slash", "royal_guard", "blade_storm", "sacred_recovery", "lexical_judgment"))
+                .defaultLoadout(List.of("knight_slash", "heavy_slash", "royal_guard", "sacred_recovery", "lexical_judgment"))
+                .build());
+        h.put("archer", HeroSpec.builder()
+                .heroId("archer").name("Ranger (Archer)").archetype("RANGED").ranged(true)
+                .baseHp(96).baseMp(7).maxMp(9)
+                .unlockRule(UnlockRule.builder().type("STARTER").label("Starter").build())
+                .starterSkillIds(List.of("quick_shot", "piercing_arrow", "triple_shot", "sacred_recovery"))
+                .defaultLoadout(List.of("quick_shot", "piercing_arrow", "triple_shot", "sacred_recovery"))
+                .build());
+        h.put("lancer", HeroSpec.builder()
+                .heroId("lancer").name("Vanguard (Lancer)").archetype("MELEE").ranged(false)
+                .baseHp(118).baseMp(6).maxMp(8)
+                .unlockRule(UnlockRule.builder().type("STARTER").label("Starter").build())
+                .starterSkillIds(List.of("spear_thrust", "impaling_charge", "iron_fortress", "sacred_recovery"))
+                .defaultLoadout(List.of("spear_thrust", "impaling_charge", "iron_fortress", "sacred_recovery"))
+                .build());
+        h.put("arcane_mage", HeroSpec.builder()
+                .heroId("arcane_mage").name("Arcane Mage").archetype("RANGED").ranged(true)
+                .baseHp(94).baseMp(8).maxMp(10)
+                .unlockRule(UnlockRule.builder().type("STAGE_AND_LEARNING").requiredStageOrder(1).minTopicWords(1)
+                        .label("Hoan thanh Stage 1 va giai >= 1 tu Topic").build())
+                .starterSkillIds(List.of("magic_bolt", "fireball", "sacred_recovery"))
+                .defaultLoadout(List.of("magic_bolt", "fireball", "arcane_beam", "sacred_recovery", "meteor_fall"))
+                .build());
+        this.heroes = Collections.unmodifiableMap(h);
+
+        List<SkillSpec> sList = new ArrayList<>();
+        // Warrior
+        sList.add(skill("knight_slash", "Knight Slash", "warrior", Set.of("warrior"), "Sword Master", "knight", 1, false, false, false, false, 0,
+                "MELEE_SLASH", List.of(), starter(), Map.of(),
+                Map.of(
+                        1, dmg(1, 14, 0, 0),
+                        2, dmg(2, 18, 0, 0),
+                        3, SkillLevelSpec.builder().level(3).dmg(23).manaCost(0).cooldown(0).shieldMultiplier(1.25).build()
+                )));
+        sList.add(skill("heavy_slash", "Heavy Slash", "warrior", Set.of("warrior"), "Sword Master", "knight", 2, false, false, false, false, 0,
+                "MELEE_SLASH", List.of("knight_slash"), starter(), Map.of(),
+                Map.of(
+                        1, dmg(1, 22, 2, 2),
+                        2, SkillLevelSpec.builder().level(2).dmg(28).manaCost(2).cooldown(2).applyStatus("burn").statusTurns(1).build(),
+                        3, SkillLevelSpec.builder().level(3).dmg(35).manaCost(2).cooldown(2).applyStatus("burn").statusTurns(2).build()
+                )));
+        sList.add(skill("phantom_dash", "Phantom Dash", "warrior", Set.of("warrior"), "Sword Master", "knight", 2, false, false, false, false, 0,
+                "DASH_STRIKE", List.of("knight_slash"), stageClear(1), Map.of(),
+                Map.of(
+                        1, SkillLevelSpec.builder().level(1).dmg(20).hitCount(2).manaCost(2).cooldown(2).build(),
+                        2, SkillLevelSpec.builder().level(2).dmg(27).hitCount(2).manaCost(2).cooldown(2).build(),
+                        3, SkillLevelSpec.builder().level(3).dmg(34).hitCount(2).manaCost(2).cooldown(1).build()
+                )));
+        sList.add(skill("blade_storm", "Blade Storm", "warrior", Set.of("warrior"), "Sword Master", "knight", 3, false, false, false, false, 2,
+                "MULTI_HIT", List.of("heavy_slash"), starter(), Map.of(),
+                Map.of(
+                        1, SkillLevelSpec.builder().level(1).dmg(24).hitCount(3).manaCost(3).cooldown(3).build(),
+                        2, SkillLevelSpec.builder().level(2).dmg(32).hitCount(3).manaCost(3).cooldown(3).build(),
+                        3, SkillLevelSpec.builder().level(3).dmg(42).hitCount(3).manaCost(3).cooldown(2).build()
+                )));
+        sList.add(skill("earthbreaker", "Earthbreaker", "warrior", Set.of("warrior"), "Sword Master", "knight", 3, false, false, false, false, 0,
+                "GROUND_CAST", List.of("phantom_dash"), stageClear(4), Map.of(),
+                Map.of(
+                        1, SkillLevelSpec.builder().level(1).dmg(24).manaCost(3).cooldown(3).shieldMultiplier(2.2).build(),
+                        2, SkillLevelSpec.builder().level(2).dmg(31).manaCost(3).cooldown(3).shieldMultiplier(2.6).build(),
+                        3, SkillLevelSpec.builder().level(3).dmg(39).manaCost(3).cooldown(2).shieldMultiplier(3.0).applyStatus("stunOnBreak").build()
+                )));
+        sList.add(skill("royal_guard", "Royal Guard", "warrior", Set.of("warrior", "lancer"), "Guardian", "both", 1, false, true, false, false, 0,
+                "SHIELD_CAST", List.of(), starter(), Map.of(),
+                Map.of(
+                        1, SkillLevelSpec.builder().level(1).mitigationPct(75).reflectDmg(6).manaCost(1).cooldown(2).build(),
+                        2, SkillLevelSpec.builder().level(2).mitigationPct(82).reflectDmg(10).manaCost(1).cooldown(2).build(),
+                        3, SkillLevelSpec.builder().level(3).mitigationPct(90).reflectDmg(15).manaCost(1).cooldown(1).build()
+                )));
+        sList.add(skill("shield_counter", "Shield Counter", "warrior", Set.of("warrior"), "Guardian", "knight", 2, false, true, false, false, 0,
+                "SHIELD_CAST", List.of("royal_guard"), stageClear(2), Map.of(),
+                Map.of(
+                        1, SkillLevelSpec.builder().level(1).mitigationPct(85).reflectDmg(12).manaCost(2).cooldown(2).build(),
+                        2, SkillLevelSpec.builder().level(2).mitigationPct(88).reflectDmg(18).applyStatus("stun").statusTurns(1).manaCost(2).cooldown(2).build(),
+                        3, SkillLevelSpec.builder().level(3).mitigationPct(95).reflectDmg(24).applyStatus("stun").statusTurns(1).manaCost(2).cooldown(2).build()
+                )));
+        sList.add(skill("divine_aegis", "Divine Aegis", "warrior", Set.of("warrior"), "Guardian", "knight", 3, false, true, false, false, 0,
+                "SHIELD_CAST", List.of("shield_counter"),
+                UnlockRule.builder().type("LEARNING").requiredStageOrder(2).minUniqueReviewedWords(2).label("Vuot Stage 2 & on tap >= 2 tu duy nhat").build(), Map.of(),
+                Map.of(
+                        1, SkillLevelSpec.builder().level(1).mitigationPct(90).reflectDmg(14).healHp(12).manaCost(3).cooldown(3).build(),
+                        2, SkillLevelSpec.builder().level(2).mitigationPct(92).reflectDmg(18).healHp(18).manaCost(3).cooldown(3).build(),
+                        3, SkillLevelSpec.builder().level(3).mitigationPct(96).reflectDmg(24).healHp(24).manaCost(3).cooldown(2).build()
+                )));
+        sList.add(skill("sacred_recovery", "Sacred Recovery", "warrior", Set.of("warrior", "archer", "lancer", "arcane_mage"), "Holy Knight", "both", 1, false, true, false, false, 0,
+                "SELF_HEAL", List.of(), starter(), Map.of(),
+                Map.of(
+                        1, SkillLevelSpec.builder().level(1).healHp(20).manaCost(2).cooldown(3).build(),
+                        2, SkillLevelSpec.builder().level(2).healHp(28).manaCost(2).cooldown(3).build(),
+                        3, SkillLevelSpec.builder().level(3).healHp(38).manaCost(2).cooldown(2).build()
+                )));
+        sList.add(skill("rune_prison", "Rune Prison", "warrior", Set.of("warrior"), "Holy Knight", "knight", 2, false, false, true, false, 0,
+                "GROUND_CAST", List.of("sacred_recovery"), stageClear(3), Map.of(),
+                Map.of(
+                        1, SkillLevelSpec.builder().level(1).dmg(18).applyStatus("frost").statusTurns(2).manaCost(2).cooldown(3).build(),
+                        2, SkillLevelSpec.builder().level(2).dmg(24).applyStatus("frost").statusTurns(2).timeBonusSec(3).manaCost(2).cooldown(3).build(),
+                        3, SkillLevelSpec.builder().level(3).dmg(31).applyStatus("frost").statusTurns(3).timeBonusSec(4).manaCost(2).cooldown(2).build()
+                )));
+        sList.add(skill("heavens_pillar", "Heaven Pillar", "warrior", Set.of("warrior"), "Holy Knight", "knight", 3, false, false, true, false, 0,
+                "CHANNEL_BEAM", List.of("rune_prison"), stageClear(5), Map.of(),
+                Map.of(
+                        1, SkillLevelSpec.builder().level(1).dmg(30).hitCount(3).manaCost(3).cooldown(3).build(),
+                        2, SkillLevelSpec.builder().level(2).dmg(39).hitCount(3).healHp(8).manaCost(3).cooldown(3).build(),
+                        3, SkillLevelSpec.builder().level(3).dmg(48).hitCount(3).healHp(12).manaCost(3).cooldown(2).build()
+                )));
+        sList.add(skill("lexical_judgment", "Lexical Judgment", "warrior", Set.of("warrior", "archer", "lancer"), "Legendary Ultimate", "both", 4, true, false, true, true, 0,
+                "ULTIMATE", List.of("heavy_slash"), starter(),
+                Map.of(
+                        2, UnlockRule.builder().type("LEARNING").requiredStageOrder(1).minTopicWords(1).label("Vuot Stage 1 & >= 1 tu Topic").build(),
+                        3, UnlockRule.builder().type("LEARNING").requiredStageOrder(2).minUniqueReviewedWords(2).label("Vuot Stage 2 & on >= 2 tu").build()
+                ),
+                Map.of(
+                        1, SkillLevelSpec.builder().level(1).dmg(38).manaCost(4).cooldown(4).shieldMultiplier(2.0).build(),
+                        2, SkillLevelSpec.builder().level(2).dmg(48).manaCost(4).cooldown(4).shieldMultiplier(2.5).build(),
+                        3, SkillLevelSpec.builder().level(3).dmg(60).manaCost(4).cooldown(3).shieldMultiplier(3.0).build()
+                )));
+
+        // Archer
+        sList.add(skill("quick_shot", "Quick Shot", "archer", Set.of("archer"), "Marksman Path", "knight", 1, false, false, true, false, 0,
+                "PROJECTILE", List.of(), starter(), Map.of(),
+                Map.of(1, dmg(1, 14, 0, 0), 2, dmg(2, 18, 0, 0), 3, dmg(3, 23, 0, 0))));
+        sList.add(skill("piercing_arrow", "Piercing Arrow", "archer", Set.of("archer"), "Marksman Path", "knight", 2, false, false, true, false, 0,
+                "PROJECTILE", List.of("quick_shot"), starter(), Map.of(),
+                Map.of(
+                        1, SkillLevelSpec.builder().level(1).dmg(22).manaCost(2).cooldown(2).shieldMultiplier(1.8).build(),
+                        2, SkillLevelSpec.builder().level(2).dmg(28).manaCost(2).cooldown(2).shieldMultiplier(2.2).build(),
+                        3, SkillLevelSpec.builder().level(3).dmg(35).manaCost(2).cooldown(1).shieldMultiplier(2.6).build()
+                )));
+        sList.add(skill("triple_shot", "Triple Shot", "archer", Set.of("archer"), "Marksman Path", "knight", 3, false, false, true, false, 0,
+                "MULTI_HIT", List.of("piercing_arrow"), starter(), Map.of(),
+                Map.of(
+                        1, SkillLevelSpec.builder().level(1).dmg(27).hitCount(3).manaCost(3).cooldown(3).build(),
+                        2, SkillLevelSpec.builder().level(2).dmg(36).hitCount(3).manaCost(3).cooldown(3).build(),
+                        3, SkillLevelSpec.builder().level(3).dmg(45).hitCount(3).manaCost(3).cooldown(2).build()
+                )));
+        sList.add(skill("celestial_arrow", "Celestial Arrow", "archer", Set.of("archer"), "Marksman Path", "both", 4, true, false, true, false, 0,
+                "ULTIMATE", List.of("triple_shot"),
+                UnlockRule.builder().type("LEARNING").requiredStageOrder(2).minTopicWords(2).label("Vuot Stage 2 & >= 2 tu Topic").build(),
+                Map.of(
+                        2, UnlockRule.builder().type("LEARNING").requiredStageOrder(2).minTopicWords(3).label("Dat >= 3 tu Topic").build(),
+                        3, UnlockRule.builder().type("LEARNING").requiredStageOrder(3).minUniqueReviewedWords(2).label("Vuot Stage 3 & on >= 2 tu").build()
+                ),
+                Map.of(
+                        1, SkillLevelSpec.builder().level(1).dmg(40).applyStatus("stunOnBreak").manaCost(4).cooldown(4).build(),
+                        2, SkillLevelSpec.builder().level(2).dmg(50).applyStatus("stunOnBreak").manaCost(4).cooldown(4).build(),
+                        3, SkillLevelSpec.builder().level(3).dmg(62).applyStatus("stun").statusTurns(1).manaCost(4).cooldown(3).build()
+                )));
+
+        // Lancer
+        sList.add(skill("spear_thrust", "Spear Thrust", "lancer", Set.of("lancer"), "Vanguard Path", "knight", 1, false, false, false, false, 0,
+                "MELEE_SLASH", List.of(), starter(), Map.of(),
+                Map.of(
+                        1, SkillLevelSpec.builder().level(1).dmg(15).shieldMultiplier(1.4).manaCost(0).cooldown(0).build(),
+                        2, SkillLevelSpec.builder().level(2).dmg(19).shieldMultiplier(1.6).manaCost(0).cooldown(0).build(),
+                        3, SkillLevelSpec.builder().level(3).dmg(24).shieldMultiplier(1.9).manaCost(0).cooldown(0).build()
+                )));
+        sList.add(skill("impaling_charge", "Impaling Charge", "lancer", Set.of("lancer"), "Vanguard Path", "knight", 2, false, false, false, false, 0,
+                "DASH_STRIKE", List.of("spear_thrust"), starter(), Map.of(),
+                Map.of(
+                        1, SkillLevelSpec.builder().level(1).dmg(24).hitCount(2).manaCost(2).cooldown(2).build(),
+                        2, SkillLevelSpec.builder().level(2).dmg(31).hitCount(2).manaCost(2).cooldown(2).build(),
+                        3, SkillLevelSpec.builder().level(3).dmg(38).hitCount(2).manaCost(2).cooldown(1).build()
+                )));
+        sList.add(skill("iron_fortress", "Iron Fortress", "lancer", Set.of("lancer"), "Vanguard Path", "both", 3, false, true, false, false, 0,
+                "SHIELD_CAST", List.of("impaling_charge"), starter(), Map.of(),
+                Map.of(
+                        1, SkillLevelSpec.builder().level(1).mitigationPct(82).reflectDmg(10).manaCost(2).cooldown(2).build(),
+                        2, SkillLevelSpec.builder().level(2).mitigationPct(88).reflectDmg(15).manaCost(2).cooldown(2).build(),
+                        3, SkillLevelSpec.builder().level(3).mitigationPct(94).reflectDmg(22).manaCost(2).cooldown(1).build()
+                )));
+        sList.add(skill("dragon_lance", "Dragon Lance", "lancer", Set.of("lancer"), "Vanguard Path", "both", 4, true, false, true, false, 0,
+                "ULTIMATE", List.of("iron_fortress"),
+                UnlockRule.builder().type("LEARNING").requiredStageOrder(3).minTopicWords(2).label("Vuot Stage 3 & >= 2 tu Topic").build(),
+                Map.of(
+                        2, UnlockRule.builder().type("LEARNING").requiredStageOrder(3).minTopicWords(3).label("Dat >= 3 tu Topic").build(),
+                        3, UnlockRule.builder().type("LEARNING").requiredStageOrder(4).minUniqueReviewedWords(2).label("Vuot Stage 4 & on >= 2 tu").build()
+                ),
+                Map.of(
+                        1, SkillLevelSpec.builder().level(1).dmg(40).hitCount(3).shieldMultiplier(2.2).manaCost(4).cooldown(4).build(),
+                        2, SkillLevelSpec.builder().level(2).dmg(50).hitCount(3).shieldMultiplier(2.6).manaCost(4).cooldown(4).build(),
+                        3, SkillLevelSpec.builder().level(3).dmg(62).hitCount(3).shieldMultiplier(3.0).manaCost(4).cooldown(3).build()
+                )));
+
+        // Arcane Mage
+        sList.add(skill("magic_bolt", "Magic Bolt", "arcane_mage", Set.of("arcane_mage"), "Elementalist Path", "knight", 1, false, false, true, false, 0,
+                "PROJECTILE", List.of(), starter(), Map.of(),
+                Map.of(1, dmg(1, 15, 0, 0), 2, dmg(2, 19, 0, 0), 3, dmg(3, 24, 0, 0))));
+        sList.add(skill("fireball", "Fireball", "arcane_mage", Set.of("arcane_mage"), "Elementalist Path", "spell", 2, false, false, true, false, 0,
+                "PROJECTILE", List.of("magic_bolt"), starter(), Map.of(),
+                Map.of(
+                        1, SkillLevelSpec.builder().level(1).dmg(22).manaCost(2).cooldown(2).build(),
+                        2, SkillLevelSpec.builder().level(2).dmg(28).applyStatus("burn").statusTurns(2).manaCost(2).cooldown(2).build(),
+                        3, SkillLevelSpec.builder().level(3).dmg(36).applyStatus("burn").statusTurns(3).manaCost(2).cooldown(1).build()
+                )));
+        sList.add(skill("arcane_beam", "Arcane Beam", "arcane_mage", Set.of("arcane_mage"), "Elementalist Path", "spell", 3, false, false, true, false, 0,
+                "CHANNEL_BEAM", List.of("fireball"),
+                UnlockRule.builder().type("LEARNING").requiredStageOrder(1).label("Mo khoa Arcane Mage (Stage 1) + Fireball").build(), Map.of(),
+                Map.of(
+                        1, SkillLevelSpec.builder().level(1).dmg(30).hitCount(3).manaCost(3).cooldown(3).build(),
+                        2, SkillLevelSpec.builder().level(2).dmg(39).hitCount(3).manaCost(3).cooldown(3).build(),
+                        3, SkillLevelSpec.builder().level(3).dmg(48).hitCount(3).manaCost(3).cooldown(2).build()
+                )));
+        sList.add(skill("meteor_fall", "Meteor Fall", "arcane_mage", Set.of("arcane_mage"), "Elementalist Path", "both", 4, true, false, true, false, 0,
+                "ULTIMATE", List.of("arcane_beam"),
+                UnlockRule.builder().type("LEARNING").requiredStageOrder(2).minTopicWords(2).label("Vuot Stage 2 & >= 2 tu Topic").build(),
+                Map.of(
+                        2, UnlockRule.builder().type("LEARNING").requiredStageOrder(2).minTopicWords(3).label("Dat >= 3 tu Topic").build(),
+                        3, UnlockRule.builder().type("LEARNING").requiredStageOrder(3).minUniqueReviewedWords(2).label("Vuot Stage 3 & on >= 2 tu").build()
+                ),
+                Map.of(
+                        1, SkillLevelSpec.builder().level(1).dmg(44).applyStatus("burn").statusTurns(2).manaCost(4).cooldown(4).build(),
+                        2, SkillLevelSpec.builder().level(2).dmg(54).applyStatus("burn").statusTurns(3).manaCost(4).cooldown(4).build(),
+                        3, SkillLevelSpec.builder().level(3).dmg(68).applyStatus("burn").statusTurns(3).shieldMultiplier(2.0).manaCost(4).cooldown(3).build()
+                )));
+
+        // Shared Elemental Spells
+        sList.add(skill("fire_blade", "Fire Blade", "shared", Set.of("warrior", "archer", "lancer", "arcane_mage"), "Elemental Spellbook", "spell", 2, false, false, false, false, 0,
+                "MELEE_SLASH", List.of(), starter(), Map.of(),
+                Map.of(
+                        1, SkillLevelSpec.builder().level(1).dmg(16).applyStatus("burn").statusTurns(2).manaCost(2).cooldown(2).build(),
+                        2, SkillLevelSpec.builder().level(2).dmg(22).applyStatus("burn").statusTurns(2).manaCost(2).cooldown(2).build(),
+                        3, SkillLevelSpec.builder().level(3).dmg(29).applyStatus("burn").statusTurns(3).manaCost(2).cooldown(1).build()
+                )));
+        sList.add(skill("frost_seal", "Frost Seal", "shared", Set.of("warrior", "archer", "lancer", "arcane_mage"), "Elemental Spellbook", "spell", 2, false, false, true, false, 0,
+                "GROUND_CAST", List.of(), starter(), Map.of(),
+                Map.of(
+                        1, SkillLevelSpec.builder().level(1).dmg(14).applyStatus("frost").statusTurns(2).timeBonusSec(4).manaCost(2).cooldown(3).build(),
+                        2, SkillLevelSpec.builder().level(2).dmg(20).applyStatus("frost").statusTurns(2).timeBonusSec(5).manaCost(2).cooldown(3).build(),
+                        3, SkillLevelSpec.builder().level(3).dmg(27).applyStatus("frost").statusTurns(3).timeBonusSec(6).manaCost(2).cooldown(2).build()
+                )));
+        sList.add(skill("thunder_strike", "Thunder Strike", "shared", Set.of("warrior", "archer", "lancer", "arcane_mage"), "Elemental Spellbook", "spell", 3, false, false, true, false, 0,
+                "SKY_STRIKE", List.of(), starter(), Map.of(),
+                Map.of(
+                        1, SkillLevelSpec.builder().level(1).dmg(18).shieldMultiplier(2.0).applyStatus("stunOnBreak").manaCost(3).cooldown(3).build(),
+                        2, SkillLevelSpec.builder().level(2).dmg(25).shieldMultiplier(2.4).applyStatus("stunOnBreak").manaCost(3).cooldown(3).build(),
+                        3, SkillLevelSpec.builder().level(3).dmg(33).shieldMultiplier(2.8).applyStatus("stunOnBreak").manaCost(3).cooldown(2).build()
+                )));
+
+        Map<String, SkillSpec> sMap = new LinkedHashMap<>();
+        for (SkillSpec spec : sList) {
+            sMap.put(spec.getId(), spec);
+        }
+        this.orderedSkills = Collections.unmodifiableList(sList);
+        this.skills = Collections.unmodifiableMap(sMap);
+    }
+
+    private static UnlockRule starter() {
+        return UnlockRule.builder().type("STARTER").label("Starter").build();
+    }
+
+    private static UnlockRule stageClear(int stageOrder) {
+        return UnlockRule.builder().type("STAGE_CLEAR").requiredStageOrder(stageOrder).label("Danh bai Boss Stage " + stageOrder).build();
+    }
+
+    private static SkillLevelSpec dmg(int lv, int dmg, int mp, int cd) {
+        return SkillLevelSpec.builder().level(lv).dmg(dmg).manaCost(mp).cooldown(cd).build();
+    }
+
+    private static SkillSpec skill(
+            String id, String name, String heroId, Set<String> allowedHeroes, String branch, String deckGroup,
+            int tier, boolean ultimate, boolean selfTarget, boolean remoteSpell, boolean requiresCoreClue, int minCombo,
+            String animationProfile, List<String> prerequisites, UnlockRule unlockRule,
+            Map<Integer, UnlockRule> upgradeRequirements, Map<Integer, SkillLevelSpec> levels
+    ) {
+        return SkillSpec.builder()
+                .id(id).name(name).heroId(heroId).allowedHeroes(allowedHeroes).branch(branch).deckGroup(deckGroup)
+                .tier(tier).ultimate(ultimate).selfTarget(selfTarget).remoteSpell(remoteSpell)
+                .requiresCoreClue(requiresCoreClue).minCombo(minCombo).animationProfile(animationProfile)
+                .prerequisites(prerequisites).unlockRule(unlockRule)
+                .upgradeRequirements(upgradeRequirements).levels(levels)
+                .build();
+    }
+
+    public HeroSpec getHero(String heroCode) {
+        if (heroCode == null) return null;
+        return heroes.get(heroCode.trim().toLowerCase(Locale.ROOT));
+    }
+
+    public Collection<HeroSpec> getAllHeroes() {
+        return heroes.values();
+    }
+
+    public SkillSpec getSkill(String skillCode) {
+        if (skillCode == null) return null;
+        return skills.get(skillCode.trim().toLowerCase(Locale.ROOT));
+    }
+
+    public List<SkillSpec> getAllSkills() {
+        return orderedSkills;
+    }
+
+    /**
+     * Split server-determined multi-hit damage into integer ticks summing to totalDamage.
+     */
+    public List<Integer> splitMultiHitDamages(int totalDamage, int hitCount) {
+        int safeHits = Math.max(1, hitCount);
+        int safeTotal = Math.max(0, totalDamage);
+        int base = safeTotal / safeHits;
+        int rem = safeTotal % safeHits;
+        List<Integer> ticks = new ArrayList<>(safeHits);
+        for (int i = 0; i < safeHits; i++) {
+            ticks.add(base + (i < rem ? 1 : 0));
+        }
+        return ticks;
+    }
+}
+
+===== FILE: src/main/java/org/example/config/SecurityConfig.java =====
+package org.example.config;
+
+import lombok.RequiredArgsConstructor;
+import org.example.security.JwtAuthenticationFilter;
+import org.example.security.RestAuthenticationEntryPoint;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+import java.nio.charset.StandardCharsets;
+
+@Configuration
+@EnableWebSecurity
+@RequiredArgsConstructor
+public class SecurityConfig {
+
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final RestAuthenticationEntryPoint restAuthenticationEntryPoint;
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http
+                .csrf(csrf -> csrf.disable())
+                .cors(Customizer.withDefaults())
+                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint(restAuthenticationEntryPoint)
+                        .accessDeniedHandler((req, res, denied) -> {
+                            res.setStatus(HttpStatus.FORBIDDEN.value());
+                            res.setCharacterEncoding(StandardCharsets.UTF_8.name());
+                            res.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                            res.getWriter().write("{\"success\":false,\"message\":\"Khong co quyen truy cap tai nguyen nay\",\"data\":null}");
+                        }))
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(
+                                "/",
+                                "/app/**",
+                                "/ui/**",
+                                "/assets/**",
+                                "/error",
+                                "/404.html",
+                                "/favicon.ico",
+                                "/sitemap.xml",
+                                "/robots.txt",
+                                "/api/health",
+                                "/api/v1/auth/login",
+                                "/api/v1/auth/register",
+                                "/api/v1/auth/logout",
+                                "/api/v1/home/**",
+                                "/api/v1/games",
+                                "/api/v1/lex-raid/stages",
+                                "/api/v1/lex-raid/stages/**",
+                                "/api/v1/quiz/sets",
+                                "/api/v1/quiz/sets/**",
+                                "/api/v1/volcard/**",
+                                "/api/v1/account/options"
+                        ).permitAll()
+                        .anyRequest().authenticated())
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .httpBasic(httpBasic -> httpBasic.disable())
+                .formLogin(form -> form.disable());
+
+        return http.build();
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+}
+
+===== FILE: src/main/java/org/example/dto/AccountCatalogDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class AccountCatalogDto {
+    private List<AccountOptionDto> units;
+    private List<AccountOptionDto> avatars;
+}
+
+===== FILE: src/main/java/org/example/dto/AccountLoadoutDto.java =====
+package org.example.dto;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class AccountLoadoutDto {
+    private Long userId;
+    private String unitCode;
+    private String avatarCode;
+
+    @JsonProperty("selectedUnitCode")
+    public String getSelectedUnitCode() {
+        return unitCode;
+    }
+
+    @JsonProperty("selectedAvatarKey")
+    public String getSelectedAvatarKey() {
+        return avatarCode;
+    }
+}
+
+===== FILE: src/main/java/org/example/dto/AccountLoadoutRequest.java =====
+package org.example.dto;
+
+import com.fasterxml.jackson.annotation.JsonAlias;
+import jakarta.validation.constraints.NotBlank;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class AccountLoadoutRequest {
+    private Long userId;
+
+    @NotBlank
+    @JsonAlias({"selectedUnitCode"})
+    private String unitCode;
+
+    @NotBlank
+    @JsonAlias({"selectedAvatarKey"})
+    private String avatarCode;
+}
+
+===== FILE: src/main/java/org/example/dto/AccountOptionDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class AccountOptionDto {
+    private String code;
+    private String name;
+    private String imageUrl;
+    private String role;
+    private String note;
+}
+
+===== FILE: src/main/java/org/example/dto/ApiResponse.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ApiResponse<T> {
+    private boolean success;
+    private String message;
+    private T data;
+
+    public static <T> ApiResponse<T> success(T data) {
+        return ApiResponse.<T>builder().success(true).data(data).build();
+    }
+
+    public static <T> ApiResponse<T> failure(String message) {
+        return ApiResponse.<T>builder().success(false).message(message).build();
+    }
+}
+
+===== FILE: src/main/java/org/example/dto/AuthLoginRequest.java =====
+package org.example.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import lombok.Data;
+
+@Data
+public class AuthLoginRequest {
+
+    @NotBlank(message = "Username hoac email khong duoc de trong")
+    private String usernameOrEmail;
+
+    @NotBlank(message = "Password khong duoc de trong")
+    @Size(min = 6, max = 100, message = "Password phai tu 6 den 100 ky tu")
+    private String password;
+}
+
+===== FILE: src/main/java/org/example/dto/AuthRegisterRequest.java =====
+package org.example.dto;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import lombok.Data;
+
+@Data
+public class AuthRegisterRequest {
+
+    @NotBlank(message = "Username khong duoc de trong")
+    @Size(min = 4, max = 50, message = "Username phai tu 4 den 50 ky tu")
+    private String username;
+
+    @NotBlank(message = "Email khong duoc de trong")
+    @Email(message = "Email khong hop le")
+    @Size(max = 120, message = "Email toi da 120 ky tu")
+    private String email;
+
+    @NotBlank(message = "Password khong duoc de trong")
+    @Size(min = 6, max = 100, message = "Password phai tu 6 den 100 ky tu")
+    private String password;
+
+    @NotBlank(message = "Display name khong duoc de trong")
+    @Size(min = 2, max = 40, message = "Display name phai tu 2 den 40 ky tu")
+    @Pattern(regexp = "^[^<>]+$", message = "Display name khong duoc chua ky tu < hoac >")
+    private String displayName;
+}
+
+===== FILE: src/main/java/org/example/dto/AuthResponse.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class AuthResponse {
+    private Long userId;
+    private String username;
+    private String email;
+    private String displayName;
+    private Integer levelCurrent;
+    private Integer xpTotal;
+    private Integer coins;
+    private Integer streakDays;
+    private String accessToken;
+    private String tokenType;
+    private boolean jwtEnabled;
+}
+
+===== FILE: src/main/java/org/example/dto/BossSummaryDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class BossSummaryDto {
+    private Long bossId;
+    private String code;
+    private String name;
+    private String avatarUrl;
+    private Integer baseHp;
+    private Integer baseShield;
+    private Integer rageThreshold;
+    private String elementType;
+}
+
+===== FILE: src/main/java/org/example/dto/GameCardDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class GameCardDto {
+    private Long gameId;
+    private String code;
+    private String name;
+    private String gameType;
+    private String description;
+    private String thumbnailUrl;
+    private String status;
+}
+
+===== FILE: src/main/java/org/example/dto/HomeOverviewDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class HomeOverviewDto {
+    private List<GameCardDto> featuredGames;
+    private List<UserSummaryDto> leaderboardPreview;
+    private StageCardDto recommendedStage;
+}
+
+===== FILE: src/main/java/org/example/dto/LevelProgressDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class LevelProgressDto {
+    private Integer level;
+    private Integer xpTotal;
+    private Integer xpBase;
+    private Integer xpNext;
+    private Integer xpCurrentInLevel;
+    private Integer xpNeededForNextLevel;
+    private Double progressPercent;
+}
+
+===== FILE: src/main/java/org/example/dto/LexRaidActionResultDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class LexRaidActionResultDto {
+    private boolean accepted;
+    private String actionType;
+    private String submittedWord;
+    private String normalizedWord;
+    private Long vocabularyWordId;
+    private Integer damageDealt;
+    private Integer shieldDamage;
+    private Integer manaGain;
+    private Integer scoreGain;
+    private Integer comboAfter;
+    private Integer bossHpRemaining;
+    private Integer bossShieldRemaining;
+    private Integer rageValue;
+    private String raidStatus;
+    private String resultCode;
+    private String rejectionReason;
+    private String clueProgressJson;
+    private List<String> unlockedClues;
+    private Integer activeCoreIndex;
+    private Long activeStageCoreWordId;
+    private String activeCoreWord;
+    private String activeClueText;
+    private boolean coreSolved;
+    private String wordCategory;
+    private boolean topicBonusApplied;
+    private Integer bonusDamage;
+    private Integer manaAfter;
+    private boolean hasMeaningCard;
+    private List<LexRaidCoreWordDto> coreWords;
+    private List<List<String>> board;
+    private LexRaidSessionDto session;
+    private Integer playerHp;
+    private Integer playerMaxHp;
+    private Integer waveIndex;
+    private Integer totalWaves;
+    private List<Integer> hitDamages;
+    private String statusApplied;
+    private java.util.Map<String, Integer> skillCooldowns;
+    private String animationProfile;
+    private Integer skillLevel;
+    private Integer healHp;
+    private String currentEnemyCode;
+    private String currentEnemyName;
+    private boolean replayed;
+}
+
+===== FILE: src/main/java/org/example/dto/LexRaidCastSkillRequest.java =====
+package org.example.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
+
+@Data
+public class LexRaidCastSkillRequest {
+    private Long userId;
+    @NotBlank
+    private String skillCode;
+    @NotBlank
+    private String actionId;
+}
+
+===== FILE: src/main/java/org/example/dto/LexRaidCoreWordDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class LexRaidCoreWordDto {
+    private Long stageCoreWordId;
+    private Integer revealOrder;
+    private String coreWord;
+    private String clueText;
+    private boolean solved;
+}
+
+===== FILE: src/main/java/org/example/dto/LexRaidEncounterWaveDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class LexRaidEncounterWaveDto {
+    private int waveIndex;
+    private String enemyCode;
+    private String enemyName;
+    private boolean boss;
+    private int maxHp;
+    private int shield;
+}
+
+===== FILE: src/main/java/org/example/dto/LexRaidGuessCoreWordRequest.java =====
+package org.example.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+
+@Data
+public class LexRaidGuessCoreWordRequest {
+    @NotNull
+    private Long stageCoreWordId;
+    @NotBlank
+    private String guessedWord;
+    private Long userId;
+}
+
+===== FILE: src/main/java/org/example/dto/LexRaidSessionDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class LexRaidSessionDto {
+    private Long raidSessionId;
+    private Long gameSessionId;
+    private Long stageId;
+    private Long userId;
+    private String status;
+    private String resultCode;
+    private Integer currentRound;
+    private Integer bossHpRemaining;
+    private Integer bossShieldRemaining;
+    private Integer rageValue;
+    private Integer comboCount;
+    private Integer manaValue;
+    private Integer totalScore;
+    private String clueProgressJson;
+    private Integer xpEarned;
+    private Integer coinsEarned;
+    private Integer userLevelCurrent;
+    private Integer userXpTotal;
+    private Integer userCoins;
+    private Boolean levelUpOccurred;
+    private Integer levelsGained;
+    private Integer starsEarned;
+    private Integer playerHp;
+    private Integer playerMaxHp;
+    private Integer waveIndex;
+    private Integer totalWaves;
+    private String playMode;
+    private String heroCode;
+    private String currentEnemyCode;
+    private String currentEnemyName;
+    private java.util.List<LexRaidEncounterWaveDto> encounterRoster;
+    private java.util.List<String> grantedMilestones;
+}
+
+===== FILE: src/main/java/org/example/dto/LexRaidSessionStartRequest.java =====
+package org.example.dto;
+
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+
+@Data
+public class LexRaidSessionStartRequest {
+    private Long userId;
+    @NotNull
+    private Long stageId;
+    private String seed;
+    private String playMode; // CAMPAIGN (default) or PRACTICE
+    private String heroCode; // warrior (default), archer, lancer, arcane_mage
+}
+
+===== FILE: src/main/java/org/example/dto/LexRaidSessionSyncRequest.java =====
+package org.example.dto;
+
+import lombok.Data;
+
+@Data
+public class LexRaidSessionSyncRequest {
+    private Integer currentRound;
+    private Integer bossHpRemaining;
+    private Integer bossShieldRemaining;
+    private Integer rageValue;
+    private Integer comboCount;
+    private Integer manaValue;
+    private Integer totalScore;
+    private String boardJson;
+    private String selectedPathJson;
+    private String clueProgressJson;
+    private String status;
+    private String resultCode;
+    private Integer durationSec;
+}
+
+===== FILE: src/main/java/org/example/dto/LexRaidStageRuntimeDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class LexRaidStageRuntimeDto {
+    private StageCardDto stage;
+    private String topicCode;
+    private String topicName;
+    private String vocabularySetTitle;
+    private Long stageCoreWordId;
+    private String coreWord;
+    private String clueText;
+    private Integer activeCoreIndex;
+    private Long activeStageCoreWordId;
+    private String activeCoreWord;
+    private String activeClueText;
+    private List<LexRaidCoreWordDto> coreWords;
+    private List<StageObjectiveDto> objectives;
+    private List<String> topicWords;
+    private List<VocabularyWordDto> vocabulary;
+    private List<List<String>> board;
+}
+
+===== FILE: src/main/java/org/example/dto/LexRaidSubmitWordRequest.java =====
+package org.example.dto;
+
+import com.fasterxml.jackson.annotation.JsonAlias;
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
+
+import java.util.List;
+
+@Data
+public class LexRaidSubmitWordRequest {
+    @NotBlank
+    @JsonAlias({"word", "normalizedWord", "submitted_word", "guessWord"})
+    private String submittedWord;
+
+    private List<WordPathTileDto> path;
+    private String boardJson;
+    private Integer roundNo;
+    private Long userId;
+    private String actionId;
+}
+
+===== FILE: src/main/java/org/example/dto/MasteryRecallRequest.java =====
+package org.example.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+
+@Data
+public class MasteryRecallRequest {
+    private Long userId;
+    private String challengeId;
+    @NotNull
+    private Long wordId;
+    @NotBlank
+    private String selectedWord;
+}
+
+===== FILE: src/main/java/org/example/dto/MasterySummaryDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class MasterySummaryDto {
+    private Long userId;
+    private Integer totalTrackedWords;
+    private Integer uniqueReviewedCount;
+    private Integer masteredCount;
+    private Integer topicWordsSolved;
+    private List<MasteryWordItemDto> items;
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class MasteryWordItemDto {
+        private Long wordId;
+        private String wordText;
+        private String meaningVi;
+        private String meaningEn;
+        private String masteryState;
+        private Integer timesFound;
+        private Integer timesGuessed;
+        private Integer timesReviewed;
+        private Integer timesAnsweredCorrect;
+        private Integer masteryScore;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class RecallChallengeDto {
+        private String challengeId;
+        private Long wordId;
+        private String promptMeaning;
+        private String partOfSpeech;
+        private List<String> options;
+        private String expiresAt;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class RecallAttemptResultDto {
+        private Long userId;
+        private Long wordId;
+        private boolean correct;
+        private boolean newUniqueReview;
+        private String masteryState;
+        private Integer uniqueReviewedCount;
+        private Integer masteredCount;
+        private String message;
+    }
+}
+
+===== FILE: src/main/java/org/example/dto/PlayerProfileDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class PlayerProfileDto {
+    private Long userId;
+    private String username;
+    private String displayName;
+    private String avatarUrl;
+    private String unitCode;
+    private String avatarKey;
+    private Integer levelCurrent;
+    private Integer xpTotal;
+    private Integer xpCurrentInLevel;
+    private Integer xpNeededForNextLevel;
+    private Double levelProgressPercent;
+    private Integer coins;
+    private Integer streakDays;
+    private Integer stagesCleared;
+    private Integer totalBattles;
+    private Integer bestScore;
+}
+
+===== FILE: src/main/java/org/example/dto/ProgressionLoadoutSaveRequest.java =====
+package org.example.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+
+import java.util.List;
+
+@Data
+public class ProgressionLoadoutSaveRequest {
+    private Long userId;
+    @NotBlank
+    private String heroCode;
+    @NotNull
+    private List<String> activeSkillCodes;
+    private String ultimateSkillCode;
+}
+
+===== FILE: src/main/java/org/example/dto/ProgressionSkillActionRequest.java =====
+package org.example.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
+
+@Data
+public class ProgressionSkillActionRequest {
+    private Long userId;
+    @NotBlank
+    private String heroCode;
+    @NotBlank
+    private String skillCode;
+}
+
+===== FILE: src/main/java/org/example/dto/ProgressionSnapshotDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+import java.util.Map;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ProgressionSnapshotDto {
+    private Long userId;
+    private Integer skillPoints;
+    private String selectedHeroCode;
+    private List<String> unlockedHeroes;
+    private Map<String, Integer> skillLevels;
+    private Map<String, HeroLoadoutSnapshotDto> loadouts;
+    private List<StageProgressSummaryDto> chapters;
+    private List<String> rewardedMilestones;
+    private Integer topicWordsSolved;
+    private Integer uniqueReviewedWordsCount;
+    private Integer masteredWordsCount;
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class HeroLoadoutSnapshotDto {
+        private List<String> activeSkillCodes;
+        private String ultimateSkillCode;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class StageProgressSummaryDto {
+        private Long stageId;
+        private Integer chapterNo;
+        private Integer stageNo;
+        private String name;
+        private String status;
+        private Integer clears;
+        private Integer bestScore;
+        private Integer stars;
+    }
+}
+
+===== FILE: src/main/java/org/example/dto/QuizAnswerOptionDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class QuizAnswerOptionDto {
+    private Long answerId;
+    private String answerText;
+    private Integer answerOrder;
+}
+
+===== FILE: src/main/java/org/example/dto/QuizQuestionDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class QuizQuestionDto {
+    private Long questionId;
+    private String questionType;
+    private String questionText;
+    private String difficulty;
+    private Integer pointsBase;
+    private Integer orderNo;
+    private List<QuizAnswerOptionDto> options;
+}
+
+===== FILE: src/main/java/org/example/dto/QuizSessionDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class QuizSessionDto {
+    private Long gameSessionId;
+    private Long questionSetId;
+    private Long userId;
+    private String status;
+    private Integer scoreTotal;
+    private Integer xpEarned;
+    private Integer totalQuestions;
+    private Integer answeredCount;
+    private List<QuizQuestionDto> questions;
+}
+
+===== FILE: src/main/java/org/example/dto/QuizSessionStartRequest.java =====
+package org.example.dto;
+
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+
+@Data
+public class QuizSessionStartRequest {
+    private Long userId;
+    @NotNull
+    private Long questionSetId;
+}
+
+===== FILE: src/main/java/org/example/dto/QuizSetDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class QuizSetDto {
+    private Long questionSetId;
+    private Long contentPackageId;
+    private String title;
+    private String description;
+    private Integer totalQuestions;
+    private Integer timeLimitSec;
+    private String status;
+}
+
+===== FILE: src/main/java/org/example/dto/QuizSubmitAnswerRequest.java =====
+package org.example.dto;
+
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+
+@Data
+public class QuizSubmitAnswerRequest {
+    @NotNull
+    private Long questionId;
+    private Long selectedAnswerId;
+    private String answerTextRaw;
+    private Integer responseTimeMs;
+}
+
+===== FILE: src/main/java/org/example/dto/QuizSubmitAnswerResultDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class QuizSubmitAnswerResultDto {
+    private boolean correct;
+    private Long questionId;
+    private Long selectedAnswerId;
+    private Long correctAnswerId;
+    private Integer pointsEarned;
+    private Integer updatedScore;
+    private Integer answeredCount;
+    private Integer totalQuestions;
+    private String sessionStatus;
+    private Integer xpEarned;
+    private Integer coinsEarned;
+    private Boolean levelUpOccurred;
+    private Integer newLevel;
+    private Integer newXpTotal;
+    private Integer newCoins;
+}
+
+===== FILE: src/main/java/org/example/dto/StageCardDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class StageCardDto {
+    private Long stageId;
+    private String code;
+    private Integer chapterNo;
+    private Integer stageNo;
+    private String name;
+    private String difficulty;
+    private Integer boardRows;
+    private Integer boardCols;
+    private Integer turnLimit;
+    private Integer timePerRoundSec;
+    private String description;
+    private BossSummaryDto boss;
+}
+
+===== FILE: src/main/java/org/example/dto/StageObjectiveDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class StageObjectiveDto {
+    private String objectiveType;
+    private String description;
+    private Integer targetValue;
+    private Integer sortOrder;
+}
+
+===== FILE: src/main/java/org/example/dto/UserRewardResultDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class UserRewardResultDto {
+    private Integer oldLevel;
+    private Integer newLevel;
+    private Boolean levelUpOccurred;
+    private Integer levelsGained;
+    private Integer xpEarned;
+    private Integer coinsEarned;
+    private Integer newXpTotal;
+    private Integer newCoins;
+
+    public boolean isLevelUpOccurred() {
+        return Boolean.TRUE.equals(levelUpOccurred);
+    }
+}
+
+===== FILE: src/main/java/org/example/dto/UserSummaryDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class UserSummaryDto {
+    private Long userId;
+    private String username;
+    private String displayName;
+    private String avatarUrl;
+    private Integer levelCurrent;
+    private Integer xpTotal;
+    private Integer coins;
+}
+
+===== FILE: src/main/java/org/example/dto/VocabularyWordDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class VocabularyWordDto {
+    private Long wordId;
+    private String wordText;
+    private String normalizedText;
+    private String partOfSpeech;
+    private String meaningVi;
+    private String meaningEn;
+    private String levelCefr;
+    private String itDomain;
+    private String itTier;
+    private Boolean boardEligible;
+}
+
+===== FILE: src/main/java/org/example/dto/VolcardPageDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class VolcardPageDto {
+    private Long vocabularySetId;
+    private String title;
+    private Integer offset;
+    private Integer limit;
+    private Long total;
+    private List<VocabularyWordDto> cards;
+}
+
+===== FILE: src/main/java/org/example/dto/VolcardSetDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class VolcardSetDto {
+    private Long vocabularySetId;
+    private String title;
+    private String difficulty;
+    private Integer totalWords;
+    private String topicName;
+    private String languageCode;
+    private String description;
+}
+
+===== FILE: src/main/java/org/example/dto/VolcardTopicDto.java =====
+package org.example.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class VolcardTopicDto {
+    private Long topicId;
+    private String code;
+    private String name;
+    private String description;
+    private Long totalSets;
+    private Long totalWords;
+}
+
+===== FILE: src/main/java/org/example/dto/WordPathTileDto.java =====
+package org.example.dto;
+
+import lombok.Data;
+
+@Data
+public class WordPathTileDto {
+    private Integer row;
+    private Integer col;
+    private String value;
+}
+

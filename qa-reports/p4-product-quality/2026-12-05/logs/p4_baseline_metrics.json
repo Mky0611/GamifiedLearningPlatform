@@ -1,0 +1,352 @@
+{
+  "capturedAt": "2026-12-05T05:52:53.031Z",
+  "baseUrl": "http://127.0.0.1:18090",
+  "routes": {
+    "home": {
+      "lcpMs": 344,
+      "cls": 0.07,
+      "longTasks": 0,
+      "inpMax": 0,
+      "domInteractiveMs": 319,
+      "loadEventMs": 536,
+      "requestCount": 39,
+      "transferKB": 511.7,
+      "phaserReqs": [],
+      "logoReqs": 2,
+      "heapMB": 1.49,
+      "axNodes": 12
+    },
+    "auth": {
+      "lcpMs": 276,
+      "cls": 0.0238,
+      "longTasks": 0,
+      "inpMax": 0,
+      "domInteractiveMs": 238,
+      "loadEventMs": 459,
+      "requestCount": 28,
+      "transferKB": 347.5,
+      "phaserReqs": [],
+      "logoReqs": 2,
+      "heapMB": 0.89,
+      "axNodes": 11
+    },
+    "account": {
+      "lcpMs": 440,
+      "cls": 0.0622,
+      "longTasks": 2,
+      "inpMax": 0,
+      "domInteractiveMs": 308,
+      "loadEventMs": 527,
+      "requestCount": 39,
+      "transferKB": 1809.3,
+      "phaserReqs": [
+        {
+          "name": "http://127.0.0.1:18090/ui/assets/js/phaser/raid-config.js",
+          "transfer": 22313
+        },
+        {
+          "name": "http://127.0.0.1:18090/ui/assets/js/phaser/boot-scene.js",
+          "transfer": 3361
+        },
+        {
+          "name": "http://127.0.0.1:18090/ui/assets/js/phaser/battle-scene.js",
+          "transfer": 58991
+        },
+        {
+          "name": "http://127.0.0.1:18090/ui/assets/js/phaser/ui-scene.js",
+          "transfer": 1228
+        },
+        {
+          "name": "http://127.0.0.1:18090/ui/assets/vendor/phaser.min.js",
+          "transfer": 1196422
+        },
+        {
+          "name": "http://127.0.0.1:18090/ui/assets/js/phaser/raid-phaser-main.js",
+          "transfer": 3204
+        },
+        {
+          "name": "http://127.0.0.1:18090/ui/assets/js/raid-phaser-embed.js",
+          "transfer": 15235
+        }
+      ],
+      "logoReqs": 2,
+      "heapMB": 5.68,
+      "axNodes": 9
+    },
+    "volcard": {
+      "lcpMs": 248,
+      "cls": 0.0762,
+      "longTasks": 0,
+      "inpMax": 0,
+      "domInteractiveMs": 238,
+      "loadEventMs": 442,
+      "requestCount": 26,
+      "transferKB": 297.6,
+      "phaserReqs": [],
+      "logoReqs": 2,
+      "heapMB": 0.9,
+      "axNodes": 11
+    },
+    "quiz": {
+      "lcpMs": 236,
+      "cls": 0.0081,
+      "longTasks": 0,
+      "inpMax": 0,
+      "domInteractiveMs": 217,
+      "loadEventMs": 428,
+      "requestCount": 28,
+      "transferKB": 289.7,
+      "phaserReqs": [],
+      "logoReqs": 2,
+      "heapMB": 0.86,
+      "axNodes": 12
+    },
+    "memory": {
+      "lcpMs": 212,
+      "cls": 0.0094,
+      "longTasks": 0,
+      "inpMax": 0,
+      "domInteractiveMs": 201,
+      "loadEventMs": 426,
+      "requestCount": 25,
+      "transferKB": 513.3,
+      "phaserReqs": [],
+      "logoReqs": 2,
+      "heapMB": 0.83,
+      "axNodes": 15
+    },
+    "speed-math": {
+      "lcpMs": 364,
+      "cls": 0.0071,
+      "longTasks": 0,
+      "inpMax": 0,
+      "domInteractiveMs": 330,
+      "loadEventMs": 819,
+      "requestCount": 28,
+      "transferKB": 299.7,
+      "phaserReqs": [],
+      "logoReqs": 2,
+      "heapMB": 1.25,
+      "axNodes": 12
+    },
+    "code-puzzle": {
+      "lcpMs": 480,
+      "cls": 0.0045,
+      "longTasks": 0,
+      "inpMax": 0,
+      "domInteractiveMs": 466,
+      "loadEventMs": 937,
+      "requestCount": 26,
+      "transferKB": 288.3,
+      "phaserReqs": [],
+      "logoReqs": 2,
+      "heapMB": 0.84,
+      "axNodes": 12
+    },
+    "minigame": {
+      "lcpMs": 316,
+      "cls": 0.2851,
+      "longTasks": 3,
+      "inpMax": 0,
+      "domInteractiveMs": 282,
+      "loadEventMs": 492,
+      "requestCount": 113,
+      "transferKB": 2821.3,
+      "phaserReqs": [
+        {
+          "name": "http://127.0.0.1:18090/ui/assets/vendor/phaser.min.js",
+          "transfer": 1196422
+        },
+        {
+          "name": "http://127.0.0.1:18090/ui/assets/js/phaser/raid-config.js",
+          "transfer": 22313
+        },
+        {
+          "name": "http://127.0.0.1:18090/ui/assets/js/phaser/boot-scene.js",
+          "transfer": 3361
+        },
+        {
+          "name": "http://127.0.0.1:18090/ui/assets/js/phaser/ui-scene.js",
+          "transfer": 1228
+        },
+        {
+          "name": "http://127.0.0.1:18090/ui/assets/js/phaser/battle-scene.js",
+          "transfer": 58991
+        },
+        {
+          "name": "http://127.0.0.1:18090/ui/assets/js/phaser/raid-phaser-main.js",
+          "transfer": 3204
+        },
+        {
+          "name": "http://127.0.0.1:18090/ui/assets/js/phaser/cursor-system.js",
+          "transfer": 1421
+        },
+        {
+          "name": "http://127.0.0.1:18090/ui/assets/js/raid-phaser-embed.js",
+          "transfer": 15235
+        }
+      ],
+      "logoReqs": 2,
+      "heapMB": 18.74,
+      "axNodes": 10
+    }
+  },
+  "viewports": {
+    "home_320x568": {
+      "overflow": 0,
+      "smallTargets": 14,
+      "clipped": 2
+    },
+    "minigame_320x568": {
+      "overflow": 0,
+      "smallTargets": 39,
+      "clipped": 4
+    },
+    "volcard_320x568": {
+      "overflow": 0,
+      "smallTargets": 2,
+      "clipped": 0
+    },
+    "account_320x568": {
+      "overflow": 0,
+      "smallTargets": 11,
+      "clipped": 0
+    },
+    "home_390x844": {
+      "overflow": 0,
+      "smallTargets": 14,
+      "clipped": 1
+    },
+    "minigame_390x844": {
+      "overflow": 0,
+      "smallTargets": 15,
+      "clipped": 2
+    },
+    "volcard_390x844": {
+      "overflow": 0,
+      "smallTargets": 2,
+      "clipped": 0
+    },
+    "account_390x844": {
+      "overflow": 0,
+      "smallTargets": 11,
+      "clipped": 0
+    }
+  },
+  "a11y": {
+    "home": {
+      "lang": "vi",
+      "unnamedBtns": [],
+      "unlabeledInputs": [],
+      "headings": [
+        1,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "skips": [],
+      "dupIds": []
+    },
+    "auth": {
+      "lang": "vi",
+      "unnamedBtns": [
+        "<button class=\"password-toggle\" data-password-toggle=\"loginPassword\" type=\"button\"><i class=\"bi bi-eye\"></i></button>"
+      ],
+      "unlabeledInputs": [],
+      "headings": [
+        1,
+        2
+      ],
+      "skips": [],
+      "dupIds": []
+    },
+    "account": {
+      "lang": "vi",
+      "unnamedBtns": [],
+      "unlabeledInputs": [],
+      "headings": [
+        1,
+        2,
+        2
+      ],
+      "skips": [],
+      "dupIds": []
+    },
+    "volcard": {
+      "lang": "vi",
+      "unnamedBtns": [],
+      "unlabeledInputs": [],
+      "headings": [
+        2,
+        1
+      ],
+      "skips": [],
+      "dupIds": []
+    },
+    "quiz": {
+      "lang": "vi",
+      "unnamedBtns": [],
+      "unlabeledInputs": [],
+      "headings": [
+        1,
+        2
+      ],
+      "skips": [],
+      "dupIds": []
+    },
+    "memory": {
+      "lang": "vi",
+      "unnamedBtns": [],
+      "unlabeledInputs": [],
+      "headings": [
+        1,
+        2
+      ],
+      "skips": [],
+      "dupIds": []
+    },
+    "speed-math": {
+      "lang": "vi",
+      "unnamedBtns": [],
+      "unlabeledInputs": [
+        "mathAnswer"
+      ],
+      "headings": [
+        1,
+        2
+      ],
+      "skips": [],
+      "dupIds": []
+    },
+    "code-puzzle": {
+      "lang": "vi",
+      "unnamedBtns": [],
+      "unlabeledInputs": [],
+      "headings": [
+        1,
+        2
+      ],
+      "skips": [],
+      "dupIds": []
+    },
+    "minigame": {
+      "lang": "vi",
+      "unnamedBtns": [
+        "<button class=\"info-btn\" id=\"bossInfoBtn\" type=\"button\" title=\"Xem thông tin quái vật\">\n                <img src=\"/ui/as",
+        "<button class=\"info-btn\" id=\"cycleBossPreviewBtn\" type=\"button\" title=\"Đổi quái vật Preview (Slime &amp; Skeleton)\">\n   "
+      ],
+      "unlabeledInputs": [],
+      "headings": [
+        1,
+        3
+      ],
+      "skips": [
+        "1->3"
+      ],
+      "dupIds": []
+    }
+  }
+}

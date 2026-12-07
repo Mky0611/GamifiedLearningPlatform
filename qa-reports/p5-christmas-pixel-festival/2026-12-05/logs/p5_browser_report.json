@@ -1,0 +1,751 @@
+{
+  "baseUrl": "http://127.0.0.1:18090",
+  "timestamp": "2026-12-05T14:11:52.471Z",
+  "seasonalChecks": {
+    "homeChristmas": {
+      "season": "christmas",
+      "theme": "daylight",
+      "motion": "full",
+      "bannerVisible": true,
+      "lightsVisible": true,
+      "snowCanvasOk": true,
+      "snowPlaying": true,
+      "flakeCount": 44,
+      "svgCount": 3,
+      "toggleBtnExists": true,
+      "togglePressed": "true",
+      "toggledTheme": "moonlight"
+    },
+    "togglePersistence": {
+      "classicState": {
+        "season": "classic",
+        "ls": "off",
+        "snowPlaying": false,
+        "bannerDisplay": "none",
+        "lightsDisplay": "none",
+        "pressed": "false"
+      },
+      "classicReload": {
+        "season": "classic",
+        "ls": "off",
+        "bannerDisplay": "none"
+      },
+      "minigameClassic": {
+        "season": "classic",
+        "hasSeasonalBtn": true,
+        "hasThemeBtn": false
+      },
+      "restoredOn": {
+        "season": "christmas",
+        "ls": "on",
+        "snowPlaying": true
+      }
+    }
+  },
+  "reducedMotionChecks": {
+    "home": {
+      "datasetMotion": "reduced",
+      "snowPlaying": false,
+      "bulbAnimName": "none",
+      "bannerVisible": true,
+      "resumedSnow": true
+    }
+  },
+  "gameplayChecks": {
+    "registered": {
+      "userId": 141,
+      "username": "p5santa_912918"
+    },
+    "volcard": {
+      "word": "a",
+      "flipped": true,
+      "ribbonVisible": true
+    },
+    "quiz": {
+      "quizToast": "Hoàn thành Quiz · Đã lưu SQL\n+15 XP · +6 Xu · Tổng: 15 XP\n×"
+    },
+    "account": {
+      "xp": "15 XP",
+      "ribbon": true
+    },
+    "minigame": {
+      "mgInit": {
+        "backendMode": true,
+        "guessBtnBottom": 734,
+        "hasPhaserCanvas": true,
+        "xmasPhaserVisible": true
+      },
+      "mgReduced": {
+        "motion": "reduced",
+        "domSnowPlaying": false
+      },
+      "word": "JEERS",
+      "afterWordScore": 40,
+      "skillCast": "knight_slash",
+      "finishToast": [
+        "Lex Raid · Đã lưu SQL\n+5 XP · +2 Xu · Tổng: 20 XP\n×"
+      ],
+      "replayed": {
+        "overlayOpen": false,
+        "turnText": "1/5",
+        "hasCanvas": true,
+        "tileCount": 24
+      }
+    }
+  },
+  "routes": {
+    "404": {
+      "lcpMs": 252,
+      "cls": 0.0049,
+      "longTasks": 0,
+      "domInteractiveMs": 185,
+      "loadEventMs": 508,
+      "requestCount": 13,
+      "transferKB": 153.5,
+      "heapMB": 0.97,
+      "season": "christmas",
+      "snowCanvas": true,
+      "snowPlaying": true,
+      "xmasSvgCount": 3,
+      "hasLightsStrip": false,
+      "hasSeasonalBtn": false,
+      "axNodes": 6,
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "home": {
+      "lcpMs": 232,
+      "cls": 0.0095,
+      "longTasks": 0,
+      "domInteractiveMs": 210,
+      "loadEventMs": 503,
+      "requestCount": 41,
+      "transferKB": 507.5,
+      "heapMB": 1.63,
+      "season": "christmas",
+      "snowCanvas": true,
+      "snowPlaying": true,
+      "xmasSvgCount": 3,
+      "hasLightsStrip": true,
+      "hasSeasonalBtn": true,
+      "axNodes": 13,
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "auth": {
+      "lcpMs": 296,
+      "cls": 0.0231,
+      "longTasks": 0,
+      "domInteractiveMs": 259,
+      "loadEventMs": 553,
+      "requestCount": 30,
+      "transferKB": 343.4,
+      "heapMB": 1.25,
+      "season": "christmas",
+      "snowCanvas": true,
+      "snowPlaying": true,
+      "xmasSvgCount": 2,
+      "hasLightsStrip": true,
+      "hasSeasonalBtn": true,
+      "axNodes": 21,
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "account": {
+      "lcpMs": 252,
+      "cls": 0.0445,
+      "longTasks": 0,
+      "domInteractiveMs": 224,
+      "loadEventMs": 574,
+      "requestCount": 35,
+      "transferKB": 559.7,
+      "heapMB": 1.46,
+      "season": "christmas",
+      "snowCanvas": true,
+      "snowPlaying": true,
+      "xmasSvgCount": 2,
+      "hasLightsStrip": true,
+      "hasSeasonalBtn": true,
+      "axNodes": 10,
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "volcard": {
+      "lcpMs": 304,
+      "cls": 0.0628,
+      "longTasks": 0,
+      "domInteractiveMs": 290,
+      "loadEventMs": 656,
+      "requestCount": 28,
+      "transferKB": 293.3,
+      "heapMB": 1.23,
+      "season": "christmas",
+      "snowCanvas": true,
+      "snowPlaying": true,
+      "xmasSvgCount": 2,
+      "hasLightsStrip": true,
+      "hasSeasonalBtn": true,
+      "axNodes": 21,
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "quiz": {
+      "lcpMs": 260,
+      "cls": 0.0026,
+      "longTasks": 1,
+      "domInteractiveMs": 156,
+      "loadEventMs": 527,
+      "requestCount": 30,
+      "transferKB": 289.6,
+      "heapMB": 1.2,
+      "season": "christmas",
+      "snowCanvas": true,
+      "snowPlaying": true,
+      "xmasSvgCount": 2,
+      "hasLightsStrip": true,
+      "hasSeasonalBtn": true,
+      "axNodes": 22,
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "memory": {
+      "lcpMs": 236,
+      "cls": 0.0057,
+      "longTasks": 0,
+      "domInteractiveMs": 215,
+      "loadEventMs": 553,
+      "requestCount": 27,
+      "transferKB": 512.5,
+      "heapMB": 1.15,
+      "season": "christmas",
+      "snowCanvas": true,
+      "snowPlaying": true,
+      "xmasSvgCount": 2,
+      "hasLightsStrip": true,
+      "hasSeasonalBtn": true,
+      "axNodes": 25,
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "speed-math": {
+      "lcpMs": 260,
+      "cls": 0.0116,
+      "longTasks": 0,
+      "domInteractiveMs": 244,
+      "loadEventMs": 534,
+      "requestCount": 30,
+      "transferKB": 298.9,
+      "heapMB": 1.21,
+      "season": "christmas",
+      "snowCanvas": true,
+      "snowPlaying": true,
+      "xmasSvgCount": 2,
+      "hasLightsStrip": true,
+      "hasSeasonalBtn": true,
+      "axNodes": 22,
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "code-puzzle": {
+      "lcpMs": 264,
+      "cls": 0.0053,
+      "longTasks": 0,
+      "domInteractiveMs": 248,
+      "loadEventMs": 548,
+      "requestCount": 28,
+      "transferKB": 287.6,
+      "heapMB": 1.18,
+      "season": "christmas",
+      "snowCanvas": true,
+      "snowPlaying": true,
+      "xmasSvgCount": 2,
+      "hasLightsStrip": true,
+      "hasSeasonalBtn": true,
+      "axNodes": 22,
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "minigame": {
+      "lcpMs": 76,
+      "cls": 0.0402,
+      "longTasks": 1,
+      "domInteractiveMs": 207,
+      "loadEventMs": 219,
+      "requestCount": 130,
+      "transferKB": 3183.7,
+      "heapMB": 31.63,
+      "season": "christmas",
+      "snowCanvas": true,
+      "snowPlaying": true,
+      "xmasSvgCount": 2,
+      "hasLightsStrip": true,
+      "hasSeasonalBtn": true,
+      "axNodes": 15,
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "typography": {
+      "lcpMs": 228,
+      "cls": 0.0053,
+      "longTasks": 0,
+      "domInteractiveMs": 212,
+      "loadEventMs": 503,
+      "requestCount": 8,
+      "transferKB": 100.9,
+      "heapMB": 1.43,
+      "season": "christmas",
+      "snowCanvas": true,
+      "snowPlaying": true,
+      "xmasSvgCount": 2,
+      "hasLightsStrip": false,
+      "hasSeasonalBtn": false,
+      "axNodes": 19,
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    }
+  },
+  "a11y": {
+    "404": {
+      "unnamedBtns": [],
+      "unlabeledInputs": [],
+      "headings": [
+        1
+      ],
+      "skips": [],
+      "dupIds": []
+    },
+    "home": {
+      "unnamedBtns": [],
+      "unlabeledInputs": [],
+      "headings": [
+        1,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "skips": [],
+      "dupIds": []
+    },
+    "auth": {
+      "unnamedBtns": [],
+      "unlabeledInputs": [],
+      "headings": [
+        1,
+        2
+      ],
+      "skips": [],
+      "dupIds": []
+    },
+    "account": {
+      "unnamedBtns": [],
+      "unlabeledInputs": [],
+      "headings": [
+        1,
+        2,
+        2
+      ],
+      "skips": [],
+      "dupIds": []
+    },
+    "volcard": {
+      "unnamedBtns": [],
+      "unlabeledInputs": [],
+      "headings": [
+        1,
+        2
+      ],
+      "skips": [],
+      "dupIds": []
+    },
+    "quiz": {
+      "unnamedBtns": [],
+      "unlabeledInputs": [],
+      "headings": [
+        1,
+        2
+      ],
+      "skips": [],
+      "dupIds": []
+    },
+    "memory": {
+      "unnamedBtns": [],
+      "unlabeledInputs": [],
+      "headings": [
+        1,
+        2
+      ],
+      "skips": [],
+      "dupIds": []
+    },
+    "speed-math": {
+      "unnamedBtns": [],
+      "unlabeledInputs": [],
+      "headings": [
+        1,
+        2
+      ],
+      "skips": [],
+      "dupIds": []
+    },
+    "code-puzzle": {
+      "unnamedBtns": [],
+      "unlabeledInputs": [],
+      "headings": [
+        1,
+        2
+      ],
+      "skips": [],
+      "dupIds": []
+    },
+    "minigame": {
+      "unnamedBtns": [],
+      "unlabeledInputs": [],
+      "headings": [
+        1,
+        2
+      ],
+      "skips": [],
+      "dupIds": []
+    },
+    "typography": {
+      "unnamedBtns": [],
+      "unlabeledInputs": [],
+      "headings": [
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "skips": [],
+      "dupIds": []
+    }
+  },
+  "viewports": {
+    "home_320x568": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "minigame_320x568": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "volcard_320x568": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "account_320x568": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "quiz_320x568": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "home_360x800": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "minigame_360x800": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "volcard_360x800": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "account_360x800": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "quiz_360x800": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "home_375x812": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "minigame_375x812": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "volcard_375x812": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "account_375x812": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "quiz_375x812": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "home_390x844": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "minigame_390x844": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "volcard_390x844": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "account_390x844": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "quiz_390x844": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "home_430x932": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "minigame_430x932": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "volcard_430x932": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "account_430x932": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "quiz_430x932": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "home_768x1024": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "minigame_768x1024": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "volcard_768x1024": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "account_768x1024": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "quiz_768x1024": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "home_1024x768": {
+      "overflow": -15,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "minigame_1024x768": {
+      "overflow": -15,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "volcard_1024x768": {
+      "overflow": -15,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "account_1024x768": {
+      "overflow": -15,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "quiz_1024x768": {
+      "overflow": -15,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "home_1280x720": {
+      "overflow": -15,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "minigame_1280x720": {
+      "overflow": -15,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "volcard_1280x720": {
+      "overflow": -15,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "account_1280x720": {
+      "overflow": -15,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "quiz_1280x720": {
+      "overflow": -15,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "home_1366x768": {
+      "overflow": -15,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "minigame_1366x768": {
+      "overflow": -15,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "volcard_1366x768": {
+      "overflow": -15,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "account_1366x768": {
+      "overflow": -15,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "quiz_1366x768": {
+      "overflow": -15,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "home_1920x1080": {
+      "overflow": -15,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "minigame_1920x1080": {
+      "overflow": 0,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "volcard_1920x1080": {
+      "overflow": -15,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "account_1920x1080": {
+      "overflow": -15,
+      "clipped": 0,
+      "navWrapped": false
+    },
+    "quiz_1920x1080": {
+      "overflow": -15,
+      "clipped": 0,
+      "navWrapped": false
+    }
+  },
+  "edge": {
+    "/app/home": {
+      "overflow": -15,
+      "season": "christmas",
+      "snowCanvas": true,
+      "svgCount": 3,
+      "hasSeasonalBtn": true,
+      "h1": "Ghép Từ Đấu Boss. Lên Cấp Tiếng Anh & IT.",
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "/app/auth": {
+      "overflow": -15,
+      "season": "christmas",
+      "snowCanvas": true,
+      "svgCount": 2,
+      "hasSeasonalBtn": true,
+      "h1": "Gia Nhập Quân Đoàn Lex Raid",
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "/app/volcard": {
+      "overflow": -15,
+      "season": "christmas",
+      "snowCanvas": true,
+      "svgCount": 2,
+      "hasSeasonalBtn": true,
+      "h1": "Ôn tập từ vựng chuẩn CEFR & IT English",
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "/app/quiz": {
+      "overflow": -15,
+      "season": "christmas",
+      "snowCanvas": true,
+      "svgCount": 2,
+      "hasSeasonalBtn": true,
+      "h1": "Khảo Hạch Từ Vựng CEFR & Thuật Ngữ IT",
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "/app/account": {
+      "overflow": -15,
+      "season": "christmas",
+      "snowCanvas": true,
+      "svgCount": 2,
+      "hasSeasonalBtn": true,
+      "h1": "Hồ Sơ Nhân Vật, Cây Kỹ Năng & Sách Phép",
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "/app/minigame?qa=1": {
+      "overflow": -15,
+      "season": "christmas",
+      "snowCanvas": true,
+      "svgCount": 2,
+      "hasSeasonalBtn": true,
+      "h1": "Compiler Gate",
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "/404.html": {
+      "overflow": 0,
+      "season": "christmas",
+      "snowCanvas": true,
+      "svgCount": 3,
+      "hasSeasonalBtn": false,
+      "h1": "Lối Vào Bí Ẩn Không Tồn Tại",
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    }
+  }
+}

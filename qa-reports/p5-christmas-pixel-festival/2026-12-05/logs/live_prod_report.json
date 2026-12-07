@@ -1,0 +1,348 @@
+{
+  "canonicalUrl": "https://gamified-learning-platform-sandy.vercel.app",
+  "timestamp": "2026-12-05T14:23:06.524Z",
+  "httpEndpoints": {
+    "/": {
+      "status": 200,
+      "finalUrl": "https://gamified-learning-platform-sandy.vercel.app/",
+      "server": "Vercel",
+      "xVercelId": "hkg1::dgwxw-1796480586885-7975e96948d4"
+    },
+    "/app/home": {
+      "status": 200,
+      "finalUrl": "https://gamified-learning-platform-sandy.vercel.app/app/home",
+      "server": "Vercel",
+      "xVercelId": "hkg1::5npkq-1796480587129-2243dda6a172"
+    },
+    "/app/auth": {
+      "status": 200,
+      "finalUrl": "https://gamified-learning-platform-sandy.vercel.app/app/auth",
+      "server": "Vercel",
+      "xVercelId": "hkg1::kw2t7-1796480587442-8af5b1b95012"
+    },
+    "/app/account": {
+      "status": 200,
+      "finalUrl": "https://gamified-learning-platform-sandy.vercel.app/app/account",
+      "server": "Vercel",
+      "xVercelId": "hkg1::5npkq-1796480588094-58033fb3466e"
+    },
+    "/app/volcard": {
+      "status": 200,
+      "finalUrl": "https://gamified-learning-platform-sandy.vercel.app/app/volcard",
+      "server": "Vercel",
+      "xVercelId": "hkg1::jxf5s-1796480588164-cf29b739ae43"
+    },
+    "/app/quiz": {
+      "status": 200,
+      "finalUrl": "https://gamified-learning-platform-sandy.vercel.app/app/quiz",
+      "server": "Vercel",
+      "xVercelId": "hkg1::dvsnv-1796480588227-785ecbf5b75f"
+    },
+    "/app/minigame": {
+      "status": 200,
+      "finalUrl": "https://gamified-learning-platform-sandy.vercel.app/app/minigame",
+      "server": "Vercel",
+      "xVercelId": "hkg1::jxf5s-1796480588304-2e56b74eb575"
+    },
+    "/app/memory": {
+      "status": 200,
+      "finalUrl": "https://gamified-learning-platform-sandy.vercel.app/app/memory",
+      "server": "Vercel",
+      "xVercelId": "hkg1::5npkq-1796480588369-af65215ac4f3"
+    },
+    "/app/speed-math": {
+      "status": 200,
+      "finalUrl": "https://gamified-learning-platform-sandy.vercel.app/app/speed-math",
+      "server": "Vercel",
+      "xVercelId": "hkg1::jxf5s-1796480588443-6e0a56c41dfe"
+    },
+    "/app/code-puzzle": {
+      "status": 200,
+      "finalUrl": "https://gamified-learning-platform-sandy.vercel.app/app/code-puzzle",
+      "server": "Vercel",
+      "xVercelId": "hkg1::m9wfx-1796480588765-9392c95f4a01"
+    },
+    "/app/typography": {
+      "status": 200,
+      "finalUrl": "https://gamified-learning-platform-sandy.vercel.app/app/typography",
+      "server": "Vercel",
+      "xVercelId": "hkg1::8fdxx-1796480588832-645d359803a2"
+    },
+    "/robots.txt": {
+      "status": 200,
+      "finalUrl": "https://gamified-learning-platform-sandy.vercel.app/robots.txt",
+      "server": "Vercel",
+      "xVercelId": "hkg1::5npkq-1796480589145-267abb9ce749"
+    },
+    "/sitemap.xml": {
+      "status": 200,
+      "finalUrl": "https://gamified-learning-platform-sandy.vercel.app/sitemap.xml",
+      "server": "Vercel",
+      "xVercelId": "hkg1::rrhnz-1796480589476-c86fc608de23"
+    },
+    "/ui/assets/data/build-info.json": {
+      "status": 200,
+      "finalUrl": "https://gamified-learning-platform-sandy.vercel.app/ui/assets/data/build-info.json",
+      "server": "Vercel",
+      "xVercelId": "hkg1::g85r7-1796480589815-d18bed204fa7"
+    },
+    "/nonexistent-p5-route-check": {
+      "status": 404,
+      "finalUrl": "https://gamified-learning-platform-sandy.vercel.app/nonexistent-p5-route-check",
+      "server": "Vercel",
+      "xVercelId": "hkg1::jcvz7-1796480590125-08f4ad2777f3"
+    }
+  },
+  "chrome": {
+    "routes": {
+      "404": {
+        "season": "christmas",
+        "bannerVisible": false,
+        "snowCanvas": true,
+        "snowPlaying": true,
+        "svgCount": 3,
+        "hasSeasonalBtn": false,
+        "hasPhaserCanvas": false,
+        "currentWordAfterTap": null,
+        "overflow": 0,
+        "title": "404 · Không tìm thấy trang · Lex Raid",
+        "failedStaticAssets": [],
+        "expectedApi404Count": 0,
+        "consoleErrorCount": 0,
+        "nonApiConsoleErrorCount": 0,
+        "pageExceptions": 0
+      },
+      "home": {
+        "season": "christmas",
+        "bannerVisible": true,
+        "snowCanvas": true,
+        "snowPlaying": true,
+        "svgCount": 3,
+        "hasSeasonalBtn": true,
+        "hasPhaserCanvas": false,
+        "currentWordAfterTap": null,
+        "overflow": -15,
+        "title": "Lex Raid · Vương Quốc Học Tiếng Anh Fantasy Pixel RPG",
+        "failedStaticAssets": [],
+        "expectedApi404Count": 2,
+        "consoleErrorCount": 0,
+        "nonApiConsoleErrorCount": 0,
+        "pageExceptions": 0
+      },
+      "auth": {
+        "season": "christmas",
+        "bannerVisible": false,
+        "snowCanvas": true,
+        "snowPlaying": true,
+        "svgCount": 2,
+        "hasSeasonalBtn": true,
+        "hasPhaserCanvas": false,
+        "currentWordAfterTap": null,
+        "overflow": -15,
+        "title": "Cánh Cổng Hiệp Sĩ · Đăng Nhập · Lex Raid",
+        "failedStaticAssets": [],
+        "expectedApi404Count": 1,
+        "consoleErrorCount": 0,
+        "nonApiConsoleErrorCount": 0,
+        "pageExceptions": 0
+      },
+      "account": {
+        "season": "christmas",
+        "bannerVisible": false,
+        "snowCanvas": true,
+        "snowPlaying": true,
+        "svgCount": 2,
+        "hasSeasonalBtn": true,
+        "hasPhaserCanvas": false,
+        "currentWordAfterTap": null,
+        "overflow": -15,
+        "title": "Character Hall & Skill Tree · Lex Raid",
+        "failedStaticAssets": [],
+        "expectedApi404Count": 0,
+        "consoleErrorCount": 0,
+        "nonApiConsoleErrorCount": 0,
+        "pageExceptions": 0
+      },
+      "volcard": {
+        "season": "christmas",
+        "bannerVisible": false,
+        "snowCanvas": true,
+        "snowPlaying": true,
+        "svgCount": 2,
+        "hasSeasonalBtn": true,
+        "hasPhaserCanvas": false,
+        "currentWordAfterTap": null,
+        "overflow": -15,
+        "title": "Cổ Thư Volcard · Kho Từ Vựng Tiếng Anh CEFR & Thuật Ngữ IT · Lex Raid",
+        "failedStaticAssets": [],
+        "expectedApi404Count": 1,
+        "consoleErrorCount": 0,
+        "nonApiConsoleErrorCount": 0,
+        "pageExceptions": 0
+      },
+      "quiz": {
+        "season": "christmas",
+        "bannerVisible": false,
+        "snowCanvas": true,
+        "snowPlaying": true,
+        "svgCount": 2,
+        "hasSeasonalBtn": true,
+        "hasPhaserCanvas": false,
+        "currentWordAfterTap": null,
+        "overflow": -15,
+        "title": "Đấu Trường Trí Tuệ · Trắc Nghiệm Từ Vựng & IT English · Lex Raid",
+        "failedStaticAssets": [],
+        "expectedApi404Count": 1,
+        "consoleErrorCount": 0,
+        "nonApiConsoleErrorCount": 0,
+        "pageExceptions": 0
+      },
+      "memory": {
+        "season": "christmas",
+        "bannerVisible": false,
+        "snowCanvas": true,
+        "snowPlaying": true,
+        "svgCount": 2,
+        "hasSeasonalBtn": true,
+        "hasPhaserCanvas": false,
+        "currentWordAfterTap": null,
+        "overflow": -15,
+        "title": "Cổ Ngữ Ma Thuật · Ghép Cặp Thẻ Từ Vựng · Lex Raid",
+        "failedStaticAssets": [],
+        "expectedApi404Count": 0,
+        "consoleErrorCount": 0,
+        "nonApiConsoleErrorCount": 0,
+        "pageExceptions": 0
+      },
+      "speed-math": {
+        "season": "christmas",
+        "bannerVisible": false,
+        "snowCanvas": true,
+        "snowPlaying": true,
+        "svgCount": 2,
+        "hasSeasonalBtn": true,
+        "hasPhaserCanvas": false,
+        "currentWordAfterTap": null,
+        "overflow": -15,
+        "title": "Phép Toán Thần Tốc · Luyện Phản Xạ Tính Nhanh 45 Giây · Lex Raid",
+        "failedStaticAssets": [],
+        "expectedApi404Count": 0,
+        "consoleErrorCount": 0,
+        "nonApiConsoleErrorCount": 0,
+        "pageExceptions": 0
+      },
+      "code-puzzle": {
+        "season": "christmas",
+        "bannerVisible": false,
+        "snowCanvas": true,
+        "snowPlaying": true,
+        "svgCount": 2,
+        "hasSeasonalBtn": true,
+        "hasPhaserCanvas": false,
+        "currentWordAfterTap": null,
+        "overflow": -15,
+        "title": "Giải Mã Cổ Ngữ · Thử Thách Đọc Hiểu Mã Nguồn IT · Lex Raid",
+        "failedStaticAssets": [],
+        "expectedApi404Count": 0,
+        "consoleErrorCount": 0,
+        "nonApiConsoleErrorCount": 0,
+        "pageExceptions": 0
+      },
+      "minigame": {
+        "season": "christmas",
+        "bannerVisible": false,
+        "snowCanvas": true,
+        "snowPlaying": true,
+        "svgCount": 2,
+        "hasSeasonalBtn": true,
+        "hasPhaserCanvas": true,
+        "currentWordAfterTap": "R",
+        "overflow": -15,
+        "title": "Đấu Trường Lex Raid · Chiến Đấu Boss Bằng Từ Vựng Tiếng Anh",
+        "failedStaticAssets": [],
+        "expectedApi404Count": 3,
+        "consoleErrorCount": 0,
+        "nonApiConsoleErrorCount": 0,
+        "pageExceptions": 0
+      },
+      "typography": {
+        "season": "christmas",
+        "bannerVisible": false,
+        "snowCanvas": true,
+        "snowPlaying": true,
+        "svgCount": 2,
+        "hasSeasonalBtn": false,
+        "hasPhaserCanvas": false,
+        "currentWordAfterTap": null,
+        "overflow": -15,
+        "title": "Lex Raid · Typography Specimen Comparison",
+        "failedStaticAssets": [],
+        "expectedApi404Count": 0,
+        "consoleErrorCount": 0,
+        "nonApiConsoleErrorCount": 0,
+        "pageExceptions": 0
+      }
+    },
+    "viewports": {
+      "390x844": {
+        "homeOverflow": 0,
+        "minigame": {
+          "overflow": 0,
+          "tiles": 25,
+          "hasCanvas": true
+        }
+      },
+      "320x568": {
+        "homeOverflow": 0,
+        "minigame": {
+          "overflow": 0,
+          "tiles": 25,
+          "hasCanvas": true
+        }
+      }
+    },
+    "toggle": {
+      "before": "christmas",
+      "afterOff": {
+        "season": "classic",
+        "ls": "off",
+        "bannerDisplay": "none"
+      },
+      "afterReload": "classic",
+      "restored": "christmas"
+    },
+    "minigame": null
+  },
+  "edge": {
+    "/": {
+      "season": "christmas",
+      "snowCanvas": true,
+      "svgCount": 3,
+      "overflow": -15,
+      "pageExceptions": 0
+    },
+    "/app/minigame": {
+      "season": "christmas",
+      "snowCanvas": true,
+      "svgCount": 2,
+      "overflow": -15,
+      "pageExceptions": 0
+    },
+    "/404.html": {
+      "season": "christmas",
+      "snowCanvas": true,
+      "svgCount": 3,
+      "overflow": 0,
+      "pageExceptions": 0
+    }
+  },
+  "buildInfo": {
+    "project": "GamifiedLearningPlatform — Lex Raid",
+    "release": "P5 — Christmas Pixel Festival",
+    "branch": "feature/p4b3-rpg-combat-learning",
+    "codeCommit": "p5-christmas-pixel-festival",
+    "builtAt": "2026-12-05T21:10:00+07:00",
+    "mode": "vercel-production-static",
+    "canonicalOrigin": "https://gamified-learning-platform-sandy.vercel.app"
+  }
+}

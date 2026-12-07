@@ -1,0 +1,740 @@
+{
+  "phase": "phase2",
+  "capturedAt": "2026-12-05T07:39:03.620Z",
+  "baseUrl": "http://127.0.0.1:18090",
+  "user1Id": 106,
+  "user2Id": 107,
+  "checks": {
+    "postRestartJwtReplay401": 401,
+    "bannedUserCheck": {
+      "bannedMeStatus": 403,
+      "uiRejected": true,
+      "message": "Tai khoan da bi khoa (BANNED). Vui long lien he quan tri vien."
+    },
+    "routingSeo": {
+      "robotsStatus": 200,
+      "robotsLen": 97,
+      "sitemapStatus": 200,
+      "sitemapHasLoc": true,
+      "err404Status": 200,
+      "typoStatus": 200,
+      "typoRedirected": true,
+      "typoUrl": "http://127.0.0.1:18090/ui/src/pages/typography-specimen.html",
+      "missingStatus": 404
+    },
+    "volcard": {
+      "topics": [
+        "6000 Common English Words",
+        "Animals",
+        "Business English",
+        "Education IELTS",
+        "Environment IELTS",
+        "General English",
+        "Science",
+        "Technology"
+      ],
+      "sets": [
+        "Common English 6000 - Lesson 1\n183 từ · EN · NORMAL\nWord + Vietnamese meaning only",
+        "Common English 6000 - Lesson 10\n184 từ · EN · NORMAL\nWord + Vietnamese meaning only",
+        "Common English 6000 - Lesson 11\n174 từ · EN · NORMAL\nWord + Vietnamese meaning only",
+        "Common English 6000 - Lesson 2\n180 từ · EN · NORMAL\nWord + Vietnamese meaning only",
+        "Common English 6000 - Lesson 3\n175 từ · EN · NORMAL\nWord + Vietnamese meaning only",
+        "Common English 6000 - Lesson 4\n180 từ · EN · NORMAL\nWord + Vietnamese meaning only",
+        "Common English 6000 - Lesson 5\n189 từ · EN · NORMAL\nWord + Vietnamese meaning only",
+        "Common English 6000 - Lesson 6\n191 từ · EN · NORMAL\nWord + Vietnamese meaning only",
+        "Common English 6000 - Lesson 7\n188 từ · EN · NORMAL\nWord + Vietnamese meaning only",
+        "Common English 6000 - Lesson 8\n186 từ · EN · NORMAL\nWord + Vietnamese meaning only",
+        "Common English 6000 - Lesson 9\n191 từ · EN · NORMAL\nWord + Vietnamese meaning only"
+      ],
+      "hasJpTopic": false,
+      "cefrBadge": "CEFR: CHƯA PHÂN CẤP",
+      "commonCefrBadge": "CEFR: CHƯA PHÂN CẤP",
+      "hoverContrast": 4.98,
+      "hoverColors": {
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(33, 128, 59)",
+        "text": "KIỂM TRA GHI NHỚ (SQL)"
+      }
+    },
+    "account": {
+      "accInit": {
+        "phaserInitialCount": 0,
+        "totalPhaserPathCount": 1,
+        "resetDemoHidden": true,
+        "modeNote": "Đã đồng bộ dữ liệu SQL Server · Tài khoản đang hoạt động",
+        "tabs": 6
+      },
+      "treeCheck": {
+        "totalImgs": 60,
+        "broken": [],
+        "hasQuickShot": false,
+        "pillFont": "\"Be Vietnam Pro\", system-ui, -apple-system, sans-serif"
+      },
+      "spellCheck": {
+        "phaserLoaded": 7,
+        "hasCanvas": true
+      },
+      "chapterCount": 6,
+      "accAfterLogout": {
+        "modeNote": "Chế độ Demo cục bộ (chưa đăng nhập / chưa đồng bộ SQL Server)",
+        "resetDemoHidden": false,
+        "nameText": "Knight Learner"
+      }
+    },
+    "quiz": {
+      "optsCount": 3,
+      "keptChoice": {
+        "errText": "Chưa thể chấm câu này (QA 500 injected). Lựa chọn của bạn vẫn được giữ — hãy bấm Xác nhận lại.",
+        "choice0Pressed": "true"
+      },
+      "quizDone": {
+        "toastText": "Hoàn thành Quiz · Đã lưu SQL\n+15 XP · +6 Xu · Tổng: 15 XP\n×",
+        "summaryText": "Hoàn thành Khảo Hạch · SQL Server Đã Xác Nhận\nTổng Kết Khảo Hạch\nCâu cuối chưa chính xác.\nĐIỂM SỐ\n30 (60%)\nEXP NHẬN\n+15 XP\nXU VÀNG\n+6 Xu\n\nĐúng 3/5 câu · Tổng EXP hiện tại: 15 XP (Lv 1).\n\nLÀM LƯỢT MỚI\nXEM NHÂN VẬT\nVỀ HOME",
+        "userXp": 15
+      }
+    },
+    "memory": {
+      "memNav": [],
+      "memFinished": {
+        "state": "Hoàn thành",
+        "timer": "00:05",
+        "moves": "9"
+      },
+      "memAfterReset": {
+        "timer": "00:00",
+        "moves": "0"
+      }
+    },
+    "speedMath": {
+      "mathNav": [],
+      "hasMathLabel": true,
+      "blankNote": {
+        "note": "Vui lòng nhập số nguyên hợp lệ trước khi nộp đáp án.",
+        "score": "0"
+      },
+      "afterSolveScore": 15,
+      "mathReplayed": {
+        "score": "0",
+        "timer": "45s"
+      }
+    },
+    "codePuzzle": {
+      "puzzleNav": [],
+      "puzzleInit": {
+        "progress": "1 / 5",
+        "note": "Đọc kỹ luồng thực thi đoạn mã và chọn kết quả in ra chính xác."
+      },
+      "puzzleDoneProgress": "5 / 5",
+      "puzzleAfterReplay": "1 / 5"
+    },
+    "minigame": {
+      "mgInit": {
+        "hasThemeBtn": false,
+        "bossName": "Crabby",
+        "backendMode": true,
+        "playMode": "campaign",
+        "guessBtnBottom": 812
+      },
+      "bossReloadName": "Crabby",
+      "modalChecks": {
+        "role": "dialog",
+        "ariaModal": "true",
+        "focusInsideModal": true,
+        "returnedFocusId": "bossInfoBtn"
+      },
+      "bestWord": "JEERS",
+      "afterWord": {
+        "score": 40,
+        "mana": 6,
+        "bossHp": 1,
+        "bossShield": 0
+      },
+      "coreGuessAfter": {
+        "coreGuess": "0",
+        "turn": 2,
+        "playerHp": 104,
+        "status": "Đoán sai core word, boss phản công."
+      },
+      "skillCastInfo": {
+        "cast": true,
+        "skillId": "knight_slash",
+        "manaAfter": 6,
+        "cooldowns": {}
+      },
+      "finishInfo": {
+        "xpVal": "+5 XP",
+        "coinsVal": "+2 Gold",
+        "scoreVal": "40",
+        "toastTexts": [
+          "Lex Raid · Đã lưu SQL\n+5 XP · +2 Xu · Tổng: 20 XP\n×"
+        ]
+      },
+      "staleGuard": {
+        "delayedFinishIntercepted": true,
+        "authAfterClear": null,
+        "toastCount": 0
+      },
+      "stage6": {
+        "playMode": "practice",
+        "title": "Lab Abyss",
+        "bossName": "Verdant Slime (Preview)"
+      }
+    }
+  },
+  "routes": {
+    "home": {
+      "lcpMs": 240,
+      "cls": 0.0651,
+      "longTasks": 0,
+      "inpMax": 0,
+      "domInteractiveMs": 230,
+      "loadEventMs": 545,
+      "requestCount": 39,
+      "transferKB": 478.6,
+      "phaserReqs": [],
+      "logoReqs": 1,
+      "heapMB": 1.49,
+      "axNodes": 12,
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "auth": {
+      "lcpMs": 264,
+      "cls": 0.0649,
+      "longTasks": 0,
+      "inpMax": 0,
+      "domInteractiveMs": 231,
+      "loadEventMs": 437,
+      "requestCount": 28,
+      "transferKB": 314.5,
+      "phaserReqs": [],
+      "logoReqs": 1,
+      "heapMB": 1.27,
+      "axNodes": 11,
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "account": {
+      "lcpMs": 300,
+      "cls": 0.0746,
+      "longTasks": 0,
+      "inpMax": 0,
+      "domInteractiveMs": 214,
+      "loadEventMs": 478,
+      "requestCount": 33,
+      "transferKB": 530.8,
+      "phaserReqs": [
+        {
+          "name": "http://127.0.0.1:18090/ui/assets/js/phaser/raid-config.js",
+          "transfer": 22313
+        }
+      ],
+      "logoReqs": 1,
+      "heapMB": 1.12,
+      "axNodes": 9,
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "volcard": {
+      "lcpMs": 280,
+      "cls": 0.0713,
+      "longTasks": 0,
+      "inpMax": 0,
+      "domInteractiveMs": 262,
+      "loadEventMs": 1000,
+      "requestCount": 26,
+      "transferKB": 264.4,
+      "phaserReqs": [],
+      "logoReqs": 1,
+      "heapMB": 0.9,
+      "axNodes": 11,
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "quiz": {
+      "lcpMs": 336,
+      "cls": 0.0084,
+      "longTasks": 0,
+      "inpMax": 0,
+      "domInteractiveMs": 307,
+      "loadEventMs": 659,
+      "requestCount": 28,
+      "transferKB": 260.7,
+      "phaserReqs": [],
+      "logoReqs": 1,
+      "heapMB": 0.87,
+      "axNodes": 12,
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "memory": {
+      "lcpMs": 372,
+      "cls": 0.0057,
+      "longTasks": 0,
+      "inpMax": 0,
+      "domInteractiveMs": 338,
+      "loadEventMs": 656,
+      "requestCount": 25,
+      "transferKB": 483.6,
+      "phaserReqs": [],
+      "logoReqs": 1,
+      "heapMB": 0.84,
+      "axNodes": 15,
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "speed-math": {
+      "lcpMs": 324,
+      "cls": 0.0065,
+      "longTasks": 0,
+      "inpMax": 0,
+      "domInteractiveMs": 301,
+      "loadEventMs": 591,
+      "requestCount": 28,
+      "transferKB": 270,
+      "phaserReqs": [],
+      "logoReqs": 1,
+      "heapMB": 0.85,
+      "axNodes": 12,
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "code-puzzle": {
+      "lcpMs": 328,
+      "cls": 0.0036,
+      "longTasks": 0,
+      "inpMax": 0,
+      "domInteractiveMs": 290,
+      "loadEventMs": 644,
+      "requestCount": 26,
+      "transferKB": 258.6,
+      "phaserReqs": [],
+      "logoReqs": 1,
+      "heapMB": 0.84,
+      "axNodes": 12,
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "minigame": {
+      "lcpMs": 448,
+      "cls": 0.0378,
+      "longTasks": 2,
+      "inpMax": 0,
+      "domInteractiveMs": 415,
+      "loadEventMs": 767,
+      "requestCount": 113,
+      "transferKB": 2785.2,
+      "phaserReqs": [
+        {
+          "name": "http://127.0.0.1:18090/ui/assets/vendor/phaser.min.js",
+          "transfer": 1196422
+        },
+        {
+          "name": "http://127.0.0.1:18090/ui/assets/js/phaser/raid-config.js",
+          "transfer": 22313
+        },
+        {
+          "name": "http://127.0.0.1:18090/ui/assets/js/phaser/boot-scene.js",
+          "transfer": 3361
+        },
+        {
+          "name": "http://127.0.0.1:18090/ui/assets/js/phaser/battle-scene.js",
+          "transfer": 58991
+        },
+        {
+          "name": "http://127.0.0.1:18090/ui/assets/js/phaser/ui-scene.js",
+          "transfer": 1228
+        },
+        {
+          "name": "http://127.0.0.1:18090/ui/assets/js/phaser/cursor-system.js",
+          "transfer": 1421
+        },
+        {
+          "name": "http://127.0.0.1:18090/ui/assets/js/phaser/raid-phaser-main.js",
+          "transfer": 3204
+        },
+        {
+          "name": "http://127.0.0.1:18090/ui/assets/js/raid-phaser-embed.js",
+          "transfer": 15235
+        }
+      ],
+      "logoReqs": 1,
+      "heapMB": 19.42,
+      "axNodes": 14,
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    }
+  },
+  "a11y": {
+    "home": {
+      "lang": "vi",
+      "unnamedBtns": [],
+      "unlabeledInputs": [],
+      "headings": [
+        1,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "skips": [],
+      "dupIds": []
+    },
+    "auth": {
+      "lang": "vi",
+      "unnamedBtns": [],
+      "unlabeledInputs": [],
+      "headings": [
+        1,
+        2
+      ],
+      "skips": [],
+      "dupIds": []
+    },
+    "account": {
+      "lang": "vi",
+      "unnamedBtns": [],
+      "unlabeledInputs": [],
+      "headings": [
+        1,
+        2,
+        2
+      ],
+      "skips": [],
+      "dupIds": []
+    },
+    "volcard": {
+      "lang": "vi",
+      "unnamedBtns": [],
+      "unlabeledInputs": [],
+      "headings": [
+        1,
+        2
+      ],
+      "skips": [],
+      "dupIds": []
+    },
+    "quiz": {
+      "lang": "vi",
+      "unnamedBtns": [],
+      "unlabeledInputs": [],
+      "headings": [
+        1,
+        2
+      ],
+      "skips": [],
+      "dupIds": []
+    },
+    "memory": {
+      "lang": "vi",
+      "unnamedBtns": [],
+      "unlabeledInputs": [],
+      "headings": [
+        1,
+        2
+      ],
+      "skips": [],
+      "dupIds": []
+    },
+    "speed-math": {
+      "lang": "vi",
+      "unnamedBtns": [],
+      "unlabeledInputs": [],
+      "headings": [
+        1,
+        2
+      ],
+      "skips": [],
+      "dupIds": []
+    },
+    "code-puzzle": {
+      "lang": "vi",
+      "unnamedBtns": [],
+      "unlabeledInputs": [],
+      "headings": [
+        1,
+        2
+      ],
+      "skips": [],
+      "dupIds": []
+    },
+    "minigame": {
+      "lang": "vi",
+      "unnamedBtns": [],
+      "unlabeledInputs": [],
+      "headings": [
+        1,
+        2
+      ],
+      "skips": [],
+      "dupIds": []
+    }
+  },
+  "viewports": {
+    "home_320x568": {
+      "overflow": 0,
+      "smallTargets": 10,
+      "clipped": 0
+    },
+    "minigame_320x568": {
+      "overflow": 0,
+      "smallTargets": 3,
+      "clipped": 0
+    },
+    "volcard_320x568": {
+      "overflow": 0,
+      "smallTargets": 2,
+      "clipped": 0
+    },
+    "account_320x568": {
+      "overflow": 0,
+      "smallTargets": 11,
+      "clipped": 0
+    },
+    "quiz_320x568": {
+      "overflow": 0,
+      "smallTargets": 3,
+      "clipped": 0
+    },
+    "home_360x800": {
+      "overflow": 0,
+      "smallTargets": 10,
+      "clipped": 0
+    },
+    "minigame_360x800": {
+      "overflow": 0,
+      "smallTargets": 3,
+      "clipped": 0
+    },
+    "volcard_360x800": {
+      "overflow": 0,
+      "smallTargets": 2,
+      "clipped": 0
+    },
+    "account_360x800": {
+      "overflow": 0,
+      "smallTargets": 11,
+      "clipped": 0
+    },
+    "quiz_360x800": {
+      "overflow": 0,
+      "smallTargets": 3,
+      "clipped": 0
+    },
+    "home_375x812": {
+      "overflow": 0,
+      "smallTargets": 10,
+      "clipped": 0
+    },
+    "minigame_375x812": {
+      "overflow": 0,
+      "smallTargets": 3,
+      "clipped": 0
+    },
+    "volcard_375x812": {
+      "overflow": 0,
+      "smallTargets": 2,
+      "clipped": 0
+    },
+    "account_375x812": {
+      "overflow": 0,
+      "smallTargets": 11,
+      "clipped": 0
+    },
+    "quiz_375x812": {
+      "overflow": 0,
+      "smallTargets": 3,
+      "clipped": 0
+    },
+    "home_390x844": {
+      "overflow": 0,
+      "smallTargets": 10,
+      "clipped": 0
+    },
+    "minigame_390x844": {
+      "overflow": 0,
+      "smallTargets": 3,
+      "clipped": 0
+    },
+    "volcard_390x844": {
+      "overflow": 0,
+      "smallTargets": 2,
+      "clipped": 0
+    },
+    "account_390x844": {
+      "overflow": 0,
+      "smallTargets": 11,
+      "clipped": 0
+    },
+    "quiz_390x844": {
+      "overflow": 0,
+      "smallTargets": 3,
+      "clipped": 0
+    },
+    "home_430x932": {
+      "overflow": 0,
+      "smallTargets": 10,
+      "clipped": 0
+    },
+    "minigame_430x932": {
+      "overflow": 0,
+      "smallTargets": 3,
+      "clipped": 0
+    },
+    "volcard_430x932": {
+      "overflow": 0,
+      "smallTargets": 2,
+      "clipped": 0
+    },
+    "account_430x932": {
+      "overflow": 0,
+      "smallTargets": 11,
+      "clipped": 0
+    },
+    "quiz_430x932": {
+      "overflow": 0,
+      "smallTargets": 3,
+      "clipped": 0
+    },
+    "home_768x1024": {
+      "overflow": 0,
+      "smallTargets": 8,
+      "clipped": 0
+    },
+    "minigame_768x1024": {
+      "overflow": 0,
+      "smallTargets": 12,
+      "clipped": 0
+    },
+    "volcard_768x1024": {
+      "overflow": 0,
+      "smallTargets": 0,
+      "clipped": 0
+    },
+    "account_768x1024": {
+      "overflow": 0,
+      "smallTargets": 9,
+      "clipped": 0
+    },
+    "quiz_768x1024": {
+      "overflow": 0,
+      "smallTargets": 1,
+      "clipped": 0
+    },
+    "home_1024x768": {
+      "overflow": -15,
+      "smallTargets": 9,
+      "clipped": 0
+    },
+    "minigame_1024x768": {
+      "overflow": -15,
+      "smallTargets": 36,
+      "clipped": 0
+    },
+    "volcard_1024x768": {
+      "overflow": -15,
+      "smallTargets": 1,
+      "clipped": 0
+    },
+    "account_1024x768": {
+      "overflow": -15,
+      "smallTargets": 10,
+      "clipped": 0
+    },
+    "quiz_1024x768": {
+      "overflow": -15,
+      "smallTargets": 2,
+      "clipped": 0
+    },
+    "home_1366x860": {
+      "overflow": -15,
+      "smallTargets": 9,
+      "clipped": 0
+    },
+    "minigame_1366x860": {
+      "overflow": -15,
+      "smallTargets": 12,
+      "clipped": 0
+    },
+    "volcard_1366x860": {
+      "overflow": -15,
+      "smallTargets": 1,
+      "clipped": 0
+    },
+    "account_1366x860": {
+      "overflow": -15,
+      "smallTargets": 10,
+      "clipped": 0
+    },
+    "quiz_1366x860": {
+      "overflow": -15,
+      "smallTargets": 2,
+      "clipped": 0
+    },
+    "home_1920x1080": {
+      "overflow": -15,
+      "smallTargets": 9,
+      "clipped": 0
+    },
+    "minigame_1920x1080": {
+      "overflow": 0,
+      "smallTargets": 12,
+      "clipped": 0
+    },
+    "volcard_1920x1080": {
+      "overflow": -15,
+      "smallTargets": 1,
+      "clipped": 0
+    },
+    "account_1920x1080": {
+      "overflow": -15,
+      "smallTargets": 10,
+      "clipped": 0
+    },
+    "quiz_1920x1080": {
+      "overflow": -15,
+      "smallTargets": 2,
+      "clipped": 0
+    }
+  },
+  "edge": {
+    "/app/home": {
+      "overflow": -15,
+      "title": "Lex Raid · Vương Quốc Học Tiếng Anh Fantasy Pixel RPG",
+      "h1": "Ghép Từ Đấu Boss. Lên Cấp Tiếng Anh & IT.",
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "/app/volcard": {
+      "overflow": -15,
+      "title": "Cổ Thư Volcard · Kho Từ Vựng Tiếng Anh CEFR & Thuật Ngữ IT · Lex Raid",
+      "h1": "Ôn tập từ vựng chuẩn CEFR & IT English",
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "/app/quiz": {
+      "overflow": -15,
+      "title": "Đấu Trường Trí Tuệ · Trắc Nghiệm Từ Vựng & IT English · Lex Raid",
+      "h1": "Khảo Hạch Từ Vựng CEFR & Thuật Ngữ IT",
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "/app/account": {
+      "overflow": -15,
+      "title": "Character Hall & Skill Tree · Lex Raid",
+      "h1": "Hồ Sơ Nhân Vật, Cây Kỹ Năng & Sách Phép",
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    },
+    "/app/minigame?qa=1": {
+      "overflow": -15,
+      "title": "Đấu Trường Lex Raid · Chiến Đấu Boss Bằng Từ Vựng Tiếng Anh",
+      "h1": "Compiler Gate",
+      "consoleErrors": 0,
+      "pageExceptions": 0
+    }
+  },
+  "errors": []
+}

@@ -1,0 +1,1993 @@
+[
+  {
+    "viewport": "320x568",
+    "page": "home",
+    "scrollWidth": 320,
+    "innerWidth": 320,
+    "innerHeight": 568,
+    "overflowPx": 0,
+    "clippedCount": 1,
+    "clippedSample": [
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "text": "Lancer",
+        "left": 276,
+        "right": 341,
+        "iw": 320
+      }
+    ],
+    "smallTouchTargetsCount": 14,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "hero-class-chip is-active",
+        "w": 62,
+        "h": 28,
+        "text": "Knight"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "hero-class-chip",
+        "w": 65,
+        "h": 28,
+        "text": "Archer"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "hero-class-chip",
+        "w": 65,
+        "h": 28,
+        "text": "Lancer"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "hero-class-chip",
+        "w": 54,
+        "h": 28,
+        "text": "Mage"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "320x568",
+    "page": "volcard",
+    "scrollWidth": 320,
+    "innerWidth": 320,
+    "innerHeight": 568,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 2,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "320x568",
+    "page": "quiz",
+    "scrollWidth": 320,
+    "innerWidth": 320,
+    "innerHeight": 568,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 3,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "",
+        "w": 161,
+        "h": 18,
+        "text": "đăng nhập SQL Server"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "320x568",
+    "page": "account",
+    "scrollWidth": 320,
+    "innerWidth": 320,
+    "innerHeight": 568,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 11,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "resetDemoProgBtn",
+        "cls": "pixel-chip-btn",
+        "w": 228,
+        "h": 34,
+        "text": "Reset Demo Progression"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "pixel-chip-btn is-active",
+        "w": 84,
+        "h": 34,
+        "text": "Đang chọn"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "pixel-chip-btn",
+        "w": 154,
+        "h": 34,
+        "text": "Thử Training Dummy"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "pixel-chip-btn ",
+        "w": 118,
+        "h": 34,
+        "text": "Chọn xuất chiến"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "320x568",
+    "page": "minigame",
+    "scrollWidth": 320,
+    "innerWidth": 320,
+    "innerHeight": 568,
+    "overflowPx": 0,
+    "clippedCount": 1,
+    "clippedSample": [
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "text": "1MP",
+        "left": 303,
+        "right": 357,
+        "iw": 320
+      }
+    ],
+    "smallTouchTargetsCount": 39,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "bossInfoBtn",
+        "cls": "info-btn",
+        "w": 30,
+        "h": 30,
+        "text": ""
+      },
+      {
+        "tag": "BUTTON",
+        "id": "cycleBossPreviewBtn",
+        "cls": "info-btn",
+        "w": 30,
+        "h": 30,
+        "text": ""
+      },
+      {
+        "tag": "BUTTON",
+        "id": "skillDeckToggle",
+        "cls": "skill-deck-tab ",
+        "w": 62,
+        "h": 28,
+        "text": "Phép (4)"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "raidSoundBtn",
+        "cls": "skill-sound-toggle ",
+        "w": 34,
+        "h": 34,
+        "text": "Bật tắt âm thanh"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "320x568",
+    "page": "auth",
+    "scrollWidth": 320,
+    "innerWidth": 320,
+    "innerHeight": 568,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 6,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "",
+        "w": 102,
+        "h": 16,
+        "text": "Khám phá ngay"
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "",
+        "w": 72,
+        "h": 18,
+        "text": "Trang chủ"
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "",
+        "w": 67,
+        "h": 18,
+        "text": "Đấu Boss"
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "",
+        "w": 84,
+        "h": 18,
+        "text": "Kho từ vựng"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "320x568",
+    "page": "memory",
+    "scrollWidth": 320,
+    "innerWidth": 320,
+    "innerHeight": 568,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 2,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "360x800",
+    "page": "home",
+    "scrollWidth": 360,
+    "innerWidth": 360,
+    "innerHeight": 800,
+    "overflowPx": 0,
+    "clippedCount": 1,
+    "clippedSample": [
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "text": "Mage",
+        "left": 347,
+        "right": 401,
+        "iw": 360
+      }
+    ],
+    "smallTouchTargetsCount": 14,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "hero-class-chip is-active",
+        "w": 62,
+        "h": 28,
+        "text": "Knight"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "hero-class-chip",
+        "w": 65,
+        "h": 28,
+        "text": "Archer"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "hero-class-chip",
+        "w": 65,
+        "h": 28,
+        "text": "Lancer"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "hero-class-chip",
+        "w": 54,
+        "h": 28,
+        "text": "Mage"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "360x800",
+    "page": "volcard",
+    "scrollWidth": 360,
+    "innerWidth": 360,
+    "innerHeight": 800,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 2,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "360x800",
+    "page": "quiz",
+    "scrollWidth": 360,
+    "innerWidth": 360,
+    "innerHeight": 800,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 3,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "",
+        "w": 161,
+        "h": 18,
+        "text": "đăng nhập SQL Server"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "360x800",
+    "page": "account",
+    "scrollWidth": 360,
+    "innerWidth": 360,
+    "innerHeight": 800,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 11,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "resetDemoProgBtn",
+        "cls": "pixel-chip-btn",
+        "w": 268,
+        "h": 34,
+        "text": "Reset Demo Progression"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "pixel-chip-btn is-active",
+        "w": 84,
+        "h": 34,
+        "text": "Đang chọn"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "pixel-chip-btn",
+        "w": 154,
+        "h": 34,
+        "text": "Thử Training Dummy"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "pixel-chip-btn ",
+        "w": 118,
+        "h": 34,
+        "text": "Chọn xuất chiến"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "360x800",
+    "page": "minigame",
+    "scrollWidth": 360,
+    "innerWidth": 360,
+    "innerHeight": 800,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 39,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "bossInfoBtn",
+        "cls": "info-btn",
+        "w": 30,
+        "h": 30,
+        "text": ""
+      },
+      {
+        "tag": "BUTTON",
+        "id": "cycleBossPreviewBtn",
+        "cls": "info-btn",
+        "w": 30,
+        "h": 30,
+        "text": ""
+      },
+      {
+        "tag": "BUTTON",
+        "id": "skillDeckToggle",
+        "cls": "skill-deck-tab ",
+        "w": 62,
+        "h": 28,
+        "text": "Phép (4)"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "raidSoundBtn",
+        "cls": "skill-sound-toggle ",
+        "w": 34,
+        "h": 34,
+        "text": "Bật tắt âm thanh"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "360x800",
+    "page": "auth",
+    "scrollWidth": 360,
+    "innerWidth": 360,
+    "innerHeight": 800,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 6,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "",
+        "w": 102,
+        "h": 16,
+        "text": "Khám phá ngay"
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "",
+        "w": 72,
+        "h": 18,
+        "text": "Trang chủ"
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "",
+        "w": 67,
+        "h": 18,
+        "text": "Đấu Boss"
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "",
+        "w": 84,
+        "h": 18,
+        "text": "Kho từ vựng"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "360x800",
+    "page": "memory",
+    "scrollWidth": 360,
+    "innerWidth": 360,
+    "innerHeight": 800,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 2,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "390x844",
+    "page": "home",
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "innerHeight": 844,
+    "overflowPx": 0,
+    "clippedCount": 1,
+    "clippedSample": [
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "text": "Mage",
+        "left": 347,
+        "right": 401,
+        "iw": 390
+      }
+    ],
+    "smallTouchTargetsCount": 14,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "hero-class-chip is-active",
+        "w": 62,
+        "h": 28,
+        "text": "Knight"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "hero-class-chip",
+        "w": 65,
+        "h": 28,
+        "text": "Archer"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "hero-class-chip",
+        "w": 65,
+        "h": 28,
+        "text": "Lancer"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "hero-class-chip",
+        "w": 54,
+        "h": 28,
+        "text": "Mage"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "390x844",
+    "page": "volcard",
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "innerHeight": 844,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 2,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "390x844",
+    "page": "quiz",
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "innerHeight": 844,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 3,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "",
+        "w": 161,
+        "h": 18,
+        "text": "đăng nhập SQL Server"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "390x844",
+    "page": "account",
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "innerHeight": 844,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 11,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "resetDemoProgBtn",
+        "cls": "pixel-chip-btn",
+        "w": 298,
+        "h": 34,
+        "text": "Reset Demo Progression"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "pixel-chip-btn is-active",
+        "w": 84,
+        "h": 34,
+        "text": "Đang chọn"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "pixel-chip-btn",
+        "w": 154,
+        "h": 34,
+        "text": "Thử Training Dummy"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "pixel-chip-btn ",
+        "w": 118,
+        "h": 34,
+        "text": "Chọn xuất chiến"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "390x844",
+    "page": "minigame",
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "innerHeight": 844,
+    "overflowPx": 0,
+    "clippedCount": 1,
+    "clippedSample": [
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "text": "2MP",
+        "left": 362,
+        "right": 419,
+        "iw": 390
+      }
+    ],
+    "smallTouchTargetsCount": 15,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "bossInfoBtn",
+        "cls": "info-btn",
+        "w": 30,
+        "h": 30,
+        "text": ""
+      },
+      {
+        "tag": "BUTTON",
+        "id": "cycleBossPreviewBtn",
+        "cls": "info-btn",
+        "w": 30,
+        "h": 30,
+        "text": ""
+      },
+      {
+        "tag": "BUTTON",
+        "id": "skillDeckToggle",
+        "cls": "skill-deck-tab ",
+        "w": 62,
+        "h": 28,
+        "text": "Phép (4)"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "raidSoundBtn",
+        "cls": "skill-sound-toggle ",
+        "w": 34,
+        "h": 34,
+        "text": "Bật tắt âm thanh"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "390x844",
+    "page": "auth",
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "innerHeight": 844,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 6,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "",
+        "w": 102,
+        "h": 16,
+        "text": "Khám phá ngay"
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "",
+        "w": 72,
+        "h": 18,
+        "text": "Trang chủ"
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "",
+        "w": 67,
+        "h": 18,
+        "text": "Đấu Boss"
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "",
+        "w": 84,
+        "h": 18,
+        "text": "Kho từ vựng"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "390x844",
+    "page": "memory",
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "innerHeight": 844,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 2,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "430x932",
+    "page": "home",
+    "scrollWidth": 430,
+    "innerWidth": 430,
+    "innerHeight": 932,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 14,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "hero-class-chip is-active",
+        "w": 62,
+        "h": 28,
+        "text": "Knight"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "hero-class-chip",
+        "w": 65,
+        "h": 28,
+        "text": "Archer"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "hero-class-chip",
+        "w": 65,
+        "h": 28,
+        "text": "Lancer"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "hero-class-chip",
+        "w": 54,
+        "h": 28,
+        "text": "Mage"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "430x932",
+    "page": "volcard",
+    "scrollWidth": 430,
+    "innerWidth": 430,
+    "innerHeight": 932,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 2,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "430x932",
+    "page": "quiz",
+    "scrollWidth": 430,
+    "innerWidth": 430,
+    "innerHeight": 932,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 3,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "",
+        "w": 161,
+        "h": 18,
+        "text": "đăng nhập SQL Server"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "430x932",
+    "page": "account",
+    "scrollWidth": 430,
+    "innerWidth": 430,
+    "innerHeight": 932,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 11,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "resetDemoProgBtn",
+        "cls": "pixel-chip-btn",
+        "w": 338,
+        "h": 34,
+        "text": "Reset Demo Progression"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "pixel-chip-btn is-active",
+        "w": 84,
+        "h": 34,
+        "text": "Đang chọn"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "pixel-chip-btn",
+        "w": 154,
+        "h": 34,
+        "text": "Thử Training Dummy"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "pixel-chip-btn ",
+        "w": 118,
+        "h": 34,
+        "text": "Chọn xuất chiến"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "430x932",
+    "page": "minigame",
+    "scrollWidth": 430,
+    "innerWidth": 430,
+    "innerHeight": 932,
+    "overflowPx": 0,
+    "clippedCount": 1,
+    "clippedSample": [
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "text": "CORE",
+        "left": 423,
+        "right": 483,
+        "iw": 430
+      }
+    ],
+    "smallTouchTargetsCount": 15,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "bossInfoBtn",
+        "cls": "info-btn",
+        "w": 30,
+        "h": 30,
+        "text": ""
+      },
+      {
+        "tag": "BUTTON",
+        "id": "cycleBossPreviewBtn",
+        "cls": "info-btn",
+        "w": 30,
+        "h": 30,
+        "text": ""
+      },
+      {
+        "tag": "BUTTON",
+        "id": "skillDeckToggle",
+        "cls": "skill-deck-tab ",
+        "w": 62,
+        "h": 28,
+        "text": "Phép (4)"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "raidSoundBtn",
+        "cls": "skill-sound-toggle ",
+        "w": 34,
+        "h": 34,
+        "text": "Bật tắt âm thanh"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "430x932",
+    "page": "auth",
+    "scrollWidth": 430,
+    "innerWidth": 430,
+    "innerHeight": 932,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 6,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "",
+        "w": 102,
+        "h": 16,
+        "text": "Khám phá ngay"
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "",
+        "w": 72,
+        "h": 18,
+        "text": "Trang chủ"
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "",
+        "w": 67,
+        "h": 18,
+        "text": "Đấu Boss"
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "",
+        "w": 84,
+        "h": 18,
+        "text": "Kho từ vựng"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "430x932",
+    "page": "memory",
+    "scrollWidth": 430,
+    "innerWidth": 430,
+    "innerHeight": 932,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 2,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "brand",
+        "w": 116,
+        "h": 32,
+        "text": "LEX RAID"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "mobileNavToggle",
+        "cls": "mobile-nav-toggle",
+        "w": 41,
+        "h": 38,
+        "text": "Mở menu"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "768x1024",
+    "page": "home",
+    "scrollWidth": 768,
+    "innerWidth": 768,
+    "innerHeight": 1024,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 12,
+    "smallTargetsSample": [
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "hero-class-chip is-active",
+        "w": 62,
+        "h": 28,
+        "text": "Knight"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "hero-class-chip",
+        "w": 65,
+        "h": 28,
+        "text": "Archer"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "hero-class-chip",
+        "w": 65,
+        "h": 28,
+        "text": "Lancer"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "hero-class-chip",
+        "w": 54,
+        "h": 28,
+        "text": "Mage"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "leaderboardJoinBtn",
+        "cls": "leaderboard-join-btn",
+        "w": 171,
+        "h": 34,
+        "text": "Đăng nhập ghi danh →"
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "",
+        "w": 67,
+        "h": 17,
+        "text": "Trang chủ"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "768x1024",
+    "page": "volcard",
+    "scrollWidth": 768,
+    "innerWidth": 768,
+    "innerHeight": 1024,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 0,
+    "smallTargetsSample": [],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "768x1024",
+    "page": "quiz",
+    "scrollWidth": 768,
+    "innerWidth": 768,
+    "innerHeight": 1024,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 1,
+    "smallTargetsSample": [
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "",
+        "w": 161,
+        "h": 18,
+        "text": "đăng nhập SQL Server"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "768x1024",
+    "page": "account",
+    "scrollWidth": 768,
+    "innerWidth": 768,
+    "innerHeight": 1024,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 9,
+    "smallTargetsSample": [
+      {
+        "tag": "BUTTON",
+        "id": "resetDemoProgBtn",
+        "cls": "pixel-chip-btn",
+        "w": 676,
+        "h": 34,
+        "text": "Reset Demo Progression"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "pixel-chip-btn is-active",
+        "w": 84,
+        "h": 34,
+        "text": "Đang chọn"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "pixel-chip-btn",
+        "w": 154,
+        "h": 34,
+        "text": "Thử Training Dummy"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "pixel-chip-btn ",
+        "w": 118,
+        "h": 34,
+        "text": "Chọn xuất chiến"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "pixel-chip-btn",
+        "w": 154,
+        "h": 34,
+        "text": "Thử Training Dummy"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "pixel-chip-btn ",
+        "w": 118,
+        "h": 34,
+        "text": "Chọn xuất chiến"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "768x1024",
+    "page": "minigame",
+    "scrollWidth": 768,
+    "innerWidth": 768,
+    "innerHeight": 1024,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 15,
+    "smallTargetsSample": [
+      {
+        "tag": "BUTTON",
+        "id": "modeCampaignBtn",
+        "cls": "pixel-chip-btn is-active",
+        "w": 82,
+        "h": 32,
+        "text": "Campaign"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "modePracticeBtn",
+        "cls": "pixel-chip-btn",
+        "w": 72,
+        "h": 32,
+        "text": "Practice"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "bossInfoBtn",
+        "cls": "info-btn",
+        "w": 30,
+        "h": 30,
+        "text": ""
+      },
+      {
+        "tag": "BUTTON",
+        "id": "cycleBossPreviewBtn",
+        "cls": "info-btn",
+        "w": 30,
+        "h": 30,
+        "text": ""
+      },
+      {
+        "tag": "BUTTON",
+        "id": "skillDeckToggle",
+        "cls": "skill-deck-tab ",
+        "w": 62,
+        "h": 28,
+        "text": "Phép (4)"
+      },
+      {
+        "tag": "BUTTON",
+        "id": "raidSoundBtn",
+        "cls": "skill-sound-toggle ",
+        "w": 36,
+        "h": 36,
+        "text": "Bật tắt âm thanh"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "768x1024",
+    "page": "auth",
+    "scrollWidth": 768,
+    "innerWidth": 768,
+    "innerHeight": 1024,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 4,
+    "smallTargetsSample": [
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "",
+        "w": 102,
+        "h": 16,
+        "text": "Khám phá ngay"
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "",
+        "w": 72,
+        "h": 18,
+        "text": "Trang chủ"
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "",
+        "w": 67,
+        "h": 18,
+        "text": "Đấu Boss"
+      },
+      {
+        "tag": "A",
+        "id": "",
+        "cls": "",
+        "w": 84,
+        "h": 18,
+        "text": "Kho từ vựng"
+      }
+    ],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "768x1024",
+    "page": "memory",
+    "scrollWidth": 768,
+    "innerWidth": 768,
+    "innerHeight": 1024,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 0,
+    "smallTargetsSample": [],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "1024x768",
+    "page": "home",
+    "scrollWidth": 1009,
+    "innerWidth": 1024,
+    "innerHeight": 768,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 0,
+    "smallTargetsSample": [],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "1024x768",
+    "page": "volcard",
+    "scrollWidth": 1009,
+    "innerWidth": 1024,
+    "innerHeight": 768,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 0,
+    "smallTargetsSample": [],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "1024x768",
+    "page": "quiz",
+    "scrollWidth": 1009,
+    "innerWidth": 1024,
+    "innerHeight": 768,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 0,
+    "smallTargetsSample": [],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "1024x768",
+    "page": "account",
+    "scrollWidth": 1009,
+    "innerWidth": 1024,
+    "innerHeight": 768,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 0,
+    "smallTargetsSample": [],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "1024x768",
+    "page": "minigame",
+    "scrollWidth": 1009,
+    "innerWidth": 1024,
+    "innerHeight": 768,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 0,
+    "smallTargetsSample": [],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "1024x768",
+    "page": "auth",
+    "scrollWidth": 1009,
+    "innerWidth": 1024,
+    "innerHeight": 768,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 0,
+    "smallTargetsSample": [],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "1024x768",
+    "page": "memory",
+    "scrollWidth": 1009,
+    "innerWidth": 1024,
+    "innerHeight": 768,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 0,
+    "smallTargetsSample": [],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "1366x860",
+    "page": "home",
+    "scrollWidth": 1351,
+    "innerWidth": 1366,
+    "innerHeight": 860,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 0,
+    "smallTargetsSample": [],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "1366x860",
+    "page": "volcard",
+    "scrollWidth": 1351,
+    "innerWidth": 1366,
+    "innerHeight": 860,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 0,
+    "smallTargetsSample": [],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "1366x860",
+    "page": "quiz",
+    "scrollWidth": 1351,
+    "innerWidth": 1366,
+    "innerHeight": 860,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 0,
+    "smallTargetsSample": [],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "1366x860",
+    "page": "account",
+    "scrollWidth": 1351,
+    "innerWidth": 1366,
+    "innerHeight": 860,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 0,
+    "smallTargetsSample": [],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "1366x860",
+    "page": "minigame",
+    "scrollWidth": 1351,
+    "innerWidth": 1366,
+    "innerHeight": 860,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 0,
+    "smallTargetsSample": [],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "1366x860",
+    "page": "auth",
+    "scrollWidth": 1351,
+    "innerWidth": 1366,
+    "innerHeight": 860,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 0,
+    "smallTargetsSample": [],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "1366x860",
+    "page": "memory",
+    "scrollWidth": 1351,
+    "innerWidth": 1366,
+    "innerHeight": 860,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 0,
+    "smallTargetsSample": [],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "1920x1080",
+    "page": "home",
+    "scrollWidth": 1905,
+    "innerWidth": 1920,
+    "innerHeight": 1080,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 0,
+    "smallTargetsSample": [],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "1920x1080",
+    "page": "volcard",
+    "scrollWidth": 1905,
+    "innerWidth": 1920,
+    "innerHeight": 1080,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 0,
+    "smallTargetsSample": [],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "1920x1080",
+    "page": "quiz",
+    "scrollWidth": 1920,
+    "innerWidth": 1920,
+    "innerHeight": 1080,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 0,
+    "smallTargetsSample": [],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "1920x1080",
+    "page": "account",
+    "scrollWidth": 1905,
+    "innerWidth": 1920,
+    "innerHeight": 1080,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 0,
+    "smallTargetsSample": [],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "1920x1080",
+    "page": "minigame",
+    "scrollWidth": 1920,
+    "innerWidth": 1920,
+    "innerHeight": 1080,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 0,
+    "smallTargetsSample": [],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "1920x1080",
+    "page": "auth",
+    "scrollWidth": 1920,
+    "innerWidth": 1920,
+    "innerHeight": 1080,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 0,
+    "smallTargetsSample": [],
+    "canvasOverflow": false
+  },
+  {
+    "viewport": "1920x1080",
+    "page": "memory",
+    "scrollWidth": 1920,
+    "innerWidth": 1920,
+    "innerHeight": 1080,
+    "overflowPx": 0,
+    "clippedCount": 0,
+    "clippedSample": [],
+    "smallTouchTargetsCount": 0,
+    "smallTargetsSample": [],
+    "canvasOverflow": false
+  }
+]

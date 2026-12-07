@@ -1,0 +1,2234 @@
+# CLAUDE REVIEW BATCH 3 (ALL JPA ENTITIES & REPOSITORIES)
+# Commit: 2d65b2158a99444b2437f03f21aa45e542423dcd
+# Files (69):
+#   - src/main/java/org/example/entity/Answer.java
+#   - src/main/java/org/example/entity/BoardSnapshot.java
+#   - src/main/java/org/example/entity/Boss.java
+#   - src/main/java/org/example/entity/BossActionEvent.java
+#   - src/main/java/org/example/entity/ContentPackage.java
+#   - src/main/java/org/example/entity/CoreWordGuessEvent.java
+#   - src/main/java/org/example/entity/Game.java
+#   - src/main/java/org/example/entity/GameMode.java
+#   - src/main/java/org/example/entity/GameSession.java
+#   - src/main/java/org/example/entity/HeroOwnership.java
+#   - src/main/java/org/example/entity/MasteryRecallChallenge.java
+#   - src/main/java/org/example/entity/Question.java
+#   - src/main/java/org/example/entity/QuestionSet.java
+#   - src/main/java/org/example/entity/QuizAttempt.java
+#   - src/main/java/org/example/entity/RaidRound.java
+#   - src/main/java/org/example/entity/RaidSession.java
+#   - src/main/java/org/example/entity/RevokedJwtToken.java
+#   - src/main/java/org/example/entity/RewardTransaction.java
+#   - src/main/java/org/example/entity/Role.java
+#   - src/main/java/org/example/entity/SkillCastEvent.java
+#   - src/main/java/org/example/entity/Stage.java
+#   - src/main/java/org/example/entity/StageCoreWord.java
+#   - src/main/java/org/example/entity/StageObjective.java
+#   - src/main/java/org/example/entity/User.java
+#   - src/main/java/org/example/entity/UserHeroLoadout.java
+#   - src/main/java/org/example/entity/UserLoadout.java
+#   - src/main/java/org/example/entity/UserMilestoneReward.java
+#   - src/main/java/org/example/entity/UserProgressionWallet.java
+#   - src/main/java/org/example/entity/UserSkillUnlock.java
+#   - src/main/java/org/example/entity/UserStageProgress.java
+#   - src/main/java/org/example/entity/UserWordMastery.java
+#   - src/main/java/org/example/entity/VocabularySet.java
+#   - src/main/java/org/example/entity/VocabularyTopic.java
+#   - src/main/java/org/example/entity/VocabularyWord.java
+#   - src/main/java/org/example/entity/WordSubmitEvent.java
+#   - src/main/java/org/example/repository/AnswerRepository.java
+#   - src/main/java/org/example/repository/BoardSnapshotRepository.java
+#   - src/main/java/org/example/repository/BossActionEventRepository.java
+#   - src/main/java/org/example/repository/BossRepository.java
+#   - src/main/java/org/example/repository/CoreWordGuessEventRepository.java
+#   - src/main/java/org/example/repository/GameModeRepository.java
+#   - src/main/java/org/example/repository/GameRepository.java
+#   - src/main/java/org/example/repository/GameSessionRepository.java
+#   - src/main/java/org/example/repository/HeroOwnershipRepository.java
+#   - src/main/java/org/example/repository/MasteryRecallChallengeRepository.java
+#   - src/main/java/org/example/repository/QuestionRepository.java
+#   - src/main/java/org/example/repository/QuestionSetRepository.java
+#   - src/main/java/org/example/repository/QuizAttemptRepository.java
+#   - src/main/java/org/example/repository/RaidRoundRepository.java
+#   - src/main/java/org/example/repository/RaidSessionRepository.java
+#   - src/main/java/org/example/repository/RevokedJwtTokenRepository.java
+#   - src/main/java/org/example/repository/RewardTransactionRepository.java
+#   - src/main/java/org/example/repository/RoleRepository.java
+#   - src/main/java/org/example/repository/SkillCastEventRepository.java
+#   - src/main/java/org/example/repository/StageCoreWordRepository.java
+#   - src/main/java/org/example/repository/StageObjectiveRepository.java
+#   - src/main/java/org/example/repository/StageRepository.java
+#   - src/main/java/org/example/repository/UserHeroLoadoutRepository.java
+#   - src/main/java/org/example/repository/UserLoadoutRepository.java
+#   - src/main/java/org/example/repository/UserMilestoneRewardRepository.java
+#   - src/main/java/org/example/repository/UserProgressionWalletRepository.java
+#   - src/main/java/org/example/repository/UserRepository.java
+#   - src/main/java/org/example/repository/UserSkillUnlockRepository.java
+#   - src/main/java/org/example/repository/UserStageProgressRepository.java
+#   - src/main/java/org/example/repository/UserWordMasteryRepository.java
+#   - src/main/java/org/example/repository/VocabularySetRepository.java
+#   - src/main/java/org/example/repository/VocabularyTopicRepository.java
+#   - src/main/java/org/example/repository/VocabularyWordRepository.java
+#   - src/main/java/org/example/repository/WordSubmitEventRepository.java
+
+===== FILE: src/main/java/org/example/entity/Answer.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "answers")
+public class Answer {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "answer_id")
+    private Long answerId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "question_id", nullable = false)
+    private Question question;
+
+    @Column(name = "answer_text", nullable = false, columnDefinition = "NVARCHAR(MAX)")
+    private String answerText;
+
+    @Column(name = "is_correct", nullable = false)
+    private Boolean isCorrect;
+
+    @Column(name = "answer_order", nullable = false)
+    private Integer answerOrder;
+}
+
+===== FILE: src/main/java/org/example/entity/BoardSnapshot.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "board_snapshots")
+public class BoardSnapshot {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "board_snapshot_id")
+    private Long boardSnapshotId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "raid_session_id", nullable = false)
+    private RaidSession raidSession;
+
+    @Column(name = "round_no", nullable = false)
+    private Integer roundNo;
+
+    @Column(name = "snapshot_no", nullable = false)
+    private Integer snapshotNo;
+
+    @Column(name = "board_json", nullable = false, columnDefinition = "NVARCHAR(MAX)")
+    private String boardJson;
+
+    @Column(name = "selected_path_json", columnDefinition = "NVARCHAR(MAX)")
+    private String selectedPathJson;
+
+    @Column(name = "reason_code", nullable = false, length = 30)
+    private String reasonCode;
+}
+
+===== FILE: src/main/java/org/example/entity/Boss.java =====
+package org.example.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "bosses")
+public class Boss {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "boss_id")
+    private Long bossId;
+
+    @Column(name = "code", nullable = false, unique = true, length = 50)
+    private String code;
+
+    @Column(name = "name", nullable = false, length = 150)
+    private String name;
+
+    @Column(name = "description", columnDefinition = "NVARCHAR(MAX)")
+    private String description;
+
+    @Column(name = "avatar_url", length = 255)
+    private String avatarUrl;
+
+    @Column(name = "base_hp", nullable = false)
+    private Integer baseHp;
+
+    @Column(name = "base_shield", nullable = false)
+    private Integer baseShield;
+
+    @Column(name = "rage_threshold", nullable = false)
+    private Integer rageThreshold;
+
+    @Column(name = "element_type", nullable = false, length = 30)
+    private String elementType;
+
+    @Column(name = "created_at", insertable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @Column(name = "updated_at", insertable = false, updatable = false)
+    private LocalDateTime updatedAt;
+}
+
+===== FILE: src/main/java/org/example/entity/BossActionEvent.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "boss_action_events")
+public class BossActionEvent {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "boss_action_event_id")
+    private Long bossActionEventId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "raid_session_id", nullable = false)
+    private RaidSession raidSession;
+
+    @Column(name = "round_no", nullable = false)
+    private Integer roundNo;
+
+    @Column(name = "action_type", nullable = false, length = 50)
+    private String actionType;
+
+    @Column(name = "target_scope", nullable = false, length = 50)
+    private String targetScope;
+
+    @Column(name = "effect_value", nullable = false)
+    private Integer effectValue;
+
+    @Column(name = "payload_json")
+    private String payloadJson;
+}
+
+===== FILE: src/main/java/org/example/entity/ContentPackage.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "content_packages")
+public class ContentPackage {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "content_package_id")
+    private Long contentPackageId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "game_id", nullable = false)
+    private Game game;
+
+    @Column(name = "package_type", nullable = false, length = 50)
+    private String packageType;
+
+    @Column(name = "title", nullable = false, length = 150)
+    private String title;
+
+    @Column(name = "language_code", nullable = false, length = 10)
+    private String languageCode;
+
+    @Column(name = "difficulty", nullable = false, length = 30)
+    private String difficulty;
+}
+
+===== FILE: src/main/java/org/example/entity/CoreWordGuessEvent.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "core_word_guess_events")
+public class CoreWordGuessEvent {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "core_word_guess_event_id")
+    private Long coreWordGuessEventId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "raid_session_id", nullable = false)
+    private RaidSession raidSession;
+
+    @Column(name = "round_no", nullable = false)
+    private Integer roundNo;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "stage_core_word_id", nullable = false)
+    private StageCoreWord stageCoreWord;
+
+    @Column(name = "guessed_word", nullable = false, length = 100)
+    private String guessedWord;
+
+    @Column(name = "is_correct", nullable = false)
+    private Boolean isCorrect;
+
+    @Column(name = "penalty_value", nullable = false)
+    private Integer penaltyValue;
+
+    @Column(name = "reward_damage", nullable = false)
+    private Integer rewardDamage;
+
+    @Column(name = "guessed_at", insertable = false, updatable = false)
+    private LocalDateTime guessedAt;
+}
+
+===== FILE: src/main/java/org/example/entity/Game.java =====
+package org.example.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "games")
+public class Game {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "game_id")
+    private Long gameId;
+
+    @Column(name = "code", nullable = false, unique = true, length = 50)
+    private String code;
+
+    @Column(name = "name", nullable = false, length = 100)
+    private String name;
+
+    @Column(name = "game_type", nullable = false, length = 50)
+    private String gameType;
+
+    @Column(name = "description", columnDefinition = "NVARCHAR(MAX)")
+    private String description;
+
+    @Column(name = "thumbnail_url", length = 255)
+    private String thumbnailUrl;
+
+    @Column(name = "status", nullable = false, length = 30)
+    private String status;
+
+    @Column(name = "created_at", insertable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @Column(name = "updated_at", insertable = false, updatable = false)
+    private LocalDateTime updatedAt;
+}
+
+===== FILE: src/main/java/org/example/entity/GameMode.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "game_modes")
+public class GameMode {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "game_mode_id")
+    private Long gameModeId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "game_id", nullable = false)
+    private Game game;
+
+    @Column(name = "code", nullable = false, length = 50)
+    private String code;
+
+    @Column(name = "name", nullable = false, length = 100)
+    private String name;
+
+    @Column(name = "status", nullable = false, length = 30)
+    private String status;
+}
+
+===== FILE: src/main/java/org/example/entity/GameSession.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "game_sessions")
+public class GameSession {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "game_session_id")
+    private Long gameSessionId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "game_id", nullable = false)
+    private Game game;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "game_mode_id", nullable = false)
+    private GameMode gameMode;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "content_package_id")
+    private ContentPackage contentPackage;
+
+    @Column(name = "session_seed", length = 100)
+    private String sessionSeed;
+
+    @Column(name = "status", nullable = false, length = 30)
+    private String status;
+
+    @Column(name = "result_code", length = 20)
+    private String resultCode;
+
+    @Column(name = "started_at", insertable = false, updatable = false)
+    private LocalDateTime startedAt;
+
+    @Column(name = "ended_at")
+    private LocalDateTime endedAt;
+
+    @Column(name = "duration_sec")
+    private Integer durationSec;
+
+    @Column(name = "score_total", nullable = false)
+    private Integer scoreTotal;
+
+    @Column(name = "xp_earned", nullable = false)
+    private Integer xpEarned;
+
+    @Column(name = "coins_earned", nullable = false)
+    private Integer coinsEarned;
+
+    @Column(name = "metadata_json", columnDefinition = "NVARCHAR(MAX)")
+    private String metadataJson;
+}
+
+===== FILE: src/main/java/org/example/entity/HeroOwnership.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "hero_ownership", uniqueConstraints = {
+        @UniqueConstraint(name = "UQ_hero_ownership_user_hero", columnNames = {"user_id", "hero_code"})
+})
+public class HeroOwnership {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "hero_ownership_id")
+    private Long heroOwnershipId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @Column(name = "hero_code", nullable = false, length = 32)
+    private String heroCode;
+
+    @Column(name = "unlock_source", nullable = false, length = 64)
+    private String unlockSource;
+
+    @Column(name = "unlocked_at", insertable = false, updatable = false)
+    private LocalDateTime unlockedAt;
+}
+
+===== FILE: src/main/java/org/example/entity/MasteryRecallChallenge.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "mastery_recall_challenges")
+public class MasteryRecallChallenge {
+
+    @Id
+    @Column(name = "challenge_id", nullable = false, length = 64)
+    private String challengeId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "word_id", nullable = false)
+    private VocabularyWord word;
+
+    @Column(name = "options_json", nullable = false, length = 512)
+    private String optionsJson;
+
+    @Column(name = "expires_at", nullable = false)
+    private LocalDateTime expiresAt;
+
+    @Column(name = "consumed_at")
+    private LocalDateTime consumedAt;
+
+    @Column(name = "is_correct")
+    private Boolean isCorrect;
+
+    @Column(name = "created_at", insertable = false, updatable = false)
+    private LocalDateTime createdAt;
+}
+
+===== FILE: src/main/java/org/example/entity/Question.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "questions")
+public class Question {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "question_id")
+    private Long questionId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "question_set_id", nullable = false)
+    private QuestionSet questionSet;
+
+    @Column(name = "question_type", nullable = false, length = 50)
+    private String questionType;
+
+    @Column(name = "question_text", nullable = false, columnDefinition = "NVARCHAR(MAX)")
+    private String questionText;
+
+    @Column(name = "difficulty", nullable = false, length = 30)
+    private String difficulty;
+
+    @Column(name = "points_base", nullable = false)
+    private Integer pointsBase;
+
+    @Column(name = "order_no", nullable = false)
+    private Integer orderNo;
+
+    @Column(name = "status", nullable = false, length = 30)
+    private String status;
+}
+
+===== FILE: src/main/java/org/example/entity/QuestionSet.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "question_sets")
+public class QuestionSet {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "question_set_id")
+    private Long questionSetId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "content_package_id", nullable = false)
+    private ContentPackage contentPackage;
+
+    @Column(name = "title", nullable = false, length = 150)
+    private String title;
+
+    @Column(name = "description", columnDefinition = "NVARCHAR(MAX)")
+    private String description;
+
+    @Column(name = "total_questions", nullable = false)
+    private Integer totalQuestions;
+
+    @Column(name = "time_limit_sec")
+    private Integer timeLimitSec;
+
+    @Column(name = "status", nullable = false, length = 30)
+    private String status;
+}
+
+===== FILE: src/main/java/org/example/entity/QuizAttempt.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "quiz_attempts")
+public class QuizAttempt {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "quiz_attempt_id")
+    private Long quizAttemptId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "game_session_id", nullable = false)
+    private GameSession gameSession;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "question_id", nullable = false)
+    private Question question;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "selected_answer_id")
+    private Answer selectedAnswer;
+
+    @Column(name = "answer_text_raw", columnDefinition = "NVARCHAR(MAX)")
+    private String answerTextRaw;
+
+    @Column(name = "is_correct", nullable = false)
+    private Boolean isCorrect;
+
+    @Column(name = "response_time_ms")
+    private Integer responseTimeMs;
+
+    @Column(name = "points_earned", nullable = false)
+    private Integer pointsEarned;
+}
+
+===== FILE: src/main/java/org/example/entity/RaidRound.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "raid_rounds")
+public class RaidRound {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "raid_round_id")
+    private Long raidRoundId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "raid_session_id", nullable = false)
+    private RaidSession raidSession;
+
+    @Column(name = "round_no", nullable = false)
+    private Integer roundNo;
+
+    @Column(name = "round_status", nullable = false, length = 20)
+    private String roundStatus;
+
+    @Column(name = "words_submitted_count", nullable = false)
+    private Integer wordsSubmittedCount;
+
+    @Column(name = "damage_dealt", nullable = false)
+    private Integer damageDealt;
+
+    @Column(name = "damage_taken", nullable = false)
+    private Integer damageTaken;
+
+    @Column(name = "mana_delta", nullable = false)
+    private Integer manaDelta;
+
+    @Column(name = "combo_end_value", nullable = false)
+    private Integer comboEndValue;
+
+    @Column(name = "notes_json")
+    private String notesJson;
+}
+
+===== FILE: src/main/java/org/example/entity/RaidSession.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "raid_sessions")
+public class RaidSession {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "raid_session_id")
+    private Long raidSessionId;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "game_session_id", nullable = false)
+    private GameSession gameSession;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "stage_id", nullable = false)
+    private Stage stage;
+
+    @Column(name = "status", nullable = false, length = 20)
+    private String status;
+
+    @Column(name = "seed", length = 100)
+    private String seed;
+
+    @Column(name = "current_round", nullable = false)
+    private Integer currentRound;
+
+    @Column(name = "boss_phase_no", nullable = false)
+    private Integer bossPhaseNo;
+
+    @Column(name = "boss_hp_remaining", nullable = false)
+    private Integer bossHpRemaining;
+
+    @Column(name = "boss_shield_remaining", nullable = false)
+    private Integer bossShieldRemaining;
+
+    @Column(name = "rage_value", nullable = false)
+    private Integer rageValue;
+
+    @Column(name = "combo_count", nullable = false)
+    private Integer comboCount;
+
+    @Column(name = "mana_value", nullable = false)
+    private Integer manaValue;
+
+    @Column(name = "total_score", nullable = false)
+    private Integer totalScore;
+
+    @Column(name = "clue_progress_json", columnDefinition = "NVARCHAR(MAX)")
+    private String clueProgressJson;
+
+    @Column(name = "wave_index", nullable = false)
+    private Integer waveIndex = 1;
+
+    @Column(name = "total_waves", nullable = false)
+    private Integer totalWaves = 1;
+
+    @Column(name = "play_mode", nullable = false, length = 16)
+    private String playMode = "CAMPAIGN";
+
+    @Column(name = "hero_code", nullable = false, length = 32)
+    private String heroCode = "warrior";
+
+    @Column(name = "player_hp", nullable = false)
+    private Integer playerHp = 112;
+
+    @Column(name = "player_max_hp", nullable = false)
+    private Integer playerMaxHp = 112;
+
+    @Column(name = "zero_mana_casts_turn", nullable = false)
+    private Integer zeroManaCastsTurn = 0;
+
+    @Column(name = "topic_words_solved", nullable = false)
+    private Integer topicWordsSolved = 0;
+
+    @Column(name = "boss_statuses_json", length = 1024)
+    private String bossStatusesJson;
+
+    @Column(name = "skill_cooldowns_json", length = 1024)
+    private String skillCooldownsJson;
+
+    @Column(name = "encounter_roster_json", columnDefinition = "NVARCHAR(MAX)")
+    private String encounterRosterJson;
+
+    @Column(name = "started_at", insertable = false, updatable = false)
+    private LocalDateTime startedAt;
+
+    @Column(name = "ended_at")
+    private LocalDateTime endedAt;
+}
+
+===== FILE: src/main/java/org/example/entity/RevokedJwtToken.java =====
+package org.example.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "revoked_jwt_tokens")
+public class RevokedJwtToken {
+
+    @Id
+    @Column(name = "jti", nullable = false, length = 64)
+    private String jti;
+
+    @Column(name = "user_id", nullable = false)
+    private Long userId;
+
+    @Column(name = "expires_at", nullable = false)
+    private LocalDateTime expiresAt;
+
+    @Column(name = "revoked_at", nullable = false)
+    private LocalDateTime revokedAt;
+
+    @Column(name = "reason", nullable = false, length = 32)
+    private String reason = "LOGOUT";
+
+    @PrePersist
+    public void onCreate() {
+        if (this.revokedAt == null) {
+            this.revokedAt = LocalDateTime.now(ZoneOffset.UTC);
+        }
+        if (this.reason == null || this.reason.isBlank()) {
+            this.reason = "LOGOUT";
+        }
+    }
+}
+
+===== FILE: src/main/java/org/example/entity/RewardTransaction.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "reward_transactions")
+public class RewardTransaction {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "reward_transaction_id")
+    private Long rewardTransactionId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @Column(name = "source_type", nullable = false, length = 50)
+    private String sourceType;
+
+    @Column(name = "source_id")
+    private Long sourceId;
+
+    @Column(name = "xp_delta", nullable = false)
+    private Integer xpDelta = 0;
+
+    @Column(name = "coin_delta", nullable = false)
+    private Integer coinDelta = 0;
+
+    @Column(name = "description", length = 255)
+    private String description;
+
+    @Column(name = "created_at", insertable = false, updatable = false)
+    private LocalDateTime createdAt;
+}
+
+===== FILE: src/main/java/org/example/entity/Role.java =====
+package org.example.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "roles")
+public class Role {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "role_id")
+    private Long roleId;
+
+    @Column(name = "code", nullable = false, unique = true, length = 50)
+    private String code;
+
+    @Column(name = "name", nullable = false, length = 100)
+    private String name;
+
+    @Column(name = "description", length = 255)
+    private String description;
+
+    @Column(name = "created_at", insertable = false, updatable = false)
+    private LocalDateTime createdAt;
+}
+
+===== FILE: src/main/java/org/example/entity/SkillCastEvent.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "skill_cast_events", uniqueConstraints = {
+        @UniqueConstraint(name = "UQ_skill_cast_session_action", columnNames = {"raid_session_id", "action_id"})
+})
+public class SkillCastEvent {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "skill_cast_event_id")
+    private Long skillCastEventId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "raid_session_id", nullable = false)
+    private RaidSession raidSession;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @Column(name = "action_id", nullable = false, length = 64)
+    private String actionId;
+
+    @Column(name = "round_no", nullable = false)
+    private Integer roundNo;
+
+    @Column(name = "wave_index", nullable = false)
+    private Integer waveIndex;
+
+    @Column(name = "hero_code", nullable = false, length = 32)
+    private String heroCode;
+
+    @Column(name = "skill_code", nullable = false, length = 64)
+    private String skillCode;
+
+    @Column(name = "skill_level", nullable = false)
+    private Integer skillLevel;
+
+    @Column(name = "mana_cost", nullable = false)
+    private Integer manaCost;
+
+    @Column(name = "damage_dealt", nullable = false)
+    private Integer damageDealt = 0;
+
+    @Column(name = "shield_damage", nullable = false)
+    private Integer shieldDamage = 0;
+
+    @Column(name = "heal_value", nullable = false)
+    private Integer healValue = 0;
+
+    @Column(name = "status_applied", length = 32)
+    private String statusApplied;
+
+    @Column(name = "is_valid", nullable = false)
+    private Boolean isValid = true;
+
+    @Column(name = "rejection_reason", length = 255)
+    private String rejectionReason;
+
+    @Column(name = "created_at", insertable = false, updatable = false)
+    private LocalDateTime createdAt;
+}
+
+===== FILE: src/main/java/org/example/entity/Stage.java =====
+package org.example.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "stages")
+public class Stage {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "stage_id")
+    private Long stageId;
+
+    @Column(name = "code", nullable = false, unique = true, length = 50)
+    private String code;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "game_id", nullable = false)
+    private Game game;
+
+    @Column(name = "chapter_no", nullable = false)
+    private Integer chapterNo;
+
+    @Column(name = "stage_no", nullable = false)
+    private Integer stageNo;
+
+    @Column(name = "name", nullable = false, length = 150)
+    private String name;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "topic_id")
+    private VocabularyTopic topic;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "boss_id", nullable = false)
+    private Boss boss;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "vocabulary_set_id", nullable = false)
+    private VocabularySet vocabularySet;
+
+    @Column(name = "board_rows", nullable = false)
+    private Integer boardRows;
+
+    @Column(name = "board_cols", nullable = false)
+    private Integer boardCols;
+
+    @Column(name = "turn_limit", nullable = false)
+    private Integer turnLimit;
+
+    @Column(name = "time_per_round_sec", nullable = false)
+    private Integer timePerRoundSec;
+
+    @Column(name = "difficulty", nullable = false, length = 20)
+    private String difficulty;
+
+    @Column(name = "status", nullable = false, length = 20)
+    private String status;
+
+    @Column(name = "description", columnDefinition = "NVARCHAR(MAX)")
+    private String description;
+
+    @Column(name = "created_at", insertable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @Column(name = "updated_at", insertable = false, updatable = false)
+    private LocalDateTime updatedAt;
+}
+
+===== FILE: src/main/java/org/example/entity/StageCoreWord.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "stage_core_words")
+public class StageCoreWord {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "stage_core_word_id")
+    private Long stageCoreWordId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "stage_id", nullable = false)
+    private Stage stage;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "word_id", nullable = false)
+    private VocabularyWord word;
+
+    @Column(name = "reveal_order", nullable = false)
+    private Integer revealOrder;
+
+    @Column(name = "clue_text_override", length = 255)
+    private String clueTextOverride;
+
+    @Column(name = "bonus_damage", nullable = false)
+    private Integer bonusDamage;
+
+    @Column(name = "bonus_xp", nullable = false)
+    private Integer bonusXp;
+}
+
+===== FILE: src/main/java/org/example/entity/StageObjective.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "stage_objectives")
+public class StageObjective {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "stage_objective_id")
+    private Long stageObjectiveId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "stage_id", nullable = false)
+    private Stage stage;
+
+    @Column(name = "objective_type", nullable = false, length = 50)
+    private String objectiveType;
+
+    @Column(name = "description", nullable = false, length = 255)
+    private String description;
+
+    @Column(name = "target_value", nullable = false)
+    private Integer targetValue;
+
+    @Column(name = "sort_order", nullable = false)
+    private Integer sortOrder;
+}
+
+===== FILE: src/main/java/org/example/entity/User.java =====
+package org.example.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "users")
+public class User {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "user_id")
+    private Long userId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "role_id", nullable = false)
+    private Role role;
+
+    @Column(name = "username", nullable = false, unique = true, length = 50)
+    private String username;
+
+    @Column(name = "email", nullable = false, unique = true, length = 120)
+    private String email;
+
+    @Column(name = "password_hash", nullable = false, length = 255)
+    private String passwordHash;
+
+    @Column(name = "display_name", nullable = false, length = 100)
+    private String displayName;
+
+    @Column(name = "avatar_url", length = 255)
+    private String avatarUrl;
+
+    @Column(name = "bio", length = 500)
+    private String bio;
+
+    @Column(name = "status", nullable = false, length = 30)
+    private String status;
+
+    @Column(name = "xp_total", nullable = false)
+    private Integer xpTotal;
+
+    @Column(name = "level_current", nullable = false)
+    private Integer levelCurrent;
+
+    @Column(name = "coins", nullable = false)
+    private Integer coins;
+
+    @Column(name = "streak_days", nullable = false)
+    private Integer streakDays;
+
+    @Column(name = "last_login_at")
+    private LocalDateTime lastLoginAt;
+
+    @Column(name = "email_verified_at")
+    private LocalDateTime emailVerifiedAt;
+
+    @Column(name = "created_at", insertable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @Column(name = "updated_at", insertable = false, updatable = false)
+    private LocalDateTime updatedAt;
+}
+
+===== FILE: src/main/java/org/example/entity/UserHeroLoadout.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.io.Serializable;
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "user_hero_loadouts")
+@IdClass(UserHeroLoadout.Key.class)
+public class UserHeroLoadout {
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class Key implements Serializable {
+        private Long userId;
+        private String heroCode;
+    }
+
+    @Id
+    @Column(name = "user_id")
+    private Long userId;
+
+    @Id
+    @Column(name = "hero_code", length = 32)
+    private String heroCode;
+
+    @Column(name = "active_slots_json", nullable = false, length = 512)
+    private String activeSlotsJson = "[]";
+
+    @Column(name = "ultimate_slot_code", length = 64)
+    private String ultimateSlotCode;
+
+    @Column(name = "updated_at", nullable = false)
+    private LocalDateTime updatedAt = LocalDateTime.now();
+
+    @PrePersist
+    @PreUpdate
+    public void touch() {
+        this.updatedAt = LocalDateTime.now();
+    }
+}
+
+===== FILE: src/main/java/org/example/entity/UserLoadout.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "user_loadouts")
+public class UserLoadout {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "user_loadout_id")
+    private Long userLoadoutId;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
+    private User user;
+
+    @Column(name = "selected_unit_code", nullable = false, length = 50)
+    private String unitCode;
+
+    @Column(name = "selected_avatar_key", nullable = false, length = 50)
+    private String avatarCode;
+
+    @Column(name = "created_at", insertable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @Column(name = "updated_at", insertable = false, updatable = false)
+    private LocalDateTime updatedAt;
+}
+
+===== FILE: src/main/java/org/example/entity/UserMilestoneReward.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "user_milestone_rewards", uniqueConstraints = {
+        @UniqueConstraint(name = "UQ_user_milestone_rewards_user_key", columnNames = {"user_id", "milestone_key"})
+})
+public class UserMilestoneReward {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "user_milestone_reward_id")
+    private Long userMilestoneRewardId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @Column(name = "milestone_key", nullable = false, length = 96)
+    private String milestoneKey;
+
+    @Column(name = "reward_type", nullable = false, length = 32)
+    private String rewardType;
+
+    @Column(name = "sp_granted", nullable = false)
+    private Integer spGranted = 0;
+
+    @Column(name = "granted_at", insertable = false, updatable = false)
+    private LocalDateTime grantedAt;
+}
+
+===== FILE: src/main/java/org/example/entity/UserProgressionWallet.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "user_progression_wallets")
+public class UserProgressionWallet {
+
+    @Id
+    @Column(name = "user_id")
+    private Long userId;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @MapsId
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @Column(name = "skill_points", nullable = false)
+    private Integer skillPoints = 3;
+
+    @Column(name = "selected_hero_code", nullable = false, length = 32)
+    private String selectedHeroCode = "warrior";
+
+    @Column(name = "updated_at", nullable = false)
+    private LocalDateTime updatedAt = LocalDateTime.now();
+
+    @PrePersist
+    @PreUpdate
+    public void touch() {
+        if (this.updatedAt == null || this.userId != null) {
+            this.updatedAt = LocalDateTime.now();
+        }
+    }
+}
+
+===== FILE: src/main/java/org/example/entity/UserSkillUnlock.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "user_skill_unlocks", uniqueConstraints = {
+        @UniqueConstraint(name = "UQ_user_skill_unlocks_user_skill", columnNames = {"user_id", "skill_code"})
+})
+public class UserSkillUnlock {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "user_skill_unlock_id")
+    private Long userSkillUnlockId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @Column(name = "skill_code", nullable = false, length = 64)
+    private String skillCode;
+
+    @Column(name = "skill_level", nullable = false)
+    private Integer skillLevel = 1;
+
+    @Column(name = "unlocked_at", insertable = false, updatable = false)
+    private LocalDateTime unlockedAt;
+
+    @Column(name = "updated_at", nullable = false)
+    private LocalDateTime updatedAt = LocalDateTime.now();
+
+    @PrePersist
+    @PreUpdate
+    public void touch() {
+        this.updatedAt = LocalDateTime.now();
+    }
+}
+
+===== FILE: src/main/java/org/example/entity/UserStageProgress.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "user_stage_progress")
+public class UserStageProgress {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "user_stage_progress_id")
+    private Long userStageProgressId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "stage_id", nullable = false)
+    private Stage stage;
+
+    @Column(name = "best_score", nullable = false)
+    private Integer bestScore;
+    @Column(name = "clear_count", nullable = false)
+    private Integer clearCount;
+    @Column(name = "fail_count", nullable = false)
+    private Integer failCount;
+    @Column(name = "last_result", length = 20)
+    private String lastResult;
+    @Column(name = "stars_earned", nullable = false)
+    private Integer starsEarned;
+    @Column(name = "highest_combo", nullable = false)
+    private Integer highestCombo;
+    @Column(name = "total_words_found", nullable = false)
+    private Integer totalWordsFound;
+    @Column(name = "total_core_words_guessed", nullable = false)
+    private Integer totalCoreWordsGuessed;
+    @Column(name = "first_cleared_at")
+    private LocalDateTime firstClearedAt;
+    @Column(name = "last_played_at")
+    private LocalDateTime lastPlayedAt;
+}
+
+===== FILE: src/main/java/org/example/entity/UserWordMastery.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "user_word_mastery")
+public class UserWordMastery {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "user_word_mastery_id")
+    private Long userWordMasteryId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "word_id", nullable = false)
+    private VocabularyWord word;
+
+    @Column(name = "times_seen", nullable = false)
+    private Integer timesSeen;
+    @Column(name = "times_found", nullable = false)
+    private Integer timesFound;
+    @Column(name = "times_guessed", nullable = false)
+    private Integer timesGuessed;
+    @Column(name = "times_reviewed", nullable = false)
+    private Integer timesReviewed;
+    @Column(name = "times_answered_correct", nullable = false)
+    private Integer timesAnsweredCorrect;
+    @Column(name = "mastery_score", nullable = false)
+    private BigDecimal masteryScore;
+    @Column(name = "mastery_state", nullable = false, length = 30)
+    private String masteryState;
+    @Column(name = "weakness_score", nullable = false)
+    private BigDecimal weaknessScore;
+    @Column(name = "last_seen_at")
+    private LocalDateTime lastSeenAt;
+    @Column(name = "last_found_at")
+    private LocalDateTime lastFoundAt;
+    @Column(name = "last_reviewed_at")
+    private LocalDateTime lastReviewedAt;
+    @Column(name = "last_mastered_at")
+    private LocalDateTime lastMasteredAt;
+}
+
+===== FILE: src/main/java/org/example/entity/VocabularySet.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "vocabulary_sets")
+public class VocabularySet {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "vocabulary_set_id")
+    private Long vocabularySetId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "content_package_id", nullable = false)
+    private ContentPackage contentPackage;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "topic_id")
+    private VocabularyTopic topic;
+
+    @Column(name = "title", nullable = false, length = 150)
+    private String title;
+
+    @Column(name = "language_code", length = 10)
+    private String languageCode;
+
+    @Column(name = "difficulty", nullable = false, length = 30)
+    private String difficulty;
+
+    @Column(name = "description")
+    private String description;
+
+    @Column(name = "total_words", nullable = false)
+    private Integer totalWords;
+
+    @Column(name = "is_active")
+    private Boolean isActive;
+}
+
+===== FILE: src/main/java/org/example/entity/VocabularyTopic.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "vocabulary_topics")
+public class VocabularyTopic {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "topic_id")
+    private Long topicId;
+
+    @Column(name = "code", nullable = false, length = 50)
+    private String code;
+
+    @Column(name = "name", nullable = false, length = 100)
+    private String name;
+
+    @Column(name = "description", length = 255)
+    private String description;
+
+    @Column(name = "is_active")
+    private Boolean isActive;
+}
+
+===== FILE: src/main/java/org/example/entity/VocabularyWord.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "vocabulary_words")
+public class VocabularyWord {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "word_id")
+    private Long wordId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "vocabulary_set_id", nullable = false)
+    private VocabularySet vocabularySet;
+
+    @Column(name = "word_text", nullable = false, length = 100)
+    private String wordText;
+
+    @Column(name = "normalized_text", nullable = false, length = 100)
+    private String normalizedText;
+
+    @Column(name = "part_of_speech", length = 50)
+    private String partOfSpeech;
+
+    @Column(name = "meaning_vi", length = 255)
+    private String meaningVi;
+
+    @Column(name = "meaning_en", length = 255)
+    private String meaningEn;
+
+    @Column(name = "level_cefr", length = 20)
+    private String levelCefr;
+}
+
+===== FILE: src/main/java/org/example/entity/WordSubmitEvent.java =====
+package org.example.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "word_submit_events")
+public class WordSubmitEvent {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "word_submit_event_id")
+    private Long wordSubmitEventId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "raid_session_id", nullable = false)
+    private RaidSession raidSession;
+
+    @Column(name = "round_no", nullable = false)
+    private Integer roundNo;
+
+    @Column(name = "submitted_word", nullable = false, length = 100)
+    private String submittedWord;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "vocabulary_word_id")
+    private VocabularyWord vocabularyWord;
+
+    @Column(name = "word_type", nullable = false, length = 30)
+    private String wordType;
+
+    @Column(name = "path_json", nullable = false, columnDefinition = "NVARCHAR(MAX)")
+    private String pathJson;
+
+    @Column(name = "length_value", nullable = false)
+    private Integer lengthValue;
+
+    @Column(name = "base_score", nullable = false)
+    private Integer baseScore;
+
+    @Column(name = "damage_value", nullable = false)
+    private Integer damageValue;
+
+    @Column(name = "clue_points", nullable = false)
+    private Integer cluePoints;
+
+    @Column(name = "mana_gain", nullable = false)
+    private Integer manaGain;
+
+    @Column(name = "combo_after", nullable = false)
+    private Integer comboAfter;
+
+    @Column(name = "is_valid", nullable = false)
+    private Boolean isValid;
+
+    @Column(name = "rejection_reason", length = 255)
+    private String rejectionReason;
+
+    @Column(name = "submitted_at", insertable = false, updatable = false)
+    private LocalDateTime submittedAt;
+}
+
+===== FILE: src/main/java/org/example/repository/AnswerRepository.java =====
+package org.example.repository;
+
+import org.example.entity.Answer;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface AnswerRepository extends JpaRepository<Answer, Long> {
+    List<Answer> findByQuestionQuestionIdOrderByAnswerOrderAsc(Long questionId);
+    Optional<Answer> findFirstByQuestionQuestionIdAndIsCorrectTrue(Long questionId);
+}
+
+===== FILE: src/main/java/org/example/repository/BoardSnapshotRepository.java =====
+package org.example.repository;
+
+import org.example.entity.BoardSnapshot;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+
+public interface BoardSnapshotRepository extends JpaRepository<BoardSnapshot, Long> {
+    long countByRaidSessionRaidSessionId(Long raidSessionId);
+    Optional<BoardSnapshot> findTopByRaidSessionRaidSessionIdOrderBySnapshotNoDesc(Long raidSessionId);
+}
+
+===== FILE: src/main/java/org/example/repository/BossActionEventRepository.java =====
+package org.example.repository;
+
+import org.example.entity.BossActionEvent;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface BossActionEventRepository extends JpaRepository<BossActionEvent, Long> {
+}
+
+===== FILE: src/main/java/org/example/repository/BossRepository.java =====
+package org.example.repository;
+
+import org.example.entity.Boss;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface BossRepository extends JpaRepository<Boss, Long> {
+}
+
+===== FILE: src/main/java/org/example/repository/CoreWordGuessEventRepository.java =====
+package org.example.repository;
+
+import org.example.entity.CoreWordGuessEvent;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface CoreWordGuessEventRepository extends JpaRepository<CoreWordGuessEvent, Long> {
+    long countByRaidSessionRaidSessionIdAndIsCorrectTrue(Long raidSessionId);
+    List<CoreWordGuessEvent> findByRaidSessionRaidSessionIdAndIsCorrectTrue(Long raidSessionId);
+    List<CoreWordGuessEvent> findByRaidSessionRaidSessionId(Long raidSessionId);
+}
+
+===== FILE: src/main/java/org/example/repository/GameModeRepository.java =====
+package org.example.repository;
+
+import org.example.entity.GameMode;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+
+public interface GameModeRepository extends JpaRepository<GameMode, Long> {
+    Optional<GameMode> findByGame_CodeAndCodeIgnoreCase(String gameCode, String code);
+}
+
+===== FILE: src/main/java/org/example/repository/GameRepository.java =====
+package org.example.repository;
+
+import org.example.entity.Game;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface GameRepository extends JpaRepository<Game, Long> {
+    List<Game> findTop6ByStatusOrderByUpdatedAtDesc(String status);
+    List<Game> findByStatusOrderByNameAsc(String status);
+}
+
+===== FILE: src/main/java/org/example/repository/GameSessionRepository.java =====
+package org.example.repository;
+
+import jakarta.persistence.LockModeType;
+import org.example.entity.GameSession;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.Optional;
+
+public interface GameSessionRepository extends JpaRepository<GameSession, Long> {
+    long countByUserUserId(Long userId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select gs from GameSession gs where gs.gameSessionId = :id")
+    Optional<GameSession> findByIdForUpdate(@Param("id") Long id);
+}
+
+===== FILE: src/main/java/org/example/repository/HeroOwnershipRepository.java =====
+package org.example.repository;
+
+import org.example.entity.HeroOwnership;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface HeroOwnershipRepository extends JpaRepository<HeroOwnership, Long> {
+    List<HeroOwnership> findByUserUserId(Long userId);
+    Optional<HeroOwnership> findByUserUserIdAndHeroCode(Long userId, String heroCode);
+    boolean existsByUserUserIdAndHeroCode(Long userId, String heroCode);
+}
+
+===== FILE: src/main/java/org/example/repository/MasteryRecallChallengeRepository.java =====
+package org.example.repository;
+
+import jakarta.persistence.LockModeType;
+import org.example.entity.MasteryRecallChallenge;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.Optional;
+
+public interface MasteryRecallChallengeRepository extends JpaRepository<MasteryRecallChallenge, String> {
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select c from MasteryRecallChallenge c where c.challengeId = :id")
+    Optional<MasteryRecallChallenge> findByIdForUpdate(@Param("id") String id);
+}
+
+===== FILE: src/main/java/org/example/repository/QuestionRepository.java =====
+package org.example.repository;
+
+import org.example.entity.Question;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface QuestionRepository extends JpaRepository<Question, Long> {
+    List<Question> findByQuestionSetQuestionSetIdAndStatusOrderByOrderNoAsc(Long questionSetId, String status);
+}
+
+===== FILE: src/main/java/org/example/repository/QuestionSetRepository.java =====
+package org.example.repository;
+
+import org.example.entity.QuestionSet;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface QuestionSetRepository extends JpaRepository<QuestionSet, Long> {
+    List<QuestionSet> findByStatusOrderByQuestionSetIdAsc(String status);
+}
+
+===== FILE: src/main/java/org/example/repository/QuizAttemptRepository.java =====
+package org.example.repository;
+
+import org.example.entity.QuizAttempt;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface QuizAttemptRepository extends JpaRepository<QuizAttempt, Long> {
+    long countByGameSessionGameSessionId(Long gameSessionId);
+    boolean existsByGameSessionGameSessionIdAndQuestionQuestionId(Long gameSessionId, Long questionId);
+}
+
+===== FILE: src/main/java/org/example/repository/RaidRoundRepository.java =====
+package org.example.repository;
+
+import org.example.entity.RaidRound;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+
+public interface RaidRoundRepository extends JpaRepository<RaidRound, Long> {
+    Optional<RaidRound> findByRaidSessionRaidSessionIdAndRoundNo(Long raidSessionId, Integer roundNo);
+}
+
+===== FILE: src/main/java/org/example/repository/RaidSessionRepository.java =====
+package org.example.repository;
+
+import jakarta.persistence.LockModeType;
+import org.example.entity.RaidSession;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.Optional;
+
+public interface RaidSessionRepository extends JpaRepository<RaidSession, Long> {
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select rs from RaidSession rs where rs.raidSessionId = :id")
+    Optional<RaidSession> findByIdForUpdate(@Param("id") Long id);
+}
+
+===== FILE: src/main/java/org/example/repository/RevokedJwtTokenRepository.java =====
+package org.example.repository;
+
+import org.example.entity.RevokedJwtToken;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.time.LocalDateTime;
+
+public interface RevokedJwtTokenRepository extends JpaRepository<RevokedJwtToken, String> {
+
+    @Modifying
+    @Query("DELETE FROM RevokedJwtToken r WHERE r.expiresAt < :cutoff")
+    int deleteExpiredTokens(@Param("cutoff") LocalDateTime cutoff);
+}
+
+===== FILE: src/main/java/org/example/repository/RewardTransactionRepository.java =====
+package org.example.repository;
+
+import org.example.entity.RewardTransaction;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface RewardTransactionRepository extends JpaRepository<RewardTransaction, Long> {
+    List<RewardTransaction> findByUserUserIdOrderByCreatedAtDesc(Long userId);
+    long countByUserUserIdAndSourceType(Long userId, String sourceType);
+    boolean existsBySourceTypeAndSourceId(String sourceType, Long sourceId);
+}
+
+===== FILE: src/main/java/org/example/repository/RoleRepository.java =====
+package org.example.repository;
+
+import org.example.entity.Role;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+
+public interface RoleRepository extends JpaRepository<Role, Long> {
+    Optional<Role> findByCode(String code);
+}
+
+===== FILE: src/main/java/org/example/repository/SkillCastEventRepository.java =====
+package org.example.repository;
+
+import org.example.entity.SkillCastEvent;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+
+public interface SkillCastEventRepository extends JpaRepository<SkillCastEvent, Long> {
+    Optional<SkillCastEvent> findByRaidSessionRaidSessionIdAndActionId(Long raidSessionId, String actionId);
+}
+
+===== FILE: src/main/java/org/example/repository/StageCoreWordRepository.java =====
+package org.example.repository;
+
+import org.example.entity.StageCoreWord;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface StageCoreWordRepository extends JpaRepository<StageCoreWord, Long> {
+    List<StageCoreWord> findByStageStageIdOrderByRevealOrderAsc(Long stageId);
+    Optional<StageCoreWord> findFirstByStageStageIdOrderByRevealOrderAsc(Long stageId);
+}
+
+===== FILE: src/main/java/org/example/repository/StageObjectiveRepository.java =====
+package org.example.repository;
+
+import org.example.entity.StageObjective;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface StageObjectiveRepository extends JpaRepository<StageObjective, Long> {
+    List<StageObjective> findByStageStageIdOrderBySortOrderAsc(Long stageId);
+}
+
+===== FILE: src/main/java/org/example/repository/StageRepository.java =====
+package org.example.repository;
+
+import org.example.entity.Stage;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface StageRepository extends JpaRepository<Stage, Long> {
+    List<Stage> findByStatusOrderByChapterNoAscStageNoAsc(String status);
+    Optional<Stage> findFirstByStatusOrderByChapterNoAscStageNoAsc(String status);
+}
+
+===== FILE: src/main/java/org/example/repository/UserHeroLoadoutRepository.java =====
+package org.example.repository;
+
+import org.example.entity.UserHeroLoadout;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface UserHeroLoadoutRepository extends JpaRepository<UserHeroLoadout, UserHeroLoadout.Key> {
+    List<UserHeroLoadout> findByUserId(Long userId);
+    Optional<UserHeroLoadout> findByUserIdAndHeroCode(Long userId, String heroCode);
+}
+
+===== FILE: src/main/java/org/example/repository/UserLoadoutRepository.java =====
+package org.example.repository;
+
+import org.example.entity.UserLoadout;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+
+public interface UserLoadoutRepository extends JpaRepository<UserLoadout, Long> {
+    Optional<UserLoadout> findByUserUserId(Long userId);
+}
+
+===== FILE: src/main/java/org/example/repository/UserMilestoneRewardRepository.java =====
+package org.example.repository;
+
+import org.example.entity.UserMilestoneReward;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface UserMilestoneRewardRepository extends JpaRepository<UserMilestoneReward, Long> {
+    List<UserMilestoneReward> findByUserUserId(Long userId);
+    boolean existsByUserUserIdAndMilestoneKey(Long userId, String milestoneKey);
+}
+
+===== FILE: src/main/java/org/example/repository/UserProgressionWalletRepository.java =====
+package org.example.repository;
+
+import jakarta.persistence.LockModeType;
+import jakarta.persistence.QueryHint;
+import org.example.entity.UserProgressionWallet;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.QueryHints;
+import org.springframework.data.repository.query.Param;
+
+import java.util.Optional;
+
+public interface UserProgressionWalletRepository extends JpaRepository<UserProgressionWallet, Long> {
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @QueryHints(@QueryHint(name = "jakarta.persistence.lock.timeout", value = "3000"))
+    @Query("select w from UserProgressionWallet w where w.userId = :userId")
+    Optional<UserProgressionWallet> findByUserIdForUpdate(@Param("userId") Long userId);
+}
+
+===== FILE: src/main/java/org/example/repository/UserRepository.java =====
+package org.example.repository;
+
+import jakarta.persistence.LockModeType;
+import org.example.entity.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface UserRepository extends JpaRepository<User, Long> {
+
+    boolean existsByUsernameIgnoreCase(String username);
+
+    boolean existsByEmailIgnoreCase(String email);
+
+    @Query("""
+            select u
+            from User u
+            where lower(u.username) = lower(:keyword)
+               or lower(u.email) = lower(:keyword)
+            """)
+    Optional<User> findByUsernameOrEmail(@Param("keyword") String keyword);
+
+    List<User> findTop8ByStatusOrderByXpTotalDesc(String status);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select u from User u where u.userId = :userId")
+    Optional<User> findByIdForUpdate(@Param("userId") Long userId);
+
+    @Query("SELECT u.status FROM User u WHERE u.userId = :userId")
+    Optional<String> findStatusByUserId(@Param("userId") Long userId);
+}
+
+===== FILE: src/main/java/org/example/repository/UserSkillUnlockRepository.java =====
+package org.example.repository;
+
+import org.example.entity.UserSkillUnlock;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface UserSkillUnlockRepository extends JpaRepository<UserSkillUnlock, Long> {
+    List<UserSkillUnlock> findByUserUserId(Long userId);
+    Optional<UserSkillUnlock> findByUserUserIdAndSkillCode(Long userId, String skillCode);
+}
+
+===== FILE: src/main/java/org/example/repository/UserStageProgressRepository.java =====
+package org.example.repository;
+
+import org.example.entity.UserStageProgress;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface UserStageProgressRepository extends JpaRepository<UserStageProgress, Long> {
+    Optional<UserStageProgress> findByUserUserIdAndStageStageId(Long userId, Long stageId);
+    List<UserStageProgress> findByUserUserId(Long userId);
+    long countByUserUserIdAndClearCountGreaterThan(Long userId, Integer clearCount);
+}
+
+===== FILE: src/main/java/org/example/repository/UserWordMasteryRepository.java =====
+package org.example.repository;
+
+import org.example.entity.UserWordMastery;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface UserWordMasteryRepository extends JpaRepository<UserWordMastery, Long> {
+    Optional<UserWordMastery> findByUserUserIdAndWordWordId(Long userId, Long wordId);
+    List<UserWordMastery> findByUserUserIdOrderByLastSeenAtDesc(Long userId);
+    long countByUserUserIdAndTimesAnsweredCorrectGreaterThan(Long userId, Integer count);
+    long countByUserUserIdAndTimesFoundGreaterThan(Long userId, Integer count);
+}
+
+===== FILE: src/main/java/org/example/repository/VocabularySetRepository.java =====
+package org.example.repository;
+
+import org.example.entity.VocabularySet;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface VocabularySetRepository extends JpaRepository<VocabularySet, Long> {
+    List<VocabularySet> findByTopicTopicIdOrderByTitleAsc(Long topicId);
+    List<VocabularySet> findByContentPackage_Game_CodeIgnoreCaseOrderByTitleAsc(String gameCode);
+}
+
+===== FILE: src/main/java/org/example/repository/VocabularyTopicRepository.java =====
+package org.example.repository;
+
+import org.example.entity.VocabularyTopic;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface VocabularyTopicRepository extends JpaRepository<VocabularyTopic, Long> {
+}
+
+===== FILE: src/main/java/org/example/repository/VocabularyWordRepository.java =====
+package org.example.repository;
+
+import org.example.entity.VocabularyWord;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface VocabularyWordRepository extends JpaRepository<VocabularyWord, Long> {
+    List<VocabularyWord> findTop40ByVocabularySetVocabularySetIdOrderByWordTextAsc(Long vocabularySetId);
+    List<VocabularyWord> findByVocabularySetVocabularySetIdOrderByWordTextAsc(Long vocabularySetId);
+    long countByVocabularySetTopicTopicId(Long topicId);
+    Optional<VocabularyWord> findByVocabularySetVocabularySetIdAndNormalizedText(Long vocabularySetId, String normalizedText);
+}
+
+===== FILE: src/main/java/org/example/repository/WordSubmitEventRepository.java =====
+package org.example.repository;
+
+import org.example.entity.WordSubmitEvent;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface WordSubmitEventRepository extends JpaRepository<WordSubmitEvent, Long> {
+    long countByRaidSessionRaidSessionIdAndIsValidTrue(Long raidSessionId);
+    List<WordSubmitEvent> findByRaidSessionRaidSessionIdAndIsValidTrue(Long raidSessionId);
+}
+

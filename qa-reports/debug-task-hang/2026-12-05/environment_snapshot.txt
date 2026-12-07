@@ -1,0 +1,27 @@
+Captured: 2026-12-05T20:00:55+07:00
+OS: Microsoft Windows NT 10.0.26200.0
+PowerShell: 5.1.26100.9818
+Python: Python 3.11.9
+Git: git version 2.51.0.windows.1
+
+Repository Root: D:\Program Files\HFR\PE_Test\GamifiedLearningPlatform
+Sandbox Mode Behavior Observed:
+- BypassSandbox=false blocks network access (git ls-remote failed with getaddrinfo() error) and blocks WMI/CIM RPC (`Get-CimInstance Win32_Process` failed with: `Access to a CIM resource was not available to the client.`).
+- Native .NET `Get-Process` works inside sandbox (only returns processes visible within the sandbox scope/process list).
+- `tasklist.exe` inside sandbox (`task-9398`) produced 0 bytes stdout and did not finish before cancellation.
+
+Directory Sizes & File Counts (measured at Phase A):
+- test_output  : 2,957 files  | 392.14 MB (ignored in .gitignore; tracked=0)
+- UI Extra     : 10,111 files | 91.52 MB  (ignored in .gitignore; tracked=0)
+- src          : 753 files    | 86.63 MB
+- .git         : 2,182 files  | 82.49 MB
+- qa-reports   : 157 files    | 24.83 MB  (untracked; tracked=0)
+
+Key Stalled Cache File Observed Before Hang (`task-9378`):
+- Path: test_output\p4b2_browser\chrome-profile-1795781803654\OnDeviceHeadSuggestModel\20251024.824731831.14\cr_en-us_500000_index.bin
+- Size: 7,928,141 bytes (7.56 MB), null bytes: 554,797, newline-delimited chunks: 31,352, max line length: 2,959 bytes
+- Subsequent large Chrome binary files in same folder tree:
+  - model.tflite: 35.07 MB
+  - UrlSoceng.store.4_13440255508931299: 15.24 MB
+  - model.tflite: 4.39 MB
+  - visual_model_desktop.tflite: 3.29 MB

@@ -1,0 +1,24 @@
+# P5 GIT CHANGE REPORT
+
+- **Branch**: `feature/p4b3-rpg-combat-learning`
+- **Base Commit (P4)**: `0cf8e510d430fafaa3784bc7428f68df695a2030`
+- **P5 Implementation Files Staged Separately (18 files)**:
+  - `src/main/resources/FrontEnd/assets/css/christmas-festival.css` (new)
+  - `src/main/resources/FrontEnd/assets/js/christmas-festival.js` (new)
+  - `src/main/resources/FrontEnd/assets/css/minigame.css`
+  - `src/main/resources/FrontEnd/assets/data/build-info.json`
+  - `src/main/resources/FrontEnd/assets/js/theme-system.js`
+  - `src/main/resources/FrontEnd/assets/js/world-environment.js`
+  - `src/main/resources/FrontEnd/assets/js/phaser/battle-scene.js`
+  - `src/main/resources/FrontEnd/404.html`
+  - `src/main/resources/FrontEnd/src/pages/home.html`
+  - `src/main/resources/FrontEnd/src/pages/minigame.html`
+  - `src/main/resources/FrontEnd/src/pages/auth.html`
+  - `src/main/resources/FrontEnd/src/pages/account.html`
+  - `src/main/resources/FrontEnd/src/pages/volcard.html`
+  - `src/main/resources/FrontEnd/src/pages/quiz.html`
+  - `src/main/resources/FrontEnd/src/pages/memory.html`
+  - `src/main/resources/FrontEnd/src/pages/speed-math.html`
+  - `src/main/resources/FrontEnd/src/pages/code-puzzle.html`
+  - `src/main/resources/FrontEnd/src/pages/typography-specimen.html`
+- **Excluded Local Files**: `qa-reports/`, `LEX_RAID_MASTER_AI_OPERATING_MANUAL.md`, `Kho Skill Agent Antigravity.md`, `.env`, Chrome caches (`test_output/`).

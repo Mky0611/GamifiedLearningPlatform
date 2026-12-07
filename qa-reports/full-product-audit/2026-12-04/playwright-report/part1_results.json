@@ -1,0 +1,770 @@
+[
+  {
+    "id": "RT-/",
+    "module": "Routing",
+    "category": "HTTP Route",
+    "status": "PASS",
+    "details": "initial=302 location=/app/home final=200",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/routes_http.json"
+  },
+  {
+    "id": "RT-/app/home",
+    "module": "Routing",
+    "category": "HTTP Route",
+    "status": "PASS",
+    "details": "initial=302 location=/ui/src/pages/home.html final=200",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/routes_http.json"
+  },
+  {
+    "id": "RT-/app/auth",
+    "module": "Routing",
+    "category": "HTTP Route",
+    "status": "PASS",
+    "details": "initial=302 location=/ui/src/pages/auth.html final=200",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/routes_http.json"
+  },
+  {
+    "id": "RT-/app/account",
+    "module": "Routing",
+    "category": "HTTP Route",
+    "status": "PASS",
+    "details": "initial=302 location=/ui/src/pages/account.html final=200",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/routes_http.json"
+  },
+  {
+    "id": "RT-/app/volcard",
+    "module": "Routing",
+    "category": "HTTP Route",
+    "status": "PASS",
+    "details": "initial=302 location=/ui/src/pages/volcard.html final=200",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/routes_http.json"
+  },
+  {
+    "id": "RT-/app/quiz",
+    "module": "Routing",
+    "category": "HTTP Route",
+    "status": "PASS",
+    "details": "initial=302 location=/ui/src/pages/quiz.html final=200",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/routes_http.json"
+  },
+  {
+    "id": "RT-/app/memory",
+    "module": "Routing",
+    "category": "HTTP Route",
+    "status": "PASS",
+    "details": "initial=302 location=/ui/src/pages/memory.html final=200",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/routes_http.json"
+  },
+  {
+    "id": "RT-/app/speed-math",
+    "module": "Routing",
+    "category": "HTTP Route",
+    "status": "PASS",
+    "details": "initial=302 location=/ui/src/pages/speed-math.html final=200",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/routes_http.json"
+  },
+  {
+    "id": "RT-/app/code-puzzle",
+    "module": "Routing",
+    "category": "HTTP Route",
+    "status": "PASS",
+    "details": "initial=302 location=/ui/src/pages/code-puzzle.html final=200",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/routes_http.json"
+  },
+  {
+    "id": "RT-/app/minigame",
+    "module": "Routing",
+    "category": "HTTP Route",
+    "status": "PASS",
+    "details": "initial=302 location=/ui/src/pages/minigame.html final=200",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/routes_http.json"
+  },
+  {
+    "id": "RT-/app/typography",
+    "module": "Routing",
+    "category": "HTTP Route",
+    "status": "FAIL",
+    "details": "initial=404 final=404 whitelabel=false",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/routes_http.json"
+  },
+  {
+    "id": "RT-/404.html",
+    "module": "Routing",
+    "category": "HTTP Route",
+    "status": "PASS",
+    "details": "initial=401 final=401 whitelabel=false",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/routes_http.json"
+  },
+  {
+    "id": "RT-/robots.txt",
+    "module": "Routing",
+    "category": "HTTP Route",
+    "status": "FAIL",
+    "details": "initial=404 location=- final=404",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/routes_http.json"
+  },
+  {
+    "id": "RT-/sitemap.xml",
+    "module": "Routing",
+    "category": "HTTP Route",
+    "status": "FAIL",
+    "details": "initial=404 location=- final=404",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/routes_http.json"
+  },
+  {
+    "id": "RT-/app/unknown-audit-route",
+    "module": "Routing",
+    "category": "HTTP Route",
+    "status": "PASS",
+    "details": "initial=404 final=404 whitelabel=false",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/routes_http.json"
+  },
+  {
+    "id": "PERF-TRACE-HOME",
+    "module": "Performance",
+    "category": "Trace",
+    "status": "PASS",
+    "details": "Captured 19077 Chrome trace events",
+    "evidence": "traces/home_load.json"
+  },
+  {
+    "id": "PERF-TRACE-MINIGAME",
+    "module": "Performance",
+    "category": "Trace",
+    "status": "PASS",
+    "details": "Captured 37286 Chrome trace events",
+    "evidence": "traces/minigame_load.json"
+  },
+  {
+    "id": "A11Y-home",
+    "module": "home",
+    "category": "Accessibility",
+    "status": "PASS",
+    "details": "unnamedBtns=0 unlabeledInputs=0 headingSkips=0 dupIds=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/axe/a11y_audit.json"
+  },
+  {
+    "id": "THEME-home",
+    "module": "home",
+    "category": "Theme Daylight/Moonlight",
+    "status": "PASS",
+    "details": "before=daylight after=moonlight afterReload=moonlight",
+    "evidence": "screenshots/home_1366_moonlight.png"
+  },
+  {
+    "id": "A11Y-auth",
+    "module": "auth",
+    "category": "Accessibility",
+    "status": "FAIL",
+    "details": "unnamedBtns=1 unlabeledInputs=0 headingSkips=0 dupIds=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/axe/a11y_audit.json"
+  },
+  {
+    "id": "THEME-auth",
+    "module": "auth",
+    "category": "Theme Daylight/Moonlight",
+    "status": "PASS",
+    "details": "before=daylight after=moonlight afterReload=moonlight",
+    "evidence": "screenshots/auth_1366_moonlight.png"
+  },
+  {
+    "id": "A11Y-account",
+    "module": "account",
+    "category": "Accessibility",
+    "status": "PASS",
+    "details": "unnamedBtns=0 unlabeledInputs=0 headingSkips=0 dupIds=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/axe/a11y_audit.json"
+  },
+  {
+    "id": "THEME-account",
+    "module": "account",
+    "category": "Theme Daylight/Moonlight",
+    "status": "PASS",
+    "details": "before=daylight after=moonlight afterReload=moonlight",
+    "evidence": "screenshots/account_1366_moonlight.png"
+  },
+  {
+    "id": "A11Y-volcard",
+    "module": "volcard",
+    "category": "Accessibility",
+    "status": "PASS",
+    "details": "unnamedBtns=0 unlabeledInputs=0 headingSkips=0 dupIds=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/axe/a11y_audit.json"
+  },
+  {
+    "id": "THEME-volcard",
+    "module": "volcard",
+    "category": "Theme Daylight/Moonlight",
+    "status": "PASS",
+    "details": "before=daylight after=moonlight afterReload=moonlight",
+    "evidence": "screenshots/volcard_1366_moonlight.png"
+  },
+  {
+    "id": "A11Y-quiz",
+    "module": "quiz",
+    "category": "Accessibility",
+    "status": "PASS",
+    "details": "unnamedBtns=0 unlabeledInputs=0 headingSkips=0 dupIds=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/axe/a11y_audit.json"
+  },
+  {
+    "id": "THEME-quiz",
+    "module": "quiz",
+    "category": "Theme Daylight/Moonlight",
+    "status": "PASS",
+    "details": "before=daylight after=moonlight afterReload=moonlight",
+    "evidence": "screenshots/quiz_1366_moonlight.png"
+  },
+  {
+    "id": "A11Y-memory",
+    "module": "memory",
+    "category": "Accessibility",
+    "status": "PASS",
+    "details": "unnamedBtns=0 unlabeledInputs=0 headingSkips=0 dupIds=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/axe/a11y_audit.json"
+  },
+  {
+    "id": "THEME-memory",
+    "module": "memory",
+    "category": "Theme Daylight/Moonlight",
+    "status": "PASS",
+    "details": "before=daylight after=moonlight afterReload=moonlight",
+    "evidence": "screenshots/memory_1366_moonlight.png"
+  },
+  {
+    "id": "A11Y-speed-math",
+    "module": "speed-math",
+    "category": "Accessibility",
+    "status": "FAIL",
+    "details": "unnamedBtns=0 unlabeledInputs=1 headingSkips=0 dupIds=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/axe/a11y_audit.json"
+  },
+  {
+    "id": "THEME-speed-math",
+    "module": "speed-math",
+    "category": "Theme Daylight/Moonlight",
+    "status": "PASS",
+    "details": "before=daylight after=moonlight afterReload=moonlight",
+    "evidence": "screenshots/speed-math_1366_moonlight.png"
+  },
+  {
+    "id": "A11Y-code-puzzle",
+    "module": "code-puzzle",
+    "category": "Accessibility",
+    "status": "PASS",
+    "details": "unnamedBtns=0 unlabeledInputs=0 headingSkips=0 dupIds=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/axe/a11y_audit.json"
+  },
+  {
+    "id": "THEME-code-puzzle",
+    "module": "code-puzzle",
+    "category": "Theme Daylight/Moonlight",
+    "status": "PASS",
+    "details": "before=daylight after=moonlight afterReload=moonlight",
+    "evidence": "screenshots/code-puzzle_1366_moonlight.png"
+  },
+  {
+    "id": "A11Y-minigame",
+    "module": "minigame",
+    "category": "Accessibility",
+    "status": "FAIL",
+    "details": "unnamedBtns=0 unlabeledInputs=0 headingSkips=1 dupIds=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/axe/a11y_audit.json"
+  },
+  {
+    "id": "THEME-minigame",
+    "module": "minigame",
+    "category": "Theme Daylight/Moonlight",
+    "status": "FAIL",
+    "details": "before=combat after=combat afterReload=combat",
+    "evidence": "screenshots/minigame_1366_moonlight.png"
+  },
+  {
+    "id": "RESP-home-320x568",
+    "module": "home",
+    "category": "Responsive 320x568",
+    "status": "FAIL",
+    "details": "overflow=0px clipped=1 smallTouchTargets=14",
+    "evidence": "screenshots/home_320x568_daylight.png"
+  },
+  {
+    "id": "RESP-volcard-320x568",
+    "module": "volcard",
+    "category": "Responsive 320x568",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=2",
+    "evidence": "screenshots/volcard_320x568_daylight.png"
+  },
+  {
+    "id": "RESP-quiz-320x568",
+    "module": "quiz",
+    "category": "Responsive 320x568",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=3",
+    "evidence": "screenshots/quiz_320x568_daylight.png"
+  },
+  {
+    "id": "RESP-account-320x568",
+    "module": "account",
+    "category": "Responsive 320x568",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=11",
+    "evidence": "screenshots/account_320x568_daylight.png"
+  },
+  {
+    "id": "RESP-minigame-320x568",
+    "module": "minigame",
+    "category": "Responsive 320x568",
+    "status": "FAIL",
+    "details": "overflow=0px clipped=1 smallTouchTargets=39",
+    "evidence": "screenshots/minigame_320x568_daylight.png"
+  },
+  {
+    "id": "RESP-auth-320x568",
+    "module": "auth",
+    "category": "Responsive 320x568",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=6",
+    "evidence": "screenshots/auth_320x568_daylight.png"
+  },
+  {
+    "id": "RESP-memory-320x568",
+    "module": "memory",
+    "category": "Responsive 320x568",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=2",
+    "evidence": "screenshots/memory_320x568_daylight.png"
+  },
+  {
+    "id": "RESP-home-360x800",
+    "module": "home",
+    "category": "Responsive 360x800",
+    "status": "FAIL",
+    "details": "overflow=0px clipped=1 smallTouchTargets=14",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-volcard-360x800",
+    "module": "volcard",
+    "category": "Responsive 360x800",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=2",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-quiz-360x800",
+    "module": "quiz",
+    "category": "Responsive 360x800",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=3",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-account-360x800",
+    "module": "account",
+    "category": "Responsive 360x800",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=11",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-minigame-360x800",
+    "module": "minigame",
+    "category": "Responsive 360x800",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=39",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-auth-360x800",
+    "module": "auth",
+    "category": "Responsive 360x800",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=6",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-memory-360x800",
+    "module": "memory",
+    "category": "Responsive 360x800",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=2",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-home-390x844",
+    "module": "home",
+    "category": "Responsive 390x844",
+    "status": "FAIL",
+    "details": "overflow=0px clipped=1 smallTouchTargets=14",
+    "evidence": "screenshots/home_390x844_daylight.png"
+  },
+  {
+    "id": "RESP-volcard-390x844",
+    "module": "volcard",
+    "category": "Responsive 390x844",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=2",
+    "evidence": "screenshots/volcard_390x844_daylight.png"
+  },
+  {
+    "id": "RESP-quiz-390x844",
+    "module": "quiz",
+    "category": "Responsive 390x844",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=3",
+    "evidence": "screenshots/quiz_390x844_daylight.png"
+  },
+  {
+    "id": "RESP-account-390x844",
+    "module": "account",
+    "category": "Responsive 390x844",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=11",
+    "evidence": "screenshots/account_390x844_daylight.png"
+  },
+  {
+    "id": "RESP-minigame-390x844",
+    "module": "minigame",
+    "category": "Responsive 390x844",
+    "status": "FAIL",
+    "details": "overflow=0px clipped=1 smallTouchTargets=15",
+    "evidence": "screenshots/minigame_390x844_daylight.png"
+  },
+  {
+    "id": "RESP-auth-390x844",
+    "module": "auth",
+    "category": "Responsive 390x844",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=6",
+    "evidence": "screenshots/auth_390x844_daylight.png"
+  },
+  {
+    "id": "RESP-memory-390x844",
+    "module": "memory",
+    "category": "Responsive 390x844",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=2",
+    "evidence": "screenshots/memory_390x844_daylight.png"
+  },
+  {
+    "id": "RESP-home-430x932",
+    "module": "home",
+    "category": "Responsive 430x932",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=14",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-volcard-430x932",
+    "module": "volcard",
+    "category": "Responsive 430x932",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=2",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-quiz-430x932",
+    "module": "quiz",
+    "category": "Responsive 430x932",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=3",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-account-430x932",
+    "module": "account",
+    "category": "Responsive 430x932",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=11",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-minigame-430x932",
+    "module": "minigame",
+    "category": "Responsive 430x932",
+    "status": "FAIL",
+    "details": "overflow=0px clipped=1 smallTouchTargets=15",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-auth-430x932",
+    "module": "auth",
+    "category": "Responsive 430x932",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=6",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-memory-430x932",
+    "module": "memory",
+    "category": "Responsive 430x932",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=2",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-home-768x1024",
+    "module": "home",
+    "category": "Responsive 768x1024",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=12",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-volcard-768x1024",
+    "module": "volcard",
+    "category": "Responsive 768x1024",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-quiz-768x1024",
+    "module": "quiz",
+    "category": "Responsive 768x1024",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=1",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-account-768x1024",
+    "module": "account",
+    "category": "Responsive 768x1024",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=9",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-minigame-768x1024",
+    "module": "minigame",
+    "category": "Responsive 768x1024",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=15",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-auth-768x1024",
+    "module": "auth",
+    "category": "Responsive 768x1024",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=4",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-memory-768x1024",
+    "module": "memory",
+    "category": "Responsive 768x1024",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-home-1024x768",
+    "module": "home",
+    "category": "Responsive 1024x768",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-volcard-1024x768",
+    "module": "volcard",
+    "category": "Responsive 1024x768",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-quiz-1024x768",
+    "module": "quiz",
+    "category": "Responsive 1024x768",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-account-1024x768",
+    "module": "account",
+    "category": "Responsive 1024x768",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-minigame-1024x768",
+    "module": "minigame",
+    "category": "Responsive 1024x768",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-auth-1024x768",
+    "module": "auth",
+    "category": "Responsive 1024x768",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-memory-1024x768",
+    "module": "memory",
+    "category": "Responsive 1024x768",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-home-1366x860",
+    "module": "home",
+    "category": "Responsive 1366x860",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-volcard-1366x860",
+    "module": "volcard",
+    "category": "Responsive 1366x860",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-quiz-1366x860",
+    "module": "quiz",
+    "category": "Responsive 1366x860",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-account-1366x860",
+    "module": "account",
+    "category": "Responsive 1366x860",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-minigame-1366x860",
+    "module": "minigame",
+    "category": "Responsive 1366x860",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-auth-1366x860",
+    "module": "auth",
+    "category": "Responsive 1366x860",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-memory-1366x860",
+    "module": "memory",
+    "category": "Responsive 1366x860",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-home-1920x1080",
+    "module": "home",
+    "category": "Responsive 1920x1080",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-volcard-1920x1080",
+    "module": "volcard",
+    "category": "Responsive 1920x1080",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-quiz-1920x1080",
+    "module": "quiz",
+    "category": "Responsive 1920x1080",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-account-1920x1080",
+    "module": "account",
+    "category": "Responsive 1920x1080",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-minigame-1920x1080",
+    "module": "minigame",
+    "category": "Responsive 1920x1080",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-auth-1920x1080",
+    "module": "auth",
+    "category": "Responsive 1920x1080",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "RESP-memory-1920x1080",
+    "module": "memory",
+    "category": "Responsive 1920x1080",
+    "status": "PASS",
+    "details": "overflow=0px clipped=0 smallTouchTargets=0",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/console-logs/responsive_matrix.json"
+  },
+  {
+    "id": "MOB-NAV-DRAWER",
+    "module": "Navigation",
+    "category": "Mobile Drawer",
+    "status": "PASS",
+    "details": "{\"toggleVisible\":true,\"navRect\":{\"w\":250,\"h\":344},\"hasOpenCls\":true}",
+    "evidence": "screenshots/home_390_mobile_nav_open.png"
+  },
+  {
+    "id": "A11Y-REDUCED-MOTION",
+    "module": "Accessibility",
+    "category": "Reduced Motion",
+    "status": "PASS",
+    "details": "{\"animationDuration\":\"0s\",\"transitionDuration\":\"0s\",\"reducedMotionCssRules\":2}",
+    "evidence": "qa-reports/full-product-audit/2026-12-04/axe/a11y_audit.json"
+  },
+  {
+    "id": "KBD-HOME-MODAL-ESC",
+    "module": "Home",
+    "category": "Keyboard & Modal Escape",
+    "status": "FAIL",
+    "details": "opened=false openAfterEsc=false",
+    "evidence": "screenshots/home_quick_auth_modal.png"
+  },
+  {
+    "id": "KBD-BOSS-MODAL-ESC",
+    "module": "Lex Raid",
+    "category": "Keyboard & Modal Escape",
+    "status": "FAIL",
+    "details": "bossOpen=true openAfterEsc=true",
+    "evidence": "screenshots/minigame_boss_modal.png"
+  },
+  {
+    "id": "UX-VOLCARD-FLIP",
+    "module": "Volcard",
+    "category": "Animation & Keyboard",
+    "status": "PASS",
+    "details": "word=about flipped=true",
+    "evidence": "screenshots/volcard_back_1366.png"
+  }
+]

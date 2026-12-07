@@ -1,0 +1,717 @@
+# GROUP 1 SQL MIGRATIONS (7 files) AT 2d65b2158a99444b2437f03f21aa45e542423dcd
+
+===== FILE: docs/sql/P3_SECURITY_MIGRATION_UP.sql =====
+-- ============================================================================
+-- LEX RAID P3 SECURITY — PERSISTENT JWT REVOCATION UP-MIGRATION
+-- Target: Microsoft SQL Server (Tested on GamifiedLearningPlatform_P6_Test)
+-- Safety: Transactional (XACT_ABORT ON), Idempotent, Zero breaking changes
+-- ============================================================================
+
+SET XACT_ABORT ON;
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    IF OBJECT_ID('dbo.revoked_jwt_tokens', 'U') IS NULL
+    BEGIN
+        CREATE TABLE dbo.revoked_jwt_tokens (
+            jti VARCHAR(64) NOT NULL PRIMARY KEY,
+            user_id BIGINT NOT NULL
+                CONSTRAINT FK_revoked_jwt_tokens_user FOREIGN KEY REFERENCES dbo.users(user_id),
+            expires_at DATETIME2 NOT NULL,
+            revoked_at DATETIME2 NOT NULL
+                CONSTRAINT DF_revoked_jwt_tokens_revoked_at DEFAULT (SYSUTCDATETIME()),
+            reason VARCHAR(32) NOT NULL
+                CONSTRAINT DF_revoked_jwt_tokens_reason DEFAULT ('LOGOUT')
+                CONSTRAINT CK_revoked_jwt_tokens_reason CHECK (reason IN ('LOGOUT', 'BANNED', 'REVOKED'))
+        );
+    END;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM sys.indexes
+        WHERE name = 'IX_revoked_jwt_tokens_user_exp'
+          AND object_id = OBJECT_ID('dbo.revoked_jwt_tokens')
+    )
+    BEGIN
+        CREATE INDEX IX_revoked_jwt_tokens_user_exp
+            ON dbo.revoked_jwt_tokens (user_id, expires_at);
+    END;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM sys.indexes
+        WHERE name = 'IX_revoked_jwt_tokens_expires'
+          AND object_id = OBJECT_ID('dbo.revoked_jwt_tokens')
+    )
+    BEGIN
+        CREATE INDEX IX_revoked_jwt_tokens_expires
+            ON dbo.revoked_jwt_tokens (expires_at);
+    END;
+
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+
+===== FILE: docs/sql/P3_SECURITY_MIGRATION_ROLLBACK.sql =====
+-- ============================================================================
+-- LEX RAID P3 SECURITY — SYMMETRIC ROLLBACK SCRIPT
+-- Drops dbo.revoked_jwt_tokens cleanly.
+-- ============================================================================
+
+SET XACT_ABORT ON;
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    DROP TABLE IF EXISTS dbo.revoked_jwt_tokens;
+
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+
+===== FILE: docs/sql/P4_CONTENT_MIGRATION_UP.sql =====
+-- ============================================================================
+-- LEX RAID P4 — CONTENT HYGIENE & VERIFIED QUIZ EXPANSION (UP-MIGRATION)
+-- Target: GamifiedLearningPlatform_P6_Test ONLY (never modify original DB blindly)
+-- Safety: Transactional (XACT_ABORT ON), Idempotent, Preserves All FK Rows
+-- ============================================================================
+
+SET XACT_ABORT ON;
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    -- 1. Archive 14 test stages STAGE_TEST_07..20 (BUG-008) while preserving user_stage_progress FK integrity
+    UPDATE dbo.stages
+    SET status = N'ARCHIVED',
+        updated_at = SYSUTCDATETIME()
+    WHERE code LIKE N'STAGE_TEST_%'
+      AND status <> N'ARCHIVED';
+
+    -- 2. Deactivate seed-template Japanese topic & set inside English platform (BUG-008)
+    UPDATE dbo.vocabulary_topics
+    SET is_active = 0
+    WHERE code = N'JP_BASIC'
+      AND is_active <> 0;
+
+    UPDATE dbo.vocabulary_sets
+    SET is_active = 0,
+        updated_at = SYSUTCDATETIME()
+    WHERE language_code = N'ja'
+      AND is_active <> 0;
+
+    -- 3. Replace testing placeholder copy on Quiz Set #1 (keeps id = 1 and its 5 verified questions)
+    UPDATE dbo.question_sets
+    SET title = N'Quiz Khởi Đầu · Tổng Hợp Anh Ngữ',
+        description = N'5 câu hỏi trắc nghiệm Anh ngữ cốt lõi (Công nghệ, Môi trường, Giáo dục, Kinh doanh, Khoa học).',
+        updated_at = SYSUTCDATETIME()
+    WHERE question_set_id = 1;
+
+    -- 4. Insert curated Quiz Set #2 strictly from verified dbo.vocabulary_words (vocabulary_set_id = 1: IELTS Tech Core)
+    IF NOT EXISTS (SELECT 1 FROM dbo.question_sets WHERE title = N'IELTS Tech Core · Từ Vựng Công Nghệ')
+    BEGIN
+        DECLARE @techSetId BIGINT;
+        INSERT INTO dbo.question_sets (content_package_id, title, description, total_questions, time_limit_sec, status)
+        VALUES (1, N'IELTS Tech Core · Từ Vựng Công Nghệ', N'5 câu trắc nghiệm đối chiếu trực tiếp từ kho từ vựng IELTS Tech Core trong SQL Server.', 5, 75, N'ACTIVE');
+        SET @techSetId = SCOPE_IDENTITY();
+
+        DECLARE @qTech1 BIGINT, @qTech2 BIGINT, @qTech3 BIGINT, @qTech4 BIGINT, @qTech5 BIGINT;
+
+        INSERT INTO dbo.questions (question_set_id, question_type, question_text, difficulty, points_base, order_no, status)
+        VALUES (@techSetId, N'MULTIPLE_CHOICE', N'Từ tiếng Anh nào trong bộ IELTS Tech Core có nghĩa là "thuật toán"?', N'NORMAL', 10, 1, N'ACTIVE');
+        SET @qTech1 = SCOPE_IDENTITY();
+        INSERT INTO dbo.answers (question_id, answer_text, is_correct, answer_order) VALUES
+            (@qTech1, N'algorithm', 1, 1),
+            (@qTech1, N'database', 0, 2),
+            (@qTech1, N'browser', 0, 3),
+            (@qTech1, N'storage', 0, 4);
+
+        INSERT INTO dbo.questions (question_set_id, question_type, question_text, difficulty, points_base, order_no, status)
+        VALUES (@techSetId, N'MULTIPLE_CHOICE', N'Từ nào có nghĩa là "mã hóa" (verb · C1)?', N'NORMAL', 10, 2, N'ACTIVE');
+        SET @qTech2 = SCOPE_IDENTITY();
+        INSERT INTO dbo.answers (question_id, answer_text, is_correct, answer_order) VALUES
+            (@qTech2, N'install', 0, 1),
+            (@qTech2, N'encrypt', 1, 2),
+            (@qTech2, N'update', 0, 3),
+            (@qTech2, N'compile', 0, 4);
+
+        INSERT INTO dbo.questions (question_set_id, question_type, question_text, difficulty, points_base, order_no, status)
+        VALUES (@techSetId, N'MULTIPLE_CHOICE', N'"Cơ sở dữ liệu" tương ứng với từ nào sau đây?', N'NORMAL', 10, 3, N'ACTIVE');
+        SET @qTech3 = SCOPE_IDENTITY();
+        INSERT INTO dbo.answers (question_id, answer_text, is_correct, answer_order) VALUES
+            (@qTech3, N'firewall', 0, 1),
+            (@qTech3, N'interface', 0, 2),
+            (@qTech3, N'database', 1, 3),
+            (@qTech3, N'device', 0, 4);
+
+        INSERT INTO dbo.questions (question_set_id, question_type, question_text, difficulty, points_base, order_no, status)
+        VALUES (@techSetId, N'MULTIPLE_CHOICE', N'Thuật ngữ nào mang nghĩa "tường lửa" (noun · C1)?', N'NORMAL', 10, 4, N'ACTIVE');
+        SET @qTech4 = SCOPE_IDENTITY();
+        INSERT INTO dbo.answers (question_id, answer_text, is_correct, answer_order) VALUES
+            (@qTech4, N'server', 0, 1),
+            (@qTech4, N'network', 0, 2),
+            (@qTech4, N'module', 0, 3),
+            (@qTech4, N'firewall', 1, 4);
+
+        INSERT INTO dbo.questions (question_set_id, question_type, question_text, difficulty, points_base, order_no, status)
+        VALUES (@techSetId, N'MULTIPLE_CHOICE', N'Nghĩa tiếng Việt của từ "interface" là gì?', N'NORMAL', 10, 5, N'ACTIVE');
+        SET @qTech5 = SCOPE_IDENTITY();
+        INSERT INTO dbo.answers (question_id, answer_text, is_correct, answer_order) VALUES
+            (@qTech5, N'giao diện', 1, 1),
+            (@qTech5, N'máy chủ', 0, 2),
+            (@qTech5, N'trình duyệt', 0, 3),
+            (@qTech5, N'thiết bị', 0, 4);
+    END;
+
+    -- 5. Insert curated Quiz Set #3 strictly from verified dbo.vocabulary_words (vocabulary_set_id = 2: IELTS Business Core)
+    IF NOT EXISTS (SELECT 1 FROM dbo.question_sets WHERE title = N'IELTS Business Core · Từ Vựng Kinh Doanh')
+    BEGIN
+        DECLARE @bizSetId BIGINT;
+        INSERT INTO dbo.question_sets (content_package_id, title, description, total_questions, time_limit_sec, status)
+        VALUES (2, N'IELTS Business Core · Từ Vựng Kinh Doanh', N'5 câu trắc nghiệm đối chiếu trực tiếp từ kho từ vựng IELTS Business Core trong SQL Server.', 5, 75, N'ACTIVE');
+        SET @bizSetId = SCOPE_IDENTITY();
+
+        DECLARE @qBiz1 BIGINT, @qBiz2 BIGINT, @qBiz3 BIGINT, @qBiz4 BIGINT, @qBiz5 BIGINT;
+
+        INSERT INTO dbo.questions (question_set_id, question_type, question_text, difficulty, points_base, order_no, status)
+        VALUES (@bizSetId, N'MULTIPLE_CHOICE', N'Từ tiếng Anh nào trong bộ IELTS Business Core có nghĩa là "ngân sách"?', N'NORMAL', 10, 1, N'ACTIVE');
+        SET @qBiz1 = SCOPE_IDENTITY();
+        INSERT INTO dbo.answers (question_id, answer_text, is_correct, answer_order) VALUES
+            (@qBiz1, N'budget', 1, 1),
+            (@qBiz1, N'salary', 0, 2),
+            (@qBiz1, N'client', 0, 3),
+            (@qBiz1, N'demand', 0, 4);
+
+        INSERT INTO dbo.questions (question_set_id, question_type, question_text, difficulty, points_base, order_no, status)
+        VALUES (@bizSetId, N'MULTIPLE_CHOICE', N'"Chiến lược" tương ứng với thuật ngữ nào sau đây (B2)?', N'NORMAL', 10, 2, N'ACTIVE');
+        SET @qBiz2 = SCOPE_IDENTITY();
+        INSERT INTO dbo.answers (question_id, answer_text, is_correct, answer_order) VALUES
+            (@qBiz2, N'expense', 0, 1),
+            (@qBiz2, N'strategy', 1, 2),
+            (@qBiz2, N'profit', 0, 3),
+            (@qBiz2, N'market', 0, 4);
+
+        INSERT INTO dbo.questions (question_set_id, question_type, question_text, difficulty, points_base, order_no, status)
+        VALUES (@bizSetId, N'MULTIPLE_CHOICE', N'Từ "contract" có nghĩa tiếng Việt là gì?', N'NORMAL', 10, 3, N'ACTIVE');
+        SET @qBiz3 = SCOPE_IDENTITY();
+        INSERT INTO dbo.answers (question_id, answer_text, is_correct, answer_order) VALUES
+            (@qBiz3, N'nguồn cung', 0, 1),
+            (@qBiz3, N'doanh thu', 0, 2),
+            (@qBiz3, N'hợp đồng', 1, 3),
+            (@qBiz3, N'chi phí', 0, 4);
+
+        INSERT INTO dbo.questions (question_set_id, question_type, question_text, difficulty, points_base, order_no, status)
+        VALUES (@bizSetId, N'MULTIPLE_CHOICE', N'Thuật ngữ nào có nghĩa là "sáp nhập" (noun · C1)?', N'NORMAL', 10, 4, N'ACTIVE');
+        SET @qBiz4 = SCOPE_IDENTITY();
+        INSERT INTO dbo.answers (question_id, answer_text, is_correct, answer_order) VALUES
+            (@qBiz4, N'supply', 0, 1),
+            (@qBiz4, N'invest', 0, 2),
+            (@qBiz4, N'consume', 0, 3),
+            (@qBiz4, N'merger', 1, 4);
+
+        INSERT INTO dbo.questions (question_set_id, question_type, question_text, difficulty, points_base, order_no, status)
+        VALUES (@bizSetId, N'MULTIPLE_CHOICE', N'Từ tiếng Anh nào có nghĩa là "lợi nhuận" (B1)?', N'NORMAL', 10, 5, N'ACTIVE');
+        SET @qBiz5 = SCOPE_IDENTITY();
+        INSERT INTO dbo.answers (question_id, answer_text, is_correct, answer_order) VALUES
+            (@qBiz5, N'profit', 1, 1),
+            (@qBiz5, N'branding', 0, 2),
+            (@qBiz5, N'expense', 0, 3),
+            (@qBiz5, N'client', 0, 4);
+    END;
+
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+GO
+
+===== FILE: docs/sql/P4_CONTENT_MIGRATION_ROLLBACK.sql =====
+-- ============================================================================
+-- LEX RAID P4 — CONTENT HYGIENE & VERIFIED QUIZ EXPANSION (ROLLBACK)
+-- Target: Microsoft SQL Server (GamifiedLearningPlatform_P6_Test)
+-- ============================================================================
+
+SET XACT_ABORT ON;
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    -- Restore STAGE_TEST_07..20 status
+    UPDATE dbo.stages
+    SET status = N'ACTIVE',
+        updated_at = SYSUTCDATETIME()
+    WHERE code LIKE N'STAGE_TEST_%';
+
+    -- Restore JP_BASIC topic & set
+    UPDATE dbo.vocabulary_topics
+    SET is_active = 1
+    WHERE code = N'JP_BASIC';
+
+    UPDATE dbo.vocabulary_sets
+    SET is_active = 1,
+        updated_at = SYSUTCDATETIME()
+    WHERE language_code = N'ja';
+
+    -- Restore Quiz Set #1 metadata
+    UPDATE dbo.question_sets
+    SET title = N'Quiz Starter Pack',
+        description = N'Basic quiz questions for testing.',
+        updated_at = SYSUTCDATETIME()
+    WHERE question_set_id = 1;
+
+    -- Remove P4 curated IELTS quiz sets cleanly in FK order
+    DELETE qa
+    FROM dbo.quiz_attempts qa
+    JOIN dbo.questions q ON qa.question_id = q.question_id
+    JOIN dbo.question_sets qs ON q.question_set_id = qs.question_set_id
+    WHERE qs.title IN (N'IELTS Tech Core · Từ Vựng Công Nghệ', N'IELTS Business Core · Từ Vựng Kinh Doanh');
+
+    DELETE a
+    FROM dbo.answers a
+    JOIN dbo.questions q ON a.question_id = q.question_id
+    JOIN dbo.question_sets qs ON q.question_set_id = qs.question_set_id
+    WHERE qs.title IN (N'IELTS Tech Core · Từ Vựng Công Nghệ', N'IELTS Business Core · Từ Vựng Kinh Doanh');
+
+    DELETE q
+    FROM dbo.questions q
+    JOIN dbo.question_sets qs ON q.question_set_id = qs.question_set_id
+    WHERE qs.title IN (N'IELTS Tech Core · Từ Vựng Công Nghệ', N'IELTS Business Core · Từ Vựng Kinh Doanh');
+
+    DELETE FROM dbo.question_sets
+    WHERE title IN (N'IELTS Tech Core · Từ Vựng Công Nghệ', N'IELTS Business Core · Từ Vựng Kinh Doanh');
+
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+GO
+
+===== FILE: docs/sql/P6_1_MIGRATION_UP.sql =====
+-- ============================================================================
+-- LEX RAID P6.1 — AUTHORITATIVE UP-MIGRATION & IDEMPOTENT BACKFILL
+-- Target: Microsoft SQL Server (Tested on GamifiedLearningPlatform_P6_Test)
+-- Safety: Transactional (XACT_ABORT ON), Idempotent, Preserves Legacy Data
+-- ============================================================================
+
+SET XACT_ABORT ON;
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    -- 1. User progression wallet (decoupled from dbo.users for zero breaking change)
+    IF OBJECT_ID('dbo.user_progression_wallets', 'U') IS NULL
+    BEGIN
+        CREATE TABLE dbo.user_progression_wallets (
+            user_id BIGINT NOT NULL PRIMARY KEY
+                CONSTRAINT FK_user_progression_wallets_user FOREIGN KEY REFERENCES dbo.users(user_id),
+            skill_points INT NOT NULL
+                CONSTRAINT DF_user_prog_wallet_sp DEFAULT (3)
+                CONSTRAINT CK_user_prog_wallet_sp CHECK (skill_points >= 0),
+            selected_hero_code VARCHAR(32) NOT NULL
+                CONSTRAINT DF_user_prog_wallet_hero DEFAULT ('warrior')
+                CONSTRAINT CK_user_prog_wallet_hero CHECK (selected_hero_code IN ('warrior', 'archer', 'lancer', 'arcane_mage')),
+            updated_at DATETIME2 NOT NULL
+                CONSTRAINT DF_user_prog_wallet_upd DEFAULT (SYSUTCDATETIME())
+        );
+    END;
+
+    -- 2. Extend legacy constraints for Arcane Mage & Global Lexicon attacks
+    IF EXISTS (
+        SELECT 1 FROM sys.check_constraints
+        WHERE name = 'CK_user_loadouts_unit' AND parent_object_id = OBJECT_ID('dbo.user_loadouts')
+    )
+    BEGIN
+        ALTER TABLE dbo.user_loadouts DROP CONSTRAINT CK_user_loadouts_unit;
+    END;
+    IF OBJECT_ID('dbo.user_loadouts', 'U') IS NOT NULL
+    BEGIN
+        ALTER TABLE dbo.user_loadouts ADD CONSTRAINT CK_user_loadouts_unit
+            CHECK (selected_unit_code IN (N'WARRIOR', N'LANCER', N'ARCHER', N'ARCANE_MAGE'));
+    END;
+
+    IF EXISTS (
+        SELECT 1 FROM sys.check_constraints
+        WHERE name = 'CK_word_submit_events_word_type' AND parent_object_id = OBJECT_ID('dbo.word_submit_events')
+    )
+    BEGIN
+        ALTER TABLE dbo.word_submit_events DROP CONSTRAINT CK_word_submit_events_word_type;
+    END;
+    IF OBJECT_ID('dbo.word_submit_events', 'U') IS NOT NULL
+    BEGIN
+        ALTER TABLE dbo.word_submit_events ADD CONSTRAINT CK_word_submit_events_word_type
+            CHECK (word_type IN (N'INVALID', N'REVIEW', N'CORE', N'TOPIC', N'NORMAL', N'GLOBAL'));
+    END;
+
+    -- 3. Hero ownership
+    IF OBJECT_ID('dbo.hero_ownership', 'U') IS NULL
+    BEGIN
+        CREATE TABLE dbo.hero_ownership (
+            hero_ownership_id BIGINT IDENTITY(1,1) PRIMARY KEY,
+            user_id BIGINT NOT NULL
+                CONSTRAINT FK_hero_ownership_user FOREIGN KEY REFERENCES dbo.users(user_id),
+            hero_code VARCHAR(32) NOT NULL
+                CONSTRAINT CK_hero_ownership_code CHECK (hero_code IN ('warrior', 'archer', 'lancer', 'arcane_mage')),
+            unlock_source VARCHAR(64) NOT NULL,
+            unlocked_at DATETIME2 NOT NULL
+                CONSTRAINT DF_hero_ownership_unlocked DEFAULT (SYSUTCDATETIME()),
+            CONSTRAINT UQ_hero_ownership_user_hero UNIQUE (user_id, hero_code)
+        );
+    END;
+    IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_hero_ownership_user' AND object_id = OBJECT_ID('dbo.hero_ownership'))
+    BEGIN
+        CREATE INDEX IX_hero_ownership_user ON dbo.hero_ownership (user_id);
+    END;
+
+    -- 4. User skill unlocks (Lv 1..3)
+    IF OBJECT_ID('dbo.user_skill_unlocks', 'U') IS NULL
+    BEGIN
+        CREATE TABLE dbo.user_skill_unlocks (
+            user_skill_unlock_id BIGINT IDENTITY(1,1) PRIMARY KEY,
+            user_id BIGINT NOT NULL
+                CONSTRAINT FK_user_skill_unlocks_user FOREIGN KEY REFERENCES dbo.users(user_id),
+            skill_code VARCHAR(64) NOT NULL,
+            skill_level INT NOT NULL
+                CONSTRAINT DF_user_skill_level DEFAULT (1)
+                CONSTRAINT CK_user_skill_level CHECK (skill_level BETWEEN 1 AND 3),
+            unlocked_at DATETIME2 NOT NULL
+                CONSTRAINT DF_user_skill_unlocked DEFAULT (SYSUTCDATETIME()),
+            updated_at DATETIME2 NOT NULL
+                CONSTRAINT DF_user_skill_updated DEFAULT (SYSUTCDATETIME()),
+            CONSTRAINT UQ_user_skill_unlocks_user_skill UNIQUE (user_id, skill_code)
+        );
+    END;
+    IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_user_skill_unlocks_user' AND object_id = OBJECT_ID('dbo.user_skill_unlocks'))
+    BEGIN
+        CREATE INDEX IX_user_skill_unlocks_user ON dbo.user_skill_unlocks (user_id);
+    END;
+
+    -- 5. Hero loadouts (4 Active + 1 Ultimate per hero)
+    IF OBJECT_ID('dbo.user_hero_loadouts', 'U') IS NULL
+    BEGIN
+        CREATE TABLE dbo.user_hero_loadouts (
+            user_id BIGINT NOT NULL
+                CONSTRAINT FK_user_hero_loadouts_user FOREIGN KEY REFERENCES dbo.users(user_id),
+            hero_code VARCHAR(32) NOT NULL
+                CONSTRAINT CK_user_hero_loadout_hero CHECK (hero_code IN ('warrior', 'archer', 'lancer', 'arcane_mage')),
+            active_slots_json NVARCHAR(512) NOT NULL
+                CONSTRAINT CK_user_hero_loadouts_json CHECK (ISJSON(active_slots_json) = 1),
+            ultimate_slot_code VARCHAR(64) NULL,
+            updated_at DATETIME2 NOT NULL
+                CONSTRAINT DF_user_hero_loadouts_upd DEFAULT (SYSUTCDATETIME()),
+            CONSTRAINT PK_user_hero_loadouts PRIMARY KEY (user_id, hero_code)
+        );
+    END;
+
+    -- 6. Milestone reward deduplication
+    IF OBJECT_ID('dbo.user_milestone_rewards', 'U') IS NULL
+    BEGIN
+        CREATE TABLE dbo.user_milestone_rewards (
+            user_milestone_reward_id BIGINT IDENTITY(1,1) PRIMARY KEY,
+            user_id BIGINT NOT NULL
+                CONSTRAINT FK_user_milestone_user FOREIGN KEY REFERENCES dbo.users(user_id),
+            milestone_key VARCHAR(96) NOT NULL,
+            reward_type VARCHAR(32) NOT NULL,
+            sp_granted INT NOT NULL
+                CONSTRAINT DF_user_milestone_sp DEFAULT (0)
+                CONSTRAINT CK_user_milestone_sp CHECK (sp_granted >= 0),
+            granted_at DATETIME2 NOT NULL
+                CONSTRAINT DF_user_milestone_granted DEFAULT (SYSUTCDATETIME()),
+            CONSTRAINT UQ_user_milestone_rewards_user_key UNIQUE (user_id, milestone_key)
+        );
+    END;
+    IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_user_milestone_rewards_user' AND object_id = OBJECT_ID('dbo.user_milestone_rewards'))
+    BEGIN
+        CREATE INDEX IX_user_milestone_rewards_user ON dbo.user_milestone_rewards (user_id);
+    END;
+
+    -- 7. Single authoritative combat state on dbo.raid_sessions (removes CombatMeta duplication)
+    IF COL_LENGTH('dbo.raid_sessions', 'wave_index') IS NULL
+    BEGIN
+        ALTER TABLE dbo.raid_sessions ADD
+            wave_index INT NOT NULL
+                CONSTRAINT DF_raid_sessions_wave_idx DEFAULT (1)
+                CONSTRAINT CK_raid_sessions_wave_idx CHECK (wave_index >= 1),
+            total_waves INT NOT NULL
+                CONSTRAINT DF_raid_sessions_total_waves DEFAULT (5)
+                CONSTRAINT CK_raid_sessions_total_waves CHECK (total_waves >= 1),
+            play_mode VARCHAR(16) NOT NULL
+                CONSTRAINT DF_raid_sessions_play_mode DEFAULT ('CAMPAIGN')
+                CONSTRAINT CK_raid_sessions_play_mode CHECK (play_mode IN ('CAMPAIGN', 'PRACTICE')),
+            hero_code VARCHAR(32) NOT NULL
+                CONSTRAINT DF_raid_sessions_hero_code DEFAULT ('warrior')
+                CONSTRAINT CK_raid_sessions_hero_code CHECK (hero_code IN ('warrior', 'archer', 'lancer', 'arcane_mage')),
+            player_hp INT NOT NULL
+                CONSTRAINT DF_raid_sessions_player_hp DEFAULT (112)
+                CONSTRAINT CK_raid_sessions_player_hp CHECK (player_hp >= 0),
+            player_max_hp INT NOT NULL
+                CONSTRAINT DF_raid_sessions_player_max_hp DEFAULT (112)
+                CONSTRAINT CK_raid_sessions_player_max_hp CHECK (player_max_hp >= 1),
+            zero_mana_casts_turn INT NOT NULL
+                CONSTRAINT DF_raid_sessions_zero_mana_turn DEFAULT (0)
+                CONSTRAINT CK_raid_sessions_zero_mana_turn CHECK (zero_mana_casts_turn >= 0),
+            topic_words_solved INT NOT NULL
+                CONSTRAINT DF_raid_sessions_topic_words DEFAULT (0)
+                CONSTRAINT CK_raid_sessions_topic_words CHECK (topic_words_solved >= 0),
+            boss_statuses_json NVARCHAR(1024) NULL
+                CONSTRAINT CK_raid_sessions_boss_statuses_json CHECK (boss_statuses_json IS NULL OR ISJSON(boss_statuses_json) = 1),
+            skill_cooldowns_json NVARCHAR(1024) NULL
+                CONSTRAINT CK_raid_sessions_skill_cooldowns_json CHECK (skill_cooldowns_json IS NULL OR ISJSON(skill_cooldowns_json) = 1),
+            encounter_roster_json NVARCHAR(MAX) NULL
+                CONSTRAINT CK_raid_sessions_encounter_roster_json CHECK (encounter_roster_json IS NULL OR ISJSON(encounter_roster_json) = 1);
+    END;
+
+    -- 8. Authoritative Skill Cast audit & idempotency
+    IF OBJECT_ID('dbo.skill_cast_events', 'U') IS NULL
+    BEGIN
+        CREATE TABLE dbo.skill_cast_events (
+            skill_cast_event_id BIGINT IDENTITY(1,1) PRIMARY KEY,
+            raid_session_id BIGINT NOT NULL
+                CONSTRAINT FK_skill_cast_session FOREIGN KEY REFERENCES dbo.raid_sessions(raid_session_id),
+            user_id BIGINT NOT NULL
+                CONSTRAINT FK_skill_cast_user FOREIGN KEY REFERENCES dbo.users(user_id),
+            action_id VARCHAR(64) NOT NULL,
+            round_no INT NOT NULL CONSTRAINT CK_skill_cast_round_no CHECK (round_no >= 1),
+            wave_index INT NOT NULL CONSTRAINT CK_skill_cast_wave_index CHECK (wave_index >= 1),
+            hero_code VARCHAR(32) NOT NULL,
+            skill_code VARCHAR(64) NOT NULL,
+            skill_level INT NOT NULL CONSTRAINT CK_skill_cast_skill_level CHECK (skill_level BETWEEN 1 AND 3),
+            mana_cost INT NOT NULL CONSTRAINT CK_skill_cast_mana_cost CHECK (mana_cost >= 0),
+            damage_dealt INT NOT NULL CONSTRAINT DF_skill_cast_dmg DEFAULT (0) CONSTRAINT CK_skill_cast_dmg CHECK (damage_dealt >= 0),
+            shield_damage INT NOT NULL CONSTRAINT DF_skill_cast_shield DEFAULT (0) CONSTRAINT CK_skill_cast_shield CHECK (shield_damage >= 0),
+            heal_value INT NOT NULL CONSTRAINT DF_skill_cast_heal DEFAULT (0) CONSTRAINT CK_skill_cast_heal CHECK (heal_value >= 0),
+            status_applied VARCHAR(32) NULL,
+            is_valid BIT NOT NULL,
+            rejection_reason NVARCHAR(255) NULL,
+            created_at DATETIME2 NOT NULL CONSTRAINT DF_skill_cast_created DEFAULT (SYSUTCDATETIME()),
+            CONSTRAINT UQ_skill_cast_session_action UNIQUE (raid_session_id, action_id)
+        );
+    END;
+    IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_skill_cast_events_session' AND object_id = OBJECT_ID('dbo.skill_cast_events'))
+    BEGIN
+        CREATE INDEX IX_skill_cast_events_session ON dbo.skill_cast_events (raid_session_id, created_at);
+    END;
+
+    -- 9. Single-use time-bounded Recall challenges
+    IF OBJECT_ID('dbo.mastery_recall_challenges', 'U') IS NULL
+    BEGIN
+        CREATE TABLE dbo.mastery_recall_challenges (
+            challenge_id VARCHAR(64) NOT NULL PRIMARY KEY,
+            user_id BIGINT NOT NULL
+                CONSTRAINT FK_mastery_challenge_user FOREIGN KEY REFERENCES dbo.users(user_id),
+            word_id BIGINT NOT NULL
+                CONSTRAINT FK_mastery_challenge_word FOREIGN KEY REFERENCES dbo.vocabulary_words(word_id),
+            options_json NVARCHAR(512) NOT NULL
+                CONSTRAINT CK_mastery_challenge_options_json CHECK (ISJSON(options_json) = 1),
+            expires_at DATETIME2 NOT NULL,
+            consumed_at DATETIME2 NULL,
+            is_correct BIT NULL,
+            created_at DATETIME2 NOT NULL CONSTRAINT DF_mastery_challenge_created DEFAULT (SYSUTCDATETIME())
+        );
+    END;
+    IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_mastery_recall_challenges_user' AND object_id = OBJECT_ID('dbo.mastery_recall_challenges'))
+    BEGIN
+        CREATE INDEX IX_mastery_recall_challenges_user ON dbo.mastery_recall_challenges (user_id, expires_at);
+    END;
+
+    -- 10. Idempotent Backfill (Dynamic SQL so new columns bind cleanly in same transaction)
+    EXEC sp_executesql N'
+        -- Preserve legacy closed raid sessions as 1-wave pre-P6 records
+        UPDATE dbo.raid_sessions
+        SET total_waves = 1
+        WHERE status IN (N''WON'', N''LOST'', N''ABANDONED'')
+          AND encounter_roster_json IS NULL;
+
+        -- Initialize missing wallets from existing user loadouts where present
+        INSERT INTO dbo.user_progression_wallets (user_id, skill_points, selected_hero_code)
+        SELECT u.user_id,
+               3,
+               CASE LOWER(ISNULL(ul.selected_unit_code, N''WARRIOR''))
+                   WHEN ''archer'' THEN ''archer''
+                   WHEN ''lancer'' THEN ''lancer''
+                   ELSE ''warrior''
+               END
+        FROM dbo.users u
+        LEFT JOIN dbo.user_loadouts ul ON ul.user_id = u.user_id
+        WHERE NOT EXISTS (
+            SELECT 1 FROM dbo.user_progression_wallets w WHERE w.user_id = u.user_id
+        );
+
+        -- Backfill starter heroes ONLY (arcane_mage stays locked until criteria met)
+        INSERT INTO dbo.hero_ownership (user_id, hero_code, unlock_source)
+        SELECT u.user_id, h.hero_code, ''STARTER''
+        FROM dbo.users u
+        CROSS JOIN (VALUES (''warrior''), (''archer''), (''lancer'')) AS h(hero_code)
+        WHERE NOT EXISTS (
+            SELECT 1 FROM dbo.hero_ownership ho WHERE ho.user_id = u.user_id AND ho.hero_code = h.hero_code
+        );
+
+        -- Backfill starter skill unlocks & shared elemental spells
+        INSERT INTO dbo.user_skill_unlocks (user_id, skill_code, skill_level)
+        SELECT u.user_id, s.skill_code, 1
+        FROM dbo.users u
+        CROSS JOIN (VALUES
+            (''knight_slash''), (''heavy_slash''), (''royal_guard''), (''blade_storm''), (''lexical_judgment''),
+            (''quick_shot''), (''piercing_arrow''), (''triple_shot''),
+            (''spear_thrust''), (''impaling_charge''), (''iron_fortress''),
+            (''fire_blade''), (''frost_seal''), (''thunder_strike''), (''sacred_recovery'')
+        ) AS s(skill_code)
+        WHERE NOT EXISTS (
+            SELECT 1 FROM dbo.user_skill_unlocks su WHERE su.user_id = u.user_id AND su.skill_code = s.skill_code
+        );
+
+        -- Backfill starter hero loadouts
+        INSERT INTO dbo.user_hero_loadouts (user_id, hero_code, active_slots_json, ultimate_slot_code)
+        SELECT u.user_id, l.hero_code, l.active_slots_json, l.ultimate_slot_code
+        FROM dbo.users u
+        CROSS JOIN (VALUES
+            (''warrior'', N''["knight_slash","heavy_slash","royal_guard","sacred_recovery"]'', ''lexical_judgment''),
+            (''archer'',  N''["quick_shot","piercing_arrow","triple_shot","sacred_recovery"]'', NULL),
+            (''lancer'',  N''["spear_thrust","impaling_charge","iron_fortress","sacred_recovery"]'', NULL)
+        ) AS l(hero_code, active_slots_json, ultimate_slot_code)
+        WHERE NOT EXISTS (
+            SELECT 1 FROM dbo.user_hero_loadouts hl WHERE hl.user_id = u.user_id AND hl.hero_code = l.hero_code
+        );
+    ';
+
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+
+===== FILE: docs/sql/P6_1_MIGRATION_ROLLBACK.sql =====
+-- ============================================================================
+-- LEX RAID P6.1 — SYMMETRIC ROLLBACK SCRIPT
+-- Drops P6/P6.1 additions cleanly and restores original constraints.
+-- WARNING: Never run against production once real P6 user progression exists
+-- without archiving data first. Intended for P6.1 migration verification on
+-- GamifiedLearningPlatform_P6_Test and emergency recovery.
+-- ============================================================================
+
+SET XACT_ABORT ON;
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    DROP TABLE IF EXISTS dbo.mastery_recall_challenges;
+    DROP TABLE IF EXISTS dbo.skill_cast_events;
+    DROP TABLE IF EXISTS dbo.user_milestone_rewards;
+    DROP TABLE IF EXISTS dbo.user_hero_loadouts;
+    DROP TABLE IF EXISTS dbo.user_skill_unlocks;
+    DROP TABLE IF EXISTS dbo.hero_ownership;
+    DROP TABLE IF EXISTS dbo.user_progression_wallets;
+
+    IF COL_LENGTH('dbo.raid_sessions', 'wave_index') IS NOT NULL
+    BEGIN
+        -- Drop check & default constraints added in Up-Migration on raid_sessions
+        DECLARE @dropConstraintsSql NVARCHAR(MAX) = N'';
+        SELECT @dropConstraintsSql += N'ALTER TABLE dbo.raid_sessions DROP CONSTRAINT ' + QUOTENAME(name) + N';' + CHAR(10)
+        FROM (
+            SELECT name FROM sys.default_constraints
+            WHERE parent_object_id = OBJECT_ID('dbo.raid_sessions')
+              AND name IN (
+                  'DF_raid_sessions_wave_idx', 'DF_raid_sessions_total_waves',
+                  'DF_raid_sessions_play_mode', 'DF_raid_sessions_hero_code',
+                  'DF_raid_sessions_player_hp', 'DF_raid_sessions_player_max_hp',
+                  'DF_raid_sessions_zero_mana_turn', 'DF_raid_sessions_topic_words'
+              )
+            UNION ALL
+            SELECT name FROM sys.check_constraints
+            WHERE parent_object_id = OBJECT_ID('dbo.raid_sessions')
+              AND name IN (
+                  'CK_raid_sessions_wave_idx', 'CK_raid_sessions_total_waves',
+                  'CK_raid_sessions_play_mode', 'CK_raid_sessions_hero_code',
+                  'CK_raid_sessions_player_hp', 'CK_raid_sessions_player_max_hp',
+                  'CK_raid_sessions_zero_mana_turn', 'CK_raid_sessions_topic_words',
+                  'CK_raid_sessions_boss_statuses_json', 'CK_raid_sessions_skill_cooldowns_json',
+                  'CK_raid_sessions_encounter_roster_json'
+              )
+        ) c;
+        IF LEN(@dropConstraintsSql) > 0 EXEC sp_executesql @dropConstraintsSql;
+
+        ALTER TABLE dbo.raid_sessions DROP COLUMN
+            wave_index, total_waves, play_mode, hero_code,
+            player_hp, player_max_hp, zero_mana_casts_turn, topic_words_solved,
+            boss_statuses_json, skill_cooldowns_json, encounter_roster_json;
+    END;
+
+    IF EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = 'CK_user_loadouts_unit' AND parent_object_id = OBJECT_ID('dbo.user_loadouts'))
+    BEGIN
+        ALTER TABLE dbo.user_loadouts DROP CONSTRAINT CK_user_loadouts_unit;
+        ALTER TABLE dbo.user_loadouts ADD CONSTRAINT CK_user_loadouts_unit
+            CHECK (selected_unit_code IN (N'ARCHER', N'LANCER', N'WARRIOR'));
+    END;
+
+    IF EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = 'CK_word_submit_events_word_type' AND parent_object_id = OBJECT_ID('dbo.word_submit_events'))
+    BEGIN
+        ALTER TABLE dbo.word_submit_events DROP CONSTRAINT CK_word_submit_events_word_type;
+        ALTER TABLE dbo.word_submit_events ADD CONSTRAINT CK_word_submit_events_word_type
+            CHECK (word_type IN (N'INVALID', N'REVIEW', N'CORE', N'TOPIC', N'NORMAL'));
+    END;
+
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+
+===== FILE: src/main/resources/db/migration/V2__vocabulary_senses_cefr_it.sql =====
+-- =============================================================================
+-- V2__vocabulary_senses_cefr_it.sql
+-- Lex Raid Phase P2: Vocabulary Engine & IT English Extension
+-- =============================================================================
+-- IMPORTANT NOTICE:
+-- This is a non-breaking extension schema definition script.
+-- DO NOT execute directly on the production/live database without change review.
+-- It preserves all existing tables (vocabulary_words, vocabulary_sets, vocabulary_topics, etc.)
+-- and introduces sense-level modeling with CEFR and IT domains.
+-- =============================================================================
+
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'vocabulary_word_senses')
+BEGIN
+    CREATE TABLE vocabulary_word_senses (
+        sense_id BIGINT IDENTITY(1,1) PRIMARY KEY,
+        word_id BIGINT NOT NULL,
+        language_code VARCHAR(10) DEFAULT 'en' NOT NULL,
+        sense_key VARCHAR(50) NOT NULL,
+        definition_en NVARCHAR(500) NULL,
+        meaning_vi NVARCHAR(500) NOT NULL,
+        part_of_speech VARCHAR(50) NULL,
+        cefr_level VARCHAR(10) NULL,              -- A1, A2, B1, B2, C1, C2 or NULL
+        cefr_source_uri NVARCHAR(500) NULL,        -- Academic source citation URI
+        cefr_review_status VARCHAR(30) DEFAULT 'DRAFT_NOT_VALIDATED' NOT NULL,
+        it_domain VARCHAR(50) NULL,               -- e.g., IT_PROG_FUND, IT_OOP, IT_DEVOPS
+        it_tier VARCHAR(30) NULL,                 -- Foundation, Practitioner, Advanced, Specialist
+        is_board_eligible BIT DEFAULT 1 NOT NULL, -- 1 = single-word 3-10 chars for combat board
+        source_uri NVARCHAR(500) NULL,
+        license VARCHAR(100) NULL,
+        review_status VARCHAR(30) DEFAULT 'DRAFT_NOT_VALIDATED' NOT NULL,
+        created_at DATETIME2 DEFAULT SYSUTCDATETIME() NOT NULL,
+        updated_at DATETIME2 DEFAULT SYSUTCDATETIME() NOT NULL,
+        CONSTRAINT FK_word_senses_word FOREIGN KEY (word_id) 
+            REFERENCES vocabulary_words(word_id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IX_word_senses_word_id ON vocabulary_word_senses(word_id);
+    CREATE INDEX IX_word_senses_cefr ON vocabulary_word_senses(cefr_level);
+    CREATE INDEX IX_word_senses_it_domain ON vocabulary_word_senses(it_domain);
+END;
+
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'it_curriculum_domains')
+BEGIN
+    CREATE TABLE it_curriculum_domains (
+        domain_id BIGINT IDENTITY(1,1) PRIMARY KEY,
+        domain_code VARCHAR(50) NOT NULL UNIQUE,
+        domain_name_vi NVARCHAR(100) NOT NULL,
+        domain_name_en VARCHAR(100) NOT NULL,
+        primary_tier VARCHAR(30) NOT NULL,
+        sort_order INT NOT NULL,
+        is_active BIT DEFAULT 1 NOT NULL
+    );
+END;
+

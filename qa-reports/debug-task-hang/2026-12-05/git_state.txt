@@ -1,0 +1,78 @@
+﻿Captured: 2026-12-05T20:00:55+07:00
+Branch: feature/p4b3-rpg-combat-learning
+HEAD: 7c797a8fcee1b0270553ab49666aabc25b500132
+Remote:
+origin	https://github.com/Mky0611/GamifiedLearningPlatform.git (fetch)
+origin	https://github.com/Mky0611/GamifiedLearningPlatform.git (push)
+Tracked count: 901
+Untracked count: 163
+Ignored count: 14146
+
+=== git status --short ===
+ M src/main/java/org/example/config/SecurityConfig.java
+ M src/main/java/org/example/controller/AuthController.java
+ M src/main/java/org/example/controller/ViewController.java
+ M src/main/java/org/example/dto/AuthRegisterRequest.java
+ M src/main/java/org/example/repository/UserRepository.java
+ M src/main/java/org/example/security/JwtAuthenticationFilter.java
+ M src/main/java/org/example/security/JwtTokenService.java
+ M src/main/java/org/example/service/AuthService.java
+ M src/main/java/org/example/service/AuthServiceImpl.java
+ M src/main/java/org/example/service/LexRaidServiceImpl.java
+ M src/main/java/org/example/service/QuizServiceImpl.java
+ M src/main/java/org/example/service/VolcardServiceImpl.java
+ M src/main/resources/FrontEnd/404.html
+ M src/main/resources/FrontEnd/assets/css/account.css
+ M src/main/resources/FrontEnd/assets/css/base.css
+ M src/main/resources/FrontEnd/assets/css/games-lite.css
+ M src/main/resources/FrontEnd/assets/css/home.css
+ M src/main/resources/FrontEnd/assets/css/minigame.css
+ M src/main/resources/FrontEnd/assets/css/pixel-rpg.css
+ M src/main/resources/FrontEnd/assets/css/volcard.css
+ M src/main/resources/FrontEnd/assets/js/account.js
+ M src/main/resources/FrontEnd/assets/js/api.js
+ M src/main/resources/FrontEnd/assets/js/auth.js
+ M src/main/resources/FrontEnd/assets/js/games-lite.js
+ M src/main/resources/FrontEnd/assets/js/home.js
+ M src/main/resources/FrontEnd/assets/js/minigame.js
+ M src/main/resources/FrontEnd/assets/js/progression-store.js
+ M src/main/resources/FrontEnd/assets/js/raid-registry.js
+ M src/main/resources/FrontEnd/assets/js/theme-system.js
+ M src/main/resources/FrontEnd/assets/js/volcard.js
+ M src/main/resources/FrontEnd/assets/ui/progression/skill-available@2x.png
+ M src/main/resources/FrontEnd/assets/ui/progression/skill-locked@2x.png
+ M src/main/resources/FrontEnd/assets/ui/progression/skill-maxed@2x.png
+ M src/main/resources/FrontEnd/assets/ui/progression/skill-unlocked@2x.png
+ M src/main/resources/FrontEnd/src/pages/account.html
+ M src/main/resources/FrontEnd/src/pages/auth.html
+ M src/main/resources/FrontEnd/src/pages/code-puzzle.html
+ M src/main/resources/FrontEnd/src/pages/home.html
+ M src/main/resources/FrontEnd/src/pages/memory.html
+ M src/main/resources/FrontEnd/src/pages/minigame.html
+ M src/main/resources/FrontEnd/src/pages/quiz.html
+ M src/main/resources/FrontEnd/src/pages/speed-math.html
+ M src/main/resources/FrontEnd/src/pages/typography-specimen.html
+ M src/main/resources/FrontEnd/src/pages/volcard.html
+ M src/main/resources/application-dev.properties
+ M src/main/resources/application.properties
+ M src/test/java/org/example/P61SqlServerIntegrationTest.java
+ M src/test/java/org/example/service/LexRaidProgressionTest.java
+?? "Kho Skill Agent Antigravity.md"
+?? LEX_RAID_MASTER_AI_OPERATING_MANUAL.md
+?? docs/sql/P3_SECURITY_MIGRATION_ROLLBACK.sql
+?? docs/sql/P3_SECURITY_MIGRATION_UP.sql
+?? docs/sql/P4_CONTENT_MIGRATION_ROLLBACK.sql
+?? docs/sql/P4_CONTENT_MIGRATION_UP.sql
+?? qa-reports/
+?? src/main/java/org/example/config/DatasourceSafetyPostProcessor.java
+?? src/main/java/org/example/entity/RevokedJwtToken.java
+?? src/main/java/org/example/entity/RewardTransaction.java
+?? src/main/java/org/example/repository/RevokedJwtTokenRepository.java
+?? src/main/java/org/example/repository/RewardTransactionRepository.java
+?? src/main/resources/FrontEnd/assets/ui/questwood/Skills/piercing_arrow.png
+?? src/main/resources/FrontEnd/assets/ui/questwood/Skills/quick_shot.png
+?? src/test/java/org/example/P2VolcardQuizIntegrationTest.java
+?? src/test/java/org/example/P3RpgIntegrationTest.java
+?? src/test/java/org/example/P3SecurityIntegrationTest.java
+?? src/test/java/org/example/config/
+?? src/test/java/org/example/security/P3SecurityUnitTest.java

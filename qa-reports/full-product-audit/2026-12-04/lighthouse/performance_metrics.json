@@ -1,0 +1,483 @@
+[
+  {
+    "page": "home",
+    "url": "/app/home",
+    "ttfbMs": 6,
+    "domInteractiveMs": 38,
+    "loadMs": 56,
+    "lcpMs": 48,
+    "cls": 0.0747,
+    "longTaskCount": 0,
+    "resourceCount": 64,
+    "totalBytes": 1001695,
+    "topResources": [
+      {
+        "name": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/fonts/bootstrap-icons.woff2?dd67030699838ea613ee6dbda90effa6",
+        "type": "css",
+        "bytes": 130396,
+        "durMs": 0
+      },
+      {
+        "name": "/ui/assets/backgrounds/worlds/gothicvania-town/environment-preview.png",
+        "type": "css",
+        "bytes": 67877,
+        "durMs": 4
+      },
+      {
+        "name": "/ui/assets/js/raid-registry.js",
+        "type": "script",
+        "bytes": 47961,
+        "durMs": 9
+      },
+      {
+        "name": "/ui/assets/imgs/logo-mark.png",
+        "type": "img",
+        "bytes": 43810,
+        "durMs": 14
+      },
+      {
+        "name": "/ui/assets/imgs/logo-mark.png",
+        "type": "other",
+        "bytes": 43810,
+        "durMs": 3
+      },
+      {
+        "name": "https://fonts.gstatic.com/s/lora/v37/0QIvMX1D_JOuMwr7Iw.woff2",
+        "type": "css",
+        "bytes": 37788,
+        "durMs": 0
+      }
+    ],
+    "jsHeapUsedMB": 13.58,
+    "domNodes": 3889,
+    "phaserFps": null
+  },
+  {
+    "page": "auth",
+    "url": "/app/auth",
+    "ttfbMs": 6,
+    "domInteractiveMs": 56,
+    "loadMs": 66,
+    "lcpMs": 76,
+    "cls": 0.0184,
+    "longTaskCount": 0,
+    "resourceCount": 53,
+    "totalBytes": 834333,
+    "topResources": [
+      {
+        "name": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/fonts/bootstrap-icons.woff2?dd67030699838ea613ee6dbda90effa6",
+        "type": "css",
+        "bytes": 130396,
+        "durMs": 0
+      },
+      {
+        "name": "/ui/assets/backgrounds/worlds/gothicvania-town/environment-preview.png",
+        "type": "css",
+        "bytes": 67877,
+        "durMs": 3
+      },
+      {
+        "name": "/ui/assets/imgs/logo-mark.png",
+        "type": "img",
+        "bytes": 43810,
+        "durMs": 4
+      },
+      {
+        "name": "/ui/assets/imgs/logo-mark.png",
+        "type": "other",
+        "bytes": 43810,
+        "durMs": 5
+      },
+      {
+        "name": "https://fonts.gstatic.com/s/lora/v37/0QIvMX1D_JOuMwr7Iw.woff2",
+        "type": "css",
+        "bytes": 37788,
+        "durMs": 0
+      },
+      {
+        "name": "/ui/assets/js/api.js",
+        "type": "script",
+        "bytes": 30971,
+        "durMs": 8
+      }
+    ],
+    "jsHeapUsedMB": 11.96,
+    "domNodes": 5738,
+    "phaserFps": null
+  },
+  {
+    "page": "account",
+    "url": "/app/account",
+    "ttfbMs": 4,
+    "domInteractiveMs": 120,
+    "loadMs": 139,
+    "lcpMs": 148,
+    "cls": 0.0592,
+    "longTaskCount": 1,
+    "resourceCount": 64,
+    "totalBytes": 2330391,
+    "topResources": [
+      {
+        "name": "/ui/assets/vendor/phaser.min.js",
+        "type": "script",
+        "bytes": 1196122,
+        "durMs": 12
+      },
+      {
+        "name": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/fonts/bootstrap-icons.woff2?dd67030699838ea613ee6dbda90effa6",
+        "type": "css",
+        "bytes": 130396,
+        "durMs": 0
+      },
+      {
+        "name": "/ui/assets/units/arcane_mage/idle.png",
+        "type": "css",
+        "bytes": 115160,
+        "durMs": 3
+      },
+      {
+        "name": "/ui/assets/js/phaser/battle-scene.js",
+        "type": "script",
+        "bytes": 58691,
+        "durMs": 10
+      },
+      {
+        "name": "/ui/assets/js/raid-registry.js",
+        "type": "script",
+        "bytes": 47961,
+        "durMs": 9
+      },
+      {
+        "name": "/ui/assets/imgs/logo-mark.png",
+        "type": "img",
+        "bytes": 43810,
+        "durMs": 3
+      }
+    ],
+    "jsHeapUsedMB": 4.47,
+    "domNodes": 834,
+    "phaserFps": null
+  },
+  {
+    "page": "volcard",
+    "url": "/app/volcard",
+    "ttfbMs": 3,
+    "domInteractiveMs": 33,
+    "loadMs": 40,
+    "lcpMs": 40,
+    "cls": 0.0635,
+    "longTaskCount": 0,
+    "resourceCount": 51,
+    "totalBytes": 783143,
+    "topResources": [
+      {
+        "name": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/fonts/bootstrap-icons.woff2?dd67030699838ea613ee6dbda90effa6",
+        "type": "css",
+        "bytes": 130396,
+        "durMs": 0
+      },
+      {
+        "name": "/ui/assets/imgs/logo-mark.png",
+        "type": "img",
+        "bytes": 43810,
+        "durMs": 3
+      },
+      {
+        "name": "/ui/assets/imgs/logo-mark.png",
+        "type": "other",
+        "bytes": 43810,
+        "durMs": 2
+      },
+      {
+        "name": "https://fonts.gstatic.com/s/lora/v37/0QIvMX1D_JOuMwr7Iw.woff2",
+        "type": "css",
+        "bytes": 37788,
+        "durMs": 0
+      },
+      {
+        "name": "/ui/assets/js/api.js",
+        "type": "script",
+        "bytes": 30971,
+        "durMs": 7
+      },
+      {
+        "name": "/ui/assets/js/volcard.js",
+        "type": "script",
+        "bytes": 29460,
+        "durMs": 7
+      }
+    ],
+    "jsHeapUsedMB": 3.46,
+    "domNodes": 557,
+    "phaserFps": null
+  },
+  {
+    "page": "quiz",
+    "url": "/app/quiz",
+    "ttfbMs": 4,
+    "domInteractiveMs": 31,
+    "loadMs": 38,
+    "lcpMs": 36,
+    "cls": 0.0204,
+    "longTaskCount": 0,
+    "resourceCount": 53,
+    "totalBytes": 772006,
+    "topResources": [
+      {
+        "name": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/fonts/bootstrap-icons.woff2?dd67030699838ea613ee6dbda90effa6",
+        "type": "css",
+        "bytes": 130396,
+        "durMs": 0
+      },
+      {
+        "name": "/ui/assets/imgs/logo-mark.png",
+        "type": "img",
+        "bytes": 43810,
+        "durMs": 3
+      },
+      {
+        "name": "/ui/assets/imgs/logo-mark.png",
+        "type": "other",
+        "bytes": 43810,
+        "durMs": 2
+      },
+      {
+        "name": "https://fonts.gstatic.com/s/lora/v37/0QIvMX1D_JOuMwr7Iw.woff2",
+        "type": "css",
+        "bytes": 37788,
+        "durMs": 0
+      },
+      {
+        "name": "/ui/assets/js/games-lite.js",
+        "type": "script",
+        "bytes": 34554,
+        "durMs": 7
+      },
+      {
+        "name": "/ui/assets/js/api.js",
+        "type": "script",
+        "bytes": 30971,
+        "durMs": 7
+      }
+    ],
+    "jsHeapUsedMB": 4.61,
+    "domNodes": 1750,
+    "phaserFps": null
+  },
+  {
+    "page": "memory",
+    "url": "/app/memory",
+    "ttfbMs": 3,
+    "domInteractiveMs": 26,
+    "loadMs": 71,
+    "lcpMs": 40,
+    "cls": 0.0056,
+    "longTaskCount": 0,
+    "resourceCount": 50,
+    "totalBytes": 1000915,
+    "topResources": [
+      {
+        "name": "/ui/assets/backgrounds/worlds/waterfall/waterfall_spritesheet.png",
+        "type": "img",
+        "bytes": 201362,
+        "durMs": 2
+      },
+      {
+        "name": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/fonts/bootstrap-icons.woff2?dd67030699838ea613ee6dbda90effa6",
+        "type": "css",
+        "bytes": 130396,
+        "durMs": 0
+      },
+      {
+        "name": "/ui/assets/imgs/logo-mark.png",
+        "type": "img",
+        "bytes": 43810,
+        "durMs": 3
+      },
+      {
+        "name": "/ui/assets/imgs/logo-mark.png",
+        "type": "other",
+        "bytes": 43810,
+        "durMs": 3
+      },
+      {
+        "name": "https://fonts.gstatic.com/s/lora/v37/0QIvMX1D_JOuMwr7Iw.woff2",
+        "type": "css",
+        "bytes": 37788,
+        "durMs": 0
+      },
+      {
+        "name": "/ui/assets/js/games-lite.js",
+        "type": "script",
+        "bytes": 34554,
+        "durMs": 7
+      }
+    ],
+    "jsHeapUsedMB": 3.92,
+    "domNodes": 670,
+    "phaserFps": null
+  },
+  {
+    "page": "speed-math",
+    "url": "/app/speed-math",
+    "ttfbMs": 3,
+    "domInteractiveMs": 18,
+    "loadMs": 32,
+    "lcpMs": 44,
+    "cls": 0,
+    "longTaskCount": 0,
+    "resourceCount": 54,
+    "totalBytes": 813623,
+    "topResources": [
+      {
+        "name": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/fonts/bootstrap-icons.woff2?dd67030699838ea613ee6dbda90effa6",
+        "type": "css",
+        "bytes": 130396,
+        "durMs": 0
+      },
+      {
+        "name": "/ui/assets/imgs/logo-mark.png",
+        "type": "img",
+        "bytes": 43810,
+        "durMs": 3
+      },
+      {
+        "name": "/ui/assets/imgs/logo-mark.png",
+        "type": "other",
+        "bytes": 43810,
+        "durMs": 2
+      },
+      {
+        "name": "https://fonts.gstatic.com/s/lora/v37/0QIvMX1D_JOuMwr7Iw.woff2",
+        "type": "css",
+        "bytes": 37788,
+        "durMs": 0
+      },
+      {
+        "name": "/ui/assets/js/games-lite.js",
+        "type": "script",
+        "bytes": 34554,
+        "durMs": 7
+      },
+      {
+        "name": "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2",
+        "type": "css",
+        "bytes": 31432,
+        "durMs": 0
+      }
+    ],
+    "jsHeapUsedMB": 3.4,
+    "domNodes": 298,
+    "phaserFps": null
+  },
+  {
+    "page": "code-puzzle",
+    "url": "/app/code-puzzle",
+    "ttfbMs": 3,
+    "domInteractiveMs": 27,
+    "loadMs": 33,
+    "lcpMs": 52,
+    "cls": 0.0105,
+    "longTaskCount": 0,
+    "resourceCount": 52,
+    "totalBytes": 801999,
+    "topResources": [
+      {
+        "name": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/fonts/bootstrap-icons.woff2?dd67030699838ea613ee6dbda90effa6",
+        "type": "css",
+        "bytes": 130396,
+        "durMs": 0
+      },
+      {
+        "name": "/ui/assets/imgs/logo-mark.png",
+        "type": "img",
+        "bytes": 43810,
+        "durMs": 3
+      },
+      {
+        "name": "/ui/assets/imgs/logo-mark.png",
+        "type": "other",
+        "bytes": 43810,
+        "durMs": 2
+      },
+      {
+        "name": "https://fonts.gstatic.com/s/lora/v37/0QIvMX1D_JOuMwr7Iw.woff2",
+        "type": "css",
+        "bytes": 37788,
+        "durMs": 0
+      },
+      {
+        "name": "/ui/assets/js/games-lite.js",
+        "type": "script",
+        "bytes": 34554,
+        "durMs": 7
+      },
+      {
+        "name": "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2",
+        "type": "css",
+        "bytes": 31432,
+        "durMs": 0
+      }
+    ],
+    "jsHeapUsedMB": 4.42,
+    "domNodes": 952,
+    "phaserFps": null
+  },
+  {
+    "page": "minigame",
+    "url": "/app/minigame?qa=1",
+    "ttfbMs": 3,
+    "domInteractiveMs": 65,
+    "loadMs": 73,
+    "lcpMs": 56,
+    "cls": 0.2847,
+    "longTaskCount": 0,
+    "resourceCount": 132,
+    "totalBytes": 3377915,
+    "topResources": [
+      {
+        "name": "/ui/assets/vendor/phaser.min.js",
+        "type": "script",
+        "bytes": 1196122,
+        "durMs": 11
+      },
+      {
+        "name": "/ui/assets/data/english-words.txt",
+        "type": "fetch",
+        "bytes": 782421,
+        "durMs": 6
+      },
+      {
+        "name": "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/fonts/bootstrap-icons.woff2?dd67030699838ea613ee6dbda90effa6",
+        "type": "css",
+        "bytes": 130396,
+        "durMs": 0
+      },
+      {
+        "name": "/ui/assets/js/minigame.js",
+        "type": "script",
+        "bytes": 118380,
+        "durMs": 16
+      },
+      {
+        "name": "/ui/assets/js/phaser/battle-scene.js",
+        "type": "script",
+        "bytes": 58691,
+        "durMs": 13
+      },
+      {
+        "name": "/ui/assets/js/raid-registry.js",
+        "type": "script",
+        "bytes": 47961,
+        "durMs": 11
+      }
+    ],
+    "jsHeapUsedMB": 8.54,
+    "domNodes": 1049,
+    "phaserFps": {
+      "frames": 91,
+      "fps": 60.2,
+      "renderer": "unknown"
+    }
+  }
+]

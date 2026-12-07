@@ -1,0 +1,23 @@
+{
+  "phase": "phase1",
+  "checks": {
+    "registerXssRejected400": {
+      "status": 400,
+      "message": "Display name khong duoc chua ky tu < hoac >"
+    },
+    "longDisplayNameNavFit": {
+      "length": 35,
+      "chipWidth": 219,
+      "textOverflow": "ellipsis",
+      "navOverflow": -15
+    },
+    "logoutImmediateReplay401": 401,
+    "u2Registered": {
+      "userId": 107,
+      "status": 201
+    }
+  },
+  "errors": [],
+  "consoleErrors": [],
+  "pageExceptions": []
+}
