@@ -1,6 +1,5 @@
 package org.example.service;
 
-import lombok.RequiredArgsConstructor;
 import org.example.dto.AuthLoginRequest;
 import org.example.dto.AuthRegisterRequest;
 import org.example.dto.AuthResponse;
@@ -11,6 +10,8 @@ import org.example.repository.RevokedJwtTokenRepository;
 import org.example.repository.RoleRepository;
 import org.example.repository.UserRepository;
 import org.example.security.JwtTokenService;
+import org.example.security.LoginRateLimiter;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,17 +21,49 @@ import java.time.ZoneOffset;
 import java.util.Locale;
 
 @Service
-@RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
+
+    public static final String INVALID_CREDENTIALS_MESSAGE = "Ten dang nhap hoac mat khau khong dung";
 
     private static final String DEFAULT_ROLE_CODE = "USER";
     private static final String DEFAULT_USER_STATUS = "ACTIVE";
+    // Pre-computed BCrypt hash used to keep non-existent username timing close to password mismatch timing
+    private static final String DUMMY_BCRYPT_HASH =
+            "$2a$10$7EqJtq98hPqEX7fNZaFWoOHi7l1F9x2D1pN8z/1v1xH4P7x2V9n3W";
 
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenService jwtTokenService;
     private final RevokedJwtTokenRepository revokedJwtTokenRepository;
+    private final LoginRateLimiter loginRateLimiter;
+
+    public AuthServiceImpl(
+            UserRepository userRepository,
+            RoleRepository roleRepository,
+            PasswordEncoder passwordEncoder,
+            JwtTokenService jwtTokenService,
+            RevokedJwtTokenRepository revokedJwtTokenRepository
+    ) {
+        this(userRepository, roleRepository, passwordEncoder, jwtTokenService, revokedJwtTokenRepository, null);
+    }
+
+    @Autowired
+    public AuthServiceImpl(
+            UserRepository userRepository,
+            RoleRepository roleRepository,
+            PasswordEncoder passwordEncoder,
+            JwtTokenService jwtTokenService,
+            RevokedJwtTokenRepository revokedJwtTokenRepository,
+            LoginRateLimiter loginRateLimiter
+    ) {
+        this.userRepository = userRepository;
+        this.roleRepository = roleRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.jwtTokenService = jwtTokenService;
+        this.revokedJwtTokenRepository = revokedJwtTokenRepository;
+        this.loginRateLimiter = loginRateLimiter;
+    }
 
     @Override
     @Transactional
@@ -55,7 +88,7 @@ public class AuthServiceImpl implements AuthService {
         User user = new User();
         user.setRole(role);
         user.setUsername(request.getUsername().trim());
-        user.setEmail(request.getEmail().trim().toLowerCase());
+        user.setEmail(request.getEmail().trim().toLowerCase(Locale.ROOT));
         user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
         user.setDisplayName(request.getDisplayName().trim());
         user.setStatus(DEFAULT_USER_STATUS);
@@ -72,14 +105,45 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional
     public AuthResponse login(AuthLoginRequest request) {
-        User user = userRepository.findByUsernameOrEmail(request.getUsernameOrEmail().trim())
-                .orElseThrow(() -> new IllegalArgumentException("Tai khoan khong ton tai"));
+        return login(request, null);
+    }
 
-        if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
-            throw new IllegalArgumentException("Mat khau khong dung");
+    @Override
+    @Transactional
+    public AuthResponse login(AuthLoginRequest request, String clientIp) {
+        String identifier = request != null && request.getUsernameOrEmail() != null
+                ? request.getUsernameOrEmail().trim()
+                : "";
+        String rawPassword = request != null && request.getPassword() != null
+                ? request.getPassword()
+                : "";
+
+        if (loginRateLimiter != null) {
+            loginRateLimiter.checkAllowed(clientIp, identifier);
+        }
+
+        User user = userRepository.findByUsernameOrEmail(identifier).orElse(null);
+        if (user == null) {
+            // Equalize BCrypt work factor on unknown account and emit generic failure message (CF-03 / D-10)
+            passwordEncoder.matches(rawPassword, DUMMY_BCRYPT_HASH);
+            if (loginRateLimiter != null) {
+                loginRateLimiter.recordFailure(clientIp, identifier);
+            }
+            throw new IllegalArgumentException(INVALID_CREDENTIALS_MESSAGE);
+        }
+
+        if (!passwordEncoder.matches(rawPassword, user.getPasswordHash())) {
+            if (loginRateLimiter != null) {
+                loginRateLimiter.recordFailure(clientIp, identifier);
+            }
+            throw new IllegalArgumentException(INVALID_CREDENTIALS_MESSAGE);
         }
 
         ensureActiveAccount(user);
+
+        if (loginRateLimiter != null) {
+            loginRateLimiter.recordSuccess(clientIp, identifier);
+        }
 
         user.setLastLoginAt(LocalDateTime.now());
         User savedUser = userRepository.save(user);
@@ -110,7 +174,8 @@ public class AuthServiceImpl implements AuthService {
         if (token.isBlank()) {
             return;
         }
-        JwtTokenService.ParsedJwtToken parsed = jwtTokenService.parseTokenDetails(token);
+        // Signature and claims are still strictly verified; expired tokens are tolerated for idempotent logout (CF-05)
+        JwtTokenService.ParsedJwtToken parsed = jwtTokenService.parseTokenDetailsAllowingExpired(token);
         String jti = parsed.jti();
         if (jti == null || jti.isBlank()) {
             throw new IllegalArgumentException("Token khong co dinh danh jti de thu hoi");

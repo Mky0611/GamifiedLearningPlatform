@@ -1,5 +1,6 @@
 package org.example.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.dto.ApiResponse;
@@ -7,8 +8,11 @@ import org.example.dto.AuthLoginRequest;
 import org.example.dto.AuthRegisterRequest;
 import org.example.dto.AuthResponse;
 import org.example.security.SecurityPrincipalUtils;
+import org.example.security.TooManyRequestsException;
 import org.example.service.AuthService;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,11 +41,13 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ApiResponse<AuthResponse> login(@Valid @RequestBody AuthLoginRequest request) {
+    public ApiResponse<AuthResponse> login(@Valid @RequestBody AuthLoginRequest request,
+                                           HttpServletRequest httpRequest) {
+        String clientIp = httpRequest != null ? httpRequest.getRemoteAddr() : null;
         return ApiResponse.<AuthResponse>builder()
                 .success(true)
                 .message("Dang nhap thanh cong")
-                .data(authService.login(request))
+                .data(authService.login(request, clientIp))
                 .build();
     }
 
@@ -63,6 +69,13 @@ public class AuthController {
                 .message("Dang xuat thanh cong")
                 .data(null)
                 .build();
+    }
+
+    @ExceptionHandler(TooManyRequestsException.class)
+    public ResponseEntity<ApiResponse<Void>> handleTooManyRequests(TooManyRequestsException ex) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.getRetryAfterSeconds()))
+                .body(ApiResponse.failure(ex.getMessage()));
     }
 
     @ExceptionHandler(SecurityException.class)

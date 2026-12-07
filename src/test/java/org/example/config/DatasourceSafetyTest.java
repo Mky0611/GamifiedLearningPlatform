@@ -22,6 +22,12 @@ class DatasourceSafetyTest {
                 "jdbc:sqlserver://localhost:1433;databaseName=GamifiedLearningPlatform;encrypt=false;trustServerCertificate=true");
         assertThrows(IllegalStateException.class, () -> DatasourceSafetyPostProcessor.validateEnvironment(primaryDev));
 
+        MockEnvironment primaryAliasDev = new MockEnvironment();
+        primaryAliasDev.setActiveProfiles("dev");
+        primaryAliasDev.setProperty("spring.datasource.url",
+                "jdbc:sqlserver://localhost:1433;database=GamifiedLearningPlatform;encrypt=false;trustServerCertificate=true");
+        assertThrows(IllegalStateException.class, () -> DatasourceSafetyPostProcessor.validateEnvironment(primaryAliasDev));
+
         MockEnvironment safeTestDb = new MockEnvironment();
         safeTestDb.setActiveProfiles("dev");
         safeTestDb.setProperty("spring.datasource.url",

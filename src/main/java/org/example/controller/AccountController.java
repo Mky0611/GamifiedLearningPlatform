@@ -2,6 +2,7 @@ package org.example.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.example.dto.AccountCatalogDto;
 import org.example.dto.AccountLoadoutDto;
 import org.example.dto.AccountLoadoutRequest;
@@ -11,8 +12,10 @@ import org.example.security.SecurityPrincipalUtils;
 import org.example.service.AccountService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/v1/account")
 @RequiredArgsConstructor
@@ -51,16 +54,27 @@ public class AccountController {
         return ApiResponse.failure(ex.getMessage());
     }
 
-    @ExceptionHandler(Exception.class)
+    @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ApiResponse<Void> handleBadRequest(Exception ex) {
-        Throwable root = ex;
-        while (root.getCause() != null) root = root.getCause();
-        String message = root.getMessage() != null ? root.getMessage() : ex.getMessage();
-        return ApiResponse.<Void>builder()
-                .success(false)
-                .message(message)
-                .data(null)
-                .build();
+    public ApiResponse<Void> handleValidation(MethodArgumentNotValidException ex) {
+        String msg = ex.getBindingResult().getFieldErrors().stream()
+                .map(fe -> fe.getDefaultMessage())
+                .filter(m -> m != null && !m.isBlank())
+                .findFirst()
+                .orElse("Du lieu tai khoan khong hop le");
+        return ApiResponse.failure(msg);
+    }
+
+    @ExceptionHandler({IllegalArgumentException.class, IllegalStateException.class})
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiResponse<Void> handleDomainError(RuntimeException ex) {
+        return ApiResponse.failure(ex.getMessage() != null ? ex.getMessage() : "Yeu cau khong hop le");
+    }
+
+    @ExceptionHandler(Exception.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public ApiResponse<Void> handleUnexpectedError(Exception ex) {
+        log.error("Unexpected error in AccountController", ex);
+        return ApiResponse.failure("Da xay ra loi he thong, vui long thu lai sau");
     }
 }

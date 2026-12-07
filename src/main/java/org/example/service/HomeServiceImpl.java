@@ -23,10 +23,16 @@ public class HomeServiceImpl implements HomeService {
     @Override
     @Transactional(readOnly = true)
     public HomeOverviewDto getHomeOverview() {
+        org.example.dto.StageCardDto recommended = null;
+        try {
+            recommended = lexRaidService.getRecommendedStage();
+        } catch (IllegalStateException ignored) {
+            recommended = null;
+        }
         return HomeOverviewDto.builder()
                 .featuredGames(gameService.getFeaturedGames())
                 .leaderboardPreview(getLeaderboardPreview())
-                .recommendedStage(lexRaidService.getRecommendedStage())
+                .recommendedStage(recommended)
                 .build();
     }
 
@@ -38,14 +44,13 @@ public class HomeServiceImpl implements HomeService {
     }
 
     private UserSummaryDto toUserSummaryDto(User user) {
+        // Data minimization (D-09): omit internal numeric userId and private coin balance on public endpoint
         return UserSummaryDto.builder()
-                .userId(user.getUserId())
                 .username(user.getUsername())
                 .displayName(user.getDisplayName())
                 .avatarUrl(user.getAvatarUrl())
                 .levelCurrent(user.getLevelCurrent())
                 .xpTotal(user.getXpTotal())
-                .coins(user.getCoins())
                 .build();
     }
 }

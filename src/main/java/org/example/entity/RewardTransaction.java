@@ -9,7 +9,13 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Entity
-@Table(name = "reward_transactions")
+@Table(
+        name = "reward_transactions",
+        uniqueConstraints = @UniqueConstraint(
+                name = "UQ_reward_transactions_source",
+                columnNames = {"source_type", "source_id"}
+        )
+)
 public class RewardTransaction {
 
     @Id

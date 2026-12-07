@@ -32,4 +32,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @Query("SELECT u.status FROM User u WHERE u.userId = :userId")
     Optional<String> findStatusByUserId(@Param("userId") Long userId);
+
+    @Query("SELECT r.code FROM User u JOIN u.role r WHERE u.userId = :userId")
+    Optional<String> findRoleCodeByUserId(@Param("userId") Long userId);
 }

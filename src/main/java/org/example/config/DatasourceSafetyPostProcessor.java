@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
 public class DatasourceSafetyPostProcessor implements BeanFactoryPostProcessor, EnvironmentAware {
 
     private static final Pattern PRIMARY_DB_PATTERN = Pattern.compile(
-            "(?i)(?:^|;)\\s*databaseName\\s*=\\s*GamifiedLearningPlatform\\s*(?:;|$)"
+            "(?i)(?:^|;)\\s*(?:databaseName|database)\\s*=\\s*GamifiedLearningPlatform\\s*(?:;|$)"
     );
 
     private Environment environment;
