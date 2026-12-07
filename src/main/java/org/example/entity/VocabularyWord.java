@@ -35,4 +35,7 @@ public class VocabularyWord {
 
     @Column(name = "level_cefr", length = 20)
     private String levelCefr;
+
+    @Column(name = "is_active")
+    private Boolean isActive = true;
 }

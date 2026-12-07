@@ -1,6 +1,5 @@
 package org.example.service;
 
-import lombok.RequiredArgsConstructor;
 import org.example.dto.AccountCatalogDto;
 import org.example.dto.AccountLoadoutDto;
 import org.example.dto.AccountLoadoutRequest;
@@ -9,13 +8,15 @@ import org.example.dto.LevelProgressDto;
 import org.example.dto.PlayerProfileDto;
 import org.example.entity.User;
 import org.example.entity.UserLoadout;
+import org.example.entity.UserProgressionWallet;
 import org.example.entity.UserStageProgress;
 import org.example.repository.GameSessionRepository;
+import org.example.repository.HeroOwnershipRepository;
 import org.example.repository.UserLoadoutRepository;
+import org.example.repository.UserProgressionWalletRepository;
 import org.example.repository.UserRepository;
 import org.example.repository.UserStageProgressRepository;
-import org.springframework.dao.DataAccessException;
-import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,10 +26,10 @@ import java.util.Optional;
 import java.util.Set;
 
 @Service
-@RequiredArgsConstructor
 public class AccountServiceImpl implements AccountService {
 
-    private static final Set<String> ALLOWED_UNITS = Set.of("warrior", "lancer", "archer");
+    private static final Set<String> STARTER_UNITS = Set.of("warrior", "lancer", "archer");
+    private static final Set<String> ALLOWED_UNITS = Set.of("warrior", "lancer", "archer", "arcane_mage");
     private static final Set<String> ALLOWED_AVATARS = Set.of("avatar1", "avatar2", "avatar3", "avatar-a", "avatar-b", "avatar-c");
 
     private final UserRepository userRepository;
@@ -36,7 +37,38 @@ public class AccountServiceImpl implements AccountService {
     private final UserStageProgressRepository userStageProgressRepository;
     private final GameSessionRepository gameSessionRepository;
     private final RpgProgressionService rpgProgressionService;
-    private final JdbcTemplate jdbcTemplate;
+    private final UserProgressionWalletRepository walletRepository;
+    private final HeroOwnershipRepository heroOwnershipRepository;
+
+    public AccountServiceImpl(
+            UserRepository userRepository,
+            UserLoadoutRepository userLoadoutRepository,
+            UserStageProgressRepository userStageProgressRepository,
+            GameSessionRepository gameSessionRepository,
+            RpgProgressionService rpgProgressionService
+    ) {
+        this(userRepository, userLoadoutRepository, userStageProgressRepository,
+                gameSessionRepository, rpgProgressionService, null, null);
+    }
+
+    @Autowired
+    public AccountServiceImpl(
+            UserRepository userRepository,
+            UserLoadoutRepository userLoadoutRepository,
+            UserStageProgressRepository userStageProgressRepository,
+            GameSessionRepository gameSessionRepository,
+            RpgProgressionService rpgProgressionService,
+            UserProgressionWalletRepository walletRepository,
+            HeroOwnershipRepository heroOwnershipRepository
+    ) {
+        this.userRepository = userRepository;
+        this.userLoadoutRepository = userLoadoutRepository;
+        this.userStageProgressRepository = userStageProgressRepository;
+        this.gameSessionRepository = gameSessionRepository;
+        this.rpgProgressionService = rpgProgressionService;
+        this.walletRepository = walletRepository;
+        this.heroOwnershipRepository = heroOwnershipRepository;
+    }
 
     @Override
     @Transactional
@@ -53,7 +85,6 @@ public class AccountServiceImpl implements AccountService {
         }
 
         AccountLoadoutDto loadout = getLoadout(userId);
-
         long stagesCleared = userStageProgressRepository.countByUserUserIdAndClearCountGreaterThan(userId, 0);
 
         List<UserStageProgress> userStages = userStageProgressRepository.findByUserUserId(userId);
@@ -64,13 +95,18 @@ public class AccountServiceImpl implements AccountService {
 
         long totalBattles = gameSessionRepository.countByUserUserId(userId);
 
+        String resolvedAvatarUrl = user.getAvatarUrl();
+        if (resolvedAvatarUrl == null || resolvedAvatarUrl.isBlank()) {
+            resolvedAvatarUrl = resolveAvatarImageUrl(loadout.getAvatarCode());
+        }
+
         return PlayerProfileDto.builder()
                 .userId(user.getUserId())
                 .username(user.getUsername())
                 .displayName(user.getDisplayName())
-                .avatarUrl(user.getAvatarUrl())
-                .unitCode(loadout != null ? loadout.getUnitCode() : "warrior")
-                .avatarKey(loadout != null ? loadout.getAvatarCode() : "avatar1")
+                .avatarUrl(resolvedAvatarUrl)
+                .unitCode(loadout.getUnitCode())
+                .avatarKey(loadout.getAvatarCode())
                 .levelCurrent(levelProgress.getLevel())
                 .xpTotal(xpTotal)
                 .xpCurrentInLevel(levelProgress.getXpCurrentInLevel())
@@ -90,13 +126,14 @@ public class AccountServiceImpl implements AccountService {
         return AccountCatalogDto.builder()
                 .units(List.of(
                         AccountOptionDto.builder().code("warrior").name("Warrior").imageUrl("/ui/assets/ui/avatars/avatar-ts-1.png").role("Cận chiến chủ lực").note("Sát thương ổn định, animation đầy đủ nhất cho Boss Hunt.").build(),
-                        AccountOptionDto.builder().code("lancer").name("Lancer").imageUrl("/ui/assets/ui/avatars/avatar-ts-8.png").role("Phòng tuyến / phản đòn").note("Giữ nhịp giao tranh, hợp với state Guard và counter.").build(),
-                        AccountOptionDto.builder().code("archer").name("Archer").imageUrl("/ui/assets/ui/avatars/avatar-ts-18.png").role("Tầm xa / áp lực mục tiêu").note("Dùng shoot animation để tạo cảm giác đánh boss từ xa.").build()
+                        AccountOptionDto.builder().code("lancer").name("Lancer").imageUrl("/ui/assets/ui/avatars/avatar-ts-18.png").role("Phòng tuyến / phản đòn").note("Giữ nhịp giao tranh, hợp với state Guard và counter.").build(),
+                        AccountOptionDto.builder().code("archer").name("Archer").imageUrl("/ui/assets/ui/avatars/avatar-ts-8.png").role("Tầm xa / áp lực mục tiêu").note("Dùng shoot animation để tạo cảm giác đánh boss từ xa.").build(),
+                        AccountOptionDto.builder().code("arcane_mage").name("Arcane Mage").imageUrl("/ui/assets/ui/avatars/portrait-hero-arcane_mage.png").role("Pháp sư nguyên tố").note("Mở khóa qua Stage 1 + Topic Words, chuyên phép thuật & phá khiên.").build()
                 ))
                 .avatars(List.of(
-                        AccountOptionDto.builder().code("avatar1").name("Knight Crest").imageUrl("/ui/assets/imgs/avatar1.png").build(),
-                        AccountOptionDto.builder().code("avatar2").name("Lancer Crest").imageUrl("/ui/assets/imgs/avatar2.png").build(),
-                        AccountOptionDto.builder().code("avatar3").name("Archer Crest").imageUrl("/ui/assets/imgs/avatar3.png").build()
+                        AccountOptionDto.builder().code("avatar1").name("Knight Warrior").imageUrl("/ui/assets/ui/avatars/avatar-ts-1.png").build(),
+                        AccountOptionDto.builder().code("avatar2").name("Royal Lancer").imageUrl("/ui/assets/ui/avatars/avatar-ts-18.png").build(),
+                        AccountOptionDto.builder().code("avatar3").name("Elven Archer").imageUrl("/ui/assets/ui/avatars/avatar-ts-8.png").build()
                 ))
                 .build();
     }
@@ -107,24 +144,31 @@ public class AccountServiceImpl implements AccountService {
         userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("Khong tim thay user voi id = " + userId));
 
-        try {
-            Optional<UserLoadout> entityLoadout = userLoadoutRepository.findByUserUserId(userId);
-            if (entityLoadout.isPresent()) {
-                return toDto(entityLoadout.get());
-            }
-        } catch (Exception ignored) {
-            // Fall through to JDBC fallback for schema mismatches.
-        }
+        Optional<UserLoadout> entityLoadout = userLoadoutRepository.findByUserUserId(userId);
+        String avatarCode = entityLoadout
+                .map(l -> canonicalizeAvatar(normalize(l.getAvatarCode())))
+                .filter(a -> !a.isBlank())
+                .orElse("avatar1");
 
-        AccountLoadoutDto jdbcLoadout = getLoadoutViaJdbc(userId);
-        if (jdbcLoadout != null) {
-            return jdbcLoadout;
+        // Authoritative hero source of truth: UserProgressionWallet (D-07 / CF-25), fallback to legacy UserLoadout
+        String unitCode = null;
+        if (walletRepository != null) {
+            unitCode = walletRepository.findById(userId)
+                    .map(w -> normalize(w.getSelectedHeroCode()))
+                    .filter(ALLOWED_UNITS::contains)
+                    .orElse(null);
+        }
+        if (unitCode == null) {
+            unitCode = entityLoadout
+                    .map(l -> normalize(l.getUnitCode()))
+                    .filter(ALLOWED_UNITS::contains)
+                    .orElse("warrior");
         }
 
         return AccountLoadoutDto.builder()
                 .userId(userId)
-                .unitCode("warrior")
-                .avatarCode("avatar1")
+                .unitCode(unitCode)
+                .avatarCode(avatarCode)
                 .build();
     }
 
@@ -134,9 +178,6 @@ public class AccountServiceImpl implements AccountService {
         String unitCode = normalize(request.getUnitCode());
         String avatarCode = canonicalizeAvatar(normalize(request.getAvatarCode()));
         String dbAvatarCode = toDbAvatarKey(avatarCode);
-        if ("arcane_mage".equals(unitCode)) {
-            throw new IllegalArgumentException("Arcane Mage hien chi ho tro o che do Demo Progression (cho ban cap nhat SQL Server).");
-        }
         if (!ALLOWED_UNITS.contains(unitCode)) {
             throw new IllegalArgumentException("Unit code khong hop le: " + request.getUnitCode());
         }
@@ -146,31 +187,37 @@ public class AccountServiceImpl implements AccountService {
 
         User user = resolveUserForLoadoutSave(request.getUserId());
 
-        try {
-            UserLoadout loadout = userLoadoutRepository.findByUserUserId(user.getUserId())
-                    .orElseGet(() -> {
-                        UserLoadout created = new UserLoadout();
-                        created.setUser(user);
-                        return created;
-                    });
-            loadout.setUnitCode(unitCode);
-            loadout.setAvatarCode(dbAvatarCode);
-            UserLoadout saved = userLoadoutRepository.saveAndFlush(loadout);
-            return AccountLoadoutDto.builder()
-                    .userId(user.getUserId())
-                    .unitCode(normalize(saved.getUnitCode()))
-                    .avatarCode(canonicalizeAvatar(normalize(saved.getAvatarCode())))
-                    .build();
-        } catch (Exception ignored) {
-            saveLoadoutViaJdbc(user.getUserId(), unitCode, dbAvatarCode);
-            return AccountLoadoutDto.builder()
-                    .userId(user.getUserId())
-                    .unitCode(unitCode)
-                    .avatarCode(canonicalizeAvatar(dbAvatarCode))
-                    .build();
+        if (!STARTER_UNITS.contains(unitCode) && heroOwnershipRepository != null
+                && !heroOwnershipRepository.existsByUserUserIdAndHeroCode(user.getUserId(), unitCode)) {
+            throw new IllegalArgumentException("Hero " + unitCode + " chua duoc mo khoa.");
         }
-    }
 
+        UserLoadout loadout = userLoadoutRepository.findByUserUserId(user.getUserId())
+                .orElseGet(() -> {
+                    UserLoadout created = new UserLoadout();
+                    created.setUser(user);
+                    return created;
+                });
+        loadout.setUnitCode(unitCode);
+        loadout.setAvatarCode(dbAvatarCode);
+        UserLoadout saved = userLoadoutRepository.saveAndFlush(loadout);
+
+        // Keep authoritative progression wallet synchronized (D-07 / CF-25)
+        if (walletRepository != null) {
+            walletRepository.findById(user.getUserId()).ifPresent(wallet -> {
+                if (!unitCode.equalsIgnoreCase(wallet.getSelectedHeroCode())) {
+                    wallet.setSelectedHeroCode(unitCode);
+                    walletRepository.save(wallet);
+                }
+            });
+        }
+
+        return AccountLoadoutDto.builder()
+                .userId(user.getUserId())
+                .unitCode(normalize(saved.getUnitCode()))
+                .avatarCode(canonicalizeAvatar(normalize(saved.getAvatarCode())))
+                .build();
+    }
 
     private User resolveUserForLoadoutSave(Long requestedUserId) {
         if (requestedUserId == null || requestedUserId <= 0) {
@@ -180,105 +227,6 @@ public class AccountServiceImpl implements AccountService {
                 .orElseThrow(() -> new IllegalArgumentException("Khong tim thay user voi id = " + requestedUserId));
     }
 
-    private AccountLoadoutDto toDto(UserLoadout loadout) {
-        return AccountLoadoutDto.builder()
-                .userId(loadout.getUser().getUserId())
-                .unitCode(normalize(loadout.getUnitCode()))
-                .avatarCode(canonicalizeAvatar(normalize(loadout.getAvatarCode())))
-                .build();
-    }
-
-    private AccountLoadoutDto getLoadoutViaJdbc(Long userId) {
-        String unitColumn = resolveFirstExistingColumn("selected_unit_code", "unit_code");
-        String avatarColumn = resolveFirstExistingColumn("selected_avatar_key", "avatar_code", "avatar_key");
-        if (unitColumn == null || avatarColumn == null) {
-            return null;
-        }
-        try {
-            List<AccountLoadoutDto> rows = jdbcTemplate.query(
-                    "select user_id, " + unitColumn + " as unit_code, " + avatarColumn + " as avatar_code from dbo.user_loadouts where user_id = ?",
-                    (rs, rowNum) -> AccountLoadoutDto.builder()
-                            .userId(rs.getLong("user_id"))
-                            .unitCode(normalize(rs.getString("unit_code")))
-                            .avatarCode(canonicalizeAvatar(normalize(rs.getString("avatar_code"))))
-                            .build(),
-                    userId
-            );
-            return rows.isEmpty() ? null : rows.get(0);
-        } catch (DataAccessException ex) {
-            return null;
-        }
-    }
-
-    private void saveLoadoutViaJdbc(Long userId, String unitCode, String avatarCode) {
-        String unitColumn = resolveFirstExistingColumn("selected_unit_code", "unit_code");
-        String avatarColumn = resolveFirstExistingColumn("selected_avatar_key", "avatar_code", "avatar_key");
-        if (unitColumn == null || avatarColumn == null) {
-            throw new IllegalArgumentException("Khong the xac dinh schema user_loadouts de luu loadout");
-        }
-
-        List<String> columns = jdbcTemplate.queryForList(
-                "select COLUMN_NAME from INFORMATION_SCHEMA.COLUMNS where TABLE_SCHEMA = 'dbo' and TABLE_NAME = 'user_loadouts' order by ORDINAL_POSITION",
-                String.class
-        );
-        if (columns.isEmpty()) {
-            throw new IllegalArgumentException("Bang user_loadouts chua san sang");
-        }
-
-        Integer count = jdbcTemplate.queryForObject(
-                "select count(*) from dbo.user_loadouts where user_id = ?",
-                Integer.class,
-                userId
-        );
-        if (count != null && count > 0) {
-            StringBuilder sql = new StringBuilder("update dbo.user_loadouts set " + unitColumn + " = ?, " + avatarColumn + " = ?");
-            List<Object> args = new java.util.ArrayList<>();
-            args.add(unitCode);
-            args.add(avatarCode);
-            if (columns.contains("updated_at")) {
-                sql.append(", updated_at = CURRENT_TIMESTAMP");
-            }
-            sql.append(" where user_id = ?");
-            args.add(userId);
-            jdbcTemplate.update(sql.toString(), args.toArray());
-            return;
-        }
-
-        java.util.LinkedHashMap<String, Object> values = new java.util.LinkedHashMap<>();
-        values.put("user_id", userId);
-        values.put(unitColumn, unitCode);
-        values.put(avatarColumn, avatarCode);
-        if (columns.contains("created_at")) values.put("created_at", java.sql.Timestamp.valueOf(java.time.LocalDateTime.now()));
-        if (columns.contains("updated_at")) values.put("updated_at", java.sql.Timestamp.valueOf(java.time.LocalDateTime.now()));
-        if (columns.contains("is_active")) values.put("is_active", Boolean.TRUE);
-        if (columns.contains("status")) values.put("status", "ACTIVE");
-
-        String columnSql = String.join(", ", values.keySet());
-        String placeholders = String.join(", ", java.util.Collections.nCopies(values.size(), "?"));
-        jdbcTemplate.update(
-                "insert into dbo.user_loadouts (" + columnSql + ") values (" + placeholders + ")",
-                values.values().toArray()
-        );
-    }
-
-    private String resolveFirstExistingColumn(String... candidates) {
-        for (String candidate : candidates) {
-            try {
-                Integer count = jdbcTemplate.queryForObject(
-                        "select count(*) from INFORMATION_SCHEMA.COLUMNS where TABLE_SCHEMA = 'dbo' and TABLE_NAME = 'user_loadouts' and COLUMN_NAME = ?",
-                        Integer.class,
-                        candidate
-                );
-                if (count != null && count > 0) {
-                    return candidate;
-                }
-            } catch (DataAccessException ignored) {
-                // continue
-            }
-        }
-        return null;
-    }
-
     private String normalize(String input) {
         return input == null ? "" : input.trim().toLowerCase(Locale.ROOT);
     }
@@ -286,8 +234,8 @@ public class AccountServiceImpl implements AccountService {
     private String canonicalizeAvatar(String input) {
         return switch (input) {
             case "avatar-ts-1", "avatar-a", "avatar1" -> "avatar1";
-            case "avatar-ts-8", "avatar-b", "avatar2" -> "avatar2";
-            case "avatar-ts-18", "avatar-c", "avatar3" -> "avatar3";
+            case "avatar-ts-18", "avatar-b", "avatar2" -> "avatar2";
+            case "avatar-ts-8", "avatar-c", "avatar3" -> "avatar3";
             default -> input;
         };
     }
@@ -298,6 +246,14 @@ public class AccountServiceImpl implements AccountService {
             case "avatar2" -> "avatar-b";
             case "avatar3" -> "avatar-c";
             default -> input;
+        };
+    }
+
+    private String resolveAvatarImageUrl(String avatarCode) {
+        return switch (canonicalizeAvatar(normalize(avatarCode))) {
+            case "avatar2" -> "/ui/assets/ui/avatars/avatar-ts-18.png";
+            case "avatar3" -> "/ui/assets/ui/avatars/avatar-ts-8.png";
+            default -> "/ui/assets/ui/avatars/avatar-ts-1.png";
         };
     }
 }

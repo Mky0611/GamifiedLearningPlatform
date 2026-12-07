@@ -7,10 +7,13 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface GameSessionRepository extends JpaRepository<GameSession, Long> {
     long countByUserUserId(Long userId);
+
+    List<GameSession> findByUserUserIdAndGameCodeIgnoreCaseAndStatus(Long userId, String gameCode, String status);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select gs from GameSession gs where gs.gameSessionId = :id")

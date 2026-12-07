@@ -8,9 +8,12 @@ import org.example.dto.VocabularyWordDto;
 import org.example.entity.VocabularySet;
 import org.example.entity.VocabularyTopic;
 import org.example.entity.VocabularyWord;
+import org.example.repository.OffsetBasedPageRequest;
 import org.example.repository.VocabularySetRepository;
 import org.example.repository.VocabularyTopicRepository;
 import org.example.repository.VocabularyWordRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,15 +39,19 @@ public class VolcardServiceImpl implements VolcardService {
                     List<VocabularySet> activeSets = vocabularySetRepository.findByTopicTopicIdOrderByTitleAsc(topic.getTopicId()).stream()
                             .filter(vs -> !Boolean.FALSE.equals(vs.getIsActive()))
                             .toList();
+                    long activeWords = vocabularyWordRepository.countActiveWordsByTopicId(topic.getTopicId());
                     return VolcardTopicDto.builder()
                             .topicId(topic.getTopicId())
                             .code(topic.getCode())
                             .name(topic.getName())
                             .description(topic.getDescription())
                             .totalSets((long) activeSets.size())
-                            .totalWords(vocabularyWordRepository.countByVocabularySetTopicTopicId(topic.getTopicId()))
+                            .totalWords(activeWords)
                             .build();
                 })
+                // Mask empty topics lacking active sets or active cards (CF-21)
+                .filter(dto -> dto.getTotalSets() != null && dto.getTotalSets() > 0
+                        && dto.getTotalWords() != null && dto.getTotalWords() > 0)
                 .toList();
     }
 
@@ -77,18 +84,40 @@ public class VolcardServiceImpl implements VolcardService {
         VocabularySet set = vocabularySetRepository.findById(vocabularySetId)
                 .orElseThrow(() -> new IllegalArgumentException("Khong tim thay vocabulary set voi id = " + vocabularySetId));
 
+        if (Boolean.FALSE.equals(set.getIsActive())
+                || (set.getTopic() != null && Boolean.FALSE.equals(set.getTopic().getIsActive()))) {
+            throw new IllegalArgumentException("Bo tu vung hien khong hoat dong");
+        }
+
         int safeOffset = offset == null || offset < 0 ? 0 : offset;
         int safeLimit = limit == null || limit <= 0 ? 20 : Math.min(limit, 100);
 
-        List<VocabularyWord> allWords = vocabularyWordRepository.findByVocabularySetVocabularySetIdOrderByWordTextAsc(vocabularySetId);
-        List<VocabularyWord> filteredWords = allWords.stream()
-                .filter(word -> matchesCefr(word, cefrLevel))
-                .filter(word -> matchesSearch(word, search))
-                .toList();
+        String cefrMode = "ALL";
+        String cefrExact = null;
+        if (cefrLevel != null && !cefrLevel.isBlank() && !"ALL".equalsIgnoreCase(cefrLevel.trim())) {
+            String trimmed = cefrLevel.trim().toUpperCase(Locale.ROOT);
+            if ("UNKNOWN".equals(trimmed) || "UNVERIFIED".equals(trimmed) || "NULL".equals(trimmed)) {
+                cefrMode = "UNKNOWN";
+            } else {
+                cefrMode = "EXACT";
+                cefrExact = trimmed;
+            }
+        }
 
-        List<VocabularyWordDto> cards = filteredWords.stream()
-                .skip(safeOffset)
-                .limit(safeLimit)
+        String searchPattern = null;
+        if (search != null && !search.isBlank()) {
+            searchPattern = "%" + search.trim().toLowerCase(Locale.ROOT) + "%";
+        }
+
+        OffsetBasedPageRequest pageable = new OffsetBasedPageRequest(
+                safeOffset,
+                safeLimit,
+                Sort.by(Sort.Direction.ASC, "wordText", "wordId")
+        );
+        Page<VocabularyWord> page = vocabularyWordRepository.searchActiveWordsBySetId(
+                vocabularySetId, cefrMode, cefrExact, searchPattern, pageable);
+
+        List<VocabularyWordDto> cards = page.getContent().stream()
                 .map(word -> toDto(word, set))
                 .toList();
 
@@ -97,34 +126,9 @@ public class VolcardServiceImpl implements VolcardService {
                 .title(set.getTitle())
                 .offset(safeOffset)
                 .limit(safeLimit)
-                .total((long) filteredWords.size())
+                .total(page.getTotalElements())
                 .cards(cards)
                 .build();
-    }
-
-    private boolean matchesCefr(VocabularyWord word, String cefrFilter) {
-        if (cefrFilter == null || cefrFilter.isBlank() || "ALL".equalsIgnoreCase(cefrFilter.trim())) {
-            return true;
-        }
-        String trimmed = cefrFilter.trim().toUpperCase(Locale.ROOT);
-        if ("UNKNOWN".equals(trimmed) || "UNVERIFIED".equals(trimmed) || "NULL".equals(trimmed)) {
-            return word.getLevelCefr() == null || word.getLevelCefr().isBlank();
-        }
-        return word.getLevelCefr() != null && word.getLevelCefr().equalsIgnoreCase(trimmed);
-    }
-
-    private boolean matchesSearch(VocabularyWord word, String search) {
-        if (search == null || search.isBlank()) {
-            return true;
-        }
-        String q = search.trim().toLowerCase(Locale.ROOT);
-        if (word.getWordText() != null && word.getWordText().toLowerCase(Locale.ROOT).contains(q)) {
-            return true;
-        }
-        if (word.getMeaningVi() != null && word.getMeaningVi().toLowerCase(Locale.ROOT).contains(q)) {
-            return true;
-        }
-        return word.getMeaningEn() != null && word.getMeaningEn().toLowerCase(Locale.ROOT).contains(q);
     }
 
     private VocabularyWordDto toDto(VocabularyWord word, VocabularySet set) {
@@ -177,9 +181,5 @@ public class VolcardServiceImpl implements VolcardService {
         String trimmed = wordText.trim();
         if (trimmed.length() < 3 || trimmed.length() > 10) return false;
         return trimmed.matches("^[A-Za-z]+$");
-    }
-
-    private VocabularyWordDto toDto(VocabularyWord word) {
-        return toDto(word, word.getVocabularySet());
     }
 }

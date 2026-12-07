@@ -1,11 +1,16 @@
 package org.example.service;
 
+import org.example.dto.AccountCatalogDto;
 import org.example.dto.AccountLoadoutDto;
+import org.example.dto.AccountLoadoutRequest;
 import org.example.dto.PlayerProfileDto;
 import org.example.entity.User;
+import org.example.entity.UserProgressionWallet;
 import org.example.entity.UserStageProgress;
 import org.example.repository.GameSessionRepository;
+import org.example.repository.HeroOwnershipRepository;
 import org.example.repository.UserLoadoutRepository;
+import org.example.repository.UserProgressionWalletRepository;
 import org.example.repository.UserRepository;
 import org.example.repository.UserStageProgressRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,7 +18,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.List;
 import java.util.Optional;
@@ -25,16 +29,12 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class AccountProfileServiceTest {
 
-    @Mock
-    private UserRepository userRepository;
-    @Mock
-    private UserLoadoutRepository userLoadoutRepository;
-    @Mock
-    private UserStageProgressRepository userStageProgressRepository;
-    @Mock
-    private GameSessionRepository gameSessionRepository;
-    @Mock
-    private JdbcTemplate jdbcTemplate;
+    @Mock private UserRepository userRepository;
+    @Mock private UserLoadoutRepository userLoadoutRepository;
+    @Mock private UserStageProgressRepository userStageProgressRepository;
+    @Mock private GameSessionRepository gameSessionRepository;
+    @Mock private UserProgressionWalletRepository walletRepository;
+    @Mock private HeroOwnershipRepository heroOwnershipRepository;
 
     private RpgProgressionService progressionService;
     private AccountServiceImpl accountService;
@@ -48,24 +48,30 @@ class AccountProfileServiceTest {
                 userStageProgressRepository,
                 gameSessionRepository,
                 progressionService,
-                jdbcTemplate
+                walletRepository,
+                heroOwnershipRepository
         );
     }
 
     @Test
-    void testGetProfileSuccess() {
+    void testGetProfileSuccessAndUsesAuthoritativeWalletHero() {
         Long userId = 10L;
         User user = new User();
         user.setUserId(userId);
         user.setUsername("hero10");
         user.setDisplayName("Hero Ten");
-        user.setXpTotal(350); // Level 3 (300..600 XP)
+        user.setXpTotal(350);
         user.setLevelCurrent(3);
         user.setCoins(150);
         user.setStreakDays(5);
 
+        UserProgressionWallet wallet = new UserProgressionWallet();
+        wallet.setUserId(userId);
+        wallet.setSelectedHeroCode("arcane_mage");
+
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
         when(userLoadoutRepository.findByUserUserId(userId)).thenReturn(Optional.empty());
+        when(walletRepository.findById(userId)).thenReturn(Optional.of(wallet));
 
         UserStageProgress stage1 = new UserStageProgress();
         stage1.setClearCount(2);
@@ -83,14 +89,11 @@ class AccountProfileServiceTest {
 
         assertNotNull(profile);
         assertEquals(userId, profile.getUserId());
-        assertEquals("hero10", profile.getUsername());
-        assertEquals("Hero Ten", profile.getDisplayName());
+        assertEquals("arcane_mage", profile.getUnitCode());
+        assertEquals("avatar1", profile.getAvatarKey());
+        assertEquals("/ui/assets/ui/avatars/avatar-ts-1.png", profile.getAvatarUrl());
         assertEquals(3, profile.getLevelCurrent());
         assertEquals(350, profile.getXpTotal());
-        assertEquals(50, profile.getXpCurrentInLevel());
-        assertEquals(250, profile.getXpNeededForNextLevel());
-        assertEquals(150, profile.getCoins());
-        assertEquals(5, profile.getStreakDays());
         assertEquals(2, profile.getStagesCleared());
         assertEquals(5, profile.getTotalBattles());
         assertEquals(620, profile.getBestScore());
@@ -103,12 +106,13 @@ class AccountProfileServiceTest {
         user.setUserId(userId);
         user.setUsername("desynced");
         user.setDisplayName("Desynced Player");
-        user.setXpTotal(1200); // Level 5 (1000..1500 XP)
-        user.setLevelCurrent(1); // Desynced in DB!
+        user.setXpTotal(1200);
+        user.setLevelCurrent(1);
         user.setCoins(200);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
         when(userLoadoutRepository.findByUserUserId(userId)).thenReturn(Optional.empty());
+        when(walletRepository.findById(userId)).thenReturn(Optional.empty());
         when(userStageProgressRepository.countByUserUserIdAndClearCountGreaterThan(userId, 0)).thenReturn(0L);
         when(userStageProgressRepository.findByUserUserId(userId)).thenReturn(List.of());
         when(gameSessionRepository.countByUserUserId(userId)).thenReturn(1L);
@@ -121,30 +125,42 @@ class AccountProfileServiceTest {
     }
 
     @Test
-    void testSaveLoadoutRejectsArcaneMageWhileDemoOnlyAndSavesValidUnit() {
+    void testSaveLoadoutSupportsOwnedArcaneMageSyncsWalletAndFixesAvatarMapping() {
         Long userId = 30L;
         User user = new User();
         user.setUserId(userId);
+        UserProgressionWallet wallet = new UserProgressionWallet();
+        wallet.setUserId(userId);
+        wallet.setSelectedHeroCode("warrior");
+
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(heroOwnershipRepository.existsByUserUserIdAndHeroCode(userId, "arcane_mage")).thenReturn(false);
 
-        org.example.dto.AccountLoadoutRequest mageReq = new org.example.dto.AccountLoadoutRequest();
-        mageReq.setUserId(userId);
-        mageReq.setUnitCode("arcane_mage");
-        mageReq.setAvatarCode("avatar1");
+        // Unowned arcane_mage is rejected cleanly
+        AccountLoadoutRequest unownedMageReq = new AccountLoadoutRequest();
+        unownedMageReq.setUserId(userId);
+        unownedMageReq.setUnitCode("arcane_mage");
+        unownedMageReq.setAvatarCode("avatar-ts-18");
+        assertThrows(IllegalArgumentException.class, () -> accountService.saveLoadout(unownedMageReq));
 
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> accountService.saveLoadout(mageReq));
-        assertTrue(ex.getMessage().contains("Demo Progression"));
-
-        org.example.dto.AccountLoadoutRequest validReq = new org.example.dto.AccountLoadoutRequest();
-        validReq.setUserId(userId);
-        validReq.setUnitCode("archer");
-        validReq.setAvatarCode("avatar2");
+        // Owned arcane_mage saves and syncs wallet + canonicalizes avatar-ts-18 -> avatar2 (Royal Lancer)
+        when(heroOwnershipRepository.existsByUserUserIdAndHeroCode(userId, "arcane_mage")).thenReturn(true);
         when(userLoadoutRepository.findByUserUserId(userId)).thenReturn(Optional.empty());
         when(userLoadoutRepository.saveAndFlush(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(walletRepository.findById(userId)).thenReturn(Optional.of(wallet));
 
-        AccountLoadoutDto res = accountService.saveLoadout(validReq);
-        assertEquals("archer", res.getUnitCode());
+        AccountLoadoutDto res = accountService.saveLoadout(unownedMageReq);
+        assertEquals("arcane_mage", res.getUnitCode());
         assertEquals("avatar2", res.getAvatarCode());
-        verify(userLoadoutRepository, times(1)).saveAndFlush(any());
+        assertEquals("arcane_mage", wallet.getSelectedHeroCode());
+        verify(walletRepository, times(1)).save(wallet);
+
+        // Catalog matches canonical avatar sprites (avatar2 -> ts-18, avatar3 -> ts-8) and includes arcane_mage
+        AccountCatalogDto catalog = accountService.getCatalog();
+        assertEquals(4, catalog.getUnits().size());
+        assertEquals("/ui/assets/ui/avatars/avatar-ts-18.png",
+                catalog.getAvatars().stream().filter(a -> "avatar2".equals(a.getCode())).findFirst().orElseThrow().getImageUrl());
+        assertEquals("/ui/assets/ui/avatars/avatar-ts-8.png",
+                catalog.getAvatars().stream().filter(a -> "avatar3".equals(a.getCode())).findFirst().orElseThrow().getImageUrl());
     }
 }

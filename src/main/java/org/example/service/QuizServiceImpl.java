@@ -47,6 +47,9 @@ public class QuizServiceImpl implements QuizService {
     public QuizSessionDto getQuestionSetDetail(Long questionSetId) {
         QuestionSet questionSet = questionSetRepository.findById(questionSetId)
                 .orElseThrow(() -> new IllegalArgumentException("Khong tim thay question set voi id = " + questionSetId));
+        if (!ACTIVE.equalsIgnoreCase(questionSet.getStatus())) {
+            throw new IllegalArgumentException("Bo cau hoi hien khong hoat dong");
+        }
         return QuizSessionDto.builder()
                 .questionSetId(questionSet.getQuestionSetId())
                 .status(questionSet.getStatus())
@@ -63,6 +66,9 @@ public class QuizServiceImpl implements QuizService {
                 .orElseThrow(() -> new IllegalArgumentException("Khong tim thay user voi id = " + request.getUserId()));
         QuestionSet questionSet = questionSetRepository.findById(request.getQuestionSetId())
                 .orElseThrow(() -> new IllegalArgumentException("Khong tim thay question set voi id = " + request.getQuestionSetId()));
+        if (!ACTIVE.equalsIgnoreCase(questionSet.getStatus())) {
+            throw new IllegalArgumentException("Bo cau hoi hien khong hoat dong");
+        }
 
         Game game = gameRepository.findByStatusOrderByNameAsc(ACTIVE).stream()
                 .filter(g -> QUIZ_GAME_CODE.equalsIgnoreCase(g.getCode()))
@@ -74,6 +80,19 @@ public class QuizServiceImpl implements QuizService {
                         .filter(gm -> gm.getGame().getGameId().equals(game.getGameId()))
                         .findFirst()
                         .orElseThrow(() -> new IllegalArgumentException("DB chua co game mode cho QUIZ")));
+
+        // Enforce max 1 open QUIZ session per user (D-15 / CF-09): auto-abandon stale IN_PROGRESS sessions
+        List<GameSession> openQuizSessions = gameSessionRepository
+                .findByUserUserIdAndGameCodeIgnoreCaseAndStatus(user.getUserId(), QUIZ_GAME_CODE, IN_PROGRESS);
+        if (openQuizSessions != null && !openQuizSessions.isEmpty()) {
+            LocalDateTime now = LocalDateTime.now();
+            for (GameSession stale : openQuizSessions) {
+                stale.setStatus("ABANDONED");
+                stale.setResultCode(null);
+                stale.setEndedAt(now);
+            }
+            gameSessionRepository.saveAll(openQuizSessions);
+        }
 
         GameSession session = new GameSession();
         session.setUser(user);
@@ -115,8 +134,8 @@ public class QuizServiceImpl implements QuizService {
         if (callerUserId != null && session.getUser() != null && !java.util.Objects.equals(session.getUser().getUserId(), callerUserId)) {
             throw new SecurityException("Khong co quyen nop bai cho quiz session cua user khac.");
         }
-        if (COMPLETED.equalsIgnoreCase(session.getStatus())) {
-            throw new IllegalArgumentException("Game session da ket thuc");
+        if (!IN_PROGRESS.equalsIgnoreCase(session.getStatus())) {
+            throw new IllegalArgumentException("Game session da ket thuc hoac da bi huy (" + session.getStatus() + ")");
         }
         if (quizAttemptRepository.existsByGameSessionGameSessionIdAndQuestionQuestionId(gameSessionId, request.getQuestionId())) {
             throw new IllegalArgumentException("Cau hoi nay da duoc tra loi trong session hien tai");
@@ -200,7 +219,11 @@ public class QuizServiceImpl implements QuizService {
                     tx.setXpDelta(finalXp);
                     tx.setCoinDelta(finalCoins);
                     tx.setDescription("Hoan thanh Quiz #" + questionSet.getQuestionSetId() + " (" + updatedScore + " diem)");
-                    rewardTransactionRepository.save(tx);
+                    try {
+                        rewardTransactionRepository.save(tx);
+                    } catch (org.springframework.dao.DataIntegrityViolationException ignoredDuplicate) {
+                        // DB unique constraint UQ_reward_transactions_source guarantees idempotency under contention
+                    }
                 }
             }
         } else {
