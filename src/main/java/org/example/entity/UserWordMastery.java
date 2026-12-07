@@ -49,4 +49,16 @@ public class UserWordMastery {
     private LocalDateTime lastReviewedAt;
     @Column(name = "last_mastered_at")
     private LocalDateTime lastMasteredAt;
+
+    // Light Spaced Repetition (SRS) scheduling fields (D-03 / CF-15)
+    @Column(name = "next_review_at")
+    private LocalDateTime nextReviewAt;
+    @Column(name = "interval_days", nullable = false)
+    private Integer intervalDays = 0;
+    @Column(name = "ease_factor", nullable = false, precision = 4, scale = 2)
+    private BigDecimal easeFactor = new BigDecimal("2.50");
+    @Column(name = "lapses", nullable = false)
+    private Integer lapses = 0;
+    @Column(name = "recall_streak", nullable = false)
+    private Integer recallStreak = 0;
 }

@@ -213,4 +213,36 @@ class ProgressionServiceTest {
         assertEquals(3, wallet.getSkillPoints());
         assertFalse(ownedHeroes.contains("arcane_mage"));
     }
+
+    @Test
+    void stagesFourThroughSixGrantThreeSkillPointsPerD11A() {
+        Stage stage4 = stageWith(4L, 3, 1);
+        Stage stage5 = stageWith(5L, 4, 1);
+        Stage stage6 = stageWith(6L, 5, 1);
+
+        when(stageRepository.findByStatusOrderByChapterNoAscStageNoAsc("ACTIVE"))
+                .thenReturn(List.of(
+                        stageWith(1L, 1, 1), stageWith(2L, 1, 2), stageWith(3L, 2, 1),
+                        stage4, stage5, stage6
+                ));
+        when(stageProgressRepository.findByUserUserId(10L)).thenReturn(List.of());
+
+        int spBefore = wallet.getSkillPoints(); // 3
+        service.recordCampaignVictoryMilestones(user, stage4, true, false, 0);
+        assertEquals(spBefore + 3, wallet.getSkillPoints(), "Stage 4 first clear must award +3 SP");
+
+        service.recordCampaignVictoryMilestones(user, stage5, true, false, 0);
+        assertEquals(spBefore + 6, wallet.getSkillPoints(), "Stage 5 first clear must award +3 SP (D-11A)");
+
+        service.recordCampaignVictoryMilestones(user, stage6, true, false, 0);
+        assertEquals(spBefore + 9, wallet.getSkillPoints(), "Stage 6 first clear must award +3 SP (D-11A)");
+    }
+
+    private static Stage stageWith(Long id, int chapter, int stageNo) {
+        Stage s = new Stage();
+        s.setStageId(id);
+        s.setChapterNo(chapter);
+        s.setStageNo(stageNo);
+        return s;
+    }
 }

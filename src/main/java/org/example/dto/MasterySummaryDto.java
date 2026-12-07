@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Data
@@ -17,6 +18,7 @@ public class MasterySummaryDto {
     private Integer uniqueReviewedCount;
     private Integer masteredCount;
     private Integer topicWordsSolved;
+    private Integer dueReviewCount;
     private List<MasteryWordItemDto> items;
 
     @Data
@@ -34,6 +36,12 @@ public class MasterySummaryDto {
         private Integer timesReviewed;
         private Integer timesAnsweredCorrect;
         private Integer masteryScore;
+        private String nextReviewAt;
+        private Integer intervalDays;
+        private BigDecimal easeFactor;
+        private Integer lapses;
+        private Integer recallStreak;
+        private boolean dueForReview;
     }
 
     @Data
@@ -58,7 +66,13 @@ public class MasterySummaryDto {
         private Long wordId;
         private boolean correct;
         private boolean newUniqueReview;
+        private boolean demoted;
         private String masteryState;
+        private Integer masteryScore;
+        private String nextReviewAt;
+        private Integer intervalDays;
+        private Integer recallStreak;
+        private Integer lapses;
         private Integer uniqueReviewedCount;
         private Integer masteredCount;
         private String message;

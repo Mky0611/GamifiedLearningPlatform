@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -31,7 +30,6 @@ class MasteryServiceTest {
     @Mock private UserLoadoutRepository userLoadoutRepository;
     @Mock private UserStageProgressRepository stageProgressRepository;
     @Mock private GameSessionRepository gameSessionRepository;
-    @Mock private JdbcTemplate jdbcTemplate;
 
     private MasteryServiceImpl masteryService;
     private AccountServiceImpl accountService;
@@ -45,7 +43,7 @@ class MasteryServiceTest {
         masteryService = new MasteryServiceImpl(userRepository, masteryRepository, wordRepository, challengeRepository);
         accountService = new AccountServiceImpl(
                 userRepository, userLoadoutRepository, stageProgressRepository,
-                gameSessionRepository, new RpgProgressionServiceImpl(userRepository), jdbcTemplate
+                gameSessionRepository, new RpgProgressionServiceImpl(userRepository)
         );
         user = new User();
         user.setUserId(10L);
@@ -76,12 +74,38 @@ class MasteryServiceTest {
         });
         lenient().when(challengeRepository.findByIdForUpdate(anyString()))
                 .thenAnswer(i -> Optional.ofNullable(challenges.get(i.getArgument(0))));
+        lenient().when(challengeRepository.findFirstByUserUserIdAndWordWordIdAndConsumedAtIsNullAndExpiresAtAfterOrderByExpiresAtDesc(
+                anyLong(), anyLong(), any(LocalDateTime.class)))
+                .thenAnswer(i -> {
+                    Long uid = i.getArgument(0);
+                    Long wid = i.getArgument(1);
+                    LocalDateTime now = i.getArgument(2);
+                    return challenges.values().stream()
+                            .filter(c -> c.getConsumedAt() == null
+                                    && c.getUser() != null && Objects.equals(c.getUser().getUserId(), uid)
+                                    && c.getWord() != null && Objects.equals(c.getWord().getWordId(), wid)
+                                    && c.getExpiresAt() != null && c.getExpiresAt().isAfter(now))
+                            .max(Comparator.comparing(MasteryRecallChallenge::getExpiresAt));
+                });
     }
 
     @Test
-    void recallChallengeEnforcesIdExpirySingleUseAndOwnership() {
-        when(wordRepository.findTop40ByVocabularySetVocabularySetIdOrderByWordTextAsc(2L))
-                .thenReturn(List.of(wordLearn));
+    void recallChallengeEnforcesReuseOptionValidationExpirySingleUseAndSrsDemotion() {
+        VocabularyWord distractor1 = new VocabularyWord();
+        distractor1.setWordId(102L);
+        distractor1.setWordText("SOLVE");
+        distractor1.setPartOfSpeech("verb");
+        distractor1.setVocabularySet(wordLearn.getVocabularySet());
+
+        VocabularyWord distractor2 = new VocabularyWord();
+        distractor2.setWordId(103L);
+        distractor2.setWordText("BUILD");
+        distractor2.setPartOfSpeech("verb");
+        distractor2.setVocabularySet(wordLearn.getVocabularySet());
+
+        wordLearn.setPartOfSpeech("verb");
+        when(wordRepository.findAllActiveByVocabularySetId(2L))
+                .thenReturn(List.of(wordLearn, distractor1, distractor2));
 
         MasterySummaryDto.RecallChallengeDto c1 = masteryService.generateRecallChallenge(10L, 101L);
         assertNotNull(c1.getChallengeId());
@@ -89,22 +113,46 @@ class MasteryServiceTest {
         assertEquals("hoc hoi", c1.getPromptMeaning());
         assertEquals(3, c1.getOptions().size());
         assertTrue(c1.getOptions().contains("LEARN"));
+        assertTrue(c1.getOptions().contains("SOLVE"));
+        assertTrue(c1.getOptions().contains("BUILD"));
 
-        // Wrong answer consumes challenge c1
+        // CF-16: Generating again while active unconsumed challenge exists must reuse the same challengeId
+        MasterySummaryDto.RecallChallengeDto c1Reused = masteryService.generateRecallChallenge(10L, 101L);
+        assertEquals(c1.getChallengeId(), c1Reused.getChallengeId());
+        assertEquals(1, challenges.size());
+
+        // CF-16: Out-of-options selectedWord must be rejected with IllegalArgumentException without consuming c1
+        MasteryRecallRequest outOfOptions = new MasteryRecallRequest();
+        outOfOptions.setUserId(10L);
+        outOfOptions.setChallengeId(c1.getChallengeId());
+        outOfOptions.setWordId(101L);
+        outOfOptions.setSelectedWord("WRONG");
+        assertThrows(IllegalArgumentException.class, () -> masteryService.submitRecallAttempt(outOfOptions));
+        assertNull(challenges.get(c1.getChallengeId()).getConsumedAt());
+
+        // Picking a valid distractor option consumes c1 and records an SRS lapse
+        String validDistractor = c1.getOptions().stream()
+                .filter(opt -> !"LEARN".equals(opt))
+                .findFirst().orElseThrow();
         MasteryRecallRequest wrong = new MasteryRecallRequest();
         wrong.setUserId(10L);
         wrong.setChallengeId(c1.getChallengeId());
         wrong.setWordId(101L);
-        wrong.setSelectedWord("WRONG");
+        wrong.setSelectedWord(validDistractor);
         MasterySummaryDto.RecallAttemptResultDto wrongRes = masteryService.submitRecallAttempt(wrong);
         assertFalse(wrongRes.isCorrect());
         assertFalse(wrongRes.isNewUniqueReview());
+        assertEquals(1, wrongRes.getLapses());
+        assertEquals(0, wrongRes.getRecallStreak());
+        assertEquals(1, wrongRes.getIntervalDays());
+        assertNotNull(wrongRes.getNextReviewAt());
 
         // Single-use enforcement: reusing c1 fails
         assertThrows(IllegalStateException.class, () -> masteryService.submitRecallAttempt(wrong));
 
-        // Issue fresh challenge c2 for first right answer -> newUniqueReview=true
+        // Issue fresh challenge c2 for first right answer -> newUniqueReview=true, interval=1d, REVIEWED_CORRECT
         MasterySummaryDto.RecallChallengeDto c2 = masteryService.generateRecallChallenge(10L, 101L);
+        assertNotEquals(c1.getChallengeId(), c2.getChallengeId());
         MasteryRecallRequest right = new MasteryRecallRequest();
         right.setUserId(10L);
         right.setChallengeId(c2.getChallengeId());
@@ -115,6 +163,8 @@ class MasteryServiceTest {
         assertTrue(rightRes.isCorrect());
         assertTrue(rightRes.isNewUniqueReview());
         assertEquals("REVIEWED_CORRECT", rightRes.getMasteryState());
+        assertEquals(1, rightRes.getRecallStreak());
+        assertEquals(1, rightRes.getIntervalDays());
 
         // Expired challenge rejected
         MasterySummaryDto.RecallChallengeDto c3 = masteryService.generateRecallChallenge(10L, 101L);
@@ -126,19 +176,66 @@ class MasteryServiceTest {
         expiredReq.setSelectedWord("learn");
         assertThrows(IllegalStateException.class, () -> masteryService.submitRecallAttempt(expiredReq));
 
-        // Fresh valid challenge repeat right answer must NOT farm newUniqueReview; MASTERED never downgrades
+        // Second & third verified recalls expand SRS interval (3d -> 7d+) and promote to MASTERED when score >= 50
         MasterySummaryDto.RecallChallengeDto c4 = masteryService.generateRecallChallenge(10L, 101L);
         right.setChallengeId(c4.getChallengeId());
-        MasterySummaryDto.RecallAttemptResultDto repeatRes = masteryService.submitRecallAttempt(right);
-        assertTrue(repeatRes.isCorrect());
-        assertFalse(repeatRes.isNewUniqueReview());
+        MasterySummaryDto.RecallAttemptResultDto secondRight = masteryService.submitRecallAttempt(right);
+        assertTrue(secondRight.isCorrect());
+        assertFalse(secondRight.isNewUniqueReview());
+        assertEquals(2, secondRight.getRecallStreak());
+        assertEquals(3, secondRight.getIntervalDays());
+        assertEquals("REVIEWED_CORRECT", secondRight.getMasteryState()); // score 40 < 50
 
-        masteryRecord.setMasteryScore(BigDecimal.valueOf(50));
-        masteryRecord.setMasteryState("MASTERED");
         MasterySummaryDto.RecallChallengeDto c5 = masteryService.generateRecallChallenge(10L, 101L);
-        wrong.setChallengeId(c5.getChallengeId());
-        masteryService.submitRecallAttempt(wrong);
-        assertEquals("MASTERED", masteryRecord.getMasteryState());
+        right.setChallengeId(c5.getChallengeId());
+        MasterySummaryDto.RecallAttemptResultDto thirdRight = masteryService.submitRecallAttempt(right);
+        assertTrue(thirdRight.isCorrect());
+        assertEquals("MASTERED", thirdRight.getMasteryState()); // score 60 >= 50 & correct >= 2
+        assertEquals(3, thirdRight.getRecallStreak());
+        assertTrue(thirdRight.getIntervalDays() >= 7);
+
+        // D-03: Failed recall on a MASTERED word must demote state and reset SRS streak/interval
+        MasterySummaryDto.RecallChallengeDto c6 = masteryService.generateRecallChallenge(10L, 101L);
+        String c6Distractor = c6.getOptions().stream().filter(opt -> !"LEARN".equals(opt)).findFirst().orElseThrow();
+        wrong.setChallengeId(c6.getChallengeId());
+        wrong.setSelectedWord(c6Distractor);
+        MasterySummaryDto.RecallAttemptResultDto demotedRes = masteryService.submitRecallAttempt(wrong);
+        assertFalse(demotedRes.isCorrect());
+        assertTrue(demotedRes.isDemoted());
+        assertNotEquals("MASTERED", demotedRes.getMasteryState());
+        assertEquals("REVIEWED_CORRECT", masteryRecord.getMasteryState());
+        assertEquals(0, demotedRes.getRecallStreak());
+        assertEquals(1, demotedRes.getIntervalDays());
+        assertEquals(2, demotedRes.getLapses());
+    }
+
+    @Test
+    void dueReviewsQueueReturnsDueItemsAndSummaryCountsDueWords() {
+        UserWordMastery dueWord = new UserWordMastery();
+        dueWord.setUser(user);
+        dueWord.setWord(wordLearn);
+        dueWord.setMasteryState("REVIEWED_CORRECT");
+        dueWord.setTimesFound(1);
+        dueWord.setTimesAnsweredCorrect(1);
+        dueWord.setMasteryScore(BigDecimal.valueOf(30));
+        dueWord.setIntervalDays(1);
+        dueWord.setEaseFactor(new BigDecimal("2.50"));
+        dueWord.setRecallStreak(1);
+        dueWord.setLapses(0);
+        dueWord.setNextReviewAt(LocalDateTime.now().minusHours(2));
+
+        when(masteryRepository.findDueForReview(eq(10L), any(LocalDateTime.class)))
+                .thenReturn(List.of(dueWord));
+        when(masteryRepository.findByUserUserIdOrderByLastSeenAtDesc(10L))
+                .thenReturn(List.of(dueWord));
+
+        List<MasterySummaryDto.MasteryWordItemDto> dueItems = masteryService.getDueReviews(10L, 10);
+        assertEquals(1, dueItems.size());
+        assertTrue(dueItems.get(0).isDueForReview());
+        assertEquals(1, dueItems.get(0).getIntervalDays());
+
+        MasterySummaryDto summary = masteryService.getMasterySummary(10L);
+        assertEquals(1, summary.getDueReviewCount());
     }
 
     @Test

@@ -9,10 +9,11 @@ import org.example.entity.*;
 import org.example.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor
@@ -20,6 +21,7 @@ public class ProgressionServiceImpl implements ProgressionService {
 
     private static final int INITIAL_SKILL_POINTS = 3;
     private static final List<String> STARTER_HEROES = List.of("warrior", "archer", "lancer");
+    private static final ObjectMapper OBJECT_MAPPER = JsonMapper.builder().build();
 
     private final RpgCatalogRegistry catalogRegistry;
     private final UserRepository userRepository;
@@ -469,11 +471,22 @@ public class ProgressionServiceImpl implements ProgressionService {
         // Only count real Topic vocabulary words found in UserWordMastery — never substitute Global lexicon words
         int foundMastery = (int) wordMasteryRepository.countByUserUserIdAndTimesFoundGreaterThan(userId, 0);
         int reviewedCorrect = (int) wordMasteryRepository.countByUserUserIdAndTimesAnsweredCorrectGreaterThan(userId, 0);
-        return new ProgressionContext(clearedOrders, foundMastery, reviewedCorrect);
+        int masteredWords = (int) wordMasteryRepository.countByUserUserIdAndMasteryStateIgnoreCase(userId, "MASTERED");
+        return new ProgressionContext(clearedOrders, foundMastery, reviewedCorrect, masteredWords);
     }
 
     private int resolveStageOrder(Stage stage) {
         if (stage == null) return 1;
+        if (stage.getStageId() != null) {
+            List<Stage> activeStages = stageRepository.findByStatusOrderByChapterNoAscStageNoAsc("ACTIVE");
+            if (activeStages != null && !activeStages.isEmpty()) {
+                for (int i = 0; i < activeStages.size(); i++) {
+                    if (Objects.equals(activeStages.get(i).getStageId(), stage.getStageId())) {
+                        return i + 1;
+                    }
+                }
+            }
+        }
         if (stage.getChapterNo() != null && stage.getChapterNo() == 1) {
             return stage.getStageNo() != null && stage.getStageNo() >= 2 ? 2 : 1;
         }
@@ -534,7 +547,7 @@ public class ProgressionServiceImpl implements ProgressionService {
                 .rewardedMilestones(milestones)
                 .topicWordsSolved(ctx.topicWordsSolved)
                 .uniqueReviewedWordsCount(ctx.uniqueReviewedWords)
-                .masteredWordsCount(ctx.uniqueReviewedWords)
+                .masteredWordsCount(ctx.masteredWords)
                 .build();
     }
 
@@ -604,21 +617,31 @@ public class ProgressionServiceImpl implements ProgressionService {
     private static List<String> parseJsonStringList(String json) {
         List<String> out = new ArrayList<>();
         if (json == null || json.isBlank()) return out;
-        Matcher m = Pattern.compile("\"([^\"]+)\"").matcher(json);
-        while (m.find()) out.add(m.group(1));
+        try {
+            JsonNode node = OBJECT_MAPPER.readTree(json);
+            if (node != null && node.isArray()) {
+                for (JsonNode item : node) {
+                    if (item != null && item.isString()) {
+                        String val = item.asString().trim();
+                        if (!val.isEmpty()) out.add(val);
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+            // fallback empty
+        }
         return out;
     }
 
     private static String toJsonStringArray(List<String> items) {
         if (items == null || items.isEmpty()) return "[]";
-        StringBuilder sb = new StringBuilder("[");
-        for (int i = 0; i < items.size(); i++) {
-            if (i > 0) sb.append(',');
-            sb.append('"').append(items.get(i).replace("\"", "")).append('"');
+        try {
+            return OBJECT_MAPPER.writeValueAsString(items);
+        } catch (Exception ex) {
+            return "[]";
         }
-        return sb.append(']').toString();
     }
 
-    private record ProgressionContext(Set<Integer> clearedStageOrders, int topicWordsSolved, int uniqueReviewedWords) {}
+    private record ProgressionContext(Set<Integer> clearedStageOrders, int topicWordsSolved, int uniqueReviewedWords, int masteredWords) {}
     private record SkillEligibilityResult(boolean canAct, String reason) {}
 }

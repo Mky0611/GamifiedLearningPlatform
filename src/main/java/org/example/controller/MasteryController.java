@@ -25,6 +25,15 @@ public class MasteryController {
         return ApiResponse.success(masteryService.getMasterySummary(ownerId));
     }
 
+    @GetMapping("/due")
+    public ApiResponse<java.util.List<MasterySummaryDto.MasteryWordItemDto>> getDueReviews(
+            @RequestParam(required = false) Long userId,
+            @RequestParam(defaultValue = "20") int limit,
+            Authentication authentication) {
+        Long ownerId = SecurityPrincipalUtils.resolveOwnerUserId(authentication, userId);
+        return ApiResponse.success(masteryService.getDueReviews(ownerId, limit));
+    }
+
     @PostMapping("/recall-challenge")
     public ApiResponse<MasterySummaryDto.RecallChallengeDto> getRecallChallenge(@RequestParam(required = false) Long userId,
                                                                                 @RequestParam Long wordId,
