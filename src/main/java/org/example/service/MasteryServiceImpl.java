@@ -317,6 +317,133 @@ public class MasteryServiceImpl implements MasteryService {
                 .build();
     }
 
+    @Override
+    @Transactional
+    public MasterySummaryDto.QuizMasteryUpdateDto recordQuizAnswerOutcome(User user, VocabularyWord word, boolean correct) {
+        if (user == null || user.getUserId() == null || word == null || word.getWordId() == null) {
+            return null;
+        }
+        LocalDateTime now = LocalDateTime.now();
+        UserWordMastery mastery = wordMasteryRepository.findByUserUserIdAndWordWordId(user.getUserId(), word.getWordId())
+                .orElseGet(() -> {
+                    UserWordMastery m = new UserWordMastery();
+                    m.setUser(user);
+                    m.setWord(word);
+                    m.setTimesSeen(1);
+                    m.setTimesFound(0);
+                    m.setTimesGuessed(0);
+                    m.setTimesReviewed(0);
+                    m.setTimesAnsweredCorrect(0);
+                    m.setMasteryScore(BigDecimal.ZERO);
+                    m.setWeaknessScore(BigDecimal.ZERO);
+                    m.setMasteryState("SEEN");
+                    m.setIntervalDays(0);
+                    m.setEaseFactor(DEFAULT_EASE);
+                    m.setLapses(0);
+                    m.setRecallStreak(0);
+                    return m;
+                });
+
+        int prevCorrect = defaultZero(mastery.getTimesAnsweredCorrect());
+        int prevStreak = defaultZero(mastery.getRecallStreak());
+        int prevInterval = defaultZero(mastery.getIntervalDays());
+        int prevLapses = defaultZero(mastery.getLapses());
+        BigDecimal ease = mastery.getEaseFactor() != null ? mastery.getEaseFactor() : DEFAULT_EASE;
+        String prevState = mastery.getMasteryState() != null ? mastery.getMasteryState().toUpperCase(Locale.ROOT) : "SEEN";
+
+        mastery.setTimesSeen(defaultZero(mastery.getTimesSeen()) + 1);
+        mastery.setLastSeenAt(now);
+        mastery.setTimesReviewed(defaultZero(mastery.getTimesReviewed()) + 1);
+        mastery.setLastReviewedAt(now);
+
+        boolean demoted = false;
+        boolean dueForRecall;
+        int curScore = mastery.getMasteryScore() != null ? mastery.getMasteryScore().intValue() : 0;
+
+        if (correct) {
+            int nextCorrect = prevCorrect + 1;
+            int nextStreak = prevStreak + 1;
+            curScore = Math.min(100, curScore + 15);
+            ease = ease.add(new BigDecimal("0.05")).min(MAX_EASE).setScale(2, RoundingMode.HALF_UP);
+
+            int nextInterval;
+            if (nextStreak == 1) {
+                nextInterval = 1;
+            } else if (nextStreak == 2) {
+                nextInterval = 3;
+            } else {
+                int base = Math.max(3, prevInterval);
+                nextInterval = Math.min(MAX_SRS_INTERVAL_DAYS,
+                        Math.max(4, (int) Math.round(base * ease.doubleValue())));
+            }
+
+            mastery.setTimesAnsweredCorrect(nextCorrect);
+            mastery.setRecallStreak(nextStreak);
+            mastery.setEaseFactor(ease);
+            mastery.setIntervalDays(nextInterval);
+            mastery.setNextReviewAt(now.plusDays(nextInterval));
+            mastery.setMasteryScore(BigDecimal.valueOf(curScore));
+
+            BigDecimal weak = mastery.getWeaknessScore() != null ? mastery.getWeaknessScore() : BigDecimal.ZERO;
+            mastery.setWeaknessScore(weak.subtract(BigDecimal.valueOf(2)).max(BigDecimal.ZERO));
+
+            // Strictly preserve D-03 rule: NEVER mark MASTERED from a single Quiz answer!
+            if (nextCorrect >= MASTERED_MIN_CORRECT_RECALLS && curScore >= MASTERED_SCORE_THRESHOLD) {
+                mastery.setMasteryState("MASTERED");
+                mastery.setLastMasteredAt(now);
+            } else {
+                mastery.setMasteryState("REVIEWED_CORRECT");
+            }
+            dueForRecall = false;
+        } else {
+            int nextLapses = prevLapses + 1;
+            curScore = Math.max(0, curScore - 12);
+            ease = ease.subtract(new BigDecimal("0.15")).max(MIN_EASE).setScale(2, RoundingMode.HALF_UP);
+
+            mastery.setLapses(nextLapses);
+            mastery.setRecallStreak(0);
+            mastery.setEaseFactor(ease);
+            mastery.setIntervalDays(1);
+            // Make missed quiz vocabulary immediately due for Recall review!
+            mastery.setNextReviewAt(now);
+            mastery.setMasteryScore(BigDecimal.valueOf(curScore));
+
+            BigDecimal weak = mastery.getWeaknessScore() != null ? mastery.getWeaknessScore() : BigDecimal.ZERO;
+            mastery.setWeaknessScore(weak.add(BigDecimal.valueOf(4)));
+
+            if ("MASTERED".equals(prevState)) {
+                demoted = true;
+                mastery.setMasteryState(curScore >= 30 ? "REVIEWED_CORRECT" : "FOUND");
+            } else if ("REVIEWED_CORRECT".equals(prevState) && curScore < 20) {
+                demoted = true;
+                mastery.setMasteryState("FOUND");
+            }
+            dueForRecall = true;
+        }
+
+        wordMasteryRepository.save(mastery);
+
+        String message = correct
+                ? ("MASTERED".equals(mastery.getMasteryState())
+                    ? "Mastery đồng bộ: \"" + word.getWordText() + "\" đạt MASTERED (ôn lại sau " + mastery.getIntervalDays() + " ngày)."
+                    : "Mastery đồng bộ: \"" + word.getWordText() + "\" đã ghi nhận (lịch Recall sau " + mastery.getIntervalDays() + " ngày).")
+                : ("Đã đưa \"" + word.getWordText() + "\" vào hàng đợi Recall để ôn lại ngay.");
+
+        return MasterySummaryDto.QuizMasteryUpdateDto.builder()
+                .wordId(word.getWordId())
+                .wordText(word.getWordText())
+                .updated(true)
+                .correct(correct)
+                .demoted(demoted)
+                .masteryState(mastery.getMasteryState())
+                .masteryScore(mastery.getMasteryScore() != null ? mastery.getMasteryScore().intValue() : 0)
+                .nextReviewAt(mastery.getNextReviewAt() != null ? mastery.getNextReviewAt().toString() : null)
+                .intervalDays(mastery.getIntervalDays())
+                .dueForRecall(dueForRecall)
+                .message(message)
+                .build();
+    }
+
     private List<String> selectRandomizedDistractors(VocabularyWord target, String targetText) {
         List<String> pool = new ArrayList<>();
         if (target.getVocabularySet() != null && target.getVocabularySet().getVocabularySetId() != null) {

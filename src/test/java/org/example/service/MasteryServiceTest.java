@@ -239,6 +239,59 @@ class MasteryServiceTest {
     }
 
     @Test
+    void recallEnforcesOwnershipWordIdMatchAndIsolatesDueQueuesAcrossUsers() {
+        User otherUser = new User();
+        otherUser.setUserId(20L);
+        when(userRepository.findById(20L)).thenReturn(Optional.of(otherUser));
+
+        when(wordRepository.findAllActiveByVocabularySetId(2L)).thenReturn(List.of(wordLearn));
+        MasterySummaryDto.RecallChallengeDto c1 = masteryService.generateRecallChallenge(10L, 101L);
+
+        // C4 #8: Submitting another user's challenge fails with SecurityException
+        MasteryRecallRequest wrongUserReq = new MasteryRecallRequest();
+        wrongUserReq.setUserId(20L);
+        wrongUserReq.setChallengeId(c1.getChallengeId());
+        wrongUserReq.setWordId(101L);
+        wrongUserReq.setSelectedWord("LEARN");
+        assertThrows(SecurityException.class, () -> masteryService.submitRecallAttempt(wrongUserReq));
+        assertNull(challenges.get(c1.getChallengeId()).getConsumedAt());
+
+        // C4 #9: Mismatched wordId rejected without consuming challenge
+        MasteryRecallRequest wrongWordReq = new MasteryRecallRequest();
+        wrongWordReq.setUserId(10L);
+        wrongWordReq.setChallengeId(c1.getChallengeId());
+        wrongWordReq.setWordId(999L);
+        wrongWordReq.setSelectedWord("LEARN");
+        assertThrows(IllegalArgumentException.class, () -> masteryService.submitRecallAttempt(wrongWordReq));
+        assertNull(challenges.get(c1.getChallengeId()).getConsumedAt());
+
+        // C4 #12: Due queues of two distinct users stay strictly isolated
+        UserWordMastery dueUser10 = new UserWordMastery();
+        dueUser10.setUser(user);
+        dueUser10.setWord(wordLearn);
+        dueUser10.setMasteryState("FOUND");
+        dueUser10.setNextReviewAt(LocalDateTime.now().minusMinutes(5));
+
+        VocabularyWord wordOther = new VocabularyWord();
+        wordOther.setWordId(202L);
+        wordOther.setWordText("KERNEL");
+        wordOther.setMeaningVi("nhan he thong");
+        UserWordMastery dueUser20 = new UserWordMastery();
+        dueUser20.setUser(otherUser);
+        dueUser20.setWord(wordOther);
+        dueUser20.setMasteryState("FOUND");
+        dueUser20.setNextReviewAt(LocalDateTime.now().minusMinutes(5));
+
+        when(masteryRepository.findDueForReview(eq(10L), any(LocalDateTime.class))).thenReturn(List.of(dueUser10));
+        when(masteryRepository.findDueForReview(eq(20L), any(LocalDateTime.class))).thenReturn(List.of(dueUser20));
+
+        List<MasterySummaryDto.MasteryWordItemDto> due10 = masteryService.getDueReviews(10L, 20);
+        List<MasterySummaryDto.MasteryWordItemDto> due20 = masteryService.getDueReviews(20L, 20);
+        assertEquals(List.of(101L), due10.stream().map(MasterySummaryDto.MasteryWordItemDto::getWordId).toList());
+        assertEquals(List.of(202L), due20.stream().map(MasterySummaryDto.MasteryWordItemDto::getWordId).toList());
+    }
+
+    @Test
     void saveLoadoutRejectsInvalidUserIdWithoutFallbackToFirstUser() {
         when(userRepository.findById(999L)).thenReturn(Optional.empty());
         AccountLoadoutRequest req = new AccountLoadoutRequest();

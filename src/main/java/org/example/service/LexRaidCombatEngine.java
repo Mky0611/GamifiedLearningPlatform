@@ -34,6 +34,74 @@ public class LexRaidCombatEngine {
     ) {
     }
 
+    public record GuessReplayMeta(
+            Integer previousWaveIndex,
+            Integer waveIndex,
+            boolean waveAdvanced,
+            String raidStatus,
+            String resultCode,
+            String bossActionType,
+            Integer bossDamageToPlayer,
+            String defeatedBy,
+            List<String> grantedMilestones,
+            Integer playerHp,
+            Integer bossHpRemaining,
+            Integer bossShieldRemaining,
+            Integer comboAfter,
+            Integer rageValue,
+            Integer currentRound,
+            Integer remainingTurns,
+            String currentEnemyCode,
+            String currentEnemyName,
+            String clueProgressJson,
+            Integer hintRevealCount,
+            String boardCompact
+    ) {
+        public GuessReplayMeta(
+                Integer previousWaveIndex,
+                Integer waveIndex,
+                boolean waveAdvanced,
+                String raidStatus,
+                String resultCode,
+                String bossActionType,
+                Integer bossDamageToPlayer,
+                String defeatedBy,
+                List<String> grantedMilestones
+        ) {
+            this(previousWaveIndex, waveIndex, waveAdvanced, raidStatus, resultCode,
+                    bossActionType, bossDamageToPlayer, defeatedBy, grantedMilestones,
+                    null, null, null, null, null, null, null, null, null,
+                    null, null, null);
+        }
+
+        public GuessReplayMeta(
+                Integer previousWaveIndex,
+                Integer waveIndex,
+                boolean waveAdvanced,
+                String raidStatus,
+                String resultCode,
+                String bossActionType,
+                Integer bossDamageToPlayer,
+                String defeatedBy,
+                List<String> grantedMilestones,
+                Integer playerHp,
+                Integer bossHpRemaining,
+                Integer bossShieldRemaining,
+                Integer comboAfter,
+                Integer rageValue,
+                Integer currentRound,
+                Integer remainingTurns,
+                String currentEnemyCode,
+                String currentEnemyName
+        ) {
+            this(previousWaveIndex, waveIndex, waveAdvanced, raidStatus, resultCode,
+                    bossActionType, bossDamageToPlayer, defeatedBy, grantedMilestones,
+                    playerHp, bossHpRemaining, bossShieldRemaining, comboAfter, rageValue,
+                    currentRound, remainingTurns, currentEnemyCode, currentEnemyName,
+                    null, null, null);
+        }
+    }
+
     public int resolveMaxTurns(Stage stage, String playMode) {
         if ("PRACTICE".equalsIgnoreCase(playMode)) {
             return PRACTICE_MAX_TURNS;
@@ -197,6 +265,10 @@ public class LexRaidCombatEngine {
         }
         bossPayload.put("playerHpBefore", prevHp);
         bossPayload.put("playerHpAfter", nextHp);
+        bossPayload.put("playerDefeated", defeated);
+        if (defeatedBy != null) {
+            bossPayload.put("defeatedBy", defeatedBy);
+        }
 
         BossActionEvent bossEvent = new BossActionEvent();
         bossEvent.setRaidSession(raidSession);
@@ -494,6 +566,184 @@ public class LexRaidCombatEngine {
         } catch (Exception ex) {
             return "{}";
         }
+    }
+
+    public String parseStringField(String json, String fieldName) {
+        if (json == null || json.isBlank() || fieldName == null || fieldName.isBlank()) {
+            return null;
+        }
+        try {
+            JsonNode root = OBJECT_MAPPER.readTree(json);
+            if (root != null && root.isObject()) {
+                JsonNode node = root.get(fieldName);
+                if (node != null && node.isString()) {
+                    return node.asString();
+                }
+            }
+        } catch (Exception ignored) {
+            // fallback null
+        }
+        return null;
+    }
+
+    public String mergeRoundNotes(String existingNotesJson, String incomingNotesJson) {
+        if (existingNotesJson == null || existingNotesJson.isBlank()) {
+            return incomingNotesJson != null && !incomingNotesJson.isBlank() ? incomingNotesJson : "{}";
+        }
+        if (incomingNotesJson == null || incomingNotesJson.isBlank()) {
+            return existingNotesJson;
+        }
+        try {
+            Map<String, Object> merged = new LinkedHashMap<>();
+            JsonNode prev = OBJECT_MAPPER.readTree(existingNotesJson);
+            if (prev != null && prev.isObject()) {
+                for (Map.Entry<String, JsonNode> e : prev.properties()) {
+                    merged.put(e.getKey(), OBJECT_MAPPER.treeToValue(e.getValue(), Object.class));
+                }
+            }
+            JsonNode next = OBJECT_MAPPER.readTree(incomingNotesJson);
+            if (next != null && next.isObject()) {
+                for (Map.Entry<String, JsonNode> e : next.properties()) {
+                    merged.put(e.getKey(), OBJECT_MAPPER.treeToValue(e.getValue(), Object.class));
+                }
+            }
+            return OBJECT_MAPPER.writeValueAsString(merged);
+        } catch (Exception ignored) {
+            return incomingNotesJson;
+        }
+    }
+
+    public String encodeCompactBoard(List<List<String>> board) {
+        if (board == null || board.isEmpty()) {
+            return null;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int r = 0; r < board.size(); r++) {
+            List<String> row = board.get(r);
+            if (row == null || row.isEmpty()) {
+                continue;
+            }
+            if (sb.length() > 0) {
+                sb.append('/');
+            }
+            for (String cell : row) {
+                String norm = normalizeWord(cell);
+                sb.append(norm.isEmpty() ? '?' : norm.charAt(0));
+            }
+        }
+        return sb.length() > 0 ? sb.toString() : null;
+    }
+
+    public List<List<String>> decodeCompactBoard(String compact) {
+        if (compact == null || compact.isBlank()) {
+            return List.of();
+        }
+        String[] rows = compact.split("/");
+        List<List<String>> board = new ArrayList<>();
+        for (String rowStr : rows) {
+            if (rowStr == null || rowStr.isEmpty()) {
+                continue;
+            }
+            List<String> row = new ArrayList<>(rowStr.length());
+            for (int i = 0; i < rowStr.length(); i++) {
+                row.add(String.valueOf(rowStr.charAt(i)));
+            }
+            board.add(row);
+        }
+        return board;
+    }
+
+    public String encodeGuessReplayMeta(GuessReplayMeta meta) {
+        if (meta == null) return null;
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("previousWaveIndex", meta.previousWaveIndex());
+        payload.put("waveIndex", meta.waveIndex());
+        payload.put("waveAdvanced", meta.waveAdvanced());
+        payload.put("raidStatus", meta.raidStatus());
+        payload.put("resultCode", meta.resultCode());
+        payload.put("bossActionType", meta.bossActionType());
+        payload.put("bossDamageToPlayer", meta.bossDamageToPlayer() != null ? meta.bossDamageToPlayer() : 0);
+        payload.put("defeatedBy", meta.defeatedBy());
+        payload.put("grantedMilestones", meta.grantedMilestones() != null ? meta.grantedMilestones() : List.of());
+        if (meta.playerHp() != null) payload.put("playerHp", meta.playerHp());
+        if (meta.bossHpRemaining() != null) payload.put("bossHpRemaining", meta.bossHpRemaining());
+        if (meta.bossShieldRemaining() != null) payload.put("bossShieldRemaining", meta.bossShieldRemaining());
+        if (meta.comboAfter() != null) payload.put("comboAfter", meta.comboAfter());
+        if (meta.rageValue() != null) payload.put("rageValue", meta.rageValue());
+        if (meta.currentRound() != null) payload.put("currentRound", meta.currentRound());
+        if (meta.remainingTurns() != null) payload.put("remainingTurns", meta.remainingTurns());
+        if (meta.currentEnemyCode() != null) payload.put("currentEnemyCode", meta.currentEnemyCode());
+        if (meta.currentEnemyName() != null) payload.put("currentEnemyName", meta.currentEnemyName());
+        if (meta.clueProgressJson() != null) payload.put("clueProgressJson", meta.clueProgressJson());
+        if (meta.hintRevealCount() != null) payload.put("hintRevealCount", meta.hintRevealCount());
+        if (meta.boardCompact() != null) payload.put("boardCompact", meta.boardCompact());
+        try {
+            String encoded = OBJECT_MAPPER.writeValueAsString(payload);
+            if (encoded.length() <= 1000) {
+                return encoded;
+            }
+            payload.remove("currentEnemyName");
+            payload.remove("currentEnemyCode");
+            encoded = OBJECT_MAPPER.writeValueAsString(payload);
+            return encoded.length() <= 1000 ? encoded : null;
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    public GuessReplayMeta parseGuessReplayMeta(String json) {
+        if (json == null || json.isBlank()) {
+            return null;
+        }
+        try {
+            JsonNode root = OBJECT_MAPPER.readTree(json);
+            if (root == null || !root.isObject()) {
+                return null;
+            }
+            Integer prevWave = readOptionalInt(root, "previousWaveIndex");
+            Integer waveIdx = readOptionalInt(root, "waveIndex");
+            boolean waveAdv = root.has("waveAdvanced") && root.get("waveAdvanced").asBoolean(false);
+            String raidStatus = readOptionalString(root, "raidStatus");
+            String resultCode = readOptionalString(root, "resultCode");
+            String bossActionType = readOptionalString(root, "bossActionType");
+            Integer bossDmg = readOptionalInt(root, "bossDamageToPlayer");
+            String defeatedBy = readOptionalString(root, "defeatedBy");
+            List<String> milestones = new ArrayList<>();
+            JsonNode msNode = root.get("grantedMilestones");
+            if (msNode != null && msNode.isArray()) {
+                for (JsonNode n : msNode) {
+                    if (n != null && n.isString()) {
+                        milestones.add(n.asString());
+                    }
+                }
+            }
+            return new GuessReplayMeta(
+                    prevWave, waveIdx, waveAdv, raidStatus, resultCode,
+                    bossActionType, bossDmg != null ? bossDmg : 0, defeatedBy, List.copyOf(milestones),
+                    readOptionalInt(root, "playerHp"),
+                    readOptionalInt(root, "bossHpRemaining"),
+                    readOptionalInt(root, "bossShieldRemaining"),
+                    readOptionalInt(root, "comboAfter"),
+                    readOptionalInt(root, "rageValue"),
+                    readOptionalInt(root, "currentRound"),
+                    readOptionalInt(root, "remainingTurns"),
+                    readOptionalString(root, "currentEnemyCode"),
+                    readOptionalString(root, "currentEnemyName"),
+                    readOptionalString(root, "clueProgressJson"),
+                    readOptionalInt(root, "hintRevealCount"),
+                    readOptionalString(root, "boardCompact")
+            );
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    private Integer readOptionalInt(JsonNode root, String field) {
+        return root.has(field) && root.get(field).isIntegralNumber() ? root.get(field).asInt() : null;
+    }
+
+    private String readOptionalString(JsonNode root, String field) {
+        return root.has(field) && root.get(field).isString() ? root.get(field).asString() : null;
     }
 
     public static String normalizeWord(String value) {

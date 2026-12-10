@@ -63,6 +63,7 @@ public class SecurityConfig {
                                 "/api/v1/games/featured",
                                 "/api/v1/lex-raid/stages",
                                 "/api/v1/lex-raid/stages/**",
+                                "/api/v1/lex-raid/word-meaning",
                                 "/api/v1/quiz/sets",
                                 "/api/v1/quiz/sets/**",
                                 "/api/v1/volcard/**",

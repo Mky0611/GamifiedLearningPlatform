@@ -242,6 +242,36 @@
   color: #1c120c;
 }
 
+.flash-card.is-recall-hidden {
+  cursor: default;
+}
+
+.flash-card.is-recall-hidden .flash-face--front {
+  background-color: #211936;
+  background-image: linear-gradient(135deg, #271d40 0%, #191229 100%);
+  color: #ffebb3;
+  border-color: #f6c344;
+}
+
+.flash-card.is-recall-hidden .flash-word {
+  color: #fde68a;
+  font-size: 1.35rem;
+}
+
+.flash-card.is-recall-hidden .flash-meta {
+  color: #e7d5b5;
+}
+
+.flash-card.is-recall-hidden .tts-btn {
+  display: none;
+}
+
+.tts-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
 /* Back Face: Ancient Leather Bound Tome */
 .flash-face--back {
   transform: rotateY(180deg);

@@ -238,7 +238,8 @@ class P2VolcardQuizIntegrationTest {
 
         mockMvc.perform(get("/api/v1/mastery").header("Authorization", "Bearer " + tokenA))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.totalTrackedWords").value(1));
+                .andExpect(jsonPath("$.data.totalTrackedWords", org.hamcrest.Matchers.greaterThanOrEqualTo(1)))
+                .andExpect(jsonPath("$.data.items[?(@.wordId == " + firstWordId + ")]").isNotEmpty());
     }
 
     private static String extractString(String json, String key) {

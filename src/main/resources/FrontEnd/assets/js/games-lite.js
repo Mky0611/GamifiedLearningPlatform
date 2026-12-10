@@ -63,6 +63,7 @@
     let selectedChoice = null;
     let gradedResult = null;
     let finalSummary = null;
+    let masteryUpdates = [];
     let introError = '';
     let submitError = '';
     let startingBusy = false;
@@ -264,6 +265,7 @@
         selectedChoice = null;
         gradedResult = null;
         finalSummary = null;
+        masteryUpdates = [];
         questionShownAt = Date.now();
         phase = 'ACTIVE';
         renderQuestion();
@@ -312,6 +314,18 @@
         const levelUpHtml = res.levelUpOccurred
           ? `<div class="inline-message" data-tone="success"><strong>⭐ LEVEL UP! Bạn đã đạt Level ${Number(res.newLevel || 1)}!</strong></div>`
           : '';
+        const syncedWordsHtml = masteryUpdates.length
+          ? `<div class="quiz-mastery-summary" role="region" aria-label="Đồng bộ từ vựng Mastery">
+              <div class="quiz-mastery-summary__head"><i class="bi bi-mortarboard-fill" aria-hidden="true"></i> <strong>Mastery &amp; SRS đã đồng bộ (${masteryUpdates.length} từ)</strong></div>
+              <div class="quiz-mastery-chips">${masteryUpdates.map((m) => `
+                <span class="quiz-mastery-chip ${m.dueForRecall ? 'is-due' : 'is-synced'}">
+                  <strong>${escapeHtml(m.wordText || 'Word')}</strong>
+                  <span>${escapeHtml(m.dueForRecall ? 'Cần Recall' : (m.masteryState || 'REVIEWED'))} · ${Number(m.masteryScore || 0)}%</span>
+                </span>`).join('')}
+              </div>
+            </div>`
+          : '';
+        const hasDueWords = masteryUpdates.some((m) => m.dueForRecall);
         setNote(`Đã lưu kết quả Quiz #${backendSessionId} vào SQL Server (+${xpEarned} XP).`);
         mount.innerHTML = `
           <div class="quiz-summary-card">
@@ -319,6 +333,7 @@
             <h3>Tổng Kết Khảo Hạch</h3>
             ${lastVerdict}
             ${levelUpHtml}
+            ${syncedWordsHtml}
             <div class="quiz-reward-grid">
               <div class="quiz-reward-tile"><span>Điểm số</span><strong>${score.toLocaleString('vi-VN')} (${accuracy}%)</strong></div>
               <div class="quiz-reward-tile"><span>EXP Nhận</span><strong>+${xpEarned.toLocaleString('vi-VN')} XP</strong></div>
@@ -327,7 +342,7 @@
             <p class="small-muted">Đúng ${correctCount}/${total} câu · Tổng EXP hiện tại: ${Number(res.newXpTotal || 0).toLocaleString('vi-VN')} XP (Lv ${Number(res.newLevel || 1)}).</p>
             <div class="quiz-actions-bar">
               <button class="pixel-btn pixel-btn--primary" type="button" data-quiz-restart>Làm lượt mới</button>
-              <a class="pixel-btn pixel-btn--wood" href="/app/account">Xem Nhân vật</a>
+              <a class="pixel-btn ${hasDueWords ? 'pixel-btn--emerald' : 'pixel-btn--wood'}" href="/app/account"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> ${hasDueWords ? 'Ôn Recall Ngay' : 'Xem Mastery & Nhân vật'}</a>
               <a class="pixel-btn pixel-btn--wood" href="/app/home">Về Home</a>
             </div>
           </div>`;
@@ -388,6 +403,11 @@
           </div>
           <h3>${escapeHtml(item.question || item.questionText || 'Question')}</h3>
           ${submitError ? `<div class="inline-message" data-tone="danger" data-quiz-submit-error>${escapeHtml(submitError)}</div>` : ''}
+          ${isGraded && gradedResult?.masteryUpdated ? `
+            <div class="quiz-mastery-sync ${gradedResult.dueForRecall ? 'is-due' : 'is-synced'}" role="status" aria-live="polite">
+              <i class="bi ${gradedResult.dueForRecall ? 'bi-exclamation-triangle-fill' : 'bi-check-circle-fill'}" aria-hidden="true"></i>
+              <span>${escapeHtml(gradedResult.masteryMessage || `Đã cập nhật Mastery (${gradedResult.masteryState || 'REVIEWED'})`)}</span>
+            </div>` : ''}
           <div class="choice-list" role="radiogroup" aria-label="Các phương án trả lời">
             ${choices.map((choice, choiceIndex) => {
               const answerId = choice.answerId ?? '';
@@ -410,8 +430,8 @@
           </div>
           <div class="quiz-actions-bar">
             <span class="small-muted">${isGraded
-              ? (gradedResult?.correct ? `Chính xác! +${Number(gradedResult.pointsEarned || 0)} điểm.` : 'Chưa đúng. Đáp án đúng đã được tô xanh.')
-              : (selectedChoice !== null ? `Đã chọn phương án ${selectedChoice + 1}. Bấm Xác nhận để nộp.` : 'Hãy chọn 1 phương án ở trên.')}</span>
+              ? (gradedResult?.correct ? `Chính xác! +${Number(gradedResult.pointsEarned || 0)} điểm. (Enter tiếp tục)` : 'Chưa đúng. Đáp án đúng đã được tô xanh. (Enter tiếp tục)')
+              : (selectedChoice !== null ? `Đã chọn phương án ${selectedChoice + 1}. Nhấn Enter hoặc bấm Xác nhận.` : 'Chọn đáp án (phím 1–4) rồi nhấn Enter.')}</span>
             ${isGraded
               ? `<button class="pixel-btn pixel-btn--primary" type="button" data-quiz-next>${index + 1 < totalCount() ? 'Câu tiếp theo →' : 'Xem tổng kết →'}</button>`
               : `<button class="pixel-btn pixel-btn--primary ${submittingBusy ? 'is-loading' : ''}" type="button" data-quiz-confirm ${selectedChoice === null || submittingBusy ? 'disabled' : ''}>${submittingBusy ? 'Đang chấm...' : 'Xác nhận đáp án'}</button>`}
@@ -502,6 +522,16 @@
         }
 
         gradedResult = result;
+        if (result.masteryUpdated && result.linkedWordId) {
+          masteryUpdates.push({
+            wordId: result.linkedWordId,
+            wordText: result.linkedWordText,
+            masteryState: result.masteryState,
+            masteryScore: result.masteryScore,
+            intervalDays: result.intervalDays,
+            dueForRecall: Boolean(result.dueForRecall)
+          });
+        }
         if (result.sessionStatus === 'COMPLETED') {
           finalSummary = result;
           window.appApi.applyBackendRewardToAuth(sessionAuthSnapshot, result);
@@ -543,6 +573,34 @@
       backendSessionId = null;
       sessionAuthSnapshot = null;
       loadSets();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!document.body.contains(mount)) return;
+      const tag = (e.target?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || document.querySelector('#rpgActiveModal')) return;
+      if (phase === 'ACTIVE' && !submittingBusy) {
+        if (/^[1-4]$/.test(e.key)) {
+          const item = currentQuestion();
+          const choices = item?.choices || item?.options || [];
+          const pickIdx = Number(e.key) - 1;
+          if (pickIdx >= 0 && pickIdx < choices.length) {
+            e.preventDefault();
+            selectedChoice = pickIdx;
+            submitError = '';
+            renderQuestion();
+          }
+          return;
+        }
+        if (e.key === 'Enter' && selectedChoice !== null && tag !== 'button' && tag !== 'a') {
+          e.preventDefault();
+          confirmCurrentAnswer();
+          return;
+        }
+      } else if (phase === 'GRADED' && e.key === 'Enter' && tag !== 'button' && tag !== 'a') {
+        e.preventDefault();
+        mount.querySelector('[data-quiz-next]')?.click();
+      }
     });
 
     boot();

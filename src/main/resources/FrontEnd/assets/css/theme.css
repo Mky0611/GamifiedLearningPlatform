@@ -152,25 +152,35 @@ textarea:disabled {
   cursor: not-allowed;
 }
 
-/* Navbar Sun / Moon toggle */
+/* Navbar Light / Dark Mode Toggle (Universal across all pages including LexRaid) */
 .theme-toggle-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  min-height: 38px;
+  min-height: 40px;
+  min-width: 72px;
   padding: 5px 11px;
-  border: 2px solid var(--border);
-  background: var(--surface-panel);
-  color: var(--text-primary);
-  font-family: var(--font-pixel, 'Pixelify Sans', monospace);
-  font-size: 0.78rem;
-  font-weight: 700;
+  border: 3px solid #140d09;
+  border-radius: 0 !important;
+  background: linear-gradient(180deg, #fff7df 0%, #f1ddb0 100%);
+  color: #1c120c;
+  font-family: var(--font-display, 'Be Vietnam Pro', sans-serif);
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
-  transition: transform 0.12s ease, background-color 0.2s ease, color 0.2s ease;
+  box-shadow: inset -2px -2px 0 #b8944c, inset 2px 2px 0 #ffffff, 0 3px 0 #140d09;
+  transition: transform 0.14s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 .theme-toggle-btn:hover {
   transform: translateY(-1px);
-  border-color: var(--primary);
+  box-shadow: inset -2px -2px 0 #b8944c, inset 2px 2px 0 #ffffff, 0 4px 0 #140d09;
+}
+.theme-toggle-btn:active {
+  transform: translateY(2px);
+  box-shadow: none;
 }
 
 /* Shared Cozy Surface Styles (Daylight & Moonlight only — Combat keeps dungeon theme) */
@@ -402,30 +412,211 @@ html[data-theme="moonlight"] body:not(.raid-body) .choice-btn.is-wrong {
 }
 
 html[data-theme="moonlight"] .theme-toggle-btn {
-  background: var(--surface-elevated);
-  color: var(--text-primary);
-  border-color: var(--border);
+  background: linear-gradient(180deg, #1c2e4a 0%, #101d32 100%);
+  color: #fde68a;
+  border-color: #09111f;
+  box-shadow: inset -2px -2px 0 #09111f, inset 2px 2px 0 #4d88c4, 0 3px 0 #09111f;
 }
-html[data-theme="combat"] .theme-toggle-btn {
-  background: #2D1F16;
-  color: #FFEBB3;
-  border-color: #C4A16A;
+html[data-theme="moonlight"] .theme-toggle-btn:hover {
+  background: linear-gradient(180deg, #243b5e 0%, #162640 100%);
+  color: #fffbeb;
 }
 
-/* Mobile Nav Drawer on Moonlight */
-@media (max-width: 980px) {
-  html[data-theme="daylight"] body:not(.raid-body) .nav-links {
+/* LexRaid Arena Light Mode (Christmas Snowy Daylight) & Dark Mode (Midnight Winter Hearth) */
+html[data-theme="daylight"] body.raid-body {
+  background: linear-gradient(180deg, rgba(235, 244, 250, 0.84) 0%, rgba(226, 236, 242, 0.9) 100%);
+  color: #1b2430;
+}
+html[data-theme="daylight"] body.raid-body .main-nav {
+  background: linear-gradient(180deg, #fffaf0 0%, #f4ead6 100%);
+  border-bottom: 3px solid #1e6b3a;
+  box-shadow: 0 3px 0 rgba(15, 23, 42, 0.18);
+}
+html[data-theme="daylight"] body.raid-body .brand,
+html[data-theme="daylight"] body.raid-body .nav-link-soft {
+  color: #1c2430;
+  text-shadow: none;
+}
+html[data-theme="daylight"] body.raid-body .nav-link-soft:hover {
+  background: #e7dec7;
+  color: #144d2a;
+  border-color: #1e6b3a;
+}
+html[data-theme="daylight"] body.raid-body .nav-link-soft.is-active {
+  background: linear-gradient(180deg, #1e6b3a 0%, #144d2a 100%);
+  color: #ffffff;
+  border-color: #09111f;
+  box-shadow: inset -2px -2px 0 #0d331b, inset 2px 2px 0 #53b874, 0 2px 0 #09111f;
+}
+html[data-theme="daylight"] body.raid-body .raid-header {
+  background: linear-gradient(135deg, #153c2a 0%, #18364e 100%);
+  color: #fffaf0;
+}
+html[data-theme="daylight"] body.raid-body .fighter-panel,
+html[data-theme="daylight"] body.raid-body .boss-panel {
+  background: #fff9ec;
+  color: #1d2633;
+  border-color: #144d2a;
+  box-shadow: inset 0 0 0 2px #d49b29, 0 4px 0 rgba(15, 23, 42, 0.22);
+}
+html[data-theme="daylight"] body.raid-body .boss-panel.is-chapter-boss {
+  background: linear-gradient(180deg, #fff0ef 0%, #ffe0de 100%) !important;
+  color: #2b1214 !important;
+}
+html[data-theme="daylight"] body.raid-body .hud-compact-meta strong,
+html[data-theme="daylight"] body.raid-body .pixel-bar__label {
+  color: #1c2430;
+}
+html[data-theme="daylight"] body.raid-body .hud-compact-meta .small-muted {
+  color: #4b5563;
+}
+html[data-theme="daylight"] body.raid-body .fighter-kv--inline,
+html[data-theme="daylight"] body.raid-body .boss-kv--inline {
+  background: #f3ead4;
+  border-color: #c2a775;
+}
+html[data-theme="daylight"] body.raid-body .fighter-kv__row,
+html[data-theme="daylight"] body.raid-body .boss-kv__row {
+  color: #5b4636;
+}
+html[data-theme="daylight"] body.raid-body .fighter-kv__row strong,
+html[data-theme="daylight"] body.raid-body .boss-kv__row strong {
+  color: #111827;
+}
+html[data-theme="daylight"] body.raid-body .arena-panel {
+  background: #f5efe0;
+  border-color: #144d2a;
+  box-shadow: inset 0 0 0 2px #d49b29, 0 5px 0 rgba(15, 23, 42, 0.24);
+}
+html[data-theme="daylight"] body.raid-body .skill-bar-preview {
+  background: #ede2c9;
+  border-color: #8b6d43;
+  box-shadow: inset 0 0 0 1px #ffffff, 0 2px 0 rgba(15, 23, 42, 0.16);
+}
+html[data-theme="daylight"] body.raid-body .skill-preview-chip {
+  background: #fffaf0;
+  color: #1c2430;
+  border-color: #8b6d43;
+  box-shadow: inset 1px 1px 0 #ffffff, 0 2px 0 rgba(15, 23, 42, 0.22);
+}
+html[data-theme="daylight"] body.raid-body .skill-preview-chip:hover:not(:disabled) {
+  background: #fef3c7;
+  border-color: #b45309;
+}
+html[data-theme="daylight"] body.raid-body .skill-preview-chip:disabled {
+  background: #e5dcc6;
+  color: #6b5a49;
+  border-color: #b5a389;
+}
+html[data-theme="daylight"] body.raid-body .board-shell {
+  background: linear-gradient(180deg, #e7f0ec 0%, #d8e6df 100%);
+  color: #1b2430;
+  border-color: #144d2a;
+  box-shadow: inset -3px -3px 0 #adc6b8, inset 3px 3px 0 #f7fcfa, 0 5px 0 rgba(15, 23, 42, 0.22);
+}
+html[data-theme="daylight"] body.raid-body .board-kbd-hint {
+  background: #f8fafc;
+  color: #334155;
+  border-color: #94a3b8;
+}
+html[data-theme="daylight"] body.raid-body .board-kbd-hint strong {
+  color: #0f5217;
+}
+html[data-theme="daylight"] body.raid-body .mini-wood-card {
+  background: #fffaf0;
+  border-color: #144d2a;
+  box-shadow: inset 0 0 0 1px #d4b887;
+  color: #1c2430;
+}
+html[data-theme="daylight"] body.raid-body .board-banner-wood-small {
+  color: #144d2a;
+  border-bottom-color: #cbd5e1;
+}
+html[data-theme="daylight"] body.raid-body .board-objectives-section .objective-item {
+  background: #f3ead4;
+  color: #1e293b;
+}
+html[data-theme="daylight"] body.raid-body .board-objectives-section .objective-item.is-done {
+  background: #dcfce7;
+  color: #14532d;
+}
+html[data-theme="daylight"] body.raid-body .board-objectives-section .small-muted {
+  color: #475569;
+}
+html[data-theme="daylight"] body.raid-body .board-objectives-section .recent-word-chip {
+  background: #e2e8f0;
+  color: #0f172a;
+  border-color: #94a3b8;
+}
+html[data-theme="daylight"] body.raid-body .hint-toolbar .pixel-chip-btn {
+  background: #fffaf0;
+  color: #1c2430;
+  border-color: #144d2a;
+}
+html[data-theme="daylight"] body.raid-body .hint-toolbar .pixel-chip-btn:hover:not(:disabled) {
+  background: #fef3c7;
+  color: #144d2a;
+}
+html[data-theme="daylight"] body.raid-body .word-feedback-toast {
+  background: #fffdf5;
+  color: #1c2430;
+  border-color: #144d2a;
+  box-shadow: 0 3px 0 rgba(15, 23, 42, 0.16);
+}
+html[data-theme="daylight"] body.raid-body .word-tts-btn {
+  background: #144d2a;
+  color: #ffffff;
+  border-color: #09111f;
+}
+
+/* Moonlight Dark Mode on LexRaid (Cozy Winter Night Hearth) */
+html[data-theme="moonlight"] body.raid-body {
+  background: linear-gradient(180deg, rgba(11, 18, 30, 0.78) 0%, rgba(16, 22, 34, 0.88) 100%);
+  color: #f4f7fb;
+}
+html[data-theme="moonlight"] body.raid-body .main-nav {
+  background: linear-gradient(180deg, #142133 0%, #0d1624 100%);
+  border-bottom: 3px solid #1e6b3a;
+}
+html[data-theme="moonlight"] body.raid-body .fighter-panel,
+html[data-theme="moonlight"] body.raid-body .boss-panel {
+  background: #162233;
+  border-color: #2d4360;
+  box-shadow: inset 0 0 0 2px #d49b29, 0 4px 0 rgba(4, 9, 18, 0.65);
+}
+html[data-theme="moonlight"] body.raid-body .arena-panel {
+  background: #121c2a;
+  border-color: #1e6b3a;
+}
+html[data-theme="moonlight"] body.raid-body .board-shell {
+  background: linear-gradient(180deg, #1b2a3c 0%, #131e2c 100%);
+  border-color: #1e6b3a;
+  box-shadow: inset -3px -3px 0 #0c141f, inset 3px 3px 0 #314b68, 0 5px 0 rgba(4, 9, 18, 0.6);
+}
+html[data-theme="moonlight"] body.raid-body .paper-card {
+  background: #1a2738;
+  color: #f3e9d2;
+  border-color: #1e6b3a;
+  box-shadow: inset 0 0 0 2px #d49b29, 0 4px 0 rgba(4, 9, 18, 0.55);
+}
+html[data-theme="moonlight"] body.raid-body .paper-card .muted {
+  color: #cbd5e1;
+}
+
+/* Mobile Nav Drawer on Daylight & Moonlight */
+@media (max-width: 1120px) {
+  html[data-theme="daylight"] body .nav-links {
     background: var(--surface-panel);
     border-color: var(--border);
   }
-  html[data-theme="daylight"] body:not(.raid-body) .nav-links .nav-link-soft {
+  html[data-theme="daylight"] body .nav-links .nav-link-soft {
     color: var(--text-primary);
   }
-  html[data-theme="moonlight"] body:not(.raid-body) .nav-links {
+  html[data-theme="moonlight"] body .nav-links {
     background: var(--surface-panel);
     border-color: var(--border);
   }
-  html[data-theme="moonlight"] body:not(.raid-body) .nav-links .nav-link-soft {
+  html[data-theme="moonlight"] body .nav-links .nav-link-soft {
     color: var(--text-primary);
   }
 }

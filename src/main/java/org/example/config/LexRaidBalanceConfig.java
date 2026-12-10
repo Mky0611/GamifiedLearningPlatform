@@ -3,15 +3,15 @@ package org.example.config;
 import org.springframework.stereotype.Component;
 
 /**
- * Centralized gameplay balance configuration for Lex Raid (Phase P4-B.3 / P6).
- * Keeps combat formulas, mana caps, and chapter pacing consistent in one place.
+ * Centralized gameplay balance configuration for Lex Raid (Phase P4-B.3 / P6 / P9).
+ * Keeps combat formulas, escalating long-word power scaling, mana caps, and chapter pacing consistent in one place.
  */
 @Component
 public class LexRaidBalanceConfig {
 
     public static final int MIN_WORD_LENGTH = 3;
     public static final int ABSOLUTE_MIN_WHITELIST_LENGTH = 2;
-    public static final int MAX_WORD_LENGTH = 12;
+    public static final int MAX_WORD_LENGTH = 15;
     public static final int DAMAGE_PER_CHAR = 5;
     public static final int DAMAGE_PER_COMBO = 2;
     public static final int TOPIC_BONUS_PERCENT = 30;
@@ -24,11 +24,27 @@ public class LexRaidBalanceConfig {
     public static final int CORE_SOLVE_MANA = 2;
     public static final int MAX_ZERO_MANA_CASTS_PER_TURN = 1;
 
+    /**
+     * Progressive long-word bonus damage:
+     * - 2..5 letters: linear baseline (len * 5)
+     * - 6..15 letters: quadratic power curve (len * len), strongly rewarding rich derived/long English words
+     *   (e.g., 6->36, 7->49, 8->64, 9->81, 10->100, 12->144).
+     */
+    public int computeLengthBonusDamage(int wordLength) {
+        if (wordLength < 6) {
+            return 0;
+        }
+        int clamped = Math.min(wordLength, MAX_WORD_LENGTH);
+        return (clamped * clamped) - (clamped * DAMAGE_PER_CHAR);
+    }
+
     public int computeBaseDamage(int wordLength, int comboAfter) {
         if (wordLength < ABSOLUTE_MIN_WHITELIST_LENGTH) {
             return 0;
         }
-        return (wordLength * DAMAGE_PER_CHAR) + (Math.max(0, comboAfter) * DAMAGE_PER_COMBO);
+        int linear = wordLength * DAMAGE_PER_CHAR;
+        int lengthBonus = computeLengthBonusDamage(wordLength);
+        return linear + lengthBonus + (Math.max(0, comboAfter) * DAMAGE_PER_COMBO);
     }
 
     public int computeTotalDamage(int wordLength, int comboAfter, boolean isTopicWord) {
@@ -58,7 +74,8 @@ public class LexRaidBalanceConfig {
     }
 
     public int resolveWordBaseScore(int wordLength, boolean isTopicWord) {
-        int base = Math.max(10, wordLength * 8);
+        int longBonus = wordLength >= 6 ? (wordLength - 5) * 6 : 0;
+        int base = Math.max(10, wordLength * 8 + longBonus);
         return isTopicWord ? Math.round(base * 1.25f) : base;
     }
 

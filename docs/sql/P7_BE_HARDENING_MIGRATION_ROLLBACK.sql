@@ -2,6 +2,20 @@
 -- LEX RAID P7 — BACKEND HARDENING, IDEMPOTENCY & LIGHT SRS ROLLBACK
 -- Target: Microsoft SQL Server
 -- ============================================================================
+-- !!! WARNING: DATA-DESTRUCTIVE ROLLBACK (SCHEMA-ONLY REVERSAL) !!!
+--   This script DROPs columns on dbo.user_word_mastery (next_review_at,
+--   interval_days, ease_factor, lapses, recall_streak) and dbo.word_submit_events
+--   (action_id). Any persisted Light SM-2 SRS scheduling state and word-submit
+--   idempotency keys WILL BE PERMANENTLY LOST and CANNOT be restored by
+--   re-running the UP migration.
+--
+--   DO NOT execute against any database with real user data unless a verified
+--   full DB backup + SRS table snapshot has been captured first, e.g.:
+--     SELECT mastery_id, user_id, word_id, next_review_at, interval_days,
+--            ease_factor, lapses, recall_streak
+--     INTO dbo.user_word_mastery_srs_backup_YYYYMMDD
+--     FROM dbo.user_word_mastery;
+-- ============================================================================
 
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;

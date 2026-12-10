@@ -102,16 +102,27 @@
     el.innerHTML = incoming.map(gameCard).join('');
   }
 
-  function renderLeaderboard(users) {
+  function renderLeaderboard(users, mode = 'live') {
     const el = document.getElementById('leaderboardList');
     if (!el) return;
-    const list = Array.isArray(users) && users.length
-      ? users.slice(0, 4)
-      : [
-          { displayName: 'Lex Captain', username: 'captain', levelCurrent: 14, xpTotal: 12400 },
-          { displayName: 'Rune Learner', username: 'rune', levelCurrent: 12, xpTotal: 10200 },
-          { displayName: 'Miko Knight', username: 'miko', levelCurrent: 10, xpTotal: 9100 }
-        ];
+    if (mode === 'loading') {
+      el.innerHTML = '<div class="empty-state" style="padding:18px;text-align:center">Đang tải bảng vinh danh từ máy chủ...</div>';
+      return;
+    }
+    if (mode === 'offline') {
+      el.innerHTML = `
+        <div class="inline-message" data-tone="preview" style="margin-bottom:10px;font-size:0.82rem">
+          <span><i class="bi bi-wifi-off"></i> Không tải được bảng xếp hạng trực tuyến. Đang hiển thị chế độ ngoại tuyến.</span>
+          <button type="button" class="pixel-chip-btn" id="homeRetryOverviewBtn" style="margin-left:auto"><i class="bi bi-arrow-clockwise"></i> Thử lại</button>
+        </div>`;
+      document.getElementById('homeRetryOverviewBtn')?.addEventListener('click', () => refreshHomeData());
+      return;
+    }
+    const list = Array.isArray(users) ? users.slice(0, 5) : [];
+    if (!list.length) {
+      el.innerHTML = '<div class="empty-state" style="padding:18px;text-align:center">Chưa có hiệp sĩ trên bảng vinh danh. Hãy hoàn thành trận Đấu Boss hoặc Quiz đầu tiên!</div>';
+      return;
+    }
     el.innerHTML = list
       .map(
         (user, index) => `
@@ -297,22 +308,54 @@
     });
 
     document.querySelectorAll('[data-hero-pick]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const hero = btn.dataset.heroPick || 'warrior';
         const unlocked = window.RaidProgressionStore?.isHeroUnlocked?.(hero) ?? hero !== 'arcane_mage';
         applyHeroSpriteClass(hero, 'is-attack');
         setTimeout(() => applyHeroSpriteClass(hero, 'is-idle'), 580);
         if (unlocked) {
+          const prevPref = window.appApi.getAccountPreferences() || {};
+          const prevHero = prevPref.unitCode || 'warrior';
           window.RaidProgressionStore?.selectHero?.(hero);
-          const curPref = window.appApi.getAccountPreferences() || {};
-          window.appApi.saveAccountPreferences({ ...curPref, unitCode: hero, selectedUnitCode: hero });
-          window.appApi.showGameToast?.({
-            title: `Đã chọn ${btn.textContent}`,
-            message: 'Sẵn sàng mang bộ kỹ năng này vào Đấu Boss!',
-            tone: 'success',
-            icon: '/ui/assets/ui/kibyra/icon17.png',
-            duration: 2200
-          });
+          window.appApi.saveAccountPreferences({ ...prevPref, unitCode: hero, selectedUnitCode: hero });
+          if (window.appApi.isBackendConnected?.()) {
+            try {
+              const userId = window.appApi.getCurrentUserId();
+              await window.appApi.saveAccountLoadout({
+                userId,
+                unitCode: hero,
+                selectedUnitCode: hero,
+                avatarCode: prevPref.avatarCode || 'avatar1',
+                selectedAvatarKey: window.appApi.toDbAvatarKey(prevPref.avatarCode || 'avatar1')
+              });
+              window.appApi.showGameToast?.({
+                title: `Đã đồng bộ ${btn.textContent} (SQL)`,
+                message: 'Lớp nhân vật đã được lưu lên SQL Server và sẵn sàng xuất chiến!',
+                tone: 'success',
+                icon: '/ui/assets/ui/kibyra/icon17.png',
+                duration: 2400
+              });
+            } catch (err) {
+              window.RaidProgressionStore?.selectHero?.(prevHero);
+              window.appApi.saveAccountPreferences({ ...prevPref, unitCode: prevHero, selectedUnitCode: prevHero });
+              applyHeroSpriteClass(prevHero, 'is-idle');
+              window.appApi.showGameToast?.({
+                title: 'Không thể lưu lớp nhân vật',
+                message: err?.message || 'Lỗi kết nối SQL Server, đã khôi phục lựa chọn trước.',
+                tone: 'warning',
+                icon: '/ui/assets/ui/kibyra/icon36.png',
+                duration: 3000
+              });
+            }
+          } else {
+            window.appApi.showGameToast?.({
+              title: `Đã chọn ${btn.textContent}`,
+              message: 'Sẵn sàng mang bộ kỹ năng này vào Đấu Boss!',
+              tone: 'success',
+              icon: '/ui/assets/ui/kibyra/icon17.png',
+              duration: 2200
+            });
+          }
         } else {
           window.appApi.showGameToast?.({
             title: 'Arcane Mage đang khóa (Xem trước)',
@@ -374,12 +417,14 @@
 
     try {
       const overview = await window.appApi.getHomeOverview();
+      if (myEpoch !== homeRefreshEpoch) return;
       renderGames(overview?.featuredGames || []);
-      renderLeaderboard(overview?.leaderboardPreview || []);
+      renderLeaderboard(overview?.leaderboardPreview || [], 'live');
       renderRecommendedStage(overview?.recommendedStage || null);
     } catch (_) {
+      if (myEpoch !== homeRefreshEpoch) return;
       renderGames([]);
-      renderLeaderboard([]);
+      renderLeaderboard([], 'offline');
       renderRecommendedStage(null);
     }
   }
@@ -390,7 +435,7 @@
     bindInteractiveDock();
     renderPlayerDock();
     renderGames([]);
-    renderLeaderboard([]);
+    renderLeaderboard([], 'loading');
     renderRecommendedStage(null);
     refreshHomeData();
     window.addEventListener('glp:auth-changed', () => refreshHomeData());

@@ -1,31 +1,25 @@
 /**
- * Shared Cozy Fantasy Theme Controller (Phase P4-B.3 Milestone F)
- * Supports 'daylight' (Sáng Ấm Cozy), 'moonlight' (Tối Thư Giãn Cozy), and route-locked
- * 'combat' mode on /app/minigame while keeping user preference in localStorage('glp.theme').
+ * Shared Seasonal & Light/Dark Theme Controller (P9 — Christmas Winter Season)
+ * - Seasonal styling is automatic by season (no manual on/off seasonal toggle button).
+ * - Dark Mode ('moonlight' / Tối) and Light Mode ('daylight' / Sáng) toggle is available
+ *   consistently across EVERY page including LexRaid (/app/minigame), saved in localStorage('glp.theme').
  */
 (function () {
   const STORAGE_KEY = 'glp.theme';
-  const SEASON_STORAGE_KEY = 'glp.season';
+  const ACTIVE_SEASON = 'christmas';
 
-  function isCombatRoute() {
-    try {
-      return window.location.pathname.includes('/minigame');
-    } catch (e) {
-      return false;
-    }
+  function resolveActiveSeason() {
+    // Seasonal-by-design architecture: currently Christmas Winter Festival.
+    // Future seasons (tet, spring, summer, autumn, halloween) swap automatically here.
+    return ACTIVE_SEASON;
   }
 
   function isSeasonEnabled() {
-    try {
-      const saved = window.localStorage.getItem(SEASON_STORAGE_KEY);
-      if (saved === 'off' || saved === 'classic') return false;
-      if (saved === 'on' || saved === 'christmas') return true;
-    } catch (e) {}
-    return true;
+    return resolveActiveSeason() === 'christmas';
   }
 
   function getSeasonMode() {
-    return isSeasonEnabled() ? 'christmas' : 'classic';
+    return resolveActiveSeason();
   }
 
   function syncReducedMotionAttr() {
@@ -55,22 +49,17 @@
   }
 
   function applyTheme(mode, persist = false) {
-    let target = mode;
-    if (persist && (mode === 'daylight' || mode === 'moonlight')) {
+    const target = mode === 'moonlight' ? 'moonlight' : 'daylight';
+    if (persist) {
       try {
-        window.localStorage.setItem(STORAGE_KEY, mode);
+        window.localStorage.setItem(STORAGE_KEY, target);
       } catch (e) {}
     }
-    if (isCombatRoute() && mode !== 'daylight' && mode !== 'moonlight') {
-      target = 'combat';
-    } else if (isCombatRoute() && !persist) {
-      target = 'combat';
-    }
     document.documentElement.dataset.theme = target;
-    document.documentElement.dataset.preferredTheme = getSavedThemePreference();
+    document.documentElement.dataset.preferredTheme = target;
     try {
       window.dispatchEvent(new CustomEvent('glp:themechange', {
-        detail: { activeTheme: target, preferredTheme: getSavedThemePreference() }
+        detail: { activeTheme: target, preferredTheme: target }
       }));
     } catch (e) {}
     updateToggleButtons();
@@ -80,98 +69,34 @@
   function toggleTheme() {
     const currentPref = getSavedThemePreference();
     const next = currentPref === 'moonlight' ? 'daylight' : 'moonlight';
-    if (isCombatRoute()) {
-      try {
-        window.localStorage.setItem(STORAGE_KEY, next);
-      } catch (e) {}
-      document.documentElement.dataset.preferredTheme = next;
-      updateToggleButtons();
-      return next;
-    }
     return applyTheme(next, true);
   }
 
   function updateToggleButtons() {
     const pref = getSavedThemePreference();
-    const isMoon = pref === 'moonlight';
-    const label = isMoon ? 'Moonlight' : 'Daylight';
-    const title = isCombatRoute()
-      ? `Chủ đề giao diện ngoài trận: ${label} (Đấu Boss luôn giữ Combat Theme)`
-      : (isMoon ? 'Chuyển sang Sáng Ấm Cozy (Daylight)' : 'Chuyển sang Tối Thư Giãn (Moonlight)');
+    const isDark = pref === 'moonlight';
+    const title = isDark
+      ? 'Đang ở Chế độ Tối (Dark Mode) · Nhấn để chuyển sang Sáng'
+      : 'Đang ở Chế độ Sáng (Light Mode) · Nhấn để chuyển sang Tối';
     document.querySelectorAll('#themeToggleBtn').forEach((btn) => {
-      btn.setAttribute('aria-pressed', String(isMoon));
+      btn.setAttribute('aria-pressed', String(isDark));
       btn.setAttribute('title', title);
-      btn.innerHTML = isMoon
-        ? '<i class="bi bi-moon-stars-fill" aria-hidden="true"></i><span>Moon</span>'
-        : '<i class="bi bi-sun-fill" aria-hidden="true"></i><span>Sun</span>';
+      btn.setAttribute('aria-label', title);
+      btn.innerHTML = isDark
+        ? '<i class="bi bi-moon-stars-fill" aria-hidden="true"></i><span>Tối</span>'
+        : '<i class="bi bi-sun-fill" aria-hidden="true"></i><span>Sáng</span>';
     });
-  }
-
-  function updateSeasonalButtons() {
-    const enabled = isSeasonEnabled();
-    const label = enabled ? 'Tắt hiệu ứng Giáng sinh' : 'Bật hiệu ứng Giáng sinh';
-    document.querySelectorAll('#seasonalToggleBtn').forEach((btn) => {
-      btn.setAttribute('aria-pressed', String(enabled));
-      btn.setAttribute('title', label);
-      btn.setAttribute('aria-label', label);
-      btn.innerHTML = enabled
-        ? '<i class="bi bi-snow2" aria-hidden="true"></i><span class="seasonal-toggle-btn__text">Giáng sinh</span>'
-        : '<i class="bi bi-snow" aria-hidden="true"></i><span class="seasonal-toggle-btn__text">Cổ điển</span>';
-    });
-  }
-
-  function applySeason(mode, persist = true) {
-    const enabled = mode === true || mode === 'on' || mode === 'christmas';
-    if (persist) {
-      try {
-        window.localStorage.setItem(SEASON_STORAGE_KEY, enabled ? 'on' : 'off');
-      } catch (e) {}
-    }
-    const season = enabled ? 'christmas' : 'classic';
-    document.documentElement.dataset.season = season;
-    try {
-      window.dispatchEvent(new CustomEvent('glp:seasonchange', {
-        detail: { season, enabled }
-      }));
-    } catch (e) {}
-    updateSeasonalButtons();
-    return season;
-  }
-
-  function toggleSeason() {
-    return applySeason(!isSeasonEnabled(), true);
-  }
-
-  function mountSeasonalButton() {
-    const navLinks = document.getElementById('mainNavLinks');
-    const navUserArea = document.getElementById('navUserArea');
-    if (!navLinks || document.getElementById('seasonalToggleBtn')) {
-      updateSeasonalButtons();
-      return;
-    }
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'seasonalToggleBtn';
-    btn.className = 'seasonal-toggle-btn';
-    btn.addEventListener('click', toggleSeason);
-    if (navUserArea && navUserArea.parentElement === navLinks) {
-      navLinks.insertBefore(btn, navUserArea);
-    } else {
-      navLinks.appendChild(btn);
-    }
-    updateSeasonalButtons();
   }
 
   function mountToggleButton() {
-    mountSeasonalButton();
+    // Ensure any legacy seasonal toggle button is never rendered (seasonal-by-design)
+    const legacySeasonal = document.getElementById('seasonalToggleBtn');
+    if (legacySeasonal) legacySeasonal.remove();
+
     const navLinks = document.getElementById('mainNavLinks');
     const navUserArea = document.getElementById('navUserArea');
-    if (isCombatRoute()) {
-      const existing = document.getElementById('themeToggleBtn');
-      if (existing) existing.remove();
-      return;
-    }
-    if (!navLinks || document.getElementById('themeToggleBtn')) {
+    if (!navLinks) return;
+    if (document.getElementById('themeToggleBtn')) {
       updateToggleButtons();
       return;
     }
@@ -189,10 +114,10 @@
     updateToggleButtons();
   }
 
-  // Immediate synchronous application before paint to prevent flash
-  const initial = isCombatRoute() ? 'combat' : getSavedThemePreference();
-  document.documentElement.dataset.theme = initial;
-  document.documentElement.dataset.preferredTheme = getSavedThemePreference();
+  // Immediate synchronous application before first paint to prevent theme/season flash
+  const initialTheme = getSavedThemePreference();
+  document.documentElement.dataset.theme = initialTheme;
+  document.documentElement.dataset.preferredTheme = initialTheme;
   document.documentElement.dataset.season = getSeasonMode();
   syncReducedMotionAttr();
   try {
@@ -205,14 +130,12 @@
     getActiveTheme: () => document.documentElement.dataset.theme || 'daylight',
     setTheme: (mode) => applyTheme(mode, true),
     toggle: toggleTheme,
-    restoreCombatMode: () => applyTheme('combat', false)
+    restoreCombatMode: () => applyTheme(getSavedThemePreference(), false)
   };
 
   window.LexSeason = {
     isEnabled: isSeasonEnabled,
     getSeason: getSeasonMode,
-    setSeason: (mode) => applySeason(mode, true),
-    toggle: toggleSeason,
     isReducedMotion: () => document.documentElement.dataset.motion === 'reduced'
   };
 

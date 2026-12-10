@@ -41,4 +41,10 @@ public class CoreWordGuessEvent {
 
     @Column(name = "guessed_at", insertable = false, updatable = false)
     private LocalDateTime guessedAt;
+
+    @Column(name = "action_id", length = 80)
+    private String actionId;
+
+    @Column(name = "outcome_meta_json", length = 1000)
+    private String outcomeMetaJson;
 }

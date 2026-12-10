@@ -44,4 +44,9 @@ public class LexRaidSessionDto {
     private String currentEnemyName;
     private java.util.List<LexRaidEncounterWaveDto> encounterRoster;
     private java.util.List<String> grantedMilestones;
+    private java.util.List<java.util.List<String>> board;
+    private String bossMechanicCode;
+    private String bossMechanicName;
+    private String bossMechanicState;
+    private String bossMechanicHint;
 }

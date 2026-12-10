@@ -34,6 +34,9 @@ public class ProgressionServiceImpl implements ProgressionService {
     private final UserWordMasteryRepository wordMasteryRepository;
     private final StageRepository stageRepository;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private UserLoadoutRepository userLoadoutRepository;
+
     @Override
     @Transactional
     public ProgressionSnapshotDto getProgression(Long userId) {
@@ -257,6 +260,16 @@ public class ProgressionServiceImpl implements ProgressionService {
         wallet.setSelectedHeroCode(heroCode);
         walletRepository.save(wallet);
 
+        // ISSUE-P7-05: Keep legacy user_loadouts in sync when progression loadout changes (zero split-brain)
+        if (userLoadoutRepository != null) {
+            userLoadoutRepository.findByUserUserId(user.getUserId()).ifPresent(legacyLoadout -> {
+                if (!heroCode.equalsIgnoreCase(legacyLoadout.getUnitCode())) {
+                    legacyLoadout.setUnitCode(heroCode);
+                    userLoadoutRepository.save(legacyLoadout);
+                }
+            });
+        }
+
         return buildSnapshot(user, wallet);
     }
 
@@ -350,10 +363,19 @@ public class ProgressionServiceImpl implements ProgressionService {
     }
 
     private UserProgressionWallet createInitialProgression(User user) {
+        String initialHero = "warrior";
+        if (userLoadoutRepository != null && user.getUserId() != null) {
+            String legacyHero = userLoadoutRepository.findByUserUserId(user.getUserId())
+                    .map(l -> normalizeCode(l.getUnitCode()))
+                    .orElse(null);
+            if (legacyHero != null && STARTER_HEROES.contains(legacyHero)) {
+                initialHero = legacyHero;
+            }
+        }
         UserProgressionWallet wallet = new UserProgressionWallet();
         wallet.setUser(user);
         wallet.setSkillPoints(INITIAL_SKILL_POINTS);
-        wallet.setSelectedHeroCode("warrior");
+        wallet.setSelectedHeroCode(initialHero);
         wallet = walletRepository.save(wallet);
 
         for (String heroCode : STARTER_HEROES) {

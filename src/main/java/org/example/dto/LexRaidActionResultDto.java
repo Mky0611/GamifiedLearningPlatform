@@ -67,4 +67,15 @@ public class LexRaidActionResultDto {
     private String currentEnemyCode;
     private String currentEnemyName;
     private boolean replayed;
+    private String morphologyForm;
+    private boolean morphologyVerified;
+    private String morphologyRoot;
+    private String morphologyEffectCode;
+    private String morphologyEffectLabel;
+    private Integer morphologyBonusDamage;
+    private String bossMechanicCode;
+    private String bossMechanicName;
+    private String bossMechanicState;
+    private String bossMechanicHint;
+    private String bossMechanicEvent;
 }

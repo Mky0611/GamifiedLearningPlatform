@@ -7,7 +7,7 @@
   const BALANCE = {
     minWordLength: 3,
     whitelistMinLength: 2,
-    maxWordLength: 12,
+    maxWordLength: 15,
     damagePerChar: 5,
     damagePerCombo: 2,
     topicBonusPct: 30,
@@ -193,6 +193,140 @@
     return lexiconLoadingPromise;
   }
 
+  const IRREGULAR_PAST_TO_BASE = {
+    WENT:'GO', GONE:'GO', BUILT:'BUILD', WROTE:'WRITE', WRITTEN:'WRITE', SPOKE:'SPEAK', SPOKEN:'SPEAK',
+    TAUGHT:'TEACH', THOUGHT:'THINK', BROUGHT:'BRING', CAUGHT:'CATCH', FOUND:'FIND', KNEW:'KNOW', KNOWN:'KNOW',
+    GAVE:'GIVE', GIVEN:'GIVE', TOOK:'TAKE', TAKEN:'TAKE', DROVE:'DRIVE', DRIVEN:'DRIVE', CHOSE:'CHOOSE', CHOSEN:'CHOOSE',
+    BROKE:'BREAK', BROKEN:'BREAK', FROZE:'FREEZE', FROZEN:'FREEZE', BEGAN:'BEGIN', BEGUN:'BEGIN', SWAM:'SWIM', SWUM:'SWIM',
+    FLEW:'FLY', FLOWN:'FLY', GREW:'GROW', GROWN:'GROW', DREW:'DRAW', DRAWN:'DRAW', FELL:'FALL', FALLEN:'FALL',
+    HELD:'HOLD', KEPT:'KEEP', LEFT:'LEAVE', LOST:'LOSE', MADE:'MAKE', MEANT:'MEAN', MET:'MEET', PAID:'PAY',
+    RAN:'RUN', SAID:'SAY', SAW:'SEE', SEEN:'SEE', SENT:'SEND', SLEPT:'SLEEP', SOLD:'SELL', SPENT:'SPEND',
+    STOOD:'STAND', TOLD:'TELL', UNDERSTOOD:'UNDERSTAND', WON:'WIN', WORE:'WEAR', WORN:'WEAR', SANG:'SING', SUNG:'SING',
+    SHONE:'SHINE', SHOT:'SHOOT', SAT:'SIT', STRUCK:'STRIKE', THREW:'THROW', THROWN:'THROW', WOKE:'WAKE', WOKEN:'WAKE',
+    BOUGHT:'BUY', FOUGHT:'FIGHT', SOUGHT:'SEEK', FORGOT:'FORGET', FORGOTTEN:'FORGET', BECAME:'BECOME', CAME:'COME',
+    DID:'DO', DONE:'DO', ATE:'EAT', EATEN:'EAT', GOT:'GET', GOTTEN:'GET', HAD:'HAVE', HEARD:'HEAR',
+    LED:'LEAD', LIT:'LIGHT', PROVEN:'PROVE', ROSE:'RISE', RISEN:'RISE', SHOWN:'SHOW'
+  };
+
+  function pickKnownRoot(candidates, extraAllowedSet = null) {
+    for (let i = 0; i < candidates.length; i++) {
+      const c = candidates[i];
+      if (!c || c.length < 2) continue;
+      if (lexiconSet.has(c) || TWO_LETTER_WHITELIST.has(c) || (extraAllowedSet && extraAllowedSet.has(c))) {
+        return c;
+      }
+    }
+    return null;
+  }
+
+  function analyzeMorphology(word, extraAllowedSet = null) {
+    const w = normalizeWord(word);
+    if (w.length < 3) return { normalizedWord: w, rootCandidate: null, formCode: 'BASE', vietnameseTag: null, suffix: '', derived: false };
+
+    if (IRREGULAR_PAST_TO_BASE[w]) {
+      return { normalizedWord: w, rootCandidate: IRREGULAR_PAST_TO_BASE[w], formCode: 'PAST_IRREGULAR', vietnameseTag: 'Quá khứ bất quy tắc', suffix: '', derived: true };
+    }
+
+    if (w.length >= 6 && (w.endsWith('TION') || w.endsWith('SION'))) {
+      const stems = [];
+      if (w.endsWith('ATION') && w.length >= 7) {
+        const s = w.slice(0, -5);
+        stems.push(s + 'E', s + 'ATE', s);
+      } else if (w.endsWith('ITION') && w.length >= 7) {
+        const s = w.slice(0, -5);
+        stems.push(s + 'E', s);
+      } else if (w.endsWith('TION')) {
+        const s = w.slice(0, -4);
+        stems.push(s + 'T', s + 'TE', s + 'E', s);
+      } else {
+        const s = w.slice(0, -4);
+        stems.push(s + 'DE', s + 'D', s + 'SE', s + 'S', s + 'T');
+      }
+      const root = pickKnownRoot(stems, extraAllowedSet);
+      return { normalizedWord: w, rootCandidate: root, formCode: 'NOUN_TION', vietnameseTag: 'Danh từ -tion/-sion', suffix: w.endsWith('TION') ? '-tion' : '-sion', derived: Boolean(root) };
+    }
+
+    if (w.length >= 5 && w.endsWith('ING')) {
+      const s = w.slice(0, -3);
+      const stems = [];
+      if (s.endsWith('Y') && s.length >= 2) stems.push(s.slice(0, -1) + 'IE');
+      stems.push(s, s + 'E');
+      if (s.length >= 3 && s[s.length - 1] === s[s.length - 2]) stems.push(s.slice(0, -1));
+      const root = pickKnownRoot(stems, extraAllowedSet);
+      if (root) return { normalizedWord: w, rootCandidate: root, formCode: 'VERB_ING', vietnameseTag: 'Động từ / V-ing', suffix: '-ing', derived: true };
+    }
+
+    if (w.length >= 4 && w.endsWith('ED')) {
+      const stems = [];
+      if (w.endsWith('IED') && w.length >= 5) stems.push(w.slice(0, -3) + 'Y');
+      const s = w.slice(0, -2);
+      stems.push(s, s + 'E');
+      if (s.length >= 3 && s[s.length - 1] === s[s.length - 2]) stems.push(s.slice(0, -1));
+      const root = pickKnownRoot(stems, extraAllowedSet);
+      if (root) return { normalizedWord: w, rootCandidate: root, formCode: 'PAST_ED', vietnameseTag: 'Quá khứ / Phân từ -ed', suffix: '-ed', derived: true };
+    }
+
+    if (w.length >= 4 && w.endsWith('LY')) {
+      const stems = [];
+      if (w.endsWith('ILY') && w.length >= 5) stems.push(w.slice(0, -3) + 'Y');
+      if (w.endsWith('ALLY') && w.length >= 6) stems.push(w.slice(0, -2), w.slice(0, -4));
+      const s = w.slice(0, -2);
+      stems.push(s, s + 'E', s + 'L');
+      const root = pickKnownRoot(stems, extraAllowedSet);
+      if (root) return { normalizedWord: w, rootCandidate: root, formCode: 'ADVERB_LY', vietnameseTag: 'Trạng từ -ly', suffix: '-ly', derived: true };
+    }
+
+    const derivSpecs = [
+      ['MENT', 'NOUN_MENT', 'Danh từ -ment'],
+      ['NESS', 'NOUN_NESS', 'Danh từ -ness'],
+      ['FUL', 'ADJ_FUL', 'Tính từ -ful'],
+      ['LESS', 'ADJ_LESS', 'Tính từ -less'],
+      ['ABLE', 'ADJ_ABLE', 'Tính từ -able'],
+      ['IBLE', 'ADJ_IBLE', 'Tính từ -ible']
+    ];
+    for (let i = 0; i < derivSpecs.length; i++) {
+      const [suf, code, tag] = derivSpecs[i];
+      if (w.length >= suf.length + 3 && w.endsWith(suf)) {
+        const s = w.slice(0, -suf.length);
+        const stems = [s, s + 'E'];
+        if (s.endsWith('I') && s.length >= 3) stems.push(s.slice(0, -1) + 'Y');
+        const root = pickKnownRoot(stems, extraAllowedSet);
+        if (root) return { normalizedWord: w, rootCandidate: root, formCode: code, vietnameseTag: tag, suffix: `-${suf.toLowerCase()}`, derived: true };
+      }
+    }
+
+    if (w.length >= 5 && w.endsWith('EST')) {
+      const s = w.slice(0, -3);
+      const stems = [];
+      if (w.endsWith('IEST') && w.length >= 6) stems.push(w.slice(0, -4) + 'Y');
+      stems.push(s, s + 'E');
+      if (s.length >= 3 && s[s.length - 1] === s[s.length - 2]) stems.push(s.slice(0, -1));
+      const root = pickKnownRoot(stems, extraAllowedSet);
+      if (root) return { normalizedWord: w, rootCandidate: root, formCode: 'SUPERLATIVE_EST', vietnameseTag: 'So sánh nhất -est', suffix: '-est', derived: true };
+    }
+
+    if (w.length >= 4 && w.endsWith('ER')) {
+      const s = w.slice(0, -2);
+      const stems = [];
+      if (w.endsWith('IER') && w.length >= 5) stems.push(w.slice(0, -3) + 'Y');
+      stems.push(s, s + 'E');
+      if (s.length >= 3 && s[s.length - 1] === s[s.length - 2]) stems.push(s.slice(0, -1));
+      const root = pickKnownRoot(stems, extraAllowedSet);
+      if (root) return { normalizedWord: w, rootCandidate: root, formCode: 'FORM_ER', vietnameseTag: 'Dạng -er', suffix: '-er', derived: true };
+    }
+
+    if (w.length >= 4 && w.endsWith('S') && !w.endsWith('SS')) {
+      const stems = [];
+      if (w.endsWith('IES') && w.length >= 5) stems.push(w.slice(0, -3) + 'Y');
+      if (w.endsWith('ES') && w.length >= 4) stems.push(w.slice(0, -2));
+      stems.push(w.slice(0, -1));
+      const root = pickKnownRoot(stems, extraAllowedSet);
+      if (root) return { normalizedWord: w, rootCandidate: root, formCode: 'PLURAL_S', vietnameseTag: 'Số nhiều / Ngôi 3 -s', suffix: '-s', derived: true };
+    }
+
+    return { normalizedWord: w, rootCandidate: null, formCode: 'BASE', vietnameseTag: null, suffix: '', derived: false };
+  }
+
   function isEnglishLexiconWord(word, extraAllowedSet = null) {
     const clean = normalizeWord(word);
     if (clean.length === 2) {
@@ -201,7 +335,9 @@
     }
     if (clean.length < BALANCE.minWordLength || clean.length > BALANCE.maxWordLength) return false;
     if (extraAllowedSet && extraAllowedSet.has(clean)) return true;
-    return lexiconSet.has(clean);
+    if (lexiconSet.has(clean) || IRREGULAR_PAST_TO_BASE[clean]) return true;
+    const morph = analyzeMorphology(clean, extraAllowedSet);
+    return Boolean(morph.derived && morph.rootCandidate);
   }
 
   function isCommonEnglishWord(word) {
@@ -228,23 +364,38 @@
     return { mode: 'campaign', chapterNo: ch, ...base };
   }
 
+  function computeLengthBonusDamage(wordLength) {
+    const len = Math.max(0, Math.min(BALANCE.maxWordLength, Number(wordLength || 0)));
+    if (len < 6) return 0;
+    return (len * len) - (len * BALANCE.damagePerChar);
+  }
+
+  function resolvePowerTier(wordLength) {
+    const len = Number(wordLength || 0);
+    if (len >= 10) return { code: 'LEGENDARY', label: 'HUYỀN THOẠI' };
+    if (len >= 8) return { code: 'SUPER', label: 'SIÊU BẠO KÍCH' };
+    if (len >= 6) return { code: 'STRONG', label: 'TỪ DÀI MẠNH' };
+    return { code: 'NORMAL', label: 'HỢP LỆ' };
+  }
+
   function calculateAttackMetrics(wordLength, comboAfter, isTopicWord) {
-    const len = Math.max(0, Number(wordLength || 0));
+    const len = Math.max(0, Math.min(BALANCE.maxWordLength, Number(wordLength || 0)));
     if (len < BALANCE.whitelistMinLength) {
-      return { baseDamage: 0, bonusDamage: 0, totalDamage: 0, manaGain: 0 };
+      return { baseDamage: 0, lengthBonus: 0, bonusDamage: 0, totalDamage: 0, manaGain: 0, powerTier: resolvePowerTier(0) };
     }
-    const baseDamage = (len * BALANCE.damagePerChar) + (Math.max(0, Number(comboAfter || 0)) * BALANCE.damagePerCombo);
+    const lengthBonus = computeLengthBonusDamage(len);
+    const baseDamage = (len * BALANCE.damagePerChar) + lengthBonus + (Math.max(0, Number(comboAfter || 0)) * BALANCE.damagePerCombo);
     const totalDamage = isTopicWord
       ? Math.round(baseDamage * (1 + BALANCE.topicBonusPct / 100))
       : baseDamage;
     const bonusDamage = Math.max(0, totalDamage - baseDamage);
     let manaGain = Math.min(BALANCE.maxManaGain, Math.max(BALANCE.minManaGain, Math.floor(len / 2)));
     if (isTopicWord) manaGain = Math.min(BALANCE.maxManaCap, manaGain + BALANCE.topicExtraMana);
-    return { baseDamage, bonusDamage, totalDamage, manaGain };
+    return { baseDamage, lengthBonus, bonusDamage, totalDamage, manaGain, powerTier: resolvePowerTier(len) };
   }
 
-  // Everyday recognizable anchors + rare-letter guards (avoid >1 Q/X/Z/J unless Core/Topic requires)
-  const FREQ_POOL = 'EEEEEEEAAAAAIIIIIOOOOUUUTTTTNNNNSSSSRRRRHHHHLLLLDDDDCCCMMMPPPBBBFFFGGWWYYK';
+  // Affix-rich English frequency pool (vowels + T,I,O,N,G,E,D,L,Y,R,S) to maximize long-word connectivity
+  const FREQ_POOL = 'EEEEEEEEEEEEEEAAAAAAAAAAIIIIIIIIIIOOOOOOOOOUUUUUTTTTTTTTNNNNNNNNSSSSSSSSRRRRRRRRHHHHHLLLLLLDDDDDDCCCCMMMMMPPPPPPBBBFFFGGGGWWYYYYKKVVJXZQ';
   const VOWELS = 'AEIOU';
   const COMMON_3_5_ANCHORS = [
     'TIME', 'WATER', 'BOOK', 'HOME', 'WORK', 'FOOD', 'TREE', 'STAR', 'FIRE', 'WIND',
@@ -291,7 +442,7 @@
     return { count, matched };
   }
 
-  function generateSolvableBoard({ coreWord = 'LEARN', topicWords = [], rows = 5, cols = 5, seed = Date.now(), minGlobalWords = 8, minCommonWords = 6, commonPoolOverride = null } = {}) {
+  function generateSolvableBoard({ coreWord = 'LEARN', topicWords = [], rows = 5, cols = 7, seed = Math.floor(Math.random() * 1e9) ^ Date.now(), minGlobalWords = 8, minCommonWords = 6, commonPoolOverride = null } = {}) {
     const cleanCore = normalizeWord(coreWord) || 'LEARN';
     const cleanTopics = topicWords.map(normalizeWord).filter((w) => w.length >= 3 && w.length <= 8 && w !== cleanCore);
     const activeCommonPool = Array.isArray(commonPoolOverride) && commonPoolOverride.length
@@ -395,12 +546,55 @@
     };
   }
 
+  function replaceUsedTilesClient(board, selectedTiles, coreWord = '') {
+    if (!Array.isArray(board) || !board.length || !Array.isArray(selectedTiles) || !selectedTiles.length) return board;
+    const next = board.map((row) => row.slice());
+    const replacedSlots = [];
+    const seen = new Set();
+    selectedTiles.forEach((tile) => {
+      const r = Number(tile.row);
+      const c = Number(tile.col);
+      if (!next[r] || c < 0 || c >= next[r].length) return;
+      const key = `${r}:${c}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      const prev = String(next[r][c] || '').toUpperCase();
+      let ch = FREQ_POOL[Math.floor(Math.random() * FREQ_POOL.length)];
+      for (let t = 0; t < 4 && ch === prev; t++) {
+        ch = FREQ_POOL[Math.floor(Math.random() * FREQ_POOL.length)];
+      }
+      next[r][c] = ch;
+      replacedSlots.push({ r, c });
+    });
+
+    const cleanCore = normalizeWord(coreWord);
+    if (cleanCore && replacedSlots.length) {
+      const avail = {};
+      next.forEach((row) => row.forEach((ch) => { avail[ch] = (avail[ch] || 0) + 1; }));
+      const need = {};
+      for (const ch of cleanCore) need[ch] = (need[ch] || 0) + 1;
+      const missing = [];
+      Object.keys(need).forEach((ch) => {
+        const diff = need[ch] - (avail[ch] || 0);
+        for (let i = 0; i < diff; i++) missing.push(ch);
+      });
+      if (missing.length) {
+        for (let i = 0; i < Math.min(missing.length, replacedSlots.length); i++) {
+          next[replacedSlots[i].r][replacedSlots[i].c] = missing[i];
+        }
+      }
+    }
+    return next;
+  }
+
   window.LexRaidBalance = {
     BALANCE,
     SEED_ENGLISH_WORDS,
     TWO_LETTER_WHITELIST,
+    IRREGULAR_PAST_TO_BASE,
     normalizeWord,
     loadOfflineLexicon,
+    analyzeMorphology,
     isEnglishLexiconWord,
     isCommonEnglishWord,
     isLexiconLoaded: () => lexiconLoaded,
@@ -408,8 +602,11 @@
     getLexiconSize: () => lexiconSet.size,
     getCommonLexiconSize: () => commonSet.size,
     getChapterRules,
+    computeLengthBonusDamage,
+    resolvePowerTier,
     calculateAttackMetrics,
     countFormableWords,
-    generateSolvableBoard
+    generateSolvableBoard,
+    replaceUsedTilesClient
   };
 })();

@@ -123,14 +123,14 @@ class LexRaidGlobalLexiconTest {
                 + "[\"N\",\"E\",\"T\",\"K\",\"A\"]"
                 + "]");
 
-        when(raidSessionRepository.findById(200L)).thenReturn(Optional.of(session));
-        when(stageCoreWordRepository.findByStageStageIdOrderByRevealOrderAsc(1L)).thenReturn(List.of());
-        when(vocabularyWordRepository.findTop40ByVocabularySetVocabularySetIdOrderByWordTextAsc(20L)).thenReturn(List.of());
-        when(boardSnapshotRepository.findTopByRaidSessionRaidSessionIdOrderBySnapshotNoDesc(200L))
+        lenient().when(raidSessionRepository.findById(200L)).thenReturn(Optional.of(session));
+        lenient().when(stageCoreWordRepository.findByStageStageIdOrderByRevealOrderAsc(1L)).thenReturn(List.of());
+        lenient().when(vocabularyWordRepository.findTop40ByVocabularySetVocabularySetIdOrderByWordTextAsc(20L)).thenReturn(List.of());
+        lenient().when(boardSnapshotRepository.findTopByRaidSessionRaidSessionIdOrderBySnapshotNoDesc(200L))
                 .thenReturn(Optional.of(snapshot));
         lenient().when(wordSubmitEventRepository.findByRaidSessionRaidSessionIdAndIsValidTrue(200L)).thenReturn(List.of());
         lenient().when(wordSubmitEventRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
-        when(raidSessionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        lenient().when(raidSessionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
     }
 
     private WordPathTileDto tile(int r, int c, String val) {
@@ -392,6 +392,7 @@ class LexRaidGlobalLexiconTest {
         org.example.dto.LexRaidGuessCoreWordRequest guessReq = new org.example.dto.LexRaidGuessCoreWordRequest();
         guessReq.setStageCoreWordId(301L);
         guessReq.setGuessedWord("LEARN");
+        guessReq.setActionId("glt-guess-board-1");
 
         LexRaidActionResultDto guessRes = service.guessCoreWord(200L, guessReq);
         assertTrue(guessRes.isAccepted());
@@ -453,6 +454,7 @@ class LexRaidGlobalLexiconTest {
         org.example.dto.LexRaidGuessCoreWordRequest guessReq = new org.example.dto.LexRaidGuessCoreWordRequest();
         guessReq.setStageCoreWordId(309L);
         guessReq.setGuessedWord("LEARN");
+        guessReq.setActionId("glt-guess-parity-1");
 
         LexRaidActionResultDto res = service.guessCoreWord(200L, guessReq);
         assertTrue(res.isAccepted());
@@ -493,6 +495,7 @@ class LexRaidGlobalLexiconTest {
         org.example.dto.LexRaidGuessCoreWordRequest guessReq = new org.example.dto.LexRaidGuessCoreWordRequest();
         guessReq.setStageCoreWordId(310L);
         guessReq.setGuessedWord("LEARN");
+        guessReq.setActionId("glt-guess-carry-1");
 
         LexRaidActionResultDto res = service.guessCoreWord(200L, guessReq);
         assertTrue(res.isAccepted());
@@ -502,6 +505,97 @@ class LexRaidGlobalLexiconTest {
         assertEquals(500 - res.getDamageDealt(), session.getBossHpRemaining(), "Remaining Boss HP must carry over instead of resetting to baseHp");
         assertTrue(session.getBossHpRemaining() < 500 && session.getBossHpRemaining() > 0);
         assertEquals("ACTIVE", session.getStatus());
+    }
+
+    @Test
+    void escalatesDamageQuadraticallyForLongWordsAndPreservesShortBaseline() {
+        LexRaidBalanceConfig cfg = new LexRaidBalanceConfig();
+        // Short words (2..5 chars) keep exact baseline (len * 5 + combo * 2)
+        assertEquals(12, cfg.computeBaseDamage(2, 1));
+        assertEquals(27, cfg.computeBaseDamage(5, 1));
+        assertEquals(0, cfg.computeLengthBonusDamage(5));
+        // Long words (6+ chars) scale quadratically (len * len + combo * 2)
+        assertEquals(38, cfg.computeBaseDamage(6, 1));   // 36 + 2
+        assertEquals(51, cfg.computeBaseDamage(7, 1));   // 49 + 2
+        assertEquals(66, cfg.computeBaseDamage(8, 1));   // 64 + 2
+        assertEquals(83, cfg.computeBaseDamage(9, 1));   // 81 + 2
+        assertEquals(102, cfg.computeBaseDamage(10, 1)); // 100 + 2
+        assertEquals(146, cfg.computeBaseDamage(12, 1)); // 144 + 2
+        assertTrue(cfg.computeTotalDamage(9, 1, true) > cfg.computeTotalDamage(5, 1, true) * 2);
+    }
+
+    @Test
+    void recognizesMorphologicalFormsAndTranslatesViaDbRoot() {
+        EnglishLexiconService fullLex = new EnglishLexiconService();
+        assertTrue(fullLex.isValidEnglishWord("COMPILING"));
+        assertTrue(fullLex.isValidEnglishWord("COMPILED"));
+        assertTrue(fullLex.isValidEnglishWord("QUICKLY"));
+        assertTrue(fullLex.isValidEnglishWord("CREATION"));
+        assertTrue(fullLex.isValidEnglishWord("DEVELOPED"));
+        assertTrue(fullLex.isValidEnglishWord("WENT"));
+        assertTrue(fullLex.isValidEnglishWord("BUILT"));
+
+        assertEquals("VERB_ING", fullLex.analyzeMorphology("COMPILING").formCode());
+        assertEquals("COMPILE", fullLex.analyzeMorphology("COMPILING").rootCandidate());
+        assertEquals("PAST_ED", fullLex.analyzeMorphology("DEVELOPED").formCode());
+        assertEquals("ADVERB_LY", fullLex.analyzeMorphology("QUICKLY").formCode());
+        assertEquals("NOUN_TION", fullLex.analyzeMorphology("CREATION").formCode());
+        assertEquals("PAST_IRREGULAR", fullLex.analyzeMorphology("BUILT").formCode());
+        assertEquals("BUILD", fullLex.analyzeMorphology("BUILT").rootCandidate());
+
+        LexRaidServiceImpl fullService = new LexRaidServiceImpl(
+                stageRepository, stageObjectiveRepository, stageCoreWordRepository, vocabularyWordRepository,
+                userRepository, gameModeRepository, gameSessionRepository, raidSessionRepository,
+                boardSnapshotRepository, wordSubmitEventRepository, coreWordGuessEventRepository,
+                userWordMasteryRepository, userStageProgressRepository, bossRepository,
+                rpgProgressionService, fullLex, new LexRaidBalanceConfig()
+        );
+        VocabularyWord compileWord = new VocabularyWord();
+        compileWord.setWordId(1L);
+        compileWord.setWordText("compile");
+        compileWord.setNormalizedText("compile");
+        compileWord.setPartOfSpeech("verb");
+        compileWord.setMeaningVi("biên dịch");
+        when(vocabularyWordRepository.findFirstByNormalizedTextIgnoreCaseAndIsActiveTrue("COMPILING"))
+                .thenReturn(Optional.empty());
+        when(vocabularyWordRepository.findFirstByNormalizedTextIgnoreCaseAndIsActiveTrue("COMPILE"))
+                .thenReturn(Optional.of(compileWord));
+
+        java.util.Map<String, Object> lookup = fullService.lookupWordMeaning("COMPILING");
+        assertEquals(true, lookup.get("valid"));
+        assertEquals("COMPILE", lookup.get("rootWord"));
+        assertTrue(String.valueOf(lookup.get("formattedMeaning")).contains("biên dịch"));
+    }
+
+    @Test
+    void replacesOnlyConsumedTilesAndKeepsUntouchedTilesStableOnNormalAttack() {
+        when(vocabularyWordRepository.findByVocabularySetVocabularySetIdAndNormalizedText(20L, "WATER"))
+                .thenReturn(Optional.empty());
+
+        LexRaidSubmitWordRequest req = new LexRaidSubmitWordRequest();
+        req.setSubmittedWord("WATER");
+        req.setPath(List.of(
+                tile(0, 0, "W"),
+                tile(4, 4, "A"),
+                tile(2, 3, "T"),
+                tile(2, 4, "E"),
+                tile(3, 0, "R")
+        ));
+        LexRaidActionResultDto res = service.submitWord(200L, req);
+        assertTrue(res.isAccepted());
+        List<List<String>> next = res.getBoard();
+        assertNotNull(next);
+        assertEquals(5, next.size());
+        // Untouched coordinates must remain identical to snapshot!
+        assertEquals("C", next.get(0).get(1));
+        assertEquals("L", next.get(0).get(2));
+        assertEquals("X", next.get(0).get(3));
+        assertEquals("Y", next.get(0).get(4));
+        assertEquals("Q", next.get(1).get(0));
+        assertEquals("A", next.get(1).get(1));
+        assertEquals("I", next.get(1).get(2));
+        assertEquals("P", next.get(2).get(0));
+        assertEquals("N", next.get(4).get(0));
     }
 
     private List<WordPathTileDto> findWordPathOnBoard(List<List<String>> board, String word) {

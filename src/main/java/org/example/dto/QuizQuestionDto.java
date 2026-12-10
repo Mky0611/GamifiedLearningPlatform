@@ -18,5 +18,7 @@ public class QuizQuestionDto {
     private String difficulty;
     private Integer pointsBase;
     private Integer orderNo;
+    private Long wordId;
+    private String wordText;
     private List<QuizAnswerOptionDto> options;
 }

@@ -116,6 +116,10 @@
     return (document.documentElement.dataset.season || 'christmas') === 'christmas';
   }
 
+  function isLightTheme() {
+    return (document.documentElement.dataset.theme || 'daylight') === 'daylight';
+  }
+
   function hydratePixelArt() {
     document.querySelectorAll('[data-xmas-svg]').forEach((host) => {
       const key = host.dataset.xmasSvg;
@@ -227,11 +231,17 @@
 
       const px = Math.round(f.x);
       const py = Math.round(f.y);
-      snowCtx.globalAlpha = f.alpha;
-      snowCtx.fillStyle = f.sparkle ? '#8be0ff' : '#f4f9ff';
+      const light = isLightTheme();
+      snowCtx.globalAlpha = light ? Math.min(0.95, f.alpha * 0.92) : f.alpha;
+      if (light) {
+        // Soft ice-blue rim makes snow crisp against daylight parchment while staying cozy
+        snowCtx.fillStyle = f.sparkle ? '#38bdf8' : '#e0f2fe';
+      } else {
+        snowCtx.fillStyle = f.sparkle ? '#8be0ff' : '#f4f9ff';
+      }
       snowCtx.fillRect(px, py, f.size, f.size);
       if (f.sparkle && f.size >= 2) {
-        snowCtx.fillStyle = '#ffffff';
+        snowCtx.fillStyle = light ? '#bae6fd' : '#ffffff';
         snowCtx.fillRect(px - 1, py + 1, 1, 1);
         snowCtx.fillRect(px + f.size, py + 1, 1, 1);
       }
@@ -287,6 +297,12 @@
     syncSnowPlayback();
   }
 
+  function onThemeChange() {
+    if (snowCtx && snowCanvas) {
+      drawSnowFrame(0, performance.now() / 1000);
+    }
+  }
+
   function cleanup() {
     if (rafId) {
       window.cancelAnimationFrame(rafId);
@@ -295,6 +311,7 @@
     window.removeEventListener('resize', onResize);
     document.removeEventListener('visibilitychange', onVisibilityChange);
     window.removeEventListener('glp:seasonchange', onSeasonChange);
+    window.removeEventListener('glp:themechange', onThemeChange);
     window.removeEventListener('pagehide', cleanup);
     mounted = false;
   }
@@ -318,6 +335,7 @@
     window.addEventListener('resize', onResize, { passive: true });
     document.addEventListener('visibilitychange', onVisibilityChange);
     window.addEventListener('glp:seasonchange', onSeasonChange);
+    window.addEventListener('glp:themechange', onThemeChange);
     window.addEventListener('pagehide', cleanup);
   }
 

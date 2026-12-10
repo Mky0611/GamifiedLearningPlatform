@@ -2,6 +2,7 @@ package org.example.dto;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 import java.util.List;
@@ -16,5 +17,6 @@ public class LexRaidSubmitWordRequest {
     private String boardJson;
     private Integer roundNo;
     private Long userId;
+    @Size(max = 80, message = "actionId toi da 80 ky tu")
     private String actionId;
 }

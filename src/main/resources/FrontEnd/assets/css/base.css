@@ -14,8 +14,8 @@ a{text-decoration:none;color:inherit} button,input{font:inherit} img{max-width:1
 .world-backdrop__credit{position:fixed;right:10px;bottom:8px;z-index:2;font-family:var(--font-mono,monospace);font-size:.66rem;color:rgba(255,235,179,.65);background:rgba(20,14,10,.65);padding:2px 6px;border:1px solid rgba(90,61,36,.6);pointer-events:none}
 
 .visually-hidden,.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.app-shell{min-height:100vh;position:relative;z-index:1}
-.page-container{width:min(1320px,calc(100vw - 32px));margin:0 auto}
+.app-shell{min-height:100vh;position:relative;z-index:1;max-width:100%;overflow-x:clip}
+.page-container{width:min(1320px,calc(100% - 32px));max-width:100%;margin:0 auto}
 
 /* Adventure Guild Timber Navbar */
 .main-nav{position:sticky;top:0;z-index:120;background:linear-gradient(180deg,#2b1d15 0%,#20150f 100%);border-bottom:4px solid #140d09;box-shadow:inset 0 2px 0 #5b3e2b, inset 0 -2px 0 #704e32, 0 4px 0 rgba(0,0,0,.48)}
@@ -24,7 +24,7 @@ a{text-decoration:none;color:inherit} button,input{font:inherit} img{max-width:1
 .brand:hover{color:#ffd666}
 .brand__logo{width:42px;height:42px;max-width:none;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 2px 0 #140d09);flex-shrink:0}
 
-.nav-links{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:nowrap;flex:1 1 auto}
+.nav-links{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:nowrap;flex:1 1 auto;min-width:0}
 .nav-link-soft{padding:8px 12px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:0 !important;font-family:var(--font-display,'Be Vietnam Pro',sans-serif);font-size:.86rem;color:#f6e7c5;font-weight:800;letter-spacing:.01em;border:2px solid transparent;transition:none;white-space:nowrap}
 .nav-link-soft:hover{background:#3e2b1d;color:#ffd666;border-color:#6b4b30;box-shadow:0 2px 0 #140d09}
 .nav-link-soft.is-active{background-color:#d49b29;background-image:linear-gradient(180deg,#f6c344 0%,#d49b29 100%);color:#1c120c;border-color:#140d09;box-shadow:inset -2px -2px 0 #8f6010, inset 2px 2px 0 #ffebb3, 0 2px 0 #140d09}
@@ -85,8 +85,22 @@ a{text-decoration:none;color:inherit} button,input{font:inherit} img{max-width:1
 @keyframes lancerIdle{from{background-position:0 0}to{background-position:-2304px 0}}@keyframes lancerRun{from{background-position:0 0}to{background-position:-1152px 0}}@keyframes lancerAttack{from{background-position:0 0}to{background-position:-576px 0}}@keyframes lancerGuard{from{background-position:0 0}to{background-position:-1152px 0}}
 @keyframes mageIdle{from{background-position:0 0}to{background-position:-1260px 0}}@keyframes mageRun{from{background-position:0 0}to{background-position:-1470px 0}}@keyframes mageAttack{from{background-position:0 0}to{background-position:-840px 0}}@keyframes mageGuard{from{background-position:0 0}to{background-position:-1260px 0}}
 
-@media (max-width:1160px){.nav-links{gap:4px}.nav-link-soft{padding:8px 10px;font-size:.82rem}.nav-user-chip__meta span{font-size:.68rem}}
-@media (max-width:980px){
+@media (max-width:1380px){
+  .main-nav__inner{gap:8px}
+  .brand{font-size:1.08rem;gap:7px}
+  .brand__logo{width:34px;height:34px}
+  .nav-links{gap:4px}
+  .nav-link-soft{padding:6px 8px;font-size:.8rem;gap:5px;min-height:38px}
+  .nav-pixel-icon{width:17px;height:17px}
+  .seasonal-toggle-btn,.theme-toggle-btn{padding:0 8px !important;font-size:.75rem !important;min-width:38px !important;min-height:38px !important}
+  .nav-user-cluster{gap:5px}
+  .nav-user-chip{max-width:172px;padding:3px 8px;gap:6px;min-height:38px}
+  .nav-user-chip__avatar{width:28px;height:28px}
+  .nav-user-chip__meta strong{max-width:108px;font-size:.76rem}
+  .nav-user-chip__meta span{font-size:.66rem}
+  .nav-auth-pill,.nav-pill-button{padding:0 9px;font-size:.76rem;gap:4px;min-height:38px}
+}
+@media (max-width:1120px){
   .mobile-nav-toggle{display:inline-flex}
   .nav-links{position:absolute;right:0;top:60px;display:none;flex-direction:column;align-items:stretch;background:#241a14;padding:12px;border:3px solid #140d09;border-radius:0 !important;min-width:250px;max-width:calc(100vw - 20px);box-shadow:inset 0 0 0 2px #d49b29, 0 8px 24px rgba(0,0,0,.65);z-index:260}
   .nav-links.is-open{display:flex}
@@ -94,12 +108,31 @@ a{text-decoration:none;color:inherit} button,input{font:inherit} img{max-width:1
   .page-container{width:min(100vw - 20px,1320px)}
   .btn-soft{min-width:0;padding:10px 16px}
   .nav-user-cluster{flex-direction:column;align-items:stretch}
+  .nav-user-chip{max-width:none}
   .nav-user-chip__meta{white-space:normal}
+  .nav-user-chip__meta strong{max-width:none}
   #navUserArea{min-width:0;width:100%;margin-left:0}
 }
 @media (max-width:720px){
   .main-nav__inner{min-height:46px;padding:4px 0}
   .brand{font-size:1.05rem;gap:7px}
   .brand__logo{width:32px;height:32px}
-  .mobile-nav-toggle{min-width:38px;min-height:38px;padding:4px 8px}
+  .mobile-nav-toggle{min-width:44px;min-height:44px;padding:6px 10px}
+}
+
+/* Site-wide Accessible Focus & Loading States (P8) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible {
+  outline: 3px solid #f6c344;
+  outline-offset: 2px;
+}
+.is-loading {
+  opacity: 0.78;
+  pointer-events: none;
+  cursor: wait !important;
 }

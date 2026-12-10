@@ -111,29 +111,29 @@
             <div class="auth-form__row">
               <div>
                 <label class="form-label-soft" for="registerDisplayName">Tên hiển thị</label>
-                <input class="form-control-soft" id="registerDisplayName" name="displayName" required placeholder="Ví dụ: Hiệp Sĩ Rồng">
+                <input class="form-control-soft" id="registerDisplayName" name="displayName" required minlength="2" maxlength="40" placeholder="VD: Hiệp Sĩ Rồng (2–40 ký tự)">
               </div>
               <div>
                 <label class="form-label-soft" for="registerUsername">Tên đăng nhập</label>
-                <input class="form-control-soft" id="registerUsername" name="username" required placeholder="username">
+                <input class="form-control-soft" id="registerUsername" name="username" autocomplete="username" required minlength="4" maxlength="50" placeholder="Tối thiểu 4 ký tự">
               </div>
             </div>
             <div>
               <label class="form-label-soft" for="registerEmail">Địa chỉ Email</label>
-              <input class="form-control-soft" type="email" id="registerEmail" name="email" required placeholder="email@example.com">
+              <input class="form-control-soft" type="email" id="registerEmail" name="email" autocomplete="email" required maxlength="120" placeholder="email@example.com">
             </div>
             <div class="auth-form__row">
               <div>
                 <label class="form-label-soft" for="registerPassword">Mật khẩu</label>
                 <div class="password-wrap">
-                  <input class="form-control-soft" type="password" id="registerPassword" name="password" required placeholder="Tối thiểu 6 ký tự">
+                  <input class="form-control-soft" type="password" id="registerPassword" name="password" autocomplete="new-password" required minlength="6" maxlength="100" placeholder="Tối thiểu 6 ký tự">
                   <button class="password-toggle" data-password-toggle="registerPassword" type="button" aria-label="Hiện mật khẩu" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
                 </div>
               </div>
               <div>
                 <label class="form-label-soft" for="registerConfirmPassword">Xác nhận mật khẩu</label>
                 <div class="password-wrap">
-                  <input class="form-control-soft" type="password" id="registerConfirmPassword" name="confirmPassword" required placeholder="Nhập lại mật khẩu">
+                  <input class="form-control-soft" type="password" id="registerConfirmPassword" name="confirmPassword" autocomplete="new-password" required minlength="6" maxlength="100" placeholder="Nhập lại mật khẩu">
                   <button class="password-toggle" data-password-toggle="registerConfirmPassword" type="button" aria-label="Hiện mật khẩu xác nhận" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
                 </div>
               </div>

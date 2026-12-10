@@ -461,6 +461,13 @@
 .mastery-word-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .mastery-quiz-card{background:var(--surface-elevated,#efe3c8);border:2px solid var(--accent,#b45309);padding:12px 14px;margin-bottom:12px;color:var(--text-primary,#281b12);display:grid;gap:10px}
 .mastery-quiz-choices{display:flex;gap:8px;flex-wrap:wrap}
+.mastery-list.is-recall-masked .mastery-row > div:first-child strong{filter:blur(7px);user-select:none;pointer-events:none}
+.mastery-list.is-recall-masked{opacity:.65}
 .training-dummy-card canvas{display:block}
+@media (max-width:640px){
+  .account-hero,.account-panel,.option-panel{padding:14px}
+  .hall-demo-status{justify-items:start}
+  .account-rpg-metrics{gap:6px}
+}
 
 

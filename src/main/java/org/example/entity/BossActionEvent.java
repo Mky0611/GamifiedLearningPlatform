@@ -32,4 +32,7 @@ public class BossActionEvent {
 
     @Column(name = "payload_json")
     private String payloadJson;
+
+    @Column(name = "action_id", length = 80)
+    private String actionId;
 }

@@ -54,11 +54,29 @@
   function clearAuth(){
     __authSessionEpoch += 1;
     localStorage.removeItem(STORAGE_KEY);
+    try { window.RaidProgressionStore?.clearServerCache?.(); } catch (_) {}
   }
   function escapeHtml(input){const map={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};return String(input??'').replace(/[&<>"']/g,ch=>map[ch])}
   function getUserInitials(auth){const s=(auth?.displayName||auth?.username||'Learner').trim().split(/\s+/); return s.slice(0,2).map(v=>v.charAt(0).toUpperCase()).join('')}
   function getCurrentUserId(){const value=Number(getAuth()?.userId); return Number.isFinite(value) && value>0 ? value : null}
   function isBackendConnected(){const auth=getAuth(); return Boolean(auth && auth.jwtEnabled && auth.accessToken && getCurrentUserId())}
+  function getScopedStorageKey(baseKey){
+    const uid = getCurrentUserId();
+    return uid ? `${baseKey}.u.${uid}` : `${baseKey}.guest`;
+  }
+  function createActionId(prefix = 'act'){
+    const clean = String(prefix || 'act').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 16) || 'act';
+    let rand = '';
+    try {
+      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        rand = crypto.randomUUID().replace(/-/g, '').slice(0, 24);
+      }
+    } catch (_) {}
+    if (!rand) {
+      rand = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}${Math.random().toString(36).slice(2, 8)}`;
+    }
+    return `${clean}-${Date.now().toString(36)}-${rand}`.slice(0, 80);
+  }
 
   function normalizeUnitCode(value){
     const v=String(value||'').trim().toLowerCase();
@@ -80,7 +98,11 @@
     return map[v] || 'avatar-a';
   }
   function getAccountPreferences(){
-    const raw = localStorage.getItem(PREFS_KEY);
+    const scopedKey = getScopedStorageKey(PREFS_KEY);
+    let raw = localStorage.getItem(scopedKey);
+    if(!raw && !getCurrentUserId()) {
+      raw = localStorage.getItem(PREFS_KEY);
+    }
     if(!raw) return null;
     try{
       const parsed = JSON.parse(raw);
@@ -89,9 +111,10 @@
         unitCode: normalizeUnitCode(parsed.selectedUnitCode || parsed.unitCode),
         avatarCode: normalizeAvatarCode(parsed.selectedAvatarKey || parsed.avatarCode || parsed.avatarKey)
       };
-    }catch(e){localStorage.removeItem(PREFS_KEY); return null;}
+    }catch(e){localStorage.removeItem(scopedKey); return null;}
   }
   function saveAccountPreferences(pref){
+    const scopedKey = getScopedStorageKey(PREFS_KEY);
     const normalizedAvatar = normalizeAvatarCode(pref?.selectedAvatarKey || pref?.avatarCode || pref?.avatarKey);
     const normalized={
       unitCode: normalizeUnitCode(pref?.selectedUnitCode || pref?.unitCode),
@@ -101,7 +124,7 @@
       selectedAvatarDbKey: toDbAvatarKey(normalizedAvatar),
       savedAt:new Date().toISOString()
     };
-    localStorage.setItem(PREFS_KEY, JSON.stringify(normalized));
+    localStorage.setItem(scopedKey, JSON.stringify(normalized));
   }
 
   function getAvatarMap(){
@@ -265,6 +288,23 @@
     if (duration > 0) setTimeout(dismiss, duration);
   }
 
+  function trapModalTab(overlay, e) {
+    if (e.key !== 'Tab' || !overlay) return;
+    const focusables = Array.from(
+      overlay.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')
+    ).filter((el) => el.offsetParent !== null);
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
   function closeActiveModal(overlay) {
     if (!overlay || overlay.dataset.closing) return;
     overlay.dataset.closing = '1';
@@ -363,7 +403,9 @@
       if (e.key === 'Escape') {
         document.removeEventListener('keydown', onKey);
         closeActiveModal(overlay);
+        return;
       }
+      trapModalTab(overlay, e);
     };
     document.addEventListener('keydown', onKey);
     overlay.querySelector('#confirmLogoutActionBtn')?.addEventListener('click', async () => {
@@ -400,41 +442,41 @@
           <button class="rpg-modal-tab ${initialTab === 'register' ? 'is-active' : ''}" type="button" data-auth-tab="register">Tạo nhân vật</button>
         </div>
         <div id="rpgModalFeedback" role="status" aria-live="polite"></div>
-        ${!dbReady ? `<div class="inline-message" data-tone="preview" style="margin-bottom:12px;font-size:0.8rem"><i class="bi bi-info-circle"></i> Backend SQL Server chưa chạy trên môi trường này. Hãy khởi chạy <code>start_local_p6_test.ps1</code> trên máy local để đăng nhập lưu DB thật, hoặc đóng hộp thoại để chơi chế độ Demo ngay!</div>` : ''}
+        ${!dbReady ? `<div class="inline-message" data-tone="preview" style="margin-bottom:12px;font-size:0.8rem"><i class="bi bi-info-circle"></i> Máy chủ lưu tiến trình hiện đang ngoại tuyến. Bạn vẫn có thể đóng hộp thoại này để trải nghiệm ngay chế độ Demo!</div>` : ''}
         <form class="rpg-modal-form ${initialTab === 'login' ? 'is-active' : ''}" id="rpgQuickLoginForm">
           <div class="rpg-modal-field">
             <label for="quickLoginUser">Username hoặc Email</label>
-            <input class="pixel-input" id="quickLoginUser" name="usernameOrEmail" required placeholder="Nhập username hoặc email...">
+            <input class="pixel-input" id="quickLoginUser" name="usernameOrEmail" autocomplete="username" required placeholder="Nhập username hoặc email...">
           </div>
           <div class="rpg-modal-field">
             <label for="quickLoginPass">Mật khẩu</label>
-            <input class="pixel-input" type="password" id="quickLoginPass" name="password" required placeholder="Nhập mật khẩu...">
+            <input class="pixel-input" type="password" id="quickLoginPass" name="password" autocomplete="current-password" required placeholder="Nhập mật khẩu...">
           </div>
-          <button class="pixel-btn pixel-btn--primary" type="submit" style="width:100%" ${!dbReady ? '' : ''}><i class="bi bi-box-arrow-in-right"></i> Vào Vương Quốc</button>
+          <button class="pixel-btn pixel-btn--primary" type="submit" style="width:100%"><i class="bi bi-box-arrow-in-right"></i> Vào Vương Quốc</button>
         </form>
         <form class="rpg-modal-form ${initialTab === 'register' ? 'is-active' : ''}" id="rpgQuickRegisterForm">
           <div class="rpg-modal-row">
             <div class="rpg-modal-field">
               <label for="quickRegDisplay">Tên Hiệp Sĩ</label>
-              <input class="pixel-input" id="quickRegDisplay" name="displayName" required placeholder="VD: Knight Minh">
+              <input class="pixel-input" id="quickRegDisplay" name="displayName" required minlength="2" maxlength="40" placeholder="VD: Knight Minh (2–40 ký tự)">
             </div>
             <div class="rpg-modal-field">
               <label for="quickRegUser">Username</label>
-              <input class="pixel-input" id="quickRegUser" name="username" required minlength="3" placeholder="username">
+              <input class="pixel-input" id="quickRegUser" name="username" autocomplete="username" required minlength="4" maxlength="50" placeholder="Tối thiểu 4 ký tự">
             </div>
           </div>
           <div class="rpg-modal-field">
             <label for="quickRegEmail">Email</label>
-            <input class="pixel-input" type="email" id="quickRegEmail" name="email" required placeholder="ban@example.com">
+            <input class="pixel-input" type="email" id="quickRegEmail" name="email" autocomplete="email" required maxlength="120" placeholder="ban@example.com">
           </div>
           <div class="rpg-modal-row">
             <div class="rpg-modal-field">
               <label for="quickRegPass">Mật khẩu</label>
-              <input class="pixel-input" type="password" id="quickRegPass" name="password" required minlength="6" placeholder=">= 6 ký tự">
+              <input class="pixel-input" type="password" id="quickRegPass" name="password" autocomplete="new-password" required minlength="6" maxlength="100" placeholder="Tối thiểu 6 ký tự">
             </div>
             <div class="rpg-modal-field">
               <label for="quickRegConfirm">Nhập lại mật khẩu</label>
-              <input class="pixel-input" type="password" id="quickRegConfirm" name="confirmPassword" required minlength="6" placeholder="Xác nhận">
+              <input class="pixel-input" type="password" id="quickRegConfirm" name="confirmPassword" autocomplete="new-password" required minlength="6" maxlength="100" placeholder="Xác nhận mật khẩu">
             </div>
           </div>
           <button class="pixel-btn pixel-btn--emerald" type="submit" style="width:100%"><i class="bi bi-stars"></i> Khởi Tạo &amp; Lưu DB</button>
@@ -470,7 +512,9 @@
       if (e.key === 'Escape') {
         document.removeEventListener('keydown', onKey);
         closeActiveModal(overlay);
+        return;
       }
+      trapModalTab(overlay, e);
     };
     document.addEventListener('keydown', onKey);
     overlay.addEventListener('click', (e) => {
@@ -562,7 +606,33 @@
     document.getElementById('logoutBtn')?.addEventListener('click',()=>openLogoutModal());
   }
 
-  function bindMobileNav(){const t=document.getElementById('mobileNavToggle'); const l=document.getElementById('mainNavLinks'); if(!t||!l||t.dataset.bound) return; t.dataset.bound='true'; t.addEventListener('click',()=>l.classList.toggle('is-open'))}
+  function bindMobileNav(){
+    const t=document.getElementById('mobileNavToggle');
+    const l=document.getElementById('mainNavLinks');
+    if(!t||!l||t.dataset.bound) return;
+    t.dataset.bound='true';
+    t.setAttribute('aria-controls', 'mainNavLinks');
+    t.setAttribute('aria-expanded', 'false');
+    const setOpen = (open) => {
+      l.classList.toggle('is-open', open);
+      t.setAttribute('aria-expanded', String(open));
+      t.setAttribute('aria-label', open ? 'Đóng menu' : 'Mở menu');
+    };
+    t.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setOpen(!l.classList.contains('is-open'));
+    });
+    document.addEventListener('click', (e) => {
+      if (!l.classList.contains('is-open')) return;
+      if (!e.target.closest('.main-nav')) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && l.classList.contains('is-open')) {
+        setOpen(false);
+        t.focus();
+      }
+    });
+  }
 
   function initFancyCursor(){
     if(window.matchMedia('(pointer: coarse)').matches) return;
@@ -600,15 +670,33 @@
   }
   document.addEventListener('DOMContentLoaded', initFancyCursor);
 
-  window.appApi={request,getAuth,getAuthEpoch,saveAuth,clearAuth,escapeHtml,getUserInitials,getCurrentUserId,isBackendConnected,checkServerHealth,syncAuthSession,applyBackendRewardToAuth,showGameToast,showXpRewardToast,openAuthModal,openLogoutModal,logout:performLogout,renderNavUser,bindMobileNav,getAccountPreferences,saveAccountPreferences,getAvatarUrl,normalizeUnitCode,normalizeAvatarCode,toDbAvatarKey,
+  const wordMeaningCache = new Map();
+  async function lookupWordMeaning(word) {
+    const clean = String(word || '').trim().toUpperCase().replace(/[^A-Z]/g, '');
+    if (!clean || clean.length < 2) return null;
+    if (wordMeaningCache.has(clean)) return wordMeaningCache.get(clean);
+    try {
+      const data = await request(`/api/v1/lex-raid/word-meaning?word=${encodeURIComponent(clean)}`, { timeoutMs: 2500 });
+      wordMeaningCache.set(clean, data || null);
+      if (wordMeaningCache.size > 300) {
+        const firstKey = wordMeaningCache.keys().next().value;
+        if (firstKey) wordMeaningCache.delete(firstKey);
+      }
+      return data || null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  window.appApi={request,getAuth,getAuthEpoch,saveAuth,clearAuth,escapeHtml,getUserInitials,getCurrentUserId,isBackendConnected,getScopedStorageKey,createActionId,checkServerHealth,syncAuthSession,applyBackendRewardToAuth,showGameToast,showXpRewardToast,openAuthModal,openLogoutModal,logout:performLogout,renderNavUser,bindMobileNav,getAccountPreferences,saveAccountPreferences,getAvatarUrl,normalizeUnitCode,normalizeAvatarCode,toDbAvatarKey,lookupWordMeaning,
     login:(body)=>request('/api/v1/auth/login',{method:'POST',body}), register:(body)=>request('/api/v1/auth/register',{method:'POST',body}), getMe:()=>request('/api/v1/auth/me'),
     getHomeOverview:()=>request('/api/v1/home/overview'), getGames:()=>request('/api/v1/games'),
-    getStages:()=>request('/api/v1/lex-raid/stages'), getRecommendedStage:()=>request('/api/v1/lex-raid/stages/recommended'), getStageDetail:(id)=>request(`/api/v1/lex-raid/stages/${id}`), getStageRuntime:(id)=>request(`/api/v1/lex-raid/stages/${id}/runtime`), startRaidSession:(body)=>request('/api/v1/lex-raid/sessions/start',{method:'POST',body}), getRaidSession:(id)=>request(`/api/v1/lex-raid/sessions/${id}`), syncRaidSession:(id,body)=>request(`/api/v1/lex-raid/sessions/${id}/sync`,{method:'POST',body}), finishRaidSession:(id,body)=>request(`/api/v1/lex-raid/sessions/${id}/finish`,{method:'POST',body}), submitRaidWord:(id,body)=>request(`/api/v1/lex-raid/sessions/${id}/submit-word`,{method:'POST',body}), guessCoreWord:(id,body)=>request(`/api/v1/lex-raid/sessions/${id}/guess-core-word`,{method:'POST',body}), castRaidSkill:(id,body)=>request(`/api/v1/lex-raid/sessions/${id}/cast-skill`,{method:'POST',body}),
+    getStages:()=>request('/api/v1/lex-raid/stages'), getRecommendedStage:()=>request('/api/v1/lex-raid/stages/recommended'), getStageDetail:(id)=>request(`/api/v1/lex-raid/stages/${id}`), getStageRuntime:(id)=>request(`/api/v1/lex-raid/stages/${id}/runtime`), startRaidSession:(body)=>request('/api/v1/lex-raid/sessions/start',{method:'POST',body}), getRaidSession:(id)=>request(`/api/v1/lex-raid/sessions/${id}`), syncRaidSession:(id,body)=>request(`/api/v1/lex-raid/sessions/${id}/sync`,{method:'POST',body}), finishRaidSession:(id,body)=>request(`/api/v1/lex-raid/sessions/${id}/finish`,{method:'POST',body}), submitRaidWord:(id,body)=>request(`/api/v1/lex-raid/sessions/${id}/submit-word`,{method:'POST',body}), guessCoreWord:(id,body)=>request(`/api/v1/lex-raid/sessions/${id}/guess-core-word`,{method:'POST',body}), castRaidSkill:(id,body)=>request(`/api/v1/lex-raid/sessions/${id}/cast-skill`,{method:'POST',body}), endRaidTurn:(id,body)=>request(`/api/v1/lex-raid/sessions/${id}/end-turn`,{method:'POST',body}),
     getQuizSets:()=>request('/api/v1/quiz/sets'), getQuizSet:(id)=>request(`/api/v1/quiz/sets/${id}`), startQuizSession:(body)=>request('/api/v1/quiz/sessions/start',{method:'POST',body}), submitQuizAnswer:(id,body)=>request(`/api/v1/quiz/sessions/${id}/submit`,{method:'POST',body}),
     getVolcardTopics:()=>request('/api/v1/volcard/topics'), getVolcardSets:(topicId)=>request(`/api/v1/volcard/topics/${topicId}/sets`), getVolcardCards:(setId,offset=0,limit=50,cefrLevel='',search='')=>request(`/api/v1/volcard/sets/${setId}/cards?offset=${offset}&limit=${limit}${cefrLevel?`&cefrLevel=${encodeURIComponent(cefrLevel)}`:''}${search?`&search=${encodeURIComponent(search)}`:''}`),
     getAccountCatalog:()=>request('/api/v1/account/options'), getAccountLoadout:(userId)=>request(`/api/v1/account/loadout${userId ? `?userId=${userId}` : ''}`), saveAccountLoadout:(body)=>request('/api/v1/account/loadout',{method:'PUT',body}),
     getAccountProfile:(userId)=>request(`/api/v1/account/profile${userId ? `?userId=${userId}` : ''}`),
     getProgression:()=>request('/api/v1/progression'), getProgressionHeroes:()=>request('/api/v1/progression/heroes'), getProgressionSkills:(heroCode)=>request(`/api/v1/progression/skills${heroCode?`?heroCode=${encodeURIComponent(heroCode)}`:''}`), learnProgressionSkill:(body)=>request('/api/v1/progression/skills/learn',{method:'POST',body}), upgradeProgressionSkill:(body)=>request('/api/v1/progression/skills/upgrade',{method:'POST',body}), saveProgressionLoadout:(body)=>request('/api/v1/progression/loadout',{method:'PUT',body}),
-    getMasterySummary:()=>request('/api/v1/mastery'), createMasteryChallenge:(wordId)=>request(`/api/v1/mastery/recall-challenge?wordId=${encodeURIComponent(wordId)}`,{method:'POST'}), submitMasteryRecall:(body)=>request('/api/v1/mastery/recall',{method:'POST',body})
+    getMasterySummary:()=>request('/api/v1/mastery'), getDueMasteryWords:(limit=20)=>request(`/api/v1/mastery/due?limit=${encodeURIComponent(limit)}`), createMasteryChallenge:(wordId)=>request(`/api/v1/mastery/recall-challenge?wordId=${encodeURIComponent(wordId)}`,{method:'POST'}), submitMasteryRecall:(body)=>request('/api/v1/mastery/recall',{method:'POST',body})
   };
 })();

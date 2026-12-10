@@ -60,4 +60,6 @@ public interface VocabularyWordRepository extends JpaRepository<VocabularyWord, 
     );
 
     Optional<VocabularyWord> findByVocabularySetVocabularySetIdAndNormalizedText(Long vocabularySetId, String normalizedText);
+
+    Optional<VocabularyWord> findFirstByNormalizedTextIgnoreCaseAndIsActiveTrue(String normalizedText);
 }

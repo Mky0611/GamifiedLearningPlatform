@@ -121,40 +121,41 @@ html[data-season="christmas"] .main-nav {
 
 .christmas-bulb {
   position: relative;
-  width: 6px;
-  height: 8px;
+  width: 7px;
+  height: 9px;
   flex-shrink: 0;
   border: 1px solid #09111f;
   margin-top: 2px;
+  will-change: opacity, transform;
 }
 
 .christmas-bulb--gold {
   background: #f6c344;
-  box-shadow: 0 2px 5px rgba(246, 195, 68, 0.55);
-  animation: xmasBulbSoft 3.2s steps(2) infinite;
+  box-shadow: 0 2px 8px rgba(246, 195, 68, 0.72);
+  animation: xmasBulbSoft 2.8s ease-in-out infinite;
 }
 
 .christmas-bulb--red {
-  background: #e03c44;
-  box-shadow: 0 2px 5px rgba(224, 60, 68, 0.55);
-  animation: xmasBulbSoft 3.6s steps(2) 0.9s infinite;
+  background: #ef4444;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.68);
+  animation: xmasBulbSoft 3.2s ease-in-out 0.75s infinite;
 }
 
 .christmas-bulb--green {
   background: #4ade80;
-  box-shadow: 0 2px 5px rgba(74, 222, 128, 0.5);
-  animation: xmasBulbSoft 3.4s steps(2) 1.7s infinite;
+  box-shadow: 0 2px 8px rgba(74, 222, 128, 0.64);
+  animation: xmasBulbSoft 3.0s ease-in-out 1.45s infinite;
 }
 
 .christmas-bulb--ice {
-  background: #8be0ff;
-  box-shadow: 0 2px 5px rgba(139, 224, 255, 0.55);
-  animation: xmasBulbSoft 3.8s steps(2) 2.2s infinite;
+  background: #7dd3fc;
+  box-shadow: 0 2px 8px rgba(125, 211, 252, 0.72);
+  animation: xmasBulbSoft 3.4s ease-in-out 2.05s infinite;
 }
 
 @keyframes xmasBulbSoft {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.62; }
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.56; transform: scale(0.92); }
 }
 
 /* Pixel Art SVG wrappers */
@@ -387,12 +388,36 @@ html[data-season="christmas"] .quiz-summary-card {
 }
 
 html[data-season="christmas"] .raid-header {
-  border-bottom: 3px solid #8be0ff;
+  border-bottom: 3px solid #7dd3fc;
+  box-shadow: inset 0 0 0 2px #1e6b3a, inset 0 2px 0 rgba(186, 230, 253, 0.45), 0 4px 0 rgba(9, 17, 31, 0.5);
 }
 
 html[data-season="christmas"] .arena-panel {
   border-color: #144d2a;
   box-shadow: inset 0 0 0 2px #d49b29, 0 4px 0 rgba(9, 17, 31, 0.55);
+}
+
+html[data-season="christmas"] .board-shell {
+  border-color: #144d2a;
+  box-shadow: inset -3px -3px 0 #1b3126, inset 3px 3px 0 #3f6b53, 0 5px 0 rgba(9, 17, 31, 0.48);
+}
+
+html[data-season="christmas"][data-theme="daylight"] .festival-banner {
+  background: linear-gradient(135deg, #123626 0%, #173a52 60%, #7a1b24 100%);
+  box-shadow: inset 0 0 0 2px #f6c344, inset 0 3px 0 #bae6fd, 0 4px 0 rgba(15, 23, 42, 0.35);
+}
+
+html[data-season="christmas"][data-theme="daylight"] .christmas-stage-ribbon {
+  background: linear-gradient(135deg, #133c29 0%, #193b56 100%);
+  box-shadow: inset 0 0 0 2px #f6c344, 0 3px 0 rgba(15, 23, 42, 0.28);
+}
+
+html[data-season="christmas"] .festival-banner__cta {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+html[data-season="christmas"] .festival-banner__cta:hover {
+  box-shadow: inset -2px -2px 0 #9a6912, inset 2px 2px 0 #fffbeb, 0 0 14px rgba(246, 195, 68, 0.55), 0 2px 0 #09111f;
 }
 
 html[data-season="christmas"] .hall-hero {

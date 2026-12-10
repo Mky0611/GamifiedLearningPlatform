@@ -124,6 +124,7 @@
               <span class="telegraph-pill" id="bossTelegraphText">Sẵn sàng công kích</span>
               <span class="boss-status-pills" id="bossStatusPills"></span>
             </div>
+            <div class="boss-mechanic-banner" id="bossMechanicBanner" hidden role="status" aria-live="polite"></div>
           </div>
         </div>
         <div class="bar-stack bar-stack--boss">
@@ -170,11 +171,16 @@
         <div id="raidStatus" class="raid-status-wrap"></div>
       </section>
 
-      <div class="attack-dock raid-cell raid-cell--dock">
+      <div class="attack-dock raid-cell raid-cell--dock" id="attackDock">
         <div class="attack-dock__content">
-          <span class="section-kicker" style="font-size: 0.72rem; padding: 2px 8px;"><i class="bi bi-lightning-charge-fill"></i> Từ Đang Ghép</span>
-          <div class="attack-dock__word" id="currentWordValue">—</div>
-          <div class="attack-dock__meta" id="currentWordMeta">Chọn ô chữ bất kỳ (không cần liền kề) để tấn công</div>
+          <div class="attack-dock__head">
+            <span class="section-kicker attack-dock__kicker"><i class="bi bi-lightning-charge-fill"></i> Từ Đang Ghép</span>
+            <span class="word-status-pill" id="wordStatusPill" hidden></span>
+          </div>
+          <div class="attack-dock__word" id="currentWordValue" aria-live="polite">
+            <span class="attack-dock__placeholder">Bấm ô chữ hoặc gõ A–Z...</span>
+          </div>
+          <div class="attack-dock__meta" id="currentWordMeta">Ghép từ tiếng Anh có nghĩa (-tion, -ing, -ed, -ly, quá khứ...) · Từ càng dài sát thương càng lớn!</div>
         </div>
         <div class="attack-dock__actions">
           <button class="pixel-btn pixel-btn--wood" id="clearPathBtn" type="button"><i class="bi bi-x-lg"></i> Xóa</button>
@@ -200,7 +206,11 @@
             <button class="pixel-chip-btn" id="hintMeaningBtn" type="button" title="Xem gợi ý nghĩa">Gợi ý nghĩa</button>
             <button class="pixel-chip-btn" id="hintRevealBtn" type="button" title="Mở 1 chữ cái Core Word">Mở 1 chữ (<span id="hintChargeVal">3</span>)</button>
             <button class="pixel-chip-btn" id="boardRefreshBtn" type="button" title="Làm mới bàn cờ">Đổi bảng</button>
+            <button class="pixel-chip-btn" id="passTurnBtn" type="button" title="Kết thúc lượt hiện tại (Boss sẽ phản công)"><i class="bi bi-skip-forward-fill" aria-hidden="true"></i> Bỏ lượt</button>
             <button class="pixel-btn pixel-btn--wood" id="finishBattleBtn" type="button" style="min-height: 36px; font-size: 0.74rem; margin-left: auto;"><i class="bi bi-flag"></i> Kết Thúc</button>
+          </div>
+          <div class="board-kbd-hint" id="boardKbdHint">
+            <i class="bi bi-keyboard" aria-hidden="true"></i> Phím tắt: gõ <strong>A–Z</strong> chọn chữ · <strong>Backspace</strong> lùi · <strong>Enter</strong> tấn công · <strong>Esc</strong> xóa
           </div>
           <div class="board-objectives-section">
             <div class="mini-wood-card">
@@ -267,6 +277,7 @@
     <div class="battle-review-panel" id="finishReviewPanel" style="display:none"></div>
 
     <div class="hero-actions finish-actions" style="margin-top:16px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="pixel-btn pixel-btn--emerald" id="finishRetrySyncBtn" type="button" hidden><i class="bi bi-arrow-clockwise"></i> Thử xác nhận lại</button>
       <a class="pixel-btn pixel-btn--primary" id="finishReplayBtn" href="/app/minigame"><i class="bi bi-arrow-repeat"></i> Chơi lại</a>
       <a class="pixel-btn pixel-btn--mana" href="/app/account"><i class="bi bi-person-badge"></i> Character Hall</a>
       <a class="pixel-btn pixel-btn--wood" href="/app/volcard"><i class="bi bi-card-text"></i> Ôn Volcard</a>

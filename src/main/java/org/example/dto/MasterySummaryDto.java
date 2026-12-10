@@ -77,4 +77,22 @@ public class MasterySummaryDto {
         private Integer masteredCount;
         private String message;
     }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class QuizMasteryUpdateDto {
+        private Long wordId;
+        private String wordText;
+        private boolean updated;
+        private boolean correct;
+        private boolean demoted;
+        private String masteryState;
+        private Integer masteryScore;
+        private String nextReviewAt;
+        private Integer intervalDays;
+        private boolean dueForRecall;
+        private String message;
+    }
 }

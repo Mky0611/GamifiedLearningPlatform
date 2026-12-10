@@ -39,6 +39,9 @@
         bossMode: 'idle',
         biome: 'dusk',
         bossStatusAura: null,
+        bossMechanicCode: null,
+        bossMechanicState: null,
+        bossMechanicEvent: null,
         errorText: '',
         ...initial
       };
@@ -239,6 +242,7 @@
 
       this.xmasPropGfx = prop;
       this.xmasSnowGfx = this.add.graphics().setDepth(85);
+      this.bossCarapaceGfx = this.add.graphics().setDepth(7);
       this.xmasSnowAccMs = 0;
       this.xmasFlakes = [];
       for (let i = 0; i < 22; i++) {
@@ -328,6 +332,10 @@
       if (this.xmasSnowGfx) {
         this.xmasSnowGfx.destroy();
         this.xmasSnowGfx = null;
+      }
+      if (this.bossCarapaceGfx) {
+        this.bossCarapaceGfx.destroy();
+        this.bossCarapaceGfx = null;
       }
       this.xmasFlakes = [];
       if (this._onVisibility) {
@@ -789,7 +797,45 @@
         if (aura === 'frost') this.boss.setTint(0x9be7ff);
         else if (aura === 'burn') this.boss.setTint(0xffb088);
         else if (aura === 'stun') this.boss.setTint(0xffe57f);
+        else if (this.battleState.bossMechanicState === 'SHATTERED') this.boss.setTint(0x99f6e4);
         else this.boss.clearTint();
+
+        this.renderBossCarapaceVisual();
+      }
+    }
+
+    renderBossCarapaceVisual() {
+      if (!this.bossCarapaceGfx) return;
+      this.bossCarapaceGfx.clear();
+      if (!this.boss || this.isBossDying || !this.battleState.bossMechanicCode) return;
+
+      const cx = this.boss.x;
+      const cy = this.boss.y - Math.max(44, (this.boss.displayHeight || 110) * 0.45);
+      const radius = Math.max(46, Math.min(76, (this.boss.displayWidth || 110) * 0.42));
+
+      if (this.battleState.bossMechanicState === 'ARMORED') {
+        // Original procedural vector Carapace shield ring (zero third-party media)
+        this.bossCarapaceGfx.lineStyle(3, 0xf59e0b, 0.85);
+        this.bossCarapaceGfx.strokeCircle(cx, cy, radius);
+        this.bossCarapaceGfx.lineStyle(1.5, 0xfef3c7, 0.55);
+        this.bossCarapaceGfx.strokeCircle(cx, cy, radius - 6);
+      }
+
+      if (this.battleState.bossMechanicEvent === 'CARAPACE_SHATTERED') {
+        this.battleState.bossMechanicEvent = null;
+        const reduced = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+        if (!reduced) {
+          const ring = this.trackTempObject(this.add.circle(cx, cy, radius, 0x22d3ee, 0.14).setStrokeStyle(3, 0x22d3ee, 0.95).setDepth(24));
+          this.tweens.add({
+            targets: ring,
+            scaleX: 1.55,
+            scaleY: 1.55,
+            alpha: 0,
+            duration: 320,
+            ease: 'Cubic.easeOut',
+            onComplete: () => this.destroyTempObject(ring)
+          });
+        }
       }
     }
 

@@ -167,27 +167,41 @@
 
   function renderRecallBox(messageOnly = '') {
     const box = document.getElementById('volcardRecallBox');
+    const flashCard = document.getElementById('flashCard');
     if (!box) return;
     if (messageOnly) {
+      flashCard?.classList.remove('is-recall-hidden');
       box.hidden = false;
       box.innerHTML = `<div class="inline-message" data-tone="danger">${window.appApi.escapeHtml(messageOnly)}</div>`;
       return;
     }
     const ch = state.activeChallenge;
     if (!ch) {
+      flashCard?.classList.remove('is-recall-hidden');
       box.hidden = true;
       box.innerHTML = '';
       return;
     }
+    flashCard?.classList.add('is-recall-hidden');
     box.hidden = false;
     box.innerHTML = `
-      <div><strong>Kiểm tra ghi nhớ (SQL Mastery):</strong> Chọn từ tiếng Anh đúng với nghĩa <em>"${window.appApi.escapeHtml(ch.promptMeaning || '')}"</em></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <strong><i class="bi bi-patch-check-fill"></i> Kiểm tra ghi nhớ (SQL Mastery):</strong>
+        <button type="button" class="pixel-chip-btn" data-recall-cancel style="min-height:28px;padding:2px 8px">Hủy (Esc)</button>
+      </div>
+      <div>Chọn từ tiếng Anh đúng với nghĩa <em>"${window.appApi.escapeHtml(ch.promptMeaning || '')}"</em></div>
       <div class="volcard-recall-options">
         ${(ch.options || []).map((opt) =>
           `<button class="volcard-recall-choice" type="button" data-recall-option="${window.appApi.escapeHtml(opt)}">${window.appApi.escapeHtml(opt)}</button>`
         ).join('')}
       </div>
     `;
+    box.querySelector('[data-recall-cancel]')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.activeChallenge = null;
+      renderRecallBox();
+      renderCard();
+    });
     box.querySelectorAll('[data-recall-option]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -204,8 +218,10 @@
     if (recallBtn) recallBtn.disabled = true;
     try {
       const ch = await window.appApi.createMasteryChallenge(card.wordId);
+      state.flipped = false;
       state.activeChallenge = ch;
       renderRecallBox();
+      renderCard();
     } catch (err) {
       renderRecallBox(err.message || 'Không thể tạo thử thách ghi nhớ từ SQL Server.');
     } finally {
@@ -368,10 +384,13 @@
     const totalCount = Math.max(state.total || state.cards.length, state.cards.length);
     const pct = totalCount > 0 ? Math.min(100, Math.round((absoluteNum / totalCount) * 100)) : 0;
 
-    if (elWord) elWord.textContent = wordText;
+    const recallActive = Boolean(state.activeChallenge);
+    if (elWord) elWord.textContent = recallActive ? '🔒 Đang kiểm tra ghi nhớ...' : wordText;
     if (elMeaning) elMeaning.textContent = card.meaningVi || 'Chưa có nghĩa tiếng Việt';
     if (elMeaningEn) elMeaningEn.textContent = card.meaningEn || '';
-    if (elMeaningVi) elMeaningVi.textContent = `Từ gốc: ${wordText}`;
+    if (elMeaningVi) elMeaningVi.textContent = recallActive ? 'Hoàn tất Recall để xem lại từ gốc' : `Từ gốc: ${wordText}`;
+    if (ttsBtn) ttsBtn.disabled = recallActive;
+    if (flipBtn) flipBtn.disabled = recallActive;
     if (elPos) elPos.textContent = posText;
     if (elPosBack) elPosBack.textContent = posText;
     if (elCefr) elCefr.textContent = cefrText;
@@ -573,13 +592,17 @@
   }
 
   function flipCard() {
-    if (state.loading || !state.cards.length) return;
+    if (state.loading || !state.cards.length || state.activeChallenge) return;
     state.flipped = !state.flipped;
     renderCard();
   }
 
   function prevCard() {
     if (state.loading || !state.cards.length) return;
+    if (state.index === 0 && state.backendSource === 'sql' && state.offset > 0 && state.setId) {
+      loadCards(state.setId, Math.max(0, state.offset - PAGE_SIZE));
+      return;
+    }
     state.flipped = false;
     state.activeChallenge = null;
     state.index = (state.index - 1 + state.cards.length) % state.cards.length;
@@ -589,6 +612,10 @@
 
   function nextCard() {
     if (state.loading || !state.cards.length) return;
+    if (state.index === state.cards.length - 1 && state.backendSource === 'sql' && state.offset + state.cards.length < state.total && state.setId) {
+      loadCards(state.setId, state.offset + PAGE_SIZE);
+      return;
+    }
     state.flipped = false;
     state.activeChallenge = null;
     state.index = (state.index + 1) % state.cards.length;
@@ -678,6 +705,13 @@
     document.addEventListener('keydown', (e) => {
       const tag = (e.target?.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'textarea' || document.querySelector('#rpgActiveModal')) return;
+      if (e.key === 'Escape' && state.activeChallenge) {
+        e.preventDefault();
+        state.activeChallenge = null;
+        renderRecallBox();
+        renderCard();
+        return;
+      }
       if (e.key === 'ArrowLeft') { e.preventDefault(); prevCard(); }
       if (e.key === 'ArrowRight') { e.preventDefault(); nextCard(); }
     });

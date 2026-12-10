@@ -14,6 +14,7 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Service
 public class LexRaidServiceImpl implements LexRaidService {
@@ -29,9 +30,9 @@ public class LexRaidServiceImpl implements LexRaidService {
     private static final String LOST = "LOST";
     private static final int DISCOVERY_MASTERY_SCORE_CAP = 40;
     private static final String ENGLISH_LETTER_POOL =
-            "EEEEEEEEEEEEAAAAAAAAAIIIIIIIIIOOOOOOOOUUUU" +
-            "TTTTTTNNNNNNSSSSSRRRRRRHHHHLLLLDDDDCCCMMMPP" +
-            "BBFFGGVWWKYYJXQZ";
+            "EEEEEEEEEEEEEEAAAAAAAAAAIIIIIIIIIIOOOOOOOOOUUUUU" +
+            "TTTTTTTTNNNNNNNNSSSSSSSSRRRRRRRRHHHHHLLLLLLDDDDDD" +
+            "CCCCMMMMMPPPPPPBBBFFFGGGGWWYYYYKKVVJXZQ";
 
     private final StageRepository stageRepository;
     private final StageObjectiveRepository stageObjectiveRepository;
@@ -351,7 +352,9 @@ public class LexRaidServiceImpl implements LexRaidService {
         abandonExistingActiveRaidSessions(user.getUserId());
 
         Boss selectedBoss = stage.getBoss();
-        if ("PRACTICE".equals(playMode)) {
+        boolean preservePrototypeBoss = selectedBoss != null
+                && "BOSS_COMPILER_WARDEN".equalsIgnoreCase(selectedBoss.getCode());
+        if ("PRACTICE".equals(playMode) && !preservePrototypeBoss) {
             List<Boss> allBosses = bossRepository.findAll();
             if (allBosses != null && !allBosses.isEmpty()) {
                 selectedBoss = allBosses.get(new Random().nextInt(allBosses.size()));
@@ -405,9 +408,9 @@ public class LexRaidServiceImpl implements LexRaidService {
         raidSession.setEncounterRosterJson(combatEngine.encodeRoster(roster));
         raidSession = raidSessionRepository.save(raidSession);
 
-        saveInitialBoardSnapshot(raidSession, stage);
+        List<List<String>> initialBoard = saveInitialBoardSnapshot(raidSession, stage);
 
-        return toSessionDto(raidSession);
+        return toSessionDto(raidSession, List.of(), initialBoard);
     }
 
     @Override
@@ -526,28 +529,21 @@ public class LexRaidServiceImpl implements LexRaidService {
     @Override
     @Transactional
     public LexRaidActionResultDto submitWord(Long raidSessionId, LexRaidSubmitWordRequest request) {
+        String actionId = validateOptionalActionId(request != null ? request.getActionId() : null);
         RaidSession raidSession = findSessionForUpdate(raidSessionId);
         verifySessionOwner(raidSession, request != null ? request.getUserId() : null, false);
         ensureCombatFieldsInitialized(raidSession);
         int maxTurns = combatEngine.resolveMaxTurns(raidSession.getStage(), raidSession.getPlayMode());
 
-        if (closeIfExpired(raidSession)) {
-            return closedSessionResult("SUBMIT_WORD", request != null ? request.getSubmittedWord() : null,
-                    "Session da het han (qua 60 phut), vui long bat dau tran moi.", raidSession, maxTurns);
-        }
-        if (isSessionClosed(raidSession)) {
-            return closedSessionResult("SUBMIT_WORD", request != null ? request.getSubmittedWord() : null,
-                    "Session da ket thuc, khong the thay doi ket qua", raidSession, maxTurns);
-        }
-
-        // CF-08: Idempotent actionId replay protection for submitWord (mirrors castSkill)
-        String actionId = request != null ? blankToNull(request.getActionId()) : null;
+        // CF-08 / ISSUE-P7-01: Check actionId replay BEFORE isSessionClosed so retrying a terminal
+        // winning/defeating submitWord returns the idempotent replay cleanly instead of failing closed.
         if (actionId != null) {
             Optional<WordSubmitEvent> priorOpt = wordSubmitEventRepository
                     .findByRaidSessionRaidSessionIdAndActionId(raidSessionId, actionId);
             if (priorOpt.isPresent()) {
                 WordSubmitEvent prev = priorOpt.get();
                 boolean closed = isSessionClosed(raidSession);
+                LexRaidSessionDto replaySessionDto = toSessionDto(raidSession);
                 return LexRaidActionResultDto.builder()
                         .accepted(Boolean.TRUE.equals(prev.getIsValid()))
                         .replayed(true)
@@ -574,9 +570,22 @@ public class LexRaidServiceImpl implements LexRaidService {
                         .currentRound(raidSession.getCurrentRound())
                         .maxTurns(maxTurns)
                         .remainingTurns(combatEngine.computeRemainingTurns(raidSession, maxTurns, closed))
-                        .session(toSessionDto(raidSession))
+                        .bossMechanicCode(replaySessionDto.getBossMechanicCode())
+                        .bossMechanicName(replaySessionDto.getBossMechanicName())
+                        .bossMechanicState(replaySessionDto.getBossMechanicState())
+                        .bossMechanicHint(replaySessionDto.getBossMechanicHint())
+                        .session(replaySessionDto)
                         .build();
             }
+        }
+
+        if (closeIfExpired(raidSession)) {
+            return closedSessionResult("SUBMIT_WORD", request != null ? request.getSubmittedWord() : null,
+                    "Session da het han (qua 60 phut), vui long bat dau tran moi.", raidSession, maxTurns);
+        }
+        if (isSessionClosed(raidSession)) {
+            return closedSessionResult("SUBMIT_WORD", request != null ? request.getSubmittedWord() : null,
+                    "Session da ket thuc, khong the thay doi ket qua", raidSession, maxTurns);
         }
 
         Stage stage = raidSession.getStage();
@@ -612,6 +621,18 @@ public class LexRaidServiceImpl implements LexRaidService {
         Optional<VocabularyWord> matchedWordOpt = (set != null && lengthValid)
                 ? vocabularyWordRepository.findByVocabularySetVocabularySetIdAndNormalizedText(set.getVocabularySetId(), normalizedWord)
                 : Optional.empty();
+        String initialDbPos = matchedWordOpt.map(VocabularyWord::getPartOfSpeech).orElse(null);
+        EnglishLexiconService.MorphologyAnalysis morph = lengthValid
+                ? englishLexiconService.analyzeMorphology(normalizedWord, initialDbPos)
+                : new EnglishLexiconService.MorphologyAnalysis(normalizedWord, null, "UNVERIFIED", null, "", false, false, "UNVERIFIED");
+        boolean matchedViaMorphRoot = false;
+        if (matchedWordOpt.isEmpty() && set != null && lengthValid && morph.verified() && morph.derived() && morph.rootCandidate() != null) {
+            matchedWordOpt = vocabularyWordRepository.findByVocabularySetVocabularySetIdAndNormalizedText(
+                    set.getVocabularySetId(), morph.rootCandidate());
+            if (matchedWordOpt.isPresent()) {
+                matchedViaMorphRoot = true;
+            }
+        }
         boolean alreadyUsed = lengthValid && wordSubmitEventRepository.findByRaidSessionRaidSessionIdAndIsValidTrue(raidSessionId).stream()
                 .anyMatch(event -> Boolean.TRUE.equals(event.getIsValid()) && normalizeWord(event.getSubmittedWord()).equals(normalizedWord));
 
@@ -621,6 +642,22 @@ public class LexRaidServiceImpl implements LexRaidService {
         boolean valid = lengthValid && pathValid && boardValid && !alreadyUsed && lexiconValid;
 
         VocabularyWord matchedWord = matchedWordOpt.orElse(null);
+        VocabularyWord meaningSourceWord = matchedWord;
+        boolean meaningViaMorphRoot = matchedViaMorphRoot;
+        if (valid && meaningSourceWord == null) {
+            Optional<VocabularyWord> globalExact = vocabularyWordRepository.findFirstByNormalizedTextIgnoreCaseAndIsActiveTrue(normalizedWord);
+            if (globalExact != null && globalExact.isPresent()) {
+                meaningSourceWord = globalExact.get();
+                // Cross-check DB part-of-speech against morphology to eliminate POS contradictions
+                morph = englishLexiconService.analyzeMorphology(normalizedWord, meaningSourceWord.getPartOfSpeech());
+            } else if (morph.verified() && morph.rootCandidate() != null) {
+                Optional<VocabularyWord> globalRoot = vocabularyWordRepository.findFirstByNormalizedTextIgnoreCaseAndIsActiveTrue(morph.rootCandidate());
+                if (globalRoot != null && globalRoot.isPresent()) {
+                    meaningSourceWord = globalRoot.get();
+                    meaningViaMorphRoot = true;
+                }
+            }
+        }
         int oldCombo = defaultIfNull(raidSession.getComboCount(), 0);
         int chapterNo = stage.getChapterNo() != null ? stage.getChapterNo() : 1;
         int invalidComboAfter = chapterNo <= 1 ? Math.max(0, oldCombo / 2) : 0;
@@ -632,30 +669,108 @@ public class LexRaidServiceImpl implements LexRaidService {
         int baseScore = valid ? balanceConfig.resolveWordBaseScore(length, isTopicWord) : 0;
         int currentMana = defaultIfNull(raidSession.getManaValue(), 0);
         int rawManaGain = valid ? balanceConfig.computeManaGain(length, isTopicWord, solvedCoreCandidate) : 0;
-        int manaAfter = valid ? balanceConfig.applyManaGainWithCap(currentMana, rawManaGain) : currentMana;
-        int manaGain = Math.max(0, manaAfter - currentMana);
-        int cluePoints = valid ? Math.max(1, length / 3) : 0;
         int baseDamage = valid ? balanceConfig.computeBaseDamage(length, comboAfter) : 0;
         int totalDamage = valid
                 ? (solvedCoreCandidate
                     ? balanceConfig.computeCoreWordDamage(defaultIfNull(activeCoreWord.getBonusDamage(), 0), length)
                     : balanceConfig.computeTotalDamage(length, comboAfter, isTopicWord))
                 : 0;
+
+        // V1 Feature A: Authoritative Verified Morphology Combat Effects (server-only, never trusted from client)
+        Map<String, Integer> bossStatuses = combatEngine.parseIntMap(raidSession.getBossStatusesJson());
+        String morphologyEffectCode = null;
+        String morphologyEffectLabel = null;
+        int morphologyBonusDamage = 0;
+        boolean morphologyExtraCooldownTick = false;
+        if (valid && morph.verified()) {
+            switch (morph.formCode()) {
+                case "NOUN_TION", "NOUN_MENT", "NOUN_NESS" -> {
+                    morphologyEffectCode = "AFFIX_FORTIFY";
+                    morphologyEffectLabel = "Ấn Danh Từ: +15% Khiên & +3 Phá Giáp";
+                    morphologyBonusDamage = 3;
+                    int nextGuard = Math.min(75, bossStatuses.getOrDefault("guard_pct", 0) + 15);
+                    bossStatuses.put("guard_pct", nextGuard);
+                }
+                case "VERB_ING" -> {
+                    morphologyEffectCode = "AFFIX_MOMENTUM";
+                    morphologyEffectLabel = "Đà Động Từ -ing: +1 Mana & +2 DMG";
+                    morphologyBonusDamage = 2;
+                    rawManaGain += 1;
+                }
+                case "PAST_ED", "PAST_IRREGULAR" -> {
+                    morphologyEffectCode = "AFFIX_ECHO";
+                    morphologyEffectLabel = "Dư Âm Quá Khứ: +4 Sát Thương Vang";
+                    morphologyBonusDamage = 4;
+                }
+                case "ADVERB_LY" -> {
+                    morphologyEffectCode = "AFFIX_HASTE";
+                    morphologyEffectLabel = "Tốc Biến Trạng Từ -ly: -1 Hồi Chiêu & +2 DMG";
+                    morphologyBonusDamage = 2;
+                    morphologyExtraCooldownTick = true;
+                }
+                default -> {
+                    morphologyEffectCode = "AFFIX_PRECISION";
+                    morphologyEffectLabel = "Biến Thể Xác Minh: +2 Sát Thương Chuẩn";
+                    morphologyBonusDamage = 2;
+                }
+            }
+            totalDamage += morphologyBonusDamage;
+        }
+
+        // V1 Feature C: Original Boss Prototype — BOSS_COMPILER_WARDEN ("Rote Carapace / Giáp Rập Khuôn")
+        String bossMechanicEvent = null;
+        int carapaceExtraShieldBreak = 0;
+        if (valid && isCompilerWardenActive(enemyBeforeAction)) {
+            boolean carapaceShatteredBefore = bossStatuses.getOrDefault("carapace_shattered", 0) > 0;
+            if (carapaceShatteredBefore) {
+                totalDamage = Math.max(totalDamage + 1, (int) Math.round(totalDamage * 1.35));
+                bossMechanicEvent = "CARAPACE_EXPOSED_HIT";
+            } else if (morph.verified() || isTopicWord || solvedCoreCandidate) {
+                totalDamage = Math.max(totalDamage + 2, (int) Math.round(totalDamage * 1.25));
+                carapaceExtraShieldBreak = 6;
+                // Set to 2 so end-of-turn tick decrements 2 -> 1 (full 1-turn SHATTERED exposure window next turn)
+                bossStatuses.put("carapace_shattered", 2);
+                bossMechanicEvent = "CARAPACE_SHATTERED";
+            } else if (length <= 4) {
+                totalDamage = Math.max(2, (int) Math.round(totalDamage * 0.60));
+                int maxBossShield = Math.max(enemyBeforeAction.getShield(), 45);
+                int reinforcedShield = Math.min(maxBossShield, defaultIfNull(raidSession.getBossShieldRemaining(), 0) + 3);
+                raidSession.setBossShieldRemaining(reinforcedShield);
+                bossMechanicEvent = "CARAPACE_RESISTED";
+            } else {
+                bossMechanicEvent = "CARAPACE_HELD";
+            }
+        }
+
+        int manaAfter = valid ? balanceConfig.applyManaGainWithCap(currentMana, rawManaGain) : currentMana;
+        int manaGain = Math.max(0, manaAfter - currentMana);
+        int cluePoints = valid ? Math.max(1, length / 3) : 0;
         int bonusDamage = Math.max(0, totalDamage - baseDamage);
-        int shieldDamage = Math.min(defaultIfNull(raidSession.getBossShieldRemaining(), 0), totalDamage);
+        int shieldBeforeHit = defaultIfNull(raidSession.getBossShieldRemaining(), 0);
+        int shieldDamage = Math.min(shieldBeforeHit, totalDamage);
         int hpDamage = Math.max(0, totalDamage - shieldDamage);
+        int shieldAfterHit = Math.max(0, shieldBeforeHit - shieldDamage);
+        if (carapaceExtraShieldBreak > 0 && shieldAfterHit > 0) {
+            int extraBreak = Math.min(shieldAfterHit, carapaceExtraShieldBreak);
+            shieldDamage += extraBreak;
+            shieldAfterHit -= extraBreak;
+        }
         boolean solvedCoreBySubmit = false;
         boolean bossClearedAllWaves = false;
 
         if (valid) {
-            raidSession.setBossShieldRemaining(defaultIfNull(raidSession.getBossShieldRemaining(), 0) - shieldDamage);
+            raidSession.setBossShieldRemaining(shieldAfterHit);
             raidSession.setBossHpRemaining(Math.max(0, defaultIfNull(raidSession.getBossHpRemaining(), 0) - hpDamage));
             raidSession.setComboCount(comboAfter);
             raidSession.setManaValue(manaAfter);
             raidSession.setRageValue(defaultIfNull(raidSession.getRageValue(), 0) + Math.max(1, length));
             raidSession.setTotalScore(defaultIfNull(raidSession.getTotalScore(), 0) + baseScore);
             raidSession.setZeroManaCastsTurn(0);
+            raidSession.setBossStatusesJson(combatEngine.encodeIntMap(bossStatuses));
             Map<String, Integer> cooled = tickCooldowns(combatEngine.parseIntMap(raidSession.getSkillCooldownsJson()));
+            if (morphologyExtraCooldownTick) {
+                cooled = tickCooldowns(cooled);
+            }
             raidSession.setSkillCooldownsJson(combatEngine.encodeIntMap(cooled));
             if (isTopicWord) {
                 raidSession.setTopicWordsSolved(defaultIfNull(raidSession.getTopicWordsSolved(), 0) + 1);
@@ -683,8 +798,9 @@ public class LexRaidServiceImpl implements LexRaidService {
                 ? "INVALID"
                 : (solvedCoreBySubmit ? "CORE" : (isTopicWord ? "TOPIC" : "GLOBAL"));
         String rejectionReason = valid ? null : resolveWordRejectionReason(lengthValid, pathValid, boardValid, alreadyUsed);
-        boolean hasMeaningCard = matchedWord != null
-                && (blankToNull(matchedWord.getMeaningVi()) != null || blankToNull(matchedWord.getMeaningEn()) != null);
+        String resolvedMeaningText = valid ? buildWordMeaningWithMorphology(meaningSourceWord, morph, meaningViaMorphRoot) : null;
+        boolean hasMeaningCard = valid && meaningSourceWord != null
+                && (blankToNull(meaningSourceWord.getMeaningVi()) != null || blankToNull(meaningSourceWord.getMeaningEn()) != null);
 
         WordSubmitEvent event = new WordSubmitEvent();
         event.setRaidSession(raidSession);
@@ -748,9 +864,17 @@ public class LexRaidServiceImpl implements LexRaidService {
         StageCoreWord nextActiveCoreWord = resolveActiveCoreWord(coreWords, solvedIds);
         int activeCoreIndex = resolveActiveCoreIndex(coreWords, nextActiveCoreWord);
         boolean closedNow = isSessionClosed(raidSession);
-        List<List<String>> nextBoard = (valid && !closedNow)
-                ? buildBoard(stage, vocabulary, nextActiveCoreWord, actedRound + solvedIds.size() * 7L)
-                : authoritativeBoard;
+        List<List<String>> nextBoard;
+        if (valid && !closedNow) {
+            if (waveAdvanced || solvedCoreBySubmit) {
+                nextBoard = buildBoard(stage, vocabulary, nextActiveCoreWord, actedRound + solvedIds.size() * 7L);
+            } else {
+                // P9: Replace ONLY the consumed tiles with freshly drawn random English letters, keeping unused tiles stable
+                nextBoard = replaceUsedTiles(authoritativeBoard, submittedPath, nextActiveCoreWord);
+            }
+        } else {
+            nextBoard = authoritativeBoard;
+        }
         if (valid && !closedNow) {
             LexRaidSessionSyncRequest serverSnapshot = new LexRaidSessionSyncRequest();
             serverSnapshot.setBoardJson(combatEngine.encodeBoard(nextBoard));
@@ -785,7 +909,7 @@ public class LexRaidServiceImpl implements LexRaidService {
                 .resultCode(raidSession.getGameSession() != null ? raidSession.getGameSession().getResultCode() : null)
                 .rejectionReason(rejectionReason)
                 .clueProgressJson(raidSession.getClueProgressJson())
-                .unlockedClues(valid && matchedWord != null ? List.of(buildWordMeaning(matchedWord)) : List.of())
+                .unlockedClues(valid && resolvedMeaningText != null ? List.of(resolvedMeaningText) : List.of())
                 .activeCoreIndex(activeCoreIndex)
                 .activeStageCoreWordId(nextActiveCoreWord != null ? nextActiveCoreWord.getStageCoreWordId() : null)
                 .activeCoreWord(null)
@@ -815,6 +939,17 @@ public class LexRaidServiceImpl implements LexRaidService {
                 .skillCooldowns(combatEngine.parseIntMap(raidSession.getSkillCooldownsJson()))
                 .currentEnemyCode(currentEnemy != null ? currentEnemy.getEnemyCode() : null)
                 .currentEnemyName(currentEnemy != null ? currentEnemy.getEnemyName() : null)
+                .morphologyForm(valid ? morph.formCode() : "UNVERIFIED")
+                .morphologyVerified(valid && morph.verified())
+                .morphologyRoot(valid && morph.verified() ? morph.rootCandidate() : null)
+                .morphologyEffectCode(morphologyEffectCode)
+                .morphologyEffectLabel(morphologyEffectLabel)
+                .morphologyBonusDamage(morphologyBonusDamage)
+                .bossMechanicCode(sessionDto.getBossMechanicCode())
+                .bossMechanicName(sessionDto.getBossMechanicName())
+                .bossMechanicState(sessionDto.getBossMechanicState())
+                .bossMechanicHint(sessionDto.getBossMechanicHint())
+                .bossMechanicEvent(bossMechanicEvent)
                 .session(sessionDto)
                 .build();
     }
@@ -822,24 +957,16 @@ public class LexRaidServiceImpl implements LexRaidService {
     @Override
     @Transactional
     public LexRaidActionResultDto castSkill(Long raidSessionId, LexRaidCastSkillRequest request) {
-        if (request == null || request.getUserId() == null || blankToNull(request.getSkillCode()) == null || blankToNull(request.getActionId()) == null) {
+        if (request == null || request.getUserId() == null || blankToNull(request.getSkillCode()) == null) {
             throw new IllegalArgumentException("Thieu userId, skillCode hoac actionId khi thi trien ky nang.");
         }
+        String actionId = requireActionId(request.getActionId(), "thi trien ky nang");
         RaidSession raidSession = findSessionForUpdate(raidSessionId);
         verifySessionOwner(raidSession, request.getUserId(), true);
         ensureCombatFieldsInitialized(raidSession);
         int maxTurns = combatEngine.resolveMaxTurns(raidSession.getStage(), raidSession.getPlayMode());
 
-        if (closeIfExpired(raidSession)) {
-            return closedSessionResult("CAST_SKILL", request.getSkillCode(),
-                    "Session da het han (qua 60 phut), vui long bat dau tran moi.", raidSession, maxTurns);
-        }
-        if (isSessionClosed(raidSession)) {
-            return closedSessionResult("CAST_SKILL", request.getSkillCode(),
-                    "Session da ket thuc, khong the thi trien ky nang.", raidSession, maxTurns);
-        }
-
-        String actionId = request.getActionId().trim();
+        // ISSUE-P7-01: Check castSkill actionId replay BEFORE isSessionClosed so retrying a terminal cast returns replay
         if (skillCastEventRepository != null) {
             Optional<SkillCastEvent> dupEvent = skillCastEventRepository
                     .findByRaidSessionRaidSessionIdAndActionId(raidSessionId, actionId);
@@ -857,6 +984,7 @@ public class LexRaidServiceImpl implements LexRaidService {
                         .bossShieldRemaining(raidSession.getBossShieldRemaining())
                         .manaAfter(raidSession.getManaValue())
                         .raidStatus(raidSession.getStatus())
+                        .resultCode(raidSession.getGameSession() != null ? raidSession.getGameSession().getResultCode() : null)
                         .playerHp(raidSession.getPlayerHp())
                         .playerMaxHp(raidSession.getPlayerMaxHp())
                         .waveIndex(raidSession.getWaveIndex())
@@ -868,6 +996,15 @@ public class LexRaidServiceImpl implements LexRaidService {
                         .session(toSessionDto(raidSession))
                         .build();
             }
+        }
+
+        if (closeIfExpired(raidSession)) {
+            return closedSessionResult("CAST_SKILL", request.getSkillCode(),
+                    "Session da het han (qua 60 phut), vui long bat dau tran moi.", raidSession, maxTurns);
+        }
+        if (isSessionClosed(raidSession)) {
+            return closedSessionResult("CAST_SKILL", request.getSkillCode(),
+                    "Session da ket thuc, khong the thi trien ky nang.", raidSession, maxTurns);
         }
 
         GameSession gameSession = raidSession.getGameSession();
@@ -966,8 +1103,15 @@ public class LexRaidServiceImpl implements LexRaidService {
         int totalHpDmg = 0;
         int totalShieldDmg = 0;
         List<Integer> hitDamages = List.of();
+        LexRaidEncounterWaveDto enemyBeforeSkill = resolveCurrentEnemy(raidSession);
+        String skillBossMechanicEvent = null;
         if (!skill.isSelfTarget() && lvSpec.getDmg() > 0) {
-            hitDamages = catalogRegistry.splitMultiHitDamages(lvSpec.getDmg(), lvSpec.getHitCount());
+            int effectiveSkillDmg = lvSpec.getDmg();
+            if (isCompilerWardenActive(enemyBeforeSkill) && bossStatuses.getOrDefault("carapace_shattered", 0) > 0) {
+                effectiveSkillDmg = Math.max(effectiveSkillDmg + 1, (int) Math.round(effectiveSkillDmg * 1.35));
+                skillBossMechanicEvent = "CARAPACE_EXPOSED_HIT";
+            }
+            hitDamages = catalogRegistry.splitMultiHitDamages(effectiveSkillDmg, lvSpec.getHitCount());
             double shieldMult = Math.max(1.0, lvSpec.getShieldMultiplier());
             for (int chunk : hitDamages) {
                 int curShield = defaultIfNull(raidSession.getBossShieldRemaining(), 0);
@@ -1041,6 +1185,7 @@ public class LexRaidServiceImpl implements LexRaidService {
         LexRaidEncounterWaveDto currentEnemy = resolveCurrentEnemy(raidSession);
         boolean closedNow = isSessionClosed(raidSession);
 
+        LexRaidSessionDto skillSessionDto = toSessionDto(raidSession, grantedMilestones);
         return LexRaidActionResultDto.builder()
                 .accepted(true)
                 .actionType("CAST_SKILL")
@@ -1075,24 +1220,39 @@ public class LexRaidServiceImpl implements LexRaidService {
                 .healHp(healApplied)
                 .currentEnemyCode(currentEnemy != null ? currentEnemy.getEnemyCode() : null)
                 .currentEnemyName(currentEnemy != null ? currentEnemy.getEnemyName() : null)
-                .session(toSessionDto(raidSession, grantedMilestones))
+                .bossMechanicCode(skillSessionDto.getBossMechanicCode())
+                .bossMechanicName(skillSessionDto.getBossMechanicName())
+                .bossMechanicState(skillSessionDto.getBossMechanicState())
+                .bossMechanicHint(skillSessionDto.getBossMechanicHint())
+                .bossMechanicEvent(skillBossMechanicEvent)
+                .session(skillSessionDto)
                 .build();
     }
 
     @Override
     @Transactional
     public LexRaidActionResultDto guessCoreWord(Long raidSessionId, LexRaidGuessCoreWordRequest request) {
+        String actionId = requireActionId(request != null ? request.getActionId() : null, "doan Core Word");
         RaidSession raidSession = findSessionForUpdate(raidSessionId);
-        verifySessionOwner(raidSession, request != null ? request.getUserId() : null, false);
+        verifySessionOwner(raidSession, request.getUserId(), false);
         ensureCombatFieldsInitialized(raidSession);
         int maxTurns = combatEngine.resolveMaxTurns(raidSession.getStage(), raidSession.getPlayMode());
 
+        // P7.2: DB-backed, lock-serialized idempotency for guessCoreWord via core_word_guess_events(raid_session_id, action_id).
+        // Checked BEFORE closeIfExpired, isSessionClosed, and active core word lookup so retries never incur
+        // duplicate shield penalties, counterattacks, damage, mastery updates, or next-core-word mismatches.
+        Optional<CoreWordGuessEvent> priorGuessOpt = coreWordGuessEventRepository
+                .findByRaidSessionRaidSessionIdAndActionId(raidSessionId, actionId);
+        if (priorGuessOpt != null && priorGuessOpt.isPresent()) {
+            return buildReplayedGuessCoreWordResult(raidSession, priorGuessOpt.get(), maxTurns);
+        }
+
         if (closeIfExpired(raidSession)) {
-            return closedSessionResult("GUESS_CORE_WORD", request != null ? request.getGuessedWord() : null,
+            return closedSessionResult("GUESS_CORE_WORD", request.getGuessedWord(),
                     "Session da het han (qua 60 phut), vui long bat dau tran moi.", raidSession, maxTurns);
         }
         if (isSessionClosed(raidSession)) {
-            return closedSessionResult("GUESS_CORE_WORD", request != null ? request.getGuessedWord() : null,
+            return closedSessionResult("GUESS_CORE_WORD", request.getGuessedWord(),
                     "Session da ket thuc, khong the doan them", raidSession, maxTurns);
         }
 
@@ -1133,6 +1293,11 @@ public class LexRaidServiceImpl implements LexRaidService {
 
         if (correct) {
             raidSession.setBossShieldRemaining(0);
+            if (isCompilerWardenActive(enemyBeforeAction)) {
+                Map<String, Integer> cwStatuses = combatEngine.parseIntMap(raidSession.getBossStatusesJson());
+                cwStatuses.put("carapace_shattered", 2);
+                raidSession.setBossStatusesJson(combatEngine.encodeIntMap(cwStatuses));
+            }
             int nextHp = Math.max(0, defaultIfNull(raidSession.getBossHpRemaining(), 0) - rewardDamage);
             raidSession.setBossHpRemaining(nextHp);
             raidSession.setTotalScore(defaultIfNull(raidSession.getTotalScore(), 0) + rewardDamage + defaultIfNull(stageCoreWord.getBonusXp(), 0));
@@ -1155,16 +1320,20 @@ public class LexRaidServiceImpl implements LexRaidService {
         event.setIsCorrect(correct);
         event.setPenaltyValue(penalty);
         event.setRewardDamage(rewardDamage);
-        // Save CoreWordGuessEvent BEFORE finalizeGameSessionAndAward so killing Core Word score counts in rewards!
-        coreWordGuessEventRepository.save(event);
+        event.setActionId(actionId);
 
         boolean waveAdvanced = correct && !finalizeWonNow && defaultIfNull(raidSession.getWaveIndex(), 1) > prevWave;
         String bossActionType = null;
         int bossDamageToPlayer = 0;
         String defeatedBy = null;
         List<String> grantedMilestones = List.of();
+        boolean eventSavedBeforeFinalize = false;
+        CoreWordGuessEvent savedEvent = null;
 
         if (finalizeWonNow) {
+            // Save CoreWordGuessEvent BEFORE finalizeGameSessionAndAward so killing Core Word score counts in rewards!
+            savedEvent = coreWordGuessEventRepository.save(event);
+            eventSavedBeforeFinalize = true;
             persistRound(combatEngine.buildNonCounterRound(
                     raidSession, actedRound, "FINISHED", 0, rewardDamage, 0, "CORE_WORD_VICTORY"));
             grantedMilestones = finalizeGameSessionAndAward(raidSession, WON, null);
@@ -1173,14 +1342,20 @@ public class LexRaidServiceImpl implements LexRaidService {
             raidSession.setCurrentRound(actedRound + 1);
             boolean turnExhausted = !"PRACTICE".equalsIgnoreCase(raidSession.getPlayMode())
                     && raidSession.getCurrentRound() > maxTurns;
-            persistRound(combatEngine.buildNonCounterRound(
-                    raidSession, actedRound, turnExhausted ? "FINISHED" : "RESOLVED",
-                    0, rewardDamage, 0, "CORE_WAVE_CLEARED"));
             if (turnExhausted) {
+                savedEvent = coreWordGuessEventRepository.save(event);
+                eventSavedBeforeFinalize = true;
                 defeatedBy = "TURN_LIMIT_EXCEEDED";
                 raidSession.setStatus(LOST);
                 raidSession.setEndedAt(LocalDateTime.now());
+                persistRound(combatEngine.buildNonCounterRound(
+                        raidSession, actedRound, "FINISHED",
+                        0, rewardDamage, 0, "CORE_WAVE_CLEARED_TURN_LIMIT_EXCEEDED"));
                 grantedMilestones = finalizeGameSessionAndAward(raidSession, LOST, null);
+            } else {
+                persistRound(combatEngine.buildNonCounterRound(
+                        raidSession, actedRound, "RESOLVED",
+                        0, rewardDamage, 0, "CORE_WAVE_CLEARED"));
             }
         } else {
             LexRaidCombatEngine.EnemyTurnResult turnRes = combatEngine.resolveEnemyTurn(
@@ -1192,14 +1367,19 @@ public class LexRaidServiceImpl implements LexRaidService {
             persistBossAction(turnRes.bossActionEvent());
             persistRound(turnRes.raidRound());
             if (turnRes.playerDefeated()) {
+                savedEvent = coreWordGuessEventRepository.save(event);
+                eventSavedBeforeFinalize = true;
                 raidSession.setStatus(LOST);
                 raidSession.setEndedAt(LocalDateTime.now());
                 grantedMilestones = finalizeGameSessionAndAward(raidSession, LOST, null);
             }
         }
 
-        raidSessionRepository.save(raidSession);
+        // Compute authoritative next board & active core word BEFORE persisting GuessReplayMeta so
+        // delayed replays can reproduce the exact historical post-action board, core word, clue, and combat snapshot.
         LexRaidEncounterWaveDto currentEnemy = resolveCurrentEnemy(raidSession);
+        boolean closedNow = isSessionClosed(raidSession);
+        int remainingTurnsAfter = combatEngine.computeRemainingTurns(raidSession, maxTurns, closedNow);
         StageCoreWord nextActiveCoreWord = resolveActiveCoreWord(coreWords, solvedIds);
         int activeCoreIndex = resolveActiveCoreIndex(coreWords, nextActiveCoreWord);
         VocabularySet set = stage.getVocabularySet();
@@ -1210,7 +1390,6 @@ public class LexRaidServiceImpl implements LexRaidService {
         List<VocabularyWord> vocabulary = loadSampledSetVocabulary(
                 set != null ? set.getVocabularySetId() : null, userId, boardSeed, 40);
         List<List<String>> currentAuthoritativeBoard = resolveAuthoritativeBoard(raidSession, stage, vocabulary, stageCoreWord);
-        boolean closedNow = isSessionClosed(raidSession);
         long nextSeedSalt = solvedIds.size() * 31L + defaultIfNull(raidSession.getCurrentRound(), 1);
         List<List<String>> nextBoard = (correct && !closedNow)
                 ? buildBoard(stage, vocabulary, nextActiveCoreWord, nextSeedSalt)
@@ -1222,10 +1401,49 @@ public class LexRaidServiceImpl implements LexRaidService {
             saveSnapshotIfPresent(raidSession, serverSnapshot, "POST_SUBMIT");
         }
 
+        // P7.2.1 / P8.1: Persist complete authoritative post-action outcome snapshot (combat + clue + reveal + board)
+        // inside the same transaction so immediate AND delayed retries are 100% self-consistent without repeating effects.
+        String outcomeMetaJson = combatEngine.encodeGuessReplayMeta(new LexRaidCombatEngine.GuessReplayMeta(
+                prevWave,
+                raidSession.getWaveIndex(),
+                waveAdvanced,
+                raidSession.getStatus(),
+                raidSession.getGameSession() != null ? raidSession.getGameSession().getResultCode() : null,
+                bossActionType,
+                bossDamageToPlayer,
+                defeatedBy,
+                grantedMilestones,
+                raidSession.getPlayerHp(),
+                raidSession.getBossHpRemaining(),
+                raidSession.getBossShieldRemaining(),
+                raidSession.getComboCount(),
+                raidSession.getRageValue(),
+                raidSession.getCurrentRound(),
+                remainingTurnsAfter,
+                currentEnemy != null ? currentEnemy.getEnemyCode() : null,
+                currentEnemy != null ? currentEnemy.getEnemyName() : null,
+                raidSession.getClueProgressJson(),
+                hintRevealCount,
+                combatEngine.encodeCompactBoard(nextBoard)
+        ));
+        if (eventSavedBeforeFinalize) {
+            // Managed JPA entity (and same object ref in unit tests): dirty-flushed atomically before TX commit
+            event.setOutcomeMetaJson(outcomeMetaJson);
+            if (savedEvent != null && savedEvent != event) {
+                savedEvent.setOutcomeMetaJson(outcomeMetaJson);
+            }
+        } else {
+            event.setOutcomeMetaJson(outcomeMetaJson);
+            coreWordGuessEventRepository.save(event);
+        }
+
+        raidSessionRepository.save(raidSession);
+
         String nextCoreRaw = nextActiveCoreWord != null && nextActiveCoreWord.getWord() != null
                 ? nextActiveCoreWord.getWord().getWordText()
                 : null;
 
+        LexRaidSessionDto guessSessionDto = toSessionDto(raidSession, grantedMilestones);
         return LexRaidActionResultDto.builder()
                 .accepted(correct)
                 .actionType("GUESS_CORE_WORD")
@@ -1268,6 +1486,176 @@ public class LexRaidServiceImpl implements LexRaidService {
                 .defeatedBy(defeatedBy)
                 .currentEnemyCode(currentEnemy != null ? currentEnemy.getEnemyCode() : null)
                 .currentEnemyName(currentEnemy != null ? currentEnemy.getEnemyName() : null)
+                .bossMechanicCode(guessSessionDto.getBossMechanicCode())
+                .bossMechanicName(guessSessionDto.getBossMechanicName())
+                .bossMechanicState(guessSessionDto.getBossMechanicState())
+                .bossMechanicHint(guessSessionDto.getBossMechanicHint())
+                .bossMechanicEvent(correct && isCompilerWardenActive(enemyBeforeAction) ? "CARAPACE_SHATTERED" : null)
+                .session(guessSessionDto)
+                .build();
+    }
+
+    private LexRaidActionResultDto buildReplayedGuessCoreWordResult(
+            RaidSession raidSession,
+            CoreWordGuessEvent priorEvent,
+            int maxTurns
+    ) {
+        boolean correct = Boolean.TRUE.equals(priorEvent.getIsCorrect());
+        int rewardDamage = defaultIfNull(priorEvent.getRewardDamage(), 0);
+        int penalty = defaultIfNull(priorEvent.getPenaltyValue(), 0);
+        StageCoreWord guessedCore = priorEvent.getStageCoreWord();
+        int bonusXp = guessedCore != null ? defaultIfNull(guessedCore.getBonusXp(), 0) : 0;
+
+        Stage stage = raidSession.getStage();
+        List<StageCoreWord> coreWords = stage != null
+                ? stageCoreWordRepository.findByStageStageIdOrderByRevealOrderAsc(stage.getStageId())
+                : List.of();
+        LexRaidEncounterWaveDto currentEnemy = resolveCurrentEnemy(raidSession);
+        boolean closedNow = isSessionClosed(raidSession);
+
+        // P7.2.1 / P8.1 Complete Delayed-Replay Consistency Contract:
+        // Every top-level action-result field (combat state, wave, round, clueProgressJson, activeCoreWord metadata,
+        // coreWords list, and board) represents the ORIGINAL action's immutable post-action snapshot from
+        // outcome_meta_json (falling back to current session only for legacy pre-P8.1 rows lacking those keys).
+        // The nested `session` (LexRaidSessionDto) always reflects the current live persisted session state.
+        LexRaidCombatEngine.GuessReplayMeta meta = combatEngine.parseGuessReplayMeta(priorEvent.getOutcomeMetaJson());
+
+        String replayClueProgressJson = (meta != null && meta.clueProgressJson() != null)
+                ? meta.clueProgressJson()
+                : raidSession.getClueProgressJson();
+        Set<Long> replaySolvedIds = combatEngine.parseSolvedCoreWordIds(replayClueProgressJson);
+        StageCoreWord replayNextActiveCoreWord = resolveActiveCoreWord(coreWords, replaySolvedIds);
+        int replayActiveCoreIndex = resolveActiveCoreIndex(coreWords, replayNextActiveCoreWord);
+        int replayHintRevealCount = (meta != null && meta.hintRevealCount() != null)
+                ? meta.hintRevealCount()
+                : computeHintRevealCount(raidSession);
+
+        Integer previousWaveIndex;
+        Integer waveIndex;
+        boolean waveAdvanced;
+        String raidStatus;
+        String resultCode;
+        String bossActionType = null;
+        int bossDamageToPlayer = 0;
+        String defeatedBy = null;
+        List<String> grantedMilestones = List.of();
+        Integer replayPlayerHp = raidSession.getPlayerHp();
+        Integer replayBossHp = raidSession.getBossHpRemaining();
+        Integer replayBossShield = raidSession.getBossShieldRemaining();
+        Integer replayCombo = raidSession.getComboCount();
+        Integer replayRage = raidSession.getRageValue();
+        Integer replayRound = raidSession.getCurrentRound();
+        Integer replayRemainingTurns = combatEngine.computeRemainingTurns(raidSession, maxTurns, closedNow);
+        String replayEnemyCode = currentEnemy != null ? currentEnemy.getEnemyCode() : null;
+        String replayEnemyName = currentEnemy != null ? currentEnemy.getEnemyName() : null;
+
+        if (meta != null) {
+            previousWaveIndex = meta.previousWaveIndex() != null ? meta.previousWaveIndex() : raidSession.getWaveIndex();
+            waveIndex = meta.waveIndex() != null ? meta.waveIndex() : raidSession.getWaveIndex();
+            waveAdvanced = meta.waveAdvanced();
+            raidStatus = meta.raidStatus() != null ? meta.raidStatus() : raidSession.getStatus();
+            resultCode = meta.resultCode();
+            bossActionType = meta.bossActionType();
+            bossDamageToPlayer = meta.bossDamageToPlayer() != null ? meta.bossDamageToPlayer() : 0;
+            defeatedBy = meta.defeatedBy();
+            grantedMilestones = meta.grantedMilestones() != null ? meta.grantedMilestones() : List.of();
+            if (meta.playerHp() != null) replayPlayerHp = meta.playerHp();
+            if (meta.bossHpRemaining() != null) replayBossHp = meta.bossHpRemaining();
+            if (meta.bossShieldRemaining() != null) replayBossShield = meta.bossShieldRemaining();
+            if (meta.comboAfter() != null) replayCombo = meta.comboAfter();
+            if (meta.rageValue() != null) replayRage = meta.rageValue();
+            if (meta.currentRound() != null) replayRound = meta.currentRound();
+            if (meta.remainingTurns() != null) replayRemainingTurns = meta.remainingTurns();
+            if (meta.currentEnemyCode() != null) replayEnemyCode = meta.currentEnemyCode();
+            if (meta.currentEnemyName() != null) replayEnemyName = meta.currentEnemyName();
+        } else {
+            previousWaveIndex = raidSession.getWaveIndex();
+            waveIndex = raidSession.getWaveIndex();
+            waveAdvanced = false;
+            raidStatus = raidSession.getStatus();
+            resultCode = raidSession.getGameSession() != null ? raidSession.getGameSession().getResultCode() : null;
+            if (bossActionEventRepository != null && priorEvent.getRoundNo() != null) {
+                List<BossActionEvent> sessionBossEvents = bossActionEventRepository
+                        .findByRaidSessionRaidSessionIdOrderByRoundNoAscBossActionEventIdAsc(raidSession.getRaidSessionId());
+                if (sessionBossEvents != null) {
+                    for (int i = sessionBossEvents.size() - 1; i >= 0; i--) {
+                        BossActionEvent bae = sessionBossEvents.get(i);
+                        if (Objects.equals(bae.getRoundNo(), priorEvent.getRoundNo())) {
+                            String trigger = combatEngine.parseStringField(bae.getPayloadJson(), "trigger");
+                            if (trigger != null && trigger.startsWith("GUESS_CORE_")) {
+                                bossActionType = bae.getActionType();
+                                bossDamageToPlayer = defaultIfNull(bae.getEffectValue(), 0);
+                                defeatedBy = combatEngine.parseStringField(bae.getPayloadJson(), "defeatedBy");
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        List<List<String>> replayBoard = (meta != null && meta.boardCompact() != null)
+                ? combatEngine.decodeCompactBoard(meta.boardCompact())
+                : List.of();
+        if (replayBoard.isEmpty() && stage != null) {
+            VocabularySet set = stage.getVocabularySet();
+            Long userId = raidSession.getGameSession() != null && raidSession.getGameSession().getUser() != null
+                    ? raidSession.getGameSession().getUser().getUserId()
+                    : null;
+            List<VocabularyWord> vocabulary = loadSampledSetVocabulary(
+                    set != null ? set.getVocabularySetId() : null, userId, computeSessionSeed(raidSession, replaySolvedIds.size()), 40);
+            replayBoard = resolveAuthoritativeBoard(raidSession, stage, vocabulary, replayNextActiveCoreWord);
+        }
+
+        String nextCoreRaw = replayNextActiveCoreWord != null && replayNextActiveCoreWord.getWord() != null
+                ? replayNextActiveCoreWord.getWord().getWordText()
+                : null;
+
+        return LexRaidActionResultDto.builder()
+                .accepted(correct)
+                .replayed(true)
+                .actionType("GUESS_CORE_WORD")
+                .submittedWord(priorEvent.getGuessedWord())
+                .normalizedWord(normalizeWord(priorEvent.getGuessedWord()))
+                .vocabularyWordId(guessedCore != null && guessedCore.getWord() != null ? guessedCore.getWord().getWordId() : null)
+                .damageDealt(correct ? rewardDamage : 0)
+                .shieldDamage(correct ? 0 : penalty)
+                .manaGain(0)
+                .scoreGain(correct ? rewardDamage + bonusXp : 0)
+                .comboAfter(replayCombo)
+                .bossHpRemaining(replayBossHp)
+                .bossShieldRemaining(replayBossShield)
+                .rageValue(replayRage)
+                .raidStatus(raidStatus)
+                .resultCode(resultCode)
+                .rejectionReason(correct ? null : "Core word chua dung")
+                .clueProgressJson(replayClueProgressJson)
+                .unlockedClues(correct && guessedCore != null && guessedCore.getWord() != null
+                        ? List.of(buildWordMeaning(guessedCore.getWord()))
+                        : List.of())
+                .activeCoreIndex(replayActiveCoreIndex)
+                .activeStageCoreWordId(replayNextActiveCoreWord != null ? replayNextActiveCoreWord.getStageCoreWordId() : null)
+                .activeCoreWord(null)
+                .activeCoreWordLength(nextCoreRaw != null ? normalizeWord(nextCoreRaw).length() : null)
+                .activeCoreWordMask(nextCoreRaw != null ? combatEngine.maskCoreWord(nextCoreRaw, replayHintRevealCount) : null)
+                .activeClueText(resolveClueText(replayNextActiveCoreWord))
+                .coreSolved(correct)
+                .coreWords(toCoreWordDtos(coreWords, replaySolvedIds, replayHintRevealCount))
+                .board(replayBoard)
+                .playerHp(replayPlayerHp)
+                .playerMaxHp(raidSession.getPlayerMaxHp())
+                .waveIndex(waveIndex)
+                .totalWaves(raidSession.getTotalWaves())
+                .previousWaveIndex(previousWaveIndex)
+                .waveAdvanced(waveAdvanced)
+                .currentRound(replayRound)
+                .maxTurns(maxTurns)
+                .remainingTurns(replayRemainingTurns)
+                .bossActionType(bossActionType)
+                .bossDamageToPlayer(bossDamageToPlayer)
+                .defeatedBy(defeatedBy)
+                .currentEnemyCode(replayEnemyCode)
+                .currentEnemyName(replayEnemyName)
                 .session(toSessionDto(raidSession, grantedMilestones))
                 .build();
     }
@@ -1275,10 +1663,21 @@ public class LexRaidServiceImpl implements LexRaidService {
     @Override
     @Transactional
     public LexRaidActionResultDto endTurn(Long raidSessionId, LexRaidEndTurnRequest request) {
+        String actionId = requireActionId(request != null ? request.getActionId() : null, "ket thuc luot");
         RaidSession raidSession = findSessionForUpdate(raidSessionId);
-        verifySessionOwner(raidSession, request != null ? request.getUserId() : null, true);
+        verifySessionOwner(raidSession, request.getUserId(), true);
         ensureCombatFieldsInitialized(raidSession);
         int maxTurns = combatEngine.resolveMaxTurns(raidSession.getStage(), raidSession.getPlayMode());
+
+        // ISSUE-P7-01: DB-backed, lock-serialized idempotency for endTurn via boss_action_events(raid_session_id, action_id).
+        // Checked BEFORE isSessionClosed so retrying a terminal defeat endTurn replays cleanly without double damage/round/events.
+        if (bossActionEventRepository != null) {
+            Optional<BossActionEvent> priorOpt = bossActionEventRepository
+                    .findByRaidSessionRaidSessionIdAndActionId(raidSessionId, actionId);
+            if (priorOpt != null && priorOpt.isPresent()) {
+                return buildReplayedEndTurnResult(raidSession, priorOpt.get(), maxTurns);
+            }
+        }
 
         if (closeIfExpired(raidSession)) {
             return closedSessionResult("END_TURN", null,
@@ -1300,6 +1699,9 @@ public class LexRaidServiceImpl implements LexRaidService {
         LexRaidEncounterWaveDto currentEnemy = resolveCurrentEnemy(raidSession);
         LexRaidCombatEngine.EnemyTurnResult turnRes = combatEngine.resolveEnemyTurn(
                 raidSession, currentEnemy, 0, 0, 0, isTimeout, "END_TURN_" + reason);
+        if (turnRes.bossActionEvent() != null) {
+            turnRes.bossActionEvent().setActionId(actionId);
+        }
         persistBossAction(turnRes.bossActionEvent());
         persistRound(turnRes.raidRound());
 
@@ -1313,8 +1715,10 @@ public class LexRaidServiceImpl implements LexRaidService {
         raidSessionRepository.save(raidSession);
         boolean closedNow = isSessionClosed(raidSession);
 
+        LexRaidSessionDto endTurnSessionDto = toSessionDto(raidSession, grantedMilestones);
         return LexRaidActionResultDto.builder()
                 .accepted(true)
+                .replayed(false)
                 .actionType("END_TURN")
                 .comboAfter(raidSession.getComboCount())
                 .bossHpRemaining(raidSession.getBossHpRemaining())
@@ -1338,7 +1742,54 @@ public class LexRaidServiceImpl implements LexRaidService {
                 .skillCooldowns(combatEngine.parseIntMap(raidSession.getSkillCooldownsJson()))
                 .currentEnemyCode(currentEnemy != null ? currentEnemy.getEnemyCode() : null)
                 .currentEnemyName(currentEnemy != null ? currentEnemy.getEnemyName() : null)
-                .session(toSessionDto(raidSession, grantedMilestones))
+                .bossMechanicCode(endTurnSessionDto.getBossMechanicCode())
+                .bossMechanicName(endTurnSessionDto.getBossMechanicName())
+                .bossMechanicState(endTurnSessionDto.getBossMechanicState())
+                .bossMechanicHint(endTurnSessionDto.getBossMechanicHint())
+                .session(endTurnSessionDto)
+                .build();
+    }
+
+    private LexRaidActionResultDto buildReplayedEndTurnResult(
+            RaidSession raidSession,
+            BossActionEvent priorEvent,
+            int maxTurns
+    ) {
+        LexRaidEncounterWaveDto currentEnemy = resolveCurrentEnemy(raidSession);
+        boolean closedNow = isSessionClosed(raidSession);
+        String priorDefeatedBy = combatEngine.parseStringField(priorEvent.getPayloadJson(), "defeatedBy");
+        LexRaidSessionDto replayEndSessionDto = toSessionDto(raidSession);
+        return LexRaidActionResultDto.builder()
+                .accepted(true)
+                .replayed(true)
+                .actionType("END_TURN")
+                .comboAfter(raidSession.getComboCount())
+                .bossHpRemaining(raidSession.getBossHpRemaining())
+                .bossShieldRemaining(raidSession.getBossShieldRemaining())
+                .rageValue(raidSession.getRageValue())
+                .manaAfter(raidSession.getManaValue())
+                .raidStatus(raidSession.getStatus())
+                .resultCode(raidSession.getGameSession() != null ? raidSession.getGameSession().getResultCode() : null)
+                .playerHp(raidSession.getPlayerHp())
+                .playerMaxHp(raidSession.getPlayerMaxHp())
+                .waveIndex(raidSession.getWaveIndex())
+                .totalWaves(raidSession.getTotalWaves())
+                .previousWaveIndex(raidSession.getWaveIndex())
+                .waveAdvanced(false)
+                .currentRound(raidSession.getCurrentRound())
+                .maxTurns(maxTurns)
+                .remainingTurns(combatEngine.computeRemainingTurns(raidSession, maxTurns, closedNow))
+                .bossActionType(priorEvent.getActionType())
+                .bossDamageToPlayer(priorEvent.getEffectValue())
+                .defeatedBy(priorDefeatedBy)
+                .skillCooldowns(combatEngine.parseIntMap(raidSession.getSkillCooldownsJson()))
+                .currentEnemyCode(currentEnemy != null ? currentEnemy.getEnemyCode() : null)
+                .currentEnemyName(currentEnemy != null ? currentEnemy.getEnemyName() : null)
+                .bossMechanicCode(replayEndSessionDto.getBossMechanicCode())
+                .bossMechanicName(replayEndSessionDto.getBossMechanicName())
+                .bossMechanicState(replayEndSessionDto.getBossMechanicState())
+                .bossMechanicHint(replayEndSessionDto.getBossMechanicHint())
+                .session(replayEndSessionDto)
                 .build();
     }
 
@@ -1375,9 +1826,34 @@ public class LexRaidServiceImpl implements LexRaidService {
     }
 
     private void persistRound(RaidRound round) {
-        if (raidRoundRepository != null && round != null) {
-            raidRoundRepository.save(round);
+        if (raidRoundRepository == null || round == null) {
+            return;
         }
+        Long sessionId = round.getRaidSession() != null ? round.getRaidSession().getRaidSessionId() : null;
+        Integer roundNo = round.getRoundNo();
+        if (sessionId != null && roundNo != null) {
+            // ISSUE-P7-02: Upsert/accumulate per (raid_session_id, round_no) to satisfy
+            // UQ_raid_rounds_raid_session_id_round_no when skill wave clears share a round with word/endTurn actions.
+            Optional<RaidRound> existingOpt = raidRoundRepository
+                    .findByRaidSessionRaidSessionIdAndRoundNo(sessionId, roundNo);
+            if (existingOpt != null && existingOpt.isPresent()) {
+                RaidRound existing = existingOpt.get();
+                existing.setRoundStatus(round.getRoundStatus());
+                existing.setWordsSubmittedCount(defaultIfNull(existing.getWordsSubmittedCount(), 0)
+                        + defaultIfNull(round.getWordsSubmittedCount(), 0));
+                existing.setDamageDealt(defaultIfNull(existing.getDamageDealt(), 0)
+                        + defaultIfNull(round.getDamageDealt(), 0));
+                existing.setDamageTaken(defaultIfNull(existing.getDamageTaken(), 0)
+                        + defaultIfNull(round.getDamageTaken(), 0));
+                existing.setManaDelta(defaultIfNull(existing.getManaDelta(), 0)
+                        + defaultIfNull(round.getManaDelta(), 0));
+                existing.setComboEndValue(round.getComboEndValue());
+                existing.setNotesJson(combatEngine.mergeRoundNotes(existing.getNotesJson(), round.getNotesJson()));
+                raidRoundRepository.save(existing);
+                return;
+            }
+        }
+        raidRoundRepository.save(round);
     }
 
     private LexRaidActionResultDto rejectCast(
@@ -1536,10 +2012,8 @@ public class LexRaidServiceImpl implements LexRaidService {
     }
 
     private void applySync(RaidSession raidSession, LexRaidSessionSyncRequest request, boolean markFinished) {
-        if (request != null) {
-            // Authoritative backend NEVER permits client /sync to increment currentRound or forge combat counters
-            saveSnapshotIfPresent(raidSession, request, "MANUAL_SAVE");
-        }
+        // ISSUE-P7-03: Authoritative backend NEVER permits client /sync to overwrite server board_snapshots,
+        // increment currentRound, or forge combat/HP counters. Board snapshots are strictly server-authored.
         if (markFinished) {
             boolean verifiedWon = WON.equalsIgnoreCase(raidSession.getStatus())
                     || (defaultIfNull(raidSession.getBossHpRemaining(), 1) <= 0
@@ -1560,7 +2034,7 @@ public class LexRaidServiceImpl implements LexRaidService {
         };
         BoardSnapshot snapshot = new BoardSnapshot();
         snapshot.setRaidSession(raidSession);
-        snapshot.setRoundNo(defaultIfNull(request.getCurrentRound(), raidSession.getCurrentRound()));
+        snapshot.setRoundNo(Math.max(1, defaultIfNull(raidSession.getCurrentRound(), 1)));
         snapshot.setSnapshotNo((int) boardSnapshotRepository.countByRaidSessionRaidSessionId(raidSession.getRaidSessionId()) + 1);
         snapshot.setBoardJson(request.getBoardJson());
         snapshot.setSelectedPathJson(blankToNull(request.getSelectedPathJson()));
@@ -1727,11 +2201,78 @@ public class LexRaidServiceImpl implements LexRaidService {
     }
 
     private String resolveWordRejectionReason(boolean lengthValid, boolean pathValid, boolean boardValid, boolean alreadyUsed) {
-        if (!lengthValid) return "Tu phai co do dai tu 3 den 12 ky tu";
+        if (!lengthValid) return "Tu phai co do dai tu 3 den " + LexRaidBalanceConfig.MAX_WORD_LENGTH + " ky tu";
         if (!pathValid) return "Duong chon o chu khong hop le hoac bi trung o";
         if (!boardValid) return "O chu khong khop voi bang hien tai";
         if (alreadyUsed) return "Word da duoc dung trong tran nay";
         return "Tu khong co trong tu dien tieng Anh";
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<String, Object> lookupWordMeaning(String rawWord) {
+        String normalized = normalizeWord(rawWord);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("normalizedWord", normalized);
+        if (normalized.isEmpty()) {
+            out.put("valid", false);
+            return out;
+        }
+        boolean valid = englishLexiconService.isValidEnglishWord(normalized);
+        VocabularyWord found = null;
+        boolean viaMorph = false;
+        Optional<VocabularyWord> exact = vocabularyWordRepository.findFirstByNormalizedTextIgnoreCaseAndIsActiveTrue(normalized);
+        if (exact != null && exact.isPresent()) {
+            found = exact.get();
+            valid = true;
+        }
+        EnglishLexiconService.MorphologyAnalysis morph = englishLexiconService.analyzeMorphology(
+                normalized, found != null ? found.getPartOfSpeech() : null);
+        if (found == null && morph.verified() && morph.rootCandidate() != null) {
+            Optional<VocabularyWord> rootHit = vocabularyWordRepository.findFirstByNormalizedTextIgnoreCaseAndIsActiveTrue(morph.rootCandidate());
+            if (rootHit != null && rootHit.isPresent()) {
+                found = rootHit.get();
+                viaMorph = true;
+            }
+        }
+        out.put("valid", valid);
+        out.put("formCode", morph.formCode());
+        out.put("morphTag", morph.vietnameseTag());
+        out.put("rootWord", morph.verified() ? morph.rootCandidate() : null);
+        out.put("derived", morph.derived());
+        out.put("verified", morph.verified());
+        out.put("confidence", morph.confidence());
+        if (found != null) {
+            out.put("partOfSpeech", found.getPartOfSpeech());
+            out.put("meaningVi", found.getMeaningVi());
+            out.put("meaningEn", found.getMeaningEn());
+            out.put("levelCefr", found.getLevelCefr());
+            out.put("formattedMeaning", buildWordMeaningWithMorphology(found, morph, viaMorph));
+        } else if (valid && morph.derived() && morph.vietnameseTag() != null && morph.rootCandidate() != null) {
+            out.put("formattedMeaning", morph.vietnameseTag() + " của \"" + morph.rootCandidate().toLowerCase(Locale.ROOT) + "\"");
+        }
+        return out;
+    }
+
+    private String buildWordMeaningWithMorphology(
+            VocabularyWord word,
+            EnglishLexiconService.MorphologyAnalysis morph,
+            boolean viaMorphRoot
+    ) {
+        if (word != null) {
+            String baseMeaning = buildWordMeaning(word);
+            if (viaMorphRoot && morph != null && morph.vietnameseTag() != null && morph.rootCandidate() != null) {
+                return morph.vietnameseTag() + " của \"" + morph.rootCandidate().toLowerCase(Locale.ROOT) + "\" · " + baseMeaning;
+            }
+            if (morph != null && morph.vietnameseTag() != null && morph.derived() && !baseMeaning.contains(morph.vietnameseTag())) {
+                return baseMeaning + " · " + morph.vietnameseTag();
+            }
+            return baseMeaning;
+        }
+        if (morph != null && morph.derived() && morph.vietnameseTag() != null && morph.rootCandidate() != null) {
+            return morph.vietnameseTag() + " của \"" + morph.rootCandidate().toLowerCase(Locale.ROOT) + "\"";
+        }
+        return null;
     }
 
     private List<VocabularyWord> loadSampledSetVocabulary(Long vocabularySetId, Long userId, long seed, int maxCount) {
@@ -1767,9 +2308,9 @@ public class LexRaidServiceImpl implements LexRaidService {
         return base * 31L + salt;
     }
 
-    private void saveInitialBoardSnapshot(RaidSession raidSession, Stage stage) {
+    private List<List<String>> saveInitialBoardSnapshot(RaidSession raidSession, Stage stage) {
         if (raidSession == null || raidSession.getRaidSessionId() == null || stage == null) {
-            return;
+            return List.of();
         }
         List<StageCoreWord> coreWords = stageCoreWordRepository.findByStageStageIdOrderByRevealOrderAsc(stage.getStageId());
         StageCoreWord activeCoreWord = resolveActiveCoreWord(coreWords, Set.of());
@@ -1785,6 +2326,7 @@ public class LexRaidServiceImpl implements LexRaidService {
         initSync.setBoardJson(combatEngine.encodeBoard(initialBoard));
         initSync.setCurrentRound(1);
         saveSnapshotIfPresent(raidSession, initSync, "INITIAL");
+        return initialBoard;
     }
 
     private List<List<String>> resolveAuthoritativeBoard(
@@ -1998,11 +2540,11 @@ public class LexRaidServiceImpl implements LexRaidService {
 
     private List<List<String>> buildBoard(Stage stage, List<VocabularyWord> vocabulary, StageCoreWord coreWord, long seedSalt) {
         int rows = stage.getBoardRows() != null ? stage.getBoardRows() : 5;
-        int cols = stage.getBoardCols() != null ? stage.getBoardCols() : 5;
+        int cols = stage.getBoardCols() != null ? stage.getBoardCols() : 7;
         int totalCells = rows * cols;
 
-        long baseSeed = stage.getStageId() != null ? stage.getStageId() : 1L;
-        Random random = new Random(baseSeed + seedSalt * 101L);
+        // Genuine random letter generation (duplicates freely allowed) with high English connectability
+        Random random = ThreadLocalRandom.current();
 
         List<List<String>> board = new ArrayList<>();
         for (int r = 0; r < rows; r++) {
@@ -2029,11 +2571,11 @@ public class LexRaidServiceImpl implements LexRaidService {
         if (vocabulary != null && !vocabulary.isEmpty()) {
             int bonusAdded = 0;
             for (VocabularyWord vWord : vocabulary) {
-                if (bonusAdded >= 2) break;
+                if (bonusAdded >= 3) break;
                 if (vWord == null || vWord.getWordText() == null) continue;
                 String normV = normalizeWord(vWord.getWordText());
-                if (normV.length() >= 3 && normV.length() <= 7 && !normV.equals(normalizedCore)) {
-                    if (guaranteedLetters.size() + normV.length() <= totalCells - 4) {
+                if (normV.length() >= 3 && normV.length() <= 9 && !normV.equals(normalizedCore)) {
+                    if (guaranteedLetters.size() + normV.length() <= totalCells - 6) {
                         for (char ch : normV.toCharArray()) {
                             guaranteedLetters.add(String.valueOf(ch));
                         }
@@ -2047,29 +2589,96 @@ public class LexRaidServiceImpl implements LexRaidService {
             return board;
         }
 
-        record Cell(int row, int col, int distance) {}
-        int centerRow = rows / 2;
-        int centerCol = cols / 2;
-
-        List<Cell> cells = new ArrayList<>();
+        List<int[]> allCells = new ArrayList<>(totalCells);
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
-                int distance = Math.abs(r - centerRow) + Math.abs(c - centerCol);
-                cells.add(new Cell(r, c, distance));
+                allCells.add(new int[]{r, c});
             }
         }
-        cells.sort(Comparator.comparingInt(Cell::distance));
+        Collections.shuffle(allCells, random);
 
-        int placeCount = Math.min(guaranteedLetters.size(), cells.size());
-        List<Cell> chosen = new ArrayList<>(cells.subList(0, placeCount));
-        Collections.shuffle(chosen, random);
-
+        int placeCount = Math.min(guaranteedLetters.size(), allCells.size());
         for (int i = 0; i < placeCount; i++) {
-            Cell cell = chosen.get(i);
-            board.get(cell.row()).set(cell.col(), guaranteedLetters.get(i));
+            int[] cell = allCells.get(i);
+            board.get(cell[0]).set(cell[1], guaranteedLetters.get(i));
         }
 
         return board;
+    }
+
+    /**
+     * Replaces ONLY the consumed tile coordinates with brand-new random English letters
+     * while preserving all untouched tiles in place (allowing duplicate letters freely).
+     */
+    private List<List<String>> replaceUsedTiles(
+            List<List<String>> currentBoard,
+            List<WordPathTileDto> usedPath,
+            StageCoreWord activeCoreWord
+    ) {
+        if (currentBoard == null || currentBoard.isEmpty() || usedPath == null || usedPath.isEmpty()) {
+            return currentBoard;
+        }
+        Random random = ThreadLocalRandom.current();
+        List<List<String>> next = new ArrayList<>(currentBoard.size());
+        for (List<String> row : currentBoard) {
+            next.add(new ArrayList<>(row));
+        }
+
+        List<int[]> replacedSlots = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (WordPathTileDto tile : usedPath) {
+            if (tile == null || tile.getRow() == null || tile.getCol() == null) continue;
+            int r = tile.getRow();
+            int c = tile.getCol();
+            if (r < 0 || r >= next.size() || c < 0 || c >= next.get(r).size()) continue;
+            String key = r + ":" + c;
+            if (!seen.add(key)) continue;
+
+            String prev = next.get(r).get(c);
+            String candidate = String.valueOf(getRandomEnglishLetter(random));
+            for (int tries = 0; tries < 4 && candidate.equalsIgnoreCase(prev); tries++) {
+                candidate = String.valueOf(getRandomEnglishLetter(random));
+            }
+            next.get(r).set(c, candidate);
+            replacedSlots.add(new int[]{r, c});
+        }
+
+        // Gently keep active Core Word formable by injecting missing letters into replaced slots if needed
+        if (activeCoreWord != null && activeCoreWord.getWord() != null && !replacedSlots.isEmpty()) {
+            String core = normalizeWord(activeCoreWord.getWord().getWordText());
+            if (!core.isBlank()) {
+                Map<Character, Integer> freq = new HashMap<>();
+                for (List<String> row : next) {
+                    for (String cell : row) {
+                        String norm = normalizeWord(cell);
+                        if (!norm.isEmpty()) {
+                            char ch = norm.charAt(0);
+                            freq.put(ch, freq.getOrDefault(ch, 0) + 1);
+                        }
+                    }
+                }
+                List<Character> missing = new ArrayList<>();
+                Map<Character, Integer> need = new HashMap<>();
+                for (char ch : core.toCharArray()) {
+                    need.put(ch, need.getOrDefault(ch, 0) + 1);
+                }
+                for (Map.Entry<Character, Integer> e : need.entrySet()) {
+                    int diff = e.getValue() - freq.getOrDefault(e.getKey(), 0);
+                    for (int i = 0; i < diff; i++) {
+                        missing.add(e.getKey());
+                    }
+                }
+                if (!missing.isEmpty()) {
+                    Collections.shuffle(replacedSlots, random);
+                    int fill = Math.min(missing.size(), replacedSlots.size());
+                    for (int i = 0; i < fill; i++) {
+                        int[] pos = replacedSlots.get(i);
+                        next.get(pos[0]).set(pos[1], String.valueOf(missing.get(i)));
+                    }
+                }
+            }
+        }
+        return next;
     }
 
     private LexRaidSessionDto toSessionDto(RaidSession raidSession) {
@@ -2077,6 +2686,10 @@ public class LexRaidServiceImpl implements LexRaidService {
     }
 
     private LexRaidSessionDto toSessionDto(RaidSession raidSession, List<String> grantedMilestones) {
+        return toSessionDto(raidSession, grantedMilestones, null);
+    }
+
+    private LexRaidSessionDto toSessionDto(RaidSession raidSession, List<String> grantedMilestones, List<List<String>> explicitBoard) {
         if (raidSession == null) {
             return null;
         }
@@ -2103,6 +2716,34 @@ public class LexRaidServiceImpl implements LexRaidService {
         LexRaidEncounterWaveDto currentEnemy = resolveCurrentEnemy(raidSession);
         int maxTurns = combatEngine.resolveMaxTurns(raidSession.getStage(), raidSession.getPlayMode());
         boolean closed = isSessionClosed(raidSession);
+
+        List<List<String>> resolvedBoard = (explicitBoard != null && !explicitBoard.isEmpty()) ? explicitBoard : null;
+        if (resolvedBoard == null && raidSession.getRaidSessionId() != null && boardSnapshotRepository != null) {
+            Optional<BoardSnapshot> latestSnapshot = boardSnapshotRepository
+                    .findTopByRaidSessionRaidSessionIdOrderBySnapshotNoDesc(raidSession.getRaidSessionId());
+            if (latestSnapshot != null && latestSnapshot.isPresent()) {
+                List<List<String>> parsed = combatEngine.parseBoard(latestSnapshot.get().getBoardJson());
+                if (!parsed.isEmpty()) {
+                    resolvedBoard = parsed;
+                }
+            }
+        }
+
+        boolean wardenActive = isCompilerWardenActive(currentEnemy);
+        String mechanicCode = null;
+        String mechanicName = null;
+        String mechanicState = null;
+        String mechanicHint = null;
+        if (wardenActive) {
+            Map<String, Integer> statusMap = combatEngine.parseIntMap(raidSession.getBossStatusesJson());
+            boolean shattered = statusMap.getOrDefault("carapace_shattered", 0) > 0;
+            mechanicCode = "ROTE_CARAPACE";
+            mechanicName = "Rote Carapace (Giáp Rập Khuôn)";
+            mechanicState = shattered ? "SHATTERED" : "ARMORED";
+            mechanicHint = shattered
+                    ? "GIÁP ĐÃ VỠ! Boss chịu +35% sát thương trong lượt này!"
+                    : "Kháng 40% từ ngắn <=4 chữ · Dùng từ biến thể đã xác minh hoặc từ Chủ đề để PHÁ GIÁP!";
+        }
 
         return LexRaidSessionDto.builder()
                 .raidSessionId(raidSession.getRaidSessionId())
@@ -2139,7 +2780,16 @@ public class LexRaidServiceImpl implements LexRaidService {
                 .currentEnemyName(currentEnemy != null ? currentEnemy.getEnemyName() : null)
                 .encounterRoster(roster)
                 .grantedMilestones(grantedMilestones != null ? grantedMilestones : List.of())
+                .board(resolvedBoard)
+                .bossMechanicCode(mechanicCode)
+                .bossMechanicName(mechanicName)
+                .bossMechanicState(mechanicState)
+                .bossMechanicHint(mechanicHint)
                 .build();
+    }
+
+    private boolean isCompilerWardenActive(LexRaidEncounterWaveDto enemy) {
+        return enemy != null && "BOSS_COMPILER_WARDEN".equalsIgnoreCase(enemy.getEnemyCode());
     }
 
     private RaidSession findSessionForUpdate(Long raidSessionId) {
@@ -2261,8 +2911,33 @@ public class LexRaidServiceImpl implements LexRaidService {
         return incoming != null ? incoming : fallback;
     }
 
+    private String requireActionId(String rawActionId, String actionLabel) {
+        String trimmed = blankToNull(rawActionId);
+        if (trimmed == null) {
+            throw new IllegalArgumentException("Thieu actionId hop le khi " + actionLabel + ".");
+        }
+        if (trimmed.length() > 80) {
+            throw new IllegalArgumentException("actionId toi da 80 ky tu.");
+        }
+        return trimmed;
+    }
+
+    private String validateOptionalActionId(String rawActionId) {
+        if (rawActionId == null) {
+            return null;
+        }
+        String trimmed = rawActionId.trim();
+        if (trimmed.isEmpty()) {
+            throw new IllegalArgumentException("actionId khong duoc de trong khi duoc truyen len.");
+        }
+        if (trimmed.length() > 80) {
+            throw new IllegalArgumentException("actionId toi da 80 ky tu.");
+        }
+        return trimmed;
+    }
+
     private String blankToNull(String value) {
-        return value == null || value.isBlank() ? null : value;
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     private String normalizeWord(String value) {

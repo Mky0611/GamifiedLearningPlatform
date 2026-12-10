@@ -133,7 +133,7 @@ class P3RpgIntegrationTest {
         mockMvc.perform(post("/api/v1/lex-raid/sessions/" + pracSessionId + "/guess-core-word")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"stageCoreWordId\":" + coreWordId + ",\"guessedWord\":\"WRONGWORD\"}"))
+                        .content("{\"stageCoreWordId\":" + coreWordId + ",\"guessedWord\":\"WRONGWORD\",\"actionId\":\"p3-guess-1\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.accepted").value(false))
                 .andExpect(jsonPath("$.data.clueProgressJson").value("[]"));

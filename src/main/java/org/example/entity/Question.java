@@ -35,4 +35,8 @@ public class Question {
 
     @Column(name = "status", nullable = false, length = 30)
     private String status;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "word_id")
+    private VocabularyWord word;
 }

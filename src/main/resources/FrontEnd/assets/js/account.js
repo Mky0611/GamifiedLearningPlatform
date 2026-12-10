@@ -26,6 +26,8 @@
   };
   let liveProfile = null;
   let liveMastery = null;
+  let liveDueMastery = [];
+  let isSavingAccount = false;
 
   async function saveServerHeroLoadout(heroId, showSuccessMsg = true) {
     if (!window.appApi.isBackendConnected?.()) return null;
@@ -160,6 +162,7 @@
         btn.addEventListener('click', async (e) => {
           e.stopPropagation();
           const hid = btn.dataset.selectHero;
+          const prevHero = state.unitCode;
           const res = store()?.selectHero(hid);
           if (!res?.ok) {
             showStatus(res?.reason || 'Hero đang khóa.', 'warning');
@@ -171,8 +174,18 @@
           if (window.appApi.isBackendConnected?.()) {
             try {
               await saveServerHeroLoadout(hid, true);
+              window.appApi.saveAccountPreferences({
+                unitCode: hid,
+                avatarCode: state.avatarCode,
+                selectedUnitCode: hid,
+                selectedAvatarKey: toDbAvatarKey(state.avatarCode)
+              });
             } catch (err) {
-              showStatus(`Không thể lưu vào SQL Server: ${err.message}`, 'warning');
+              store()?.selectHero(prevHero);
+              state.unitCode = prevHero;
+              state.treeHero = prevHero;
+              state.loadoutHero = prevHero;
+              showStatus(`Không thể lưu vào SQL Server (đã khôi phục lựa chọn trước): ${err.message}`, 'danger');
             }
           } else {
             showStatus(`Đã chọn ${reg().getHero(hid).name} làm đơn vị xuất chiến (Demo Progression).`, 'success');
@@ -361,13 +374,15 @@
       renderProfile();
     });
     document.getElementById('inspectEquipBtn')?.addEventListener('click', async () => {
+      const prevLoadout = [...(store()?.loadState()?.loadouts?.[state.treeHero] || [])];
       const res = store().toggleSkillInLoadout(state.treeHero, sk.id);
       if (res.ok && window.appApi.isBackendConnected?.()) {
         try {
           await saveServerHeroLoadout(state.treeHero, false);
           showStatus(`Đã lưu Loadout ${reg().getHero(state.treeHero).shortName} lên SQL Server.`, 'success');
         } catch (err) {
-          showStatus(err.message, 'warning');
+          store().setHeroLoadout(state.treeHero, prevLoadout);
+          showStatus(`Không thể lưu Loadout lên SQL Server: ${err.message}`, 'danger');
         }
       } else {
         showStatus(res.ok ? `Đã cập nhật Loadout cho ${reg().getHero(state.treeHero).shortName}.` : res.reason, res.ok ? 'success' : 'warning');
@@ -548,11 +563,19 @@
 
       slotsEl.querySelectorAll('[data-unequip]').forEach((btn) => {
         btn.addEventListener('click', async () => {
+          const prevLoadout = [...(store()?.loadState()?.loadouts?.[state.loadoutHero] || [])];
           const res = store().toggleSkillInLoadout(state.loadoutHero, btn.dataset.unequip);
           if (res.ok && window.appApi.isBackendConnected?.()) {
-            try { await saveServerHeroLoadout(state.loadoutHero, false); } catch (err) { showStatus(err.message, 'warning'); }
+            try {
+              await saveServerHeroLoadout(state.loadoutHero, false);
+              showStatus('Đã gỡ kỹ năng và đồng bộ Loadout lên SQL Server.', 'success');
+            } catch (err) {
+              store().setHeroLoadout(state.loadoutHero, prevLoadout);
+              showStatus(`Không thể đồng bộ SQL Server (đã hoàn tác): ${err.message}`, 'danger');
+            }
+          } else {
+            showStatus(res.ok ? 'Đã gỡ kỹ năng khỏi Loadout.' : res.reason, res.ok ? 'success' : 'warning');
           }
-          showStatus(res.ok ? 'Đã gỡ kỹ năng khỏi Loadout.' : res.reason, res.ok ? 'success' : 'warning');
           renderLoadoutTab();
         });
       });
@@ -581,11 +604,19 @@
 
       poolEl.querySelectorAll('[data-toggle-loadout]').forEach((btn) => {
         btn.addEventListener('click', async () => {
+          const prevLoadout = [...(store()?.loadState()?.loadouts?.[state.loadoutHero] || [])];
           const res = store().toggleSkillInLoadout(state.loadoutHero, btn.dataset.toggleLoadout);
           if (res.ok && window.appApi.isBackendConnected?.()) {
-            try { await saveServerHeroLoadout(state.loadoutHero, false); } catch (err) { showStatus(err.message, 'warning'); }
+            try {
+              await saveServerHeroLoadout(state.loadoutHero, false);
+              showStatus('Đã cập nhật và đồng bộ Loadout lên SQL Server.', 'success');
+            } catch (err) {
+              store().setHeroLoadout(state.loadoutHero, prevLoadout);
+              showStatus(`Không thể đồng bộ SQL Server (đã hoàn tác): ${err.message}`, 'danger');
+            }
+          } else {
+            showStatus(res.ok ? 'Đã cập nhật Loadout xuất trận.' : res.reason, res.ok ? 'success' : 'warning');
           }
-          showStatus(res.ok ? 'Đã cập nhật Loadout xuất trận.' : res.reason, res.ok ? 'success' : 'warning');
           renderLoadoutTab();
         });
       });
@@ -633,14 +664,143 @@
     return picks.sort();
   }
 
+  function formatMasteryStateBadge(item) {
+    const st = String(item?.masteryState || '').toUpperCase();
+    if (st === 'MASTERED') return '<span class="skill-state-pill st-MAX_LEVEL">THÀNH THẠO ★</span>';
+    if (Number(item?.timesAnsweredCorrect || 0) > 0 || st === 'FAMILIAR' || st === 'REVIEWED_CORRECT') {
+      return '<span class="skill-state-pill st-LEARNED">ĐÃ ÔN ĐÚNG ✔</span>';
+    }
+    return '<span class="skill-state-pill st-AVAILABLE">ĐÃ GẶP (CHƯA ÔN)</span>';
+  }
+
   function renderMasteryTab() {
     const prog = store()?.loadState();
+    const isConnected = Boolean(window.appApi.isBackendConnected?.());
+    const journalKey = window.appApi?.getScopedStorageKey ? window.appApi.getScopedStorageKey('glp.wordJournal') : 'glp.wordJournal';
     let journal = [];
-    try { journal = JSON.parse(localStorage.getItem('glp.wordJournal') || '[]'); } catch (_) {}
+    try { journal = JSON.parse(localStorage.getItem(journalKey) || '[]'); } catch (_) {}
     const stats = prog?.learningStats || {};
     const uniqueReviewed = Array.isArray(stats.uniqueReviewedWords) ? stats.uniqueReviewedWords : [];
     const container = document.getElementById('wordMasteryContent');
     if (!container) return;
+
+    // In SQL Server Mode, render authoritative liveMastery + SRS Due Queue instead of relying only on localStorage!
+    if (isConnected) {
+      const dueList = Array.isArray(liveDueMastery) ? liveDueMastery : [];
+      const dueIds = new Set(dueList.map((d) => Number(d.wordId)));
+      const serverItems = Array.isArray(liveMastery?.items) ? liveMastery.items : [];
+      const combined = [...dueList, ...serverItems.filter((it) => !dueIds.has(Number(it.wordId)))];
+      const reviewedCount = Number(liveMastery?.uniqueReviewedCount ?? uniqueReviewed.length ?? 0);
+      const masteredCount = Number(liveMastery?.masteredCount ?? 0);
+      const topicCount = Number(liveMastery?.topicWordsSolved ?? stats.topicWordsSolved ?? 0);
+
+      container.innerHTML = `
+        <div class="mastery-stats-grid">
+          <div class="mastery-stat-box"><strong>${dueList.length}</strong><span>Đến hạn ôn (SRS)</span></div>
+          <div class="mastery-stat-box"><strong>${reviewedCount}</strong><span>Đã ôn đúng (SQL)</span></div>
+          <div class="mastery-stat-box"><strong>${masteredCount}</strong><span>Thành thạo ★</span></div>
+          <div class="mastery-stat-box"><strong>${topicCount}</strong><span>Từ đúng Topic</span></div>
+        </div>
+        <div id="masteryRecallBox" class="mastery-quiz-card" aria-live="polite" hidden></div>
+        <div class="mastery-list">
+          ${combined.length ? combined.slice(0, 20).map((it) => {
+            const isDue = dueIds.has(Number(it.wordId));
+            const word = String(it.wordText || '').trim();
+            const meaning = it.meaningVi || it.meaningEn || 'Từ vựng tiếng Anh';
+            const streak = Number(it.recallStreak || 0);
+            const intervalDays = Number(it.intervalDays || 0);
+            return `
+            <div class="mastery-row" data-mastery-word-id="${it.wordId}">
+              <div>
+                <strong>${window.appApi.escapeHtml(word)}</strong>
+                ${isDue ? '<span class="skill-state-pill st-UPGRADE_AVAILABLE">ĐẾN HẠN ÔN</span>' : ''}
+                ${formatMasteryStateBadge(it)}
+                <div class="small-muted" style="margin-top:3px">
+                  ${window.appApi.escapeHtml(meaning)}${streak > 0 ? ` · Chuỗi nhớ: ${streak}${intervalDays > 0 ? ` · Lịch ôn: ${intervalDays} ngày` : ''}` : ''}
+                </div>
+              </div>
+              <div class="mastery-word-actions">
+                <button class="pixel-chip-btn" data-tts-word="${window.appApi.escapeHtml(word)}" type="button"><i class="bi bi-volume-up-fill"></i> Nghe</button>
+                <button class="pixel-chip-btn" data-sql-recall-id="${it.wordId}" type="button"><i class="bi bi-patch-check-fill"></i> Kiểm tra nhớ từ</button>
+              </div>
+            </div>`;
+          }).join('') : '<div class="mastery-row">Chưa có từ vựng nào trên SQL Server. Hãy hoàn thành một trận Đấu Boss hoặc vào Kho Volcard để kiểm tra ghi nhớ!</div>'}
+        </div>`;
+
+      container.querySelectorAll('[data-tts-word]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const w = btn.dataset.ttsWord;
+          if (window.speechSynthesis && w) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(w);
+            u.lang = 'en-US';
+            window.speechSynthesis.speak(u);
+          }
+          showStatus(`Đã phát âm từ "${w}". Hãy dùng "Kiểm tra nhớ từ" (Recall) để tăng độ thành thạo trên SQL Server.`, 'success');
+        });
+      });
+
+      container.querySelectorAll('[data-sql-recall-id]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const wordId = Number(btn.dataset.sqlRecallId || 0);
+          const quizBox = document.getElementById('masteryRecallBox');
+          if (!wordId || !quizBox || !window.appApi.createMasteryChallenge) return;
+          btn.disabled = true;
+          try {
+            const ch = await window.appApi.createMasteryChallenge(wordId);
+            const listEl = container.querySelector('.mastery-list');
+            if (listEl) listEl.classList.add('is-recall-masked');
+            quizBox.hidden = false;
+            quizBox.innerHTML = `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <strong><i class="bi bi-patch-question-fill"></i> Thử thách Recall (SQL · SRS):</strong>
+                <button type="button" class="pixel-chip-btn" data-cancel-recall>Đóng</button>
+              </div>
+              <div>Chọn đúng từ tiếng Anh có nghĩa: <em>"${window.appApi.escapeHtml(ch.promptMeaning || '')}"</em></div>
+              <div class="mastery-quiz-choices">
+                ${(ch.options || []).map((opt) => `<button class="pixel-chip-btn mastery-choice-btn" data-recall-choice="${window.appApi.escapeHtml(opt)}" type="button">${window.appApi.escapeHtml(opt)}</button>`).join('')}
+              </div>`;
+            quizBox.querySelector('[data-cancel-recall]')?.addEventListener('click', () => {
+              quizBox.hidden = true;
+              quizBox.innerHTML = '';
+              listEl?.classList.remove('is-recall-masked');
+            });
+            quizBox.querySelectorAll('[data-recall-choice]').forEach((choiceBtn) => {
+              choiceBtn.addEventListener('click', async () => {
+                quizBox.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+                try {
+                  const res = await window.appApi.submitMasteryRecall({
+                    challengeId: ch.challengeId,
+                    wordId: ch.wordId,
+                    selectedWord: choiceBtn.dataset.recallChoice
+                  });
+                  const [mRes, dRes, pRes] = await Promise.allSettled([
+                    window.appApi.getMasterySummary(),
+                    window.appApi.getDueMasteryWords(20),
+                    window.appApi.getProgression()
+                  ]);
+                  if (mRes.status === 'fulfilled' && mRes.value) liveMastery = mRes.value;
+                  if (dRes.status === 'fulfilled' && Array.isArray(dRes.value)) liveDueMastery = dRes.value;
+                  if (pRes.status === 'fulfilled' && pRes.value) store()?.hydrateFromServerSnapshot(pRes.value, liveMastery);
+                  showStatus(res.message || (res.correct ? 'Chính xác! Đã cập nhật lịch ôn SRS.' : 'Chưa đúng! Từ sẽ được ưu tiên ôn lại sớm.'), res.correct ? 'success' : 'warning');
+                  renderMasteryTab();
+                  renderProfile();
+                } catch (err) {
+                  listEl?.classList.remove('is-recall-masked');
+                  showStatus(err.message || 'Không thể nộp kết quả Recall.', 'danger');
+                  quizBox.hidden = true;
+                }
+              });
+            });
+          } catch (err) {
+            showStatus(err.message || 'Không thể tạo thử thách Recall từ SQL Server.', 'danger');
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+      return;
+    }
 
     container.innerHTML = `
       <div class="mastery-stats-grid">
@@ -660,7 +820,7 @@
             <div>
               <strong>${window.appApi.escapeHtml(w.word || '')}</strong>
               <span class="small-muted">(${window.appApi.escapeHtml(w.wordCategory || 'VALID')})</span>
-              ${mastered ? '<span class="skill-state-pill st-LEARNED">ĐÃ ÔN ✔</span>' : ''}
+              ${mastered ? '<span class="skill-state-pill st-LEARNED">ĐÃ ÔN ✔</span>' : '<span class="skill-state-pill st-AVAILABLE">ĐÃ GẶP</span>'}
               · ${window.appApi.escapeHtml(w.meaningText || 'Từ vựng tiếng Anh')}
             </div>
             <div class="mastery-word-actions">
@@ -675,6 +835,7 @@
       btn.addEventListener('click', () => {
         const w = btn.dataset.ttsWord;
         if (window.speechSynthesis && w) {
+          window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(w);
           u.lang = 'en-US';
           window.speechSynthesis.speak(u);
@@ -686,57 +847,29 @@
     });
 
     container.querySelectorAll('[data-recall-idx]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
+      btn.addEventListener('click', () => {
         const idx = Number(btn.dataset.recallIdx || 0);
         const entry = journal[idx];
         const quizBox = document.getElementById('masteryRecallBox');
-        if (!quizBox) return;
-
-        // If BACKEND_CONNECTED and liveMastery has wordId matching this word, use server single-use challenge
-        const upperWord = String(entry?.word || '').trim().toUpperCase();
-        const serverItem = window.appApi.isBackendConnected?.()
-          ? (liveMastery?.items || []).find((m) => String(m.wordText || '').trim().toUpperCase() === upperWord) || (liveMastery?.items || [])[idx]
-          : null;
-
-        if (serverItem?.wordId && window.appApi.createMasteryChallenge) {
-          try {
-            const ch = await window.appApi.createMasteryChallenge(serverItem.wordId);
-            quizBox.hidden = false;
-            quizBox.innerHTML = `
-              <div><strong>Thử thách Recall (Server):</strong> Chọn đúng từ tiếng Anh có nghĩa: <em>"${window.appApi.escapeHtml(ch.promptMeaning || serverItem.wordText)}"</em></div>
-              <div class="mastery-quiz-choices">
-                ${(ch.options || []).map((opt) => `<button class="pixel-chip-btn mastery-choice-btn" data-recall-choice="${window.appApi.escapeHtml(opt)}" type="button">${window.appApi.escapeHtml(opt)}</button>`).join('')}
-              </div>`;
-            quizBox.querySelectorAll('[data-recall-choice]').forEach((choiceBtn) => {
-              choiceBtn.addEventListener('click', async () => {
-                try {
-                  const res = await window.appApi.submitMasteryRecall({
-                    challengeId: ch.challengeId,
-                    wordId: ch.wordId,
-                    selectedWord: choiceBtn.dataset.recallChoice
-                  });
-                  liveMastery = await window.appApi.getMasterySummary();
-                  const snap = await window.appApi.getProgression();
-                  store()?.hydrateFromServerSnapshot(snap, liveMastery);
-                  showStatus(res.message || (res.correct ? 'Chính xác!' : 'Chưa đúng!'), res.correct ? 'success' : 'warning');
-                  renderMasteryTab();
-                } catch (err) {
-                  showStatus(err.message, 'warning');
-                }
-              });
-            });
-            return;
-          } catch (_) {}
-        }
-
-        if (!entry) return;
+        if (!quizBox || !entry) return;
+        const listEl = container.querySelector('.mastery-list');
+        if (listEl) listEl.classList.add('is-recall-masked');
         const options = buildRecallQuizOptions(entry, journal);
         quizBox.hidden = false;
         quizBox.innerHTML = `
-          <div><strong>Thử thách Recall:</strong> Chọn đúng từ tiếng Anh có nghĩa: <em>"${window.appApi.escapeHtml(entry.meaningText || entry.word)}"</em></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <strong>Thử thách Recall (Demo):</strong>
+            <button type="button" class="pixel-chip-btn" data-cancel-recall>Đóng</button>
+          </div>
+          <div>Chọn đúng từ tiếng Anh có nghĩa: <em>"${window.appApi.escapeHtml(entry.meaningText || 'Từ vựng đã gặp trong trận')}"</em></div>
           <div class="mastery-quiz-choices">
             ${options.map((opt) => `<button class="pixel-chip-btn mastery-choice-btn" data-recall-choice="${window.appApi.escapeHtml(opt)}" type="button">${window.appApi.escapeHtml(opt)}</button>`).join('')}
           </div>`;
+        quizBox.querySelector('[data-cancel-recall]')?.addEventListener('click', () => {
+          quizBox.hidden = true;
+          quizBox.innerHTML = '';
+          listEl?.classList.remove('is-recall-masked');
+        });
         quizBox.querySelectorAll('[data-recall-choice]').forEach((choiceBtn) => {
           choiceBtn.addEventListener('click', () => {
             const chosen = String(choiceBtn.dataset.recallChoice || '').toUpperCase();
@@ -779,42 +912,42 @@
   }
 
   async function save() {
+    if (isSavingAccount) return;
     const prog = store()?.loadState();
     const isConnected = window.appApi.isBackendConnected?.();
     if (prog && !store().isHeroUnlocked(state.unitCode, prog)) {
       showStatus('Hero chưa được mở khóa; không thể lưu làm đơn vị xuất chiến.', 'warning');
       return;
     }
+    const saveBtn = document.getElementById('saveLoadoutBtn');
+    isSavingAccount = true;
+    if (saveBtn) { saveBtn.disabled = true; saveBtn.classList.add('is-loading'); }
     const payload = {
       unitCode: state.unitCode,
       avatarCode: state.avatarCode,
       selectedUnitCode: state.unitCode,
       selectedAvatarKey: toDbAvatarKey(state.avatarCode)
     };
-    window.appApi.saveAccountPreferences(payload);
-    store()?.selectHero(state.unitCode);
     const userId = window.appApi.getCurrentUserId();
     try {
       if (isConnected) {
         await saveServerHeroLoadout(state.unitCode, false);
-        const dbUnit = state.unitCode === 'arcane_mage' ? 'warrior' : state.unitCode;
-        await window.appApi.saveAccountLoadout({ userId, ...payload, unitCode: dbUnit, selectedUnitCode: dbUnit });
+        await window.appApi.saveAccountLoadout({ userId, ...payload });
+        window.appApi.saveAccountPreferences(payload);
+        store()?.selectHero(state.unitCode);
         showStatus('Đã lưu Hero, Loadout & Avatar lên SQL Server thành công!', 'success');
       } else {
-        if (userId) {
-          const dbUnit = state.unitCode === 'arcane_mage' ? 'warrior' : state.unitCode;
-          await window.appApi.saveAccountLoadout({ userId, ...payload, unitCode: dbUnit, selectedUnitCode: dbUnit });
-        }
-        showStatus(
-          state.unitCode === 'arcane_mage'
-            ? 'Đã lưu Arcane Mage ở Demo Progression cục bộ & đồng bộ Avatar.'
-            : 'Đã lưu thiết lập nhân vật & loadout thành công!',
-          'success'
-        );
+        window.appApi.saveAccountPreferences(payload);
+        store()?.selectHero(state.unitCode);
+        showStatus('Đã lưu thiết lập nhân vật & loadout cục bộ (Demo Mode)!', 'success');
       }
       window.appApi.renderNavUser();
+      renderProfile();
     } catch (err) {
-      showStatus(`Đã lưu cục bộ trên trình duyệt: ${err.message}`, 'warning');
+      showStatus(`Không thể lưu thiết lập lên SQL Server: ${err.message}`, 'danger');
+    } finally {
+      isSavingAccount = false;
+      if (saveBtn) { saveBtn.disabled = false; saveBtn.classList.remove('is-loading'); }
     }
   }
 
@@ -824,6 +957,7 @@
     window.appApi.renderNavUser();
     liveProfile = null;
     liveMastery = null;
+    liveDueMastery = [];
 
     let prog = store()?.loadState();
     const prefs = window.appApi.getAccountPreferences() || {};
@@ -844,11 +978,18 @@
           window.appApi.getAccountProfile(userId)
         ];
         if (isConnected) {
-          reqs.push(window.appApi.getProgression(), window.appApi.getMasterySummary());
+          reqs.push(
+            window.appApi.getProgression(),
+            window.appApi.getMasterySummary(),
+            window.appApi.getDueMasteryWords ? window.appApi.getDueMasteryWords(20) : Promise.resolve([])
+          );
         }
-        const [loadoutRes, profileRes, progRes, masteryRes] = await Promise.allSettled(reqs);
+        const [loadoutRes, profileRes, progRes, masteryRes, dueRes] = await Promise.allSettled(reqs);
         if (masteryRes?.status === 'fulfilled' && masteryRes.value) {
           liveMastery = masteryRes.value;
+        }
+        if (dueRes?.status === 'fulfilled' && Array.isArray(dueRes.value)) {
+          liveDueMastery = dueRes.value;
         }
         if (progRes?.status === 'fulfilled' && progRes.value && store()?.hydrateFromServerSnapshot) {
           prog = store().hydrateFromServerSnapshot(progRes.value, liveMastery);
@@ -926,6 +1067,7 @@
       if (!nowAuth || !window.appApi.isBackendConnected?.()) {
         liveProfile = null;
         liveMastery = null;
+        liveDueMastery = [];
         state.unitCode = 'warrior';
         state.avatarCode = 'avatar1';
         state.treeHero = 'warrior';

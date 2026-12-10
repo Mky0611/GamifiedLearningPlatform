@@ -6,7 +6,9 @@ import org.example.dto.*;
 import org.example.security.SecurityPrincipalUtils;
 import org.example.service.LexRaidService;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -36,6 +38,15 @@ public class LexRaidController {
     @GetMapping("/stages/{stageId}/runtime")
     public ApiResponse<LexRaidStageRuntimeDto> getStageRuntime(@PathVariable Long stageId) {
         return ApiResponse.<LexRaidStageRuntimeDto>builder().success(true).message("Lay cau hinh runtime stage thanh cong").data(lexRaidService.getStageRuntime(stageId)).build();
+    }
+
+    @GetMapping("/word-meaning")
+    public ApiResponse<java.util.Map<String, Object>> lookupWordMeaning(@RequestParam("word") String word) {
+        return ApiResponse.<java.util.Map<String, Object>>builder()
+                .success(true)
+                .message("Tra cuu nghia tu thanh cong")
+                .data(lexRaidService.lookupWordMeaning(word))
+                .build();
     }
 
     @PostMapping("/sessions/start")
@@ -102,18 +113,34 @@ public class LexRaidController {
 
     @PostMapping("/sessions/{raidSessionId}/end-turn")
     public ApiResponse<LexRaidActionResultDto> endTurn(@PathVariable Long raidSessionId,
-                                                       @RequestBody(required = false) LexRaidEndTurnRequest request,
+                                                       @Valid @RequestBody LexRaidEndTurnRequest request,
                                                        Authentication authentication) {
-        LexRaidEndTurnRequest safeReq = request != null ? request : new LexRaidEndTurnRequest();
-        safeReq.setUserId(SecurityPrincipalUtils.resolveOwnerUserId(authentication, safeReq.getUserId()));
+        request.setUserId(SecurityPrincipalUtils.resolveOwnerUserId(authentication, request.getUserId()));
         return ApiResponse.<LexRaidActionResultDto>builder().success(true).message("Xu ly ket thuc luot thanh cong")
-                .data(lexRaidService.endTurn(raidSessionId, safeReq)).build();
+                .data(lexRaidService.endTurn(raidSessionId, request)).build();
     }
 
     @ExceptionHandler(SecurityException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public ApiResponse<Void> handleForbidden(SecurityException ex) {
         return ApiResponse.<Void>builder().success(false).message(ex.getMessage()).data(null).build();
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiResponse<Void> handleValidation(MethodArgumentNotValidException ex) {
+        String msg = ex.getBindingResult().getFieldErrors().stream()
+                .map(fe -> fe.getDefaultMessage())
+                .filter(m -> m != null && !m.isBlank())
+                .findFirst()
+                .orElse("Du lieu hanh dong combat khong hop le");
+        return ApiResponse.<Void>builder().success(false).message(msg).data(null).build();
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiResponse<Void> handleUnreadableBody(HttpMessageNotReadableException ex) {
+        return ApiResponse.<Void>builder().success(false).message("Thieu du lieu yeu cau hop le").data(null).build();
     }
 
     @ExceptionHandler({IllegalArgumentException.class, IllegalStateException.class})

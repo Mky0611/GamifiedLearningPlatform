@@ -25,4 +25,13 @@ public class QuizSubmitAnswerResultDto {
     private Integer newLevel;
     private Integer newXpTotal;
     private Integer newCoins;
+    private Long linkedWordId;
+    private String linkedWordText;
+    private boolean masteryUpdated;
+    private String masteryState;
+    private Integer masteryScore;
+    private String nextReviewAt;
+    private Integer intervalDays;
+    private boolean dueForRecall;
+    private String masteryMessage;
 }

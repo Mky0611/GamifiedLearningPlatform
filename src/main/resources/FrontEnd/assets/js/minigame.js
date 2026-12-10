@@ -70,8 +70,119 @@
     lexicalUnlocked: false,
     wrongWords: [],
     lockedStageBlocked: null,
-    skillTickTimers: []
+    skillTickTimers: [],
+    maxTurns: 10,
+    defeatedBy: null,
+    lastFinishWin: false,
+    serverEncounterRoster: [],
+    bossMechanicCode: null,
+    bossMechanicName: null,
+    bossMechanicState: null,
+    bossMechanicHint: null,
+    lastBossMechanicEvent: null,
+    pendingActions: {
+      submitWord: null,
+      guessCoreWord: null,
+      endTurn: null,
+      castSkill: null
+    }
   };
+
+  function getOrCreateActionId(kind, signature){
+    const existing = state.pendingActions?.[kind];
+    if (existing && existing.signature === signature && existing.actionId) {
+      return existing.actionId;
+    }
+    const nextId = window.appApi?.createActionId
+      ? window.appApi.createActionId(kind)
+      : `${kind}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`.slice(0, 80);
+    state.pendingActions[kind] = { signature, actionId: nextId };
+    return nextId;
+  }
+
+  function clearPendingAction(kind){
+    if (!kind) {
+      state.pendingActions = { submitWord: null, guessCoreWord: null, endTurn: null, castSkill: null };
+      return;
+    }
+    if (state.pendingActions) state.pendingActions[kind] = null;
+  }
+
+  function setActionButtonsBusy(busy){
+    const submitBtn = document.getElementById('submitWordBtn');
+    const guessBtn = document.getElementById('guessCoreBtn');
+    const passBtn = document.getElementById('passTurnBtn');
+    const disabled = Boolean(busy || state.finished || state.transitioning);
+    if (submitBtn) {
+      submitBtn.disabled = disabled;
+      submitBtn.classList.toggle('is-loading', Boolean(busy));
+    }
+    if (guessBtn) {
+      guessBtn.disabled = disabled;
+      guessBtn.classList.toggle('is-loading', Boolean(busy));
+    }
+    if (passBtn) {
+      passBtn.disabled = disabled;
+    }
+  }
+
+  function formatDefeatReason(code){
+    if (code === 'TURN_LIMIT_EXCEEDED') return 'Hết số lượt tối đa của ải';
+    if (code === 'PLAYER_HP_ZERO') return 'Hiệp sĩ đã cạn HP';
+    if (code === 'SESSION_EXPIRED') return 'Phiên chiến đấu quá 60 phút';
+    return '';
+  }
+
+  function formatBossCounterText(res){
+    if (!res) return '';
+    const act = String(res.bossActionType || '').toUpperCase();
+    const dmg = Number(res.bossDamageToPlayer || 0);
+    if (act === 'WAVE_ENTER') return `Đợt ${res.waveIndex || state.waveIndex}/${res.totalWaves || state.totalWaves} xuất trận!`;
+    if (act === 'STUNNED') return 'Boss bị Choáng — mất lượt phản công!';
+    if (dmg > 0) {
+      const label = act === 'TIMEOUT_STRIKE'
+        ? 'Hết giờ! Boss tập kích'
+        : (act === 'PASS_STRIKE' ? 'Bỏ lượt! Boss tấn công' : (act === 'PHASE2_SURGE' ? 'Boss Phase 2 phản công mạnh' : 'Boss phản công'));
+      return `${label} (-${dmg} HP)`;
+    }
+    return '';
+  }
+
+  function detectBossThemeFromEnemyCode(code, name){
+    const raw = `${code || ''} ${name || ''}`.toUpperCase();
+    if (raw.includes('CAPTAIN')) return 'captain';
+    if (raw.includes('CRAB')) return 'crabby';
+    if (raw.includes('FIERCE') || raw.includes('TOOTH')) return 'fierce';
+    if (raw.includes('PINK') || raw.includes('STAR')) return 'pink';
+    if (raw.includes('SLIME') || raw.includes('TOXIC') || raw.includes('SPORE')) return 'slime';
+    if (raw.includes('SKELETON')) return 'skeleton';
+    if (raw.includes('TOTEM')) {
+      if (raw.includes('III') || raw.includes('3')) return 'totem3';
+      if (raw.includes('II') || raw.includes('2')) return 'totem2';
+      return 'totem1';
+    }
+    if (raw.includes('SHELL')) return 'seashell';
+    if (raw.includes('CANNON')) return 'cannon';
+    return null;
+  }
+
+  function applyServerEnemyMetadata(waveIdx, enemyCode, enemyName){
+    const roster = Array.isArray(state.serverEncounterRoster) ? state.serverEncounterRoster : [];
+    const idx = Math.max(0, Number(waveIdx || state.waveIndex || 1) - 1);
+    const waveEntry = roster[idx] || null;
+    const resolvedCode = enemyCode || waveEntry?.enemyCode || '';
+    const resolvedName = enemyName || waveEntry?.enemyName || state.currentBossDetails?.name || state.stage?.boss?.name || 'Boss';
+    const mappedTheme = detectBossThemeFromEnemyCode(resolvedCode, resolvedName);
+    if (mappedTheme) state.bossTheme = mappedTheme;
+    if (waveEntry?.rarity) state.bossRarity = String(waveEntry.rarity).toUpperCase();
+    if (waveEntry?.maxHp) state.bossMaxHp = Math.max(1, Number(waveEntry.maxHp));
+    if (waveEntry?.shield != null) state.bossMaxShield = Math.max(0, Number(waveEntry.shield));
+    const lore = bossLore[state.bossTheme];
+    state.currentBossDetails = {
+      name: resolvedName,
+      element: lore?.element || state.stage?.boss?.elementType || 'SHADOW'
+    };
+  }
 
   function isQaEnvironment(){
     if (typeof window === 'undefined' || !window.location) return false;
@@ -212,26 +323,43 @@
 
     const mapped = raw.map((entry)=>{
       if(typeof entry === 'string'){
+        const norm = normalizeWord(entry);
         return {
           stageCoreWordId: null,
-          coreWord: normalizeWord(entry),
+          coreWord: norm,
+          coreWordMask: null,
+          coreWordLength: norm.length,
+          solved: false,
           clueText: state.runtime?.clueText || state.runtime?.clue || ''
         };
       }
+      const rawWord = normalizeWord(entry?.coreWord || entry?.wordText || entry?.word || entry?.normalizedWord || '');
+      const mask = typeof entry?.coreWordMask === 'string' && entry.coreWordMask.trim() ? entry.coreWordMask.trim() : null;
+      const len = Number(entry?.coreWordLength || rawWord.length || (mask ? mask.replace(/\s+/g, '').length : 0));
       return {
         stageCoreWordId: entry?.stageCoreWordId ?? entry?.id ?? null,
-        coreWord: normalizeWord(entry?.coreWord || entry?.wordText || entry?.word || entry?.normalizedWord || ''),
+        coreWord: rawWord,
+        coreWordMask: mask,
+        coreWordLength: len,
+        solved: Boolean(entry?.solved),
         clueText: entry?.clueText || entry?.clue || entry?.clueTextOverride || state.runtime?.clueText || state.runtime?.clue || ''
       };
-    }).filter((entry)=>entry.coreWord);
+    }).filter((entry)=>entry.coreWord || entry.coreWordMask || entry.coreWordLength > 0 || entry.stageCoreWordId != null);
 
     if (!mapped.length) {
       const fallback = normalizeWord(state.runtime?.coreWord || '');
-      if (fallback) {
+      const fallbackMask = typeof state.runtime?.activeCoreWordMask === 'string' && state.runtime.activeCoreWordMask.trim()
+        ? state.runtime.activeCoreWordMask.trim()
+        : null;
+      const fallbackLen = Number(state.runtime?.activeCoreWordLength || fallback.length || (fallbackMask ? fallbackMask.replace(/\s+/g, '').length : 0));
+      if (fallback || fallbackMask || fallbackLen > 0) {
         mapped.push({
-          stageCoreWordId: state.runtime?.stageCoreWordId || null,
+          stageCoreWordId: state.runtime?.stageCoreWordId || state.runtime?.activeStageCoreWordId || null,
           coreWord: fallback,
-          clueText: state.runtime?.clueText || state.runtime?.clue || 'Tìm topic words để mở clue rồi đoán core word.'
+          coreWordMask: fallbackMask,
+          coreWordLength: fallbackLen,
+          solved: false,
+          clueText: state.runtime?.clueText || state.runtime?.activeClueText || state.runtime?.clue || 'Tìm topic words để mở clue rồi đoán core word.'
         });
       }
     }
@@ -239,7 +367,7 @@
     // In multi-wave Preview Mode, append unused topic vocabulary words so solving one Core Word
     // smoothly advances to a fresh Core Word with its own clue & board without repeating the same word.
     if (!state.raidSessionId) {
-      const seen = new Set(mapped.map((e) => e.coreWord));
+      const seen = new Set(mapped.map((e) => e.coreWord).filter(Boolean));
       const vocab = Array.isArray(state.runtime?.vocabulary) ? state.runtime.vocabulary : [];
       vocab.forEach((v) => {
         const w = normalizeWord(v?.wordText || v?.normalizedText || v?.word || '');
@@ -250,6 +378,9 @@
           mapped.push({
             stageCoreWordId: null,
             coreWord: w,
+            coreWordMask: null,
+            coreWordLength: w.length,
+            solved: false,
             clueText: meaning ? `${pos}${meaning}` : `Từ khóa chủ đề gồm ${w.length} chữ cái — ghép các chữ trên bảng để tấn công.`
           });
         }
@@ -261,6 +392,9 @@
     return [{
       stageCoreWordId: null,
       coreWord: 'LEARN',
+      coreWordMask: null,
+      coreWordLength: 5,
+      solved: false,
       clueText: 'Động từ chỉ việc học hỏi, tiếp thu kiến thức.'
     }];
   }
@@ -273,24 +407,31 @@
   }
 
   function getActiveCoreWord(){
-    return normalizeWord(getActiveCoreEntry()?.coreWord || 'LEARN');
+    return normalizeWord(getActiveCoreEntry()?.coreWord || '');
+  }
+
+  function getActiveCoreWordLength(){
+    const entry = getActiveCoreEntry();
+    return Number(entry?.coreWordLength || state.runtime?.activeCoreWordLength || entry?.coreWord?.length || 0);
   }
 
   function getActiveCoreWordId(){
-    return getActiveCoreEntry()?.stageCoreWordId || state.runtime?.stageCoreWordId || null;
+    return getActiveCoreEntry()?.stageCoreWordId || state.runtime?.stageCoreWordId || state.runtime?.activeStageCoreWordId || null;
   }
 
   function getActiveClueText(){
-    const baseClue = getActiveCoreEntry()?.clueText || state.runtime?.clueText || state.runtime?.clue || 'Tìm topic words để mở clue rồi đoán core word.';
+    const entry = getActiveCoreEntry();
+    const baseClue = entry?.clueText || state.runtime?.activeClueText || state.runtime?.clueText || state.runtime?.clue || 'Tìm topic words để mở clue rồi đoán core word.';
     if (!state.meaningHintShown) return baseClue;
     const word = getActiveCoreWord();
+    const wordLen = getActiveCoreWordLength();
     const rules = getEffectiveChapterRules();
-    const allowFirstLetter = state.playMode === 'practice' || rules.chapterNo <= 1;
+    const allowFirstLetter = (state.playMode === 'practice' || rules.chapterNo <= 1) && Boolean(word);
     if (allowFirstLetter) {
-      const firstLetter = word ? word[0] : '?';
-      return `Gợi ý: ${baseClue} (${word.length} chữ cái · Bắt đầu bằng "${firstLetter}")`;
+      const firstLetter = word[0];
+      return `Gợi ý: ${baseClue} (${wordLen} chữ cái · Bắt đầu bằng "${firstLetter}")`;
     }
-    return `Gợi ý ngữ cảnh: ${baseClue} (${word.length} chữ cái)`;
+    return wordLen > 0 ? `Gợi ý ngữ cảnh: ${baseClue} (${wordLen} chữ cái)` : `Gợi ý ngữ cảnh: ${baseClue}`;
   }
 
   function applyBoardFromPayload(board){
@@ -306,11 +447,12 @@
       renderBoard(true);
       return;
     }
-    state.board = buildFallbackBoard(getActiveCoreWord(), state.stage?.boardRows || 5, state.stage?.boardCols || 5);
+    state.board = buildFallbackBoard(getActiveCoreWord(), state.stage?.boardRows || 5, state.stage?.boardCols || 7);
     renderBoard(true);
+    triggerBoardWaveAnimation();
   }
 
-  function syncRuntimeCoreFromResult(result){
+  function syncRuntimeCoreFromResult(result, options = {}){
     if(!result) return false;
     state.runtime = state.runtime || {};
     let changed = false;
@@ -328,17 +470,27 @@
 
     if(result.activeStageCoreWordId != null){
       state.runtime.stageCoreWordId = result.activeStageCoreWordId;
+      state.runtime.activeStageCoreWordId = result.activeStageCoreWordId;
       changed = true;
     }
     if(result.activeCoreWord){
       state.runtime.coreWord = result.activeCoreWord;
       changed = true;
     }
-    if(result.activeClueText){
-      state.runtime.clueText = result.activeClueText;
+    if(result.activeCoreWordMask !== undefined){
+      state.runtime.activeCoreWordMask = result.activeCoreWordMask;
       changed = true;
     }
-    if(applyBoardFromPayload(result.board)){
+    if(result.activeCoreWordLength !== undefined){
+      state.runtime.activeCoreWordLength = result.activeCoreWordLength;
+      changed = true;
+    }
+    if(result.activeClueText){
+      state.runtime.clueText = result.activeClueText;
+      state.runtime.activeClueText = result.activeClueText;
+      changed = true;
+    }
+    if(!options.deferBoard && applyBoardFromPayload(result.board)){
       state.runtime.board = state.board;
       changed = true;
     }
@@ -425,6 +577,9 @@
       bossRarity: state.bossRarity || 'NORMAL',
       waveIndex: state.waveIndex || 1,
       bossStatusAura: getBossStatusAura(),
+      bossMechanicCode: state.bossMechanicCode,
+      bossMechanicState: state.bossMechanicState,
+      bossMechanicEvent: extra.bossMechanicEvent || null,
       ...extra
     });
   }
@@ -533,6 +688,16 @@
     msgSpan.textContent = textValue;
     box.appendChild(msgSpan);
 
+    if (typeof cfg.retryAction === 'function') {
+      const retryBtn = document.createElement('button');
+      retryBtn.type = 'button';
+      retryBtn.className = 'pixel-chip-btn';
+      retryBtn.style.marginLeft = 'auto';
+      retryBtn.innerHTML = '<i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Thử gửi lại';
+      retryBtn.addEventListener('click', () => cfg.retryAction());
+      box.appendChild(retryBtn);
+    }
+
     el.appendChild(box);
   }
 
@@ -614,11 +779,34 @@
       if (state.royalGuardActive) chips.push('<span class="status-pill status-pill--guard">Khiên Hoàng Gia</span>');
       statusEl.innerHTML = chips.join('');
     }
+    const mechEl = document.getElementById('bossMechanicBanner');
+    if (mechEl) {
+      if (state.bossMechanicCode && state.bossMechanicState) {
+        const isShattered = state.bossMechanicState === 'SHATTERED';
+        const iconCls = isShattered ? 'bi-lightning-charge-fill' : 'bi-shield-lock-fill';
+        const stateLabel = isShattered ? 'GIÁP VỠ (+35% DMG)' : 'GIÁP RẬP KHUÔN';
+        mechEl.hidden = false;
+        mechEl.className = `boss-mechanic-banner ${isShattered ? 'is-shattered' : 'is-armored'}`;
+        if (state.lastBossMechanicEvent === 'CARAPACE_SHATTERED') mechEl.classList.add('is-event-shatter');
+        else if (state.lastBossMechanicEvent === 'CARAPACE_RESISTED') mechEl.classList.add('is-event-resist');
+        mechEl.innerHTML = `
+          <span class="boss-mechanic-badge"><i class="bi ${iconCls}" aria-hidden="true"></i> ${window.appApi.escapeHtml(stateLabel)}</span>
+          <span class="boss-mechanic-hint">${window.appApi.escapeHtml(state.bossMechanicHint || '')}</span>`;
+      } else {
+        mechEl.hidden = true;
+        mechEl.innerHTML = '';
+      }
+    }
   }
 
   function initEncounterPlan(){
     if (state.raidSessionId || !window.LexRaidEncounters) {
-      state.totalWaves = state.raidSessionId ? Math.max(1, getCoreWordEntries().length || 1) : 5;
+      if (state.raidSessionId) {
+        state.totalWaves = Math.max(1, Number(state.totalWaves || state.serverEncounterRoster?.length || 5));
+        applyServerEnemyMetadata(state.waveIndex, null, null);
+      } else {
+        state.totalWaves = 5;
+      }
       return;
     }
     const ch = Number(state.stage?.chapterNo || 1);
@@ -704,6 +892,16 @@
   function setPlayMode(nextMode, opts = {}){
     const mode = nextMode === 'practice' ? 'practice' : 'campaign';
     const { silent = false, skipTimer = false } = opts || {};
+    if (!silent && state.raidSessionId && mode !== state.playMode && !state.finished) {
+      const targetUrl = `/app/minigame?stageId=${encodeURIComponent(state.stage?.stageId || stageId)}&mode=${mode}`;
+      if (state.turn > 1 || state.discoveredWords.length > 0) {
+        if (!window.confirm(`Chuyển sang ${mode === 'practice' ? 'Practice Mode' : 'Campaign Mode'} sẽ bắt đầu phiên chiến đấu mới trên SQL Server. Tiếp tục?`)) {
+          return;
+        }
+      }
+      location.href = targetUrl;
+      return;
+    }
     state.playMode = mode;
     const campaignBtn = document.getElementById('modeCampaignBtn');
     const practiceBtn = document.getElementById('modePracticeBtn');
@@ -802,6 +1000,8 @@
     if(duration) setTimeout(()=>setHeroMode('idle'), duration);
   }
 
+  const liveMeaningLookupState = { seq: 0, timer: null, cache: new Map() };
+
   function findVocabMetadata(word){
     const target = normalizeWord(word);
     if (!target) return null;
@@ -816,6 +1016,42 @@
         meaningVi: match.meaningVi || null,
         meaningEn: match.meaningEn || null,
         levelCefr: match.levelCefr || null
+      };
+    }
+    const morph = window.LexRaidBalance?.analyzeMorphology?.(target);
+    if (morph && morph.derived && morph.rootCandidate) {
+      const rootMatch = raw.find((entry) => normalizeWord(entry?.wordText || entry?.normalizedText || entry?.word) === morph.rootCandidate);
+      if (rootMatch) {
+        const baseVi = rootMatch.meaningVi || rootMatch.meaningEn || '';
+        return {
+          wordText: target,
+          partOfSpeech: rootMatch.partOfSpeech || null,
+          meaningVi: baseVi ? `${morph.vietnameseTag} của "${morph.rootCandidate.toLowerCase()}" · ${baseVi}` : `${morph.vietnameseTag} của "${morph.rootCandidate.toLowerCase()}"`,
+          meaningEn: rootMatch.meaningEn || null,
+          levelCefr: rootMatch.levelCefr || null,
+          morphTag: morph.vietnameseTag
+        };
+      }
+    }
+    const cached = liveMeaningLookupState.cache.get(target);
+    if (cached && cached.formattedMeaning) {
+      return {
+        wordText: target,
+        partOfSpeech: cached.partOfSpeech || null,
+        meaningVi: cached.formattedMeaning,
+        meaningEn: cached.meaningEn || null,
+        levelCefr: cached.levelCefr || null,
+        morphTag: cached.morphTag || null
+      };
+    }
+    if (morph && morph.derived && morph.vietnameseTag && morph.rootCandidate) {
+      return {
+        wordText: target,
+        partOfSpeech: null,
+        meaningVi: `${morph.vietnameseTag} của "${morph.rootCandidate.toLowerCase()}"`,
+        meaningEn: null,
+        levelCefr: null,
+        morphTag: morph.vietnameseTag
       };
     }
     const core = getActiveCoreEntry();
@@ -860,12 +1096,25 @@
       : (entry.wordCategory === 'TOPIC' ? 'TOPIC +30%' : 'GLOBAL LEXICON');
     const meaningText = entry.meaningText
       ? window.appApi.escapeHtml(entry.meaningText)
-      : 'Từ tiếng Anh hợp lệ (chưa có thẻ nghĩa đầy đủ trong DB)';
+      : 'Từ tiếng Anh hợp lệ';
     const statsText = `${entry.damageDealt} DMG · +${entry.manaGain} MP`;
+    const morphChip = entry.morphologyVerified && entry.morphologyEffectLabel
+      ? `<span class="word-morph-pill"><i class="bi bi-stars" aria-hidden="true"></i> ${window.appApi.escapeHtml(entry.morphologyEffectLabel)}${entry.morphologyRoot ? ` (gốc: ${window.appApi.escapeHtml(entry.morphologyRoot.toLowerCase())})` : ''}</span>`
+      : '';
+    let bossEventChip = '';
+    if (entry.bossMechanicEvent === 'CARAPACE_SHATTERED') {
+      bossEventChip = '<span class="word-boss-pill word-boss-pill--shatter"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i> PHÁ GIÁP RẬP KHUÔN!</span>';
+    } else if (entry.bossMechanicEvent === 'CARAPACE_RESISTED') {
+      bossEventChip = '<span class="word-boss-pill word-boss-pill--resist"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i> Giáp kháng từ ngắn (-40% DMG)</span>';
+    } else if (entry.bossMechanicEvent === 'CARAPACE_EXPOSED_HIT') {
+      bossEventChip = '<span class="word-boss-pill word-boss-pill--exposed"><i class="bi bi-bullseye" aria-hidden="true"></i> Đánh xuyên giáp vỡ (+35% DMG)</span>';
+    }
     toast.innerHTML = `
       <span class="${badgeClass}">${badgeLabel}</span>
       <strong>${window.appApi.escapeHtml(entry.word)}</strong>
       <span>(${statsText})</span>
+      ${morphChip}
+      ${bossEventChip}
       <span>· ${meaningText}</span>
       <button type="button" class="word-tts-btn" id="wordTtsBtn" aria-label="Phát âm từ ${window.appApi.escapeHtml(entry.word)}">
         <i class="bi bi-volume-up-fill"></i> Nghe
@@ -883,7 +1132,7 @@
       state.discoveredWords.push(entry);
     }
     try {
-      const key = 'glp.wordJournal';
+      const key = window.appApi?.getScopedStorageKey ? window.appApi.getScopedStorageKey('glp.wordJournal') : 'glp.wordJournal';
       const current = JSON.parse(localStorage.getItem(key) || '[]');
       const list = Array.isArray(current) ? current : [];
       const idx = list.findIndex((item) => item && item.word === entry.word);
@@ -907,9 +1156,14 @@
 
   function updateHintControls(){
     const chargeEl = document.getElementById('hintChargeVal');
-    if (chargeEl) chargeEl.textContent = String(Math.max(0, state.hintCharges));
+    if (chargeEl) chargeEl.textContent = state.raidSessionId ? 'Auto' : String(Math.max(0, state.hintCharges));
     const revealBtn = document.getElementById('hintRevealBtn');
-    if (revealBtn) revealBtn.disabled = state.hintCharges <= 0 || state.finished;
+    if (revealBtn) {
+      revealBtn.disabled = Boolean(state.raidSessionId) || state.hintCharges <= 0 || state.finished;
+      revealBtn.title = state.raidSessionId
+        ? 'Chế độ SQL Server tự động hé lộ chữ cái Core Word sau mỗi từ hợp lệ'
+        : 'Mở 1 chữ cái Core Word';
+    }
     const refreshBtn = document.getElementById('boardRefreshBtn');
     if (refreshBtn) {
       refreshBtn.disabled = Boolean(state.raidSessionId) || state.finished;
@@ -956,9 +1210,9 @@
     renderStatus('Đã tạo bảng chữ mới (đảm bảo có từ hợp lệ & Core Word).', 'success');
   }
 
-  function buildFallbackBoard(coreWord, rows = 5, cols = 5){
+  function buildFallbackBoard(coreWord, rows = 5, cols = 7){
     if (window.LexRaidBalance && typeof window.LexRaidBalance.generateSolvableBoard === 'function') {
-      const seed = Number(state.stage?.stageId || 1) * 131 + Number(state.waveIndex || 1) * 17 + Number(state.boardSeedOffset || 0) * 53;
+      const seed = (Math.floor(Math.random() * 1e9) ^ Date.now()) + Number(state.boardSeedOffset || 0) * 53;
       const generated = window.LexRaidBalance.generateSolvableBoard({
         coreWord,
         topicWords: allRuntimeWords(),
@@ -1067,11 +1321,12 @@
       const theme = state.bossTheme || 'crabby';
       const cfg = window.RaidPhaserConfig;
       const bossMeta = cfg?.bosses?.[theme];
-      bossNameEl.textContent = bossMeta?.label || state.stage?.boss?.name || 'Raincap Warden';
+      bossNameEl.textContent = state.currentBossDetails?.name || bossMeta?.label || state.stage?.boss?.name || 'Raincap Warden';
     }
     document.getElementById('comboValue').textContent = `x${state.combo}`;
     document.getElementById('scoreValue').textContent = String(state.score);
-    document.getElementById('turnValue').textContent = `${state.turn}/${state.stage?.turnLimit || 5}`;
+    const displayMaxTurns = state.playMode === 'practice' ? '∞' : String(state.maxTurns || state.stage?.turnLimit || 10);
+    document.getElementById('turnValue').textContent = `${state.turn}/${displayMaxTurns}`;
     document.getElementById('topicCountValue').textContent = String(state.topicCount);
     document.getElementById('coreGuessValue').textContent = String(state.coreGuess);
     document.getElementById('monsterThemeLabel').textContent = themeLabel[state.bossTheme] || 'Boss';
@@ -1107,10 +1362,24 @@
   }
 
   function renderCore(){
+    const entry = getActiveCoreEntry();
+    const maskStr = entry?.coreWordMask || state.runtime?.activeCoreWordMask || '';
     const word = getActiveCoreWord();
-    const slots = Array.from(word).map((ch, index)=>state.guessed || state.revealedIndexes.includes(index) ? ch : '?');
-    document.getElementById('coreMask').innerHTML = slots.map((slot)=>`<div class="core-mask__slot">${slot}</div>`).join('');
-    document.getElementById('clueText').textContent = getActiveClueText();
+    let slots = [];
+    if (state.raidSessionId && maskStr) {
+      slots = maskStr.trim().split(/\s+/).map((tok) => (tok === '_' || tok === '?' ? '?' : tok.toUpperCase()));
+    } else if (word) {
+      slots = Array.from(word).map((ch, index) => (state.guessed || state.revealedIndexes.includes(index) ? ch : '?'));
+    } else {
+      const len = Math.max(3, getActiveCoreWordLength() || 5);
+      slots = Array.from({ length: len }, () => '?');
+    }
+    const maskEl = document.getElementById('coreMask');
+    if (maskEl) {
+      maskEl.innerHTML = slots.map((slot)=>`<div class="core-mask__slot ${slot !== '?' ? 'is-revealed' : ''}">${window.appApi.escapeHtml(slot)}</div>`).join('');
+    }
+    const clueEl = document.getElementById('clueText');
+    if (clueEl) clueEl.textContent = getActiveClueText();
   }
 
   function renderObjectives(){
@@ -1143,15 +1412,126 @@
       : '<span class="small-muted">Chưa có từ nào được submit.</span>';
   }
 
+  function evaluateLiveWordState(word) {
+    const clean = normalizeWord(word);
+    if (!clean) {
+      return { clean: '', isValid: false, isDuplicate: false, isTopic: false, morph: null, metrics: null };
+    }
+    const isDuplicate = state.recentWords.includes(clean);
+    const morph = window.LexRaidBalance?.analyzeMorphology?.(clean) || null;
+    const exactTopic = isTopicWord(clean);
+    const rootTopic = Boolean(!exactTopic && morph?.derived && morph.rootCandidate && isTopicWord(morph.rootCandidate));
+    const isTopic = exactTopic || rootTopic;
+    const isValid = !isDuplicate && (isTopic || isValidWord(clean));
+    const nextCombo = (state.combo || 0) + 1;
+    const metrics = isValid && window.LexRaidBalance?.calculateAttackMetrics
+      ? window.LexRaidBalance.calculateAttackMetrics(clean.length, nextCombo, isTopic)
+      : null;
+    return { clean, isValid, isDuplicate, isTopic, morph, metrics };
+  }
+
+  function scheduleLiveMeaningLookup(cleanWord, metaEl) {
+    if (!cleanWord || !window.appApi?.lookupWordMeaning) return;
+    if (liveMeaningLookupState.cache.has(cleanWord)) return;
+    if (liveMeaningLookupState.timer) clearTimeout(liveMeaningLookupState.timer);
+    const seq = ++liveMeaningLookupState.seq;
+    liveMeaningLookupState.timer = setTimeout(async () => {
+      const res = await window.appApi.lookupWordMeaning(cleanWord);
+      if (res) {
+        liveMeaningLookupState.cache.set(cleanWord, res);
+      }
+      if (seq === liveMeaningLookupState.seq && normalizeWord(state.currentWord) === cleanWord && metaEl && res?.formattedMeaning) {
+        renderWord();
+      }
+    }, 180);
+  }
+
   function renderWord(){
     state.currentWord = state.selected.map((tile)=>String(tile.value || state.board[tile.row]?.[tile.col] || '')).join('');
+    const dockEl = document.getElementById('attackDock') || document.querySelector('.attack-dock');
     const wordEl = document.getElementById('currentWordValue') || document.querySelector('.attack-dock__word');
     const metaEl = document.getElementById('currentWordMeta') || document.querySelector('.attack-dock__meta');
-    if (wordEl) wordEl.textContent = state.currentWord || '—';
+    const pillEl = document.getElementById('wordStatusPill');
+    const submitBtn = document.getElementById('submitWordBtn');
+
+    const evalState = evaluateLiveWordState(state.currentWord);
+    const tierCode = evalState.metrics?.powerTier?.code || 'NORMAL';
+
+    if (dockEl) {
+      dockEl.classList.toggle('is-valid-word', evalState.isValid);
+      dockEl.classList.toggle('is-duplicate-word', evalState.isDuplicate);
+      dockEl.classList.toggle('is-tier-strong', evalState.isValid && tierCode === 'STRONG');
+      dockEl.classList.toggle('is-tier-super', evalState.isValid && tierCode === 'SUPER');
+      dockEl.classList.toggle('is-tier-legendary', evalState.isValid && tierCode === 'LEGENDARY');
+    }
+    if (submitBtn) {
+      submitBtn.classList.toggle('is-ready', evalState.isValid && !state.isSubmitting && !state.finished);
+    }
+
+    if (wordEl) {
+      if (!evalState.clean) {
+        wordEl.innerHTML = '<span class="attack-dock__placeholder">Bấm ô chữ hoặc gõ A–Z...</span>';
+      } else {
+        const chars = evalState.clean.split('');
+        wordEl.innerHTML = chars
+          .map((ch, idx) => `<span class="word-rune-chip${idx === chars.length - 1 ? ' is-newest' : ''}">${window.appApi.escapeHtml(ch)}</span>`)
+          .join('');
+      }
+    }
+
+    if (pillEl) {
+      if (!evalState.clean) {
+        pillEl.hidden = true;
+      } else if (evalState.isDuplicate) {
+        pillEl.hidden = false;
+        pillEl.className = 'word-status-pill is-warn';
+        pillEl.textContent = '⚠ ĐÃ DÙNG';
+      } else if (evalState.isValid) {
+        pillEl.hidden = false;
+        const tierClass = tierCode === 'LEGENDARY'
+          ? 'is-tier-legendary'
+          : (tierCode === 'SUPER' ? 'is-tier-super' : (tierCode === 'STRONG' ? 'is-tier-strong' : ''));
+        pillEl.className = `word-status-pill ${tierClass}`.trim();
+        const formNote = evalState.morph?.derived && evalState.morph.vietnameseTag
+          ? ` · ${evalState.morph.vietnameseTag}`
+          : '';
+        const badgePrefix = evalState.isTopic ? '★ CHỦ ĐỀ +30%' : `✓ ${evalState.metrics?.powerTier?.label || 'HỢP LỆ'}`;
+        pillEl.textContent = `${badgePrefix}${formNote}`;
+      } else {
+        pillEl.hidden = false;
+        pillEl.className = 'word-status-pill is-forming';
+        pillEl.textContent = `${evalState.clean.length} KÝ TỰ`;
+      }
+    }
+
     if (metaEl) {
-      metaEl.textContent = state.currentWord
-        ? `Độ dài ${state.currentWord.length} · chữ đang ghép: ${state.currentWord} · đúng thì tấn công, sai sẽ reset.`
-        : 'Chọn các ô chữ bất kỳ để ghép thành từ. Không cần đi liền kề.';
+      if (!evalState.clean) {
+        metaEl.textContent = 'Ghép từ tiếng Anh có nghĩa (-tion, -ing, -ed, -ly, quá khứ...) · Từ càng dài sát thương càng lớn!';
+      } else if (evalState.isDuplicate) {
+        metaEl.textContent = `Từ "${evalState.clean}" đã dùng trong trận này — hãy ghép từ khác để tiếp tục tấn công.`;
+      } else if (evalState.isValid && evalState.metrics) {
+        const localMeta = findVocabMetadata(evalState.clean);
+        const dmgText = `⚡ ~${evalState.metrics.totalDamage} DMG${evalState.metrics.lengthBonus > 0 ? ` (+${evalState.metrics.lengthBonus} từ dài)` : ''} · +${evalState.metrics.manaGain} MP`;
+        const meaningSnippet = localMeta?.meaningVi
+          ? ` · Nghĩa: ${localMeta.meaningVi}`
+          : ' · Sẵn sàng tấn công!';
+        metaEl.textContent = `${dmgText}${meaningSnippet}`;
+        if (!localMeta?.meaningVi || !liveMeaningLookupState.cache.has(evalState.clean)) {
+          scheduleLiveMeaningLookup(evalState.clean, metaEl);
+        }
+      } else {
+        metaEl.textContent = evalState.clean.length < 2
+          ? 'Tiếp tục chọn thêm chữ cái để tạo thành từ tiếng Anh có nghĩa...'
+          : `Đang ghép "${evalState.clean}" (${evalState.clean.length} chữ) · Chưa khớp từ tiếng Anh hợp lệ.`;
+      }
+    }
+
+    // Sync valid-chain glow on currently selected tiles on the board
+    const boardEl = document.getElementById('boardGrid');
+    if (boardEl) {
+      boardEl.querySelectorAll('.board-tile.is-selected').forEach((btn) => {
+        btn.classList.toggle('is-valid-chain', evalState.isValid);
+      });
     }
   }
 
@@ -1166,33 +1546,141 @@
       <button class="board-tile" data-key="${boardKey(rowIndex, colIndex)}" data-row="${rowIndex}" data-col="${colIndex}" data-letter="${ch}" type="button">${renderTileLetter(ch)}</button>`)).join('');
   }
 
-  function syncBoardTiles(){
+  function syncBoardTiles(changedKeys = null){
     const el = document.getElementById('boardGrid');
     if (!el) return;
     el.querySelectorAll('.board-tile').forEach((button)=>{
       const row = Number(button.dataset.row);
       const col = Number(button.dataset.col);
+      const key = button.dataset.key || boardKey(row, col);
+      if (changedKeys && !changedKeys.has(key)) return;
       const letter = state.board[row]?.[col] || '';
       button.dataset.letter = letter;
       button.innerHTML = renderTileLetter(letter);
     });
   }
 
+  function triggerBoardWaveAnimation(){
+    const el = document.getElementById('boardGrid');
+    if (!el) return;
+    el.querySelectorAll('.board-tile').forEach((button) => {
+      const r = Number(button.dataset.row || 0);
+      const c = Number(button.dataset.col || 0);
+      button.classList.remove('is-consuming', 'is-spawning', 'is-wave-spawning');
+      button.style.setProperty('--wave-stagger', String(r + c));
+      void button.offsetWidth;
+      button.classList.add('is-wave-spawning');
+    });
+    setTimeout(() => {
+      el.querySelectorAll('.board-tile.is-wave-spawning').forEach((b) => b.classList.remove('is-wave-spawning'));
+    }, 800);
+  }
+
+  function animateBoardTileTransition(consumedTiles = [], nextBoard = null, isFullReset = false) {
+    const el = document.getElementById('boardGrid');
+    const reduced = Boolean(window.LexSeason?.isReducedMotion?.());
+    const applyNextBoardNow = () => {
+      if (Array.isArray(nextBoard) && nextBoard.length) {
+        applyBoardFromPayload(nextBoard);
+        if (state.runtime) state.runtime.board = state.board;
+      }
+      const rows = state.board.length || state.stage?.boardRows || 5;
+      const cols = (state.board[0]?.length) || state.stage?.boardCols || 7;
+      if (el) {
+        el.style.setProperty('--board-cols', cols);
+        el.style.gridTemplateColumns = `repeat(${cols}, var(--tile-size, minmax(0, 1fr)))`;
+      }
+      if (!el || isFullReset || el.children.length !== rows * cols) {
+        renderBoard(true);
+        if (!reduced) triggerBoardWaveAnimation();
+        return;
+      }
+      const replacedOrderMap = new Map();
+      consumedTiles.forEach((tile, idx) => replacedOrderMap.set(boardKey(tile.row, tile.col), idx));
+      el.querySelectorAll('.board-tile').forEach((button) => {
+        const r = Number(button.dataset.row);
+        const c = Number(button.dataset.col);
+        const key = button.dataset.key || boardKey(r, c);
+        const newLetter = String(state.board[r]?.[c] || '').toUpperCase();
+        const oldLetter = String(button.dataset.letter || '').toUpperCase();
+        const isReplaced = replacedOrderMap.has(key) || newLetter !== oldLetter;
+        button.classList.remove('is-selected', 'is-valid-chain', 'is-invalid', 'is-consuming', 'is-spawning');
+        const oldOrder = button.querySelector('.board-tile__order');
+        if (oldOrder) oldOrder.remove();
+        if (isReplaced) {
+          button.dataset.letter = newLetter;
+          button.innerHTML = renderTileLetter(newLetter);
+          if (!reduced) {
+            const stagger = replacedOrderMap.has(key) ? replacedOrderMap.get(key) : 0;
+            button.style.setProperty('--tile-stagger', String(stagger));
+            void button.offsetWidth;
+            button.classList.add('is-spawning');
+          }
+        }
+      });
+      renderWord();
+      if (!reduced) {
+        setTimeout(() => {
+          el.querySelectorAll('.board-tile.is-spawning').forEach((b) => b.classList.remove('is-spawning'));
+        }, 720);
+      }
+    };
+
+    if (!el || reduced || !consumedTiles.length) {
+      applyNextBoardNow();
+      return Promise.resolve();
+    }
+
+    // Stage 1: Ignite & Dissolve ONLY the consumed tiles in exact spelling order
+    consumedTiles.forEach((tile, idx) => {
+      const btn = el.querySelector(`.board-tile[data-key="${boardKey(tile.row, tile.col)}"]`);
+      if (btn) {
+        btn.classList.remove('is-spawning', 'is-wave-spawning');
+        btn.style.setProperty('--tile-stagger', String(idx));
+        btn.classList.add('is-consuming');
+      }
+    });
+
+    const consumeDuration = Math.min(340, 220 + consumedTiles.length * 22);
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        applyNextBoardNow();
+        resolve();
+      }, consumeDuration);
+    });
+  }
+
   function updateBoardSelection(invalidKeys = []){
     const el = document.getElementById('boardGrid');
     if (!el) return;
-    const selected = new Set(state.selected.map((tile)=>boardKey(tile.row, tile.col)));
+    const orderByKey = new Map();
+    state.selected.forEach((tile, idx) => orderByKey.set(boardKey(tile.row, tile.col), idx + 1));
     const invalid = new Set(invalidKeys);
+    const evalState = evaluateLiveWordState(state.selected.map((t) => t.value || state.board[t.row]?.[t.col] || '').join(''));
     el.querySelectorAll('.board-tile').forEach((button)=>{
       const key = button.dataset.key || boardKey(Number(button.dataset.row), Number(button.dataset.col));
-      button.classList.toggle('is-selected', selected.has(key));
+      const orderNum = orderByKey.get(key);
+      const isSel = Boolean(orderNum);
+      button.classList.toggle('is-selected', isSel);
+      button.classList.toggle('is-valid-chain', isSel && evalState.isValid);
       button.classList.toggle('is-invalid', invalid.has(key));
+      let badge = button.querySelector('.board-tile__order');
+      if (isSel) {
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'board-tile__order';
+          button.appendChild(badge);
+        }
+        badge.textContent = String(orderNum);
+      } else if (badge) {
+        badge.remove();
+      }
     });
   }
 
   function renderBoard(force = false, invalidKeys = []){
-    const cols = state.stage?.boardCols || 5;
-    const rows = state.stage?.boardRows || state.board.length || 5;
+    const rows = state.board.length || state.stage?.boardRows || 5;
+    const cols = (state.board[0]?.length) || state.stage?.boardCols || 7;
     const el = document.getElementById('boardGrid');
     if (!el) return;
     el.style.setProperty('--board-cols', cols);
@@ -1340,7 +1828,7 @@
       if (timerHud) timerHud.textContent = formatted;
       if(state.timeLeft <= 0){
         clearInterval(state.timer);
-        bossTurn('Hết thời gian, boss phản công.');
+        bossTurn('Hết thời gian, boss phản công.', 'TIMEOUT');
       }
     }, 1000);
   }
@@ -1360,8 +1848,101 @@
     return false;
   }
 
-  function bossTurn(message){
+  function applyServerCombatState(res){
+    if (!res) return;
+    const prevWave = Number(state.waveIndex || 1);
+    if (typeof res.comboAfter === 'number') state.combo = Math.max(1, res.comboAfter);
+    if (typeof res.rageValue === 'number') state.rage = res.rageValue;
+    if (typeof res.bossShieldRemaining === 'number') state.bossShield = res.bossShieldRemaining;
+    if (typeof res.bossHpRemaining === 'number') state.bossHp = res.bossHpRemaining;
+    if (typeof res.playerHp === 'number') state.playerHp = res.playerHp;
+    if (typeof res.playerMaxHp === 'number') state.playerMaxHp = res.playerMaxHp;
+    if (typeof res.manaAfter === 'number') state.previewMana = Math.min(state.maxPreviewMana, res.manaAfter);
+    if (typeof res.currentRound === 'number') state.turn = res.currentRound;
+    if (typeof res.maxTurns === 'number' && res.maxTurns > 0) state.maxTurns = res.maxTurns;
+    if (typeof res.totalWaves === 'number' && res.totalWaves > 0) state.totalWaves = res.totalWaves;
+    if (typeof res.waveIndex === 'number' && res.waveIndex > 0) state.waveIndex = res.waveIndex;
+    if (res.skillCooldowns && typeof res.skillCooldowns === 'object') {
+      state.skillCooldowns = { ...res.skillCooldowns };
+    }
+    if (res.session && typeof res.session.totalScore === 'number') {
+      state.score = res.session.totalScore;
+    } else if (typeof res.scoreGain === 'number' && !res.replayed) {
+      state.score += res.scoreGain;
+    }
+    if (res.defeatedBy) state.defeatedBy = res.defeatedBy;
+
+    // V1 Feature C: Synchronize server-authoritative Boss Mechanic state (display-only on FE)
+    const mechSource = (res.bossMechanicCode !== undefined || res.bossMechanicState !== undefined) ? res : (res.session || {});
+    state.bossMechanicCode = mechSource.bossMechanicCode || null;
+    state.bossMechanicName = mechSource.bossMechanicName || null;
+    state.bossMechanicState = mechSource.bossMechanicState || null;
+    state.bossMechanicHint = mechSource.bossMechanicHint || null;
+    state.lastBossMechanicEvent = res.bossMechanicEvent || null;
+
+    const waveAdvanced = Boolean(res.waveAdvanced) || Number(state.waveIndex || 1) > prevWave;
+    if (waveAdvanced || res.currentEnemyCode || res.currentEnemyName) {
+      applyServerEnemyMetadata(state.waveIndex, res.currentEnemyCode, res.currentEnemyName);
+    }
+    if (waveAdvanced) {
+      state.bossMaxHp = Math.max(Number(state.bossMaxHp || 100), Number(state.bossHp || 100));
+      state.bossMaxShield = Math.max(Number(state.bossMaxShield || 0), Number(state.bossShield || 0));
+    }
+    return waveAdvanced;
+  }
+
+  async function bossTurn(message, reason = 'TIMEOUT'){
     if (state.finished) return;
+
+    // P8 Authoritative Server End-Turn (with retry-reused actionId)
+    if (state.raidSessionId && window.appApi?.endRaidTurn) {
+      if (state.isSubmitting || state.transitioning) return;
+      state.isSubmitting = true;
+      setActionButtonsBusy(true);
+      clearInterval(state.timer);
+      const turnReason = reason === 'PASS' ? 'PASS' : 'TIMEOUT';
+      const signature = `${state.raidSessionId}|${state.turn}|${turnReason}`;
+      const actionId = getOrCreateActionId('endTurn', signature);
+      try {
+        const res = await window.appApi.endRaidTurn(state.raidSessionId, {
+          reason: turnReason,
+          actionId
+        });
+        clearPendingAction('endTurn');
+        applyServerCombatState(res);
+        const counterMsg = formatBossCounterText(res);
+        const replayTag = res?.replayed ? ' · Đã đồng bộ lại lượt trước' : '';
+        if (Number(res?.bossDamageToPlayer || 0) > 0) {
+          syncRendererState({ playBossTurn: true });
+          setHeroMode('guard', 600);
+          playFrameMonster(state.bossTheme, 'attack', 750);
+        }
+        fillBars();
+        renderObjectives();
+        if (typeof renderSkillBar === 'function') renderSkillBar();
+        renderStatus(`${counterMsg || message}${replayTag}`, Number(res?.bossDamageToPlayer || 0) > 0 ? 'danger' : 'warning');
+
+        if (res?.raidStatus === 'LOST' || state.playerHp <= 0) {
+          finishBattle(false, res?.session || null, res?.defeatedBy || (state.playerHp <= 0 ? 'PLAYER_HP_ZERO' : 'TURN_LIMIT_EXCEEDED'));
+          return;
+        }
+        resetSelection();
+        tickTimer(true);
+      } catch (err) {
+        renderStatus({
+          text: err?.message || 'Lỗi kết nối khi kết thúc lượt (actionId được giữ nguyên để thử lại an toàn).',
+          tone: 'danger',
+          badge: 'NETWORK',
+          retryAction: () => bossTurn(message, turnReason)
+        });
+      } finally {
+        state.isSubmitting = false;
+        setActionButtonsBusy(false);
+        if (typeof renderSkillBar === 'function') renderSkillBar();
+      }
+      return;
+    }
+
     state.turn += 1;
     state.waveTurn += 1;
     const wave = getCurrentWaveEntry();
@@ -1464,8 +2045,17 @@
     const scoreEl = document.getElementById('finishScoreVal');
     const levelUpBanner = document.getElementById('finishLevelUpBanner');
     const finishText = document.getElementById('finishText');
+    const retrySyncBtn = document.getElementById('finishRetrySyncBtn');
+    const unlockPanel = document.getElementById('finishUnlockPanel');
+    const replayBtn = document.getElementById('finishReplayBtn');
 
-    if(scoreEl) scoreEl.textContent = state.score.toLocaleString('vi-VN');
+    if (retrySyncBtn) retrySyncBtn.hidden = stateType !== 'ERROR';
+    if (replayBtn) {
+      replayBtn.href = `/app/minigame?stageId=${encodeURIComponent(state.stage?.stageId || stageId)}&mode=${encodeURIComponent(state.playMode)}`;
+    }
+    const resolvedScore = Number(data?.totalScore ?? state.score ?? 0);
+    if(scoreEl) scoreEl.textContent = resolvedScore.toLocaleString('vi-VN');
+    const defeatNote = !win && state.defeatedBy ? ` · Lý do: ${formatDefeatReason(state.defeatedBy)}` : '';
 
     if(stateType === 'PENDING'){
       if(star1) star1.className = 'pixel-star';
@@ -1474,17 +2064,19 @@
       if(xpEl) xpEl.innerHTML = '<span class="small-muted" style="font-size:0.85rem"><i class="bi bi-hourglass-split"></i> Đang xác nhận...</span>';
       if(coinsEl) coinsEl.innerHTML = '<span class="small-muted" style="font-size:0.85rem"><i class="bi bi-hourglass-split"></i> Đang xác nhận...</span>';
       if(levelUpBanner) levelUpBanner.style.display = 'none';
-      if(finishText) finishText.textContent = `Score ${state.score} · Topic words ${state.topicCount} · Core guesses ${state.coreGuess} · Quái vật: ${themeLabel[state.bossTheme] || 'Boss'} (Đang xác nhận kết quả với máy chủ...)`;
+      if(unlockPanel) unlockPanel.style.display = 'none';
+      if(finishText) finishText.textContent = `Score ${resolvedScore} · Topic words ${state.topicCount} · Core guesses ${state.coreGuess}${defeatNote} (Đang xác nhận kết quả với SQL Server...)`;
     } else if(stateType === 'CONFIRMED'){
-      const stars = Number(data?.starsEarned || (win ? 3 : 1));
+      const stars = Number(data?.starsEarned ?? (win ? 3 : 0));
       if(star1) star1.className = `pixel-star ${stars >= 1 ? 'is-active' : ''}`;
       if(star2) star2.className = `pixel-star ${stars >= 2 ? 'is-active' : ''}`;
       if(star3) star3.className = `pixel-star ${stars >= 3 ? 'is-active' : ''}`;
-      
+
       const xpEarned = Number(data?.xpEarned || 0);
       const coinsEarned = Number(data?.coinsEarned || 0);
-      if(xpEl) xpEl.textContent = `+${xpEarned.toLocaleString('vi-VN')} XP`;
-      if(coinsEl) coinsEl.textContent = `+${coinsEarned.toLocaleString('vi-VN')} Gold`;
+      const isPrac = String(data?.playMode || state.playMode).toUpperCase() === 'PRACTICE';
+      if(xpEl) xpEl.textContent = isPrac ? '0 XP (Practice)' : `+${xpEarned.toLocaleString('vi-VN')} XP`;
+      if(coinsEl) coinsEl.textContent = isPrac ? '0 Gold (Practice)' : `+${coinsEarned.toLocaleString('vi-VN')} Gold`;
 
       if(levelUpBanner){
         if(data?.levelUpOccurred){
@@ -1495,7 +2087,29 @@
           levelUpBanner.style.display = 'none';
         }
       }
-      if(finishText) finishText.textContent = `Score ${state.score} · Topic words ${state.topicCount} · Core guesses ${state.coreGuess} · Quái vật: ${themeLabel[state.bossTheme] || 'Boss'}`;
+      if (unlockPanel) {
+        const ms = Array.isArray(data?.grantedMilestones) ? data.grantedMilestones : [];
+        if (ms.length) {
+          unlockPanel.style.display = 'grid';
+          unlockPanel.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <strong><i class="bi bi-stars text-warning"></i> Cột Mốc Mở Khóa Mới (SQL Server)</strong>
+              <span class="small-muted">Đã lưu vĩnh viễn</span>
+            </div>
+            <div class="review-prompt-list">
+              ${ms.map((label) => `<div class="finish-unlock-chip">
+                <i class="bi bi-gem text-warning fs-4" aria-hidden="true"></i>
+                <div style="display:grid">
+                  <strong>${window.appApi.escapeHtml(label)}</strong>
+                  <span class="small-muted">Đã đồng bộ vào Sảnh Anh Hùng</span>
+                </div>
+              </div>`).join('')}
+            </div>`;
+        } else {
+          unlockPanel.style.display = 'none';
+        }
+      }
+      if(finishText) finishText.textContent = `Score ${resolvedScore} · Topic words ${state.topicCount} · Core guesses ${state.coreGuess} · Wave ${state.waveIndex}/${state.totalWaves}${defeatNote}`;
     } else if(stateType === 'ERROR'){
       if(star1) star1.className = 'pixel-star';
       if(star2) star2.className = 'pixel-star';
@@ -1503,7 +2117,8 @@
       if(xpEl) xpEl.innerHTML = '<span class="text-danger small-muted" style="font-size:0.8rem"><i class="bi bi-exclamation-triangle"></i> Chưa lưu (Lỗi mạng)</span>';
       if(coinsEl) coinsEl.innerHTML = '<span class="text-danger small-muted" style="font-size:0.8rem"><i class="bi bi-exclamation-triangle"></i> Chưa lưu (Lỗi mạng)</span>';
       if(levelUpBanner) levelUpBanner.style.display = 'none';
-      if(finishText) finishText.textContent = `Không thể kết nối máy chủ để ghi nhận phần thưởng. Điểm lượt chơi: ${state.score}. Vui lòng kiểm tra kết nối mạng.`;
+      if(unlockPanel) unlockPanel.style.display = 'none';
+      if(finishText) finishText.textContent = `Không thể kết nối máy chủ để ghi nhận phần thưởng. Điểm lượt chơi: ${resolvedScore}. Bấm "Thử xác nhận lại" bên dưới khi mạng ổn định.`;
     } else if(stateType === 'PREVIEW'){
       const stars = win ? 3 : 1;
       if(star1) star1.className = `pixel-star ${stars >= 1 ? 'is-active' : ''}`;
@@ -1512,9 +2127,8 @@
       if(xpEl) xpEl.innerHTML = `<span class="small-muted" style="font-size:0.85rem">Demo Progression · ${state.playMode === 'practice' ? 'Practice' : 'Campaign'}</span>`;
       if(coinsEl) coinsEl.innerHTML = '<span class="small-muted" style="font-size:0.85rem">Chưa đồng bộ SQL Server</span>';
       if(levelUpBanner) levelUpBanner.style.display = 'none';
-      if(finishText) finishText.textContent = `Score ${state.score} · Quái vật: ${themeLabel[state.bossTheme] || 'Boss'} · Topic: ${state.topicCount} từ (Demo Progression)`;
+      if(finishText) finishText.textContent = `Score ${resolvedScore} · Quái vật: ${themeLabel[state.bossTheme] || 'Boss'} · Topic: ${state.topicCount} từ (Demo Progression)`;
 
-      const unlockPanel = document.getElementById('finishUnlockPanel');
       if (unlockPanel) {
         const rewards = Array.isArray(state.grantedRewards) ? state.grantedRewards : [];
         if (rewards.length) {
@@ -1537,14 +2151,14 @@
           unlockPanel.style.display = 'none';
         }
       }
-      const replayBtn = document.getElementById('finishReplayBtn');
-      if (replayBtn) replayBtn.href = `/app/minigame?stage=${state.stage?.stageId || stageId}`;
     }
 
     const reviewPanel = document.getElementById('finishReviewPanel');
     if (reviewPanel && (stateType === 'CONFIRMED' || stateType === 'PREVIEW' || stateType === 'ERROR')) {
       const coreWord = getActiveCoreWord();
-      const coreMeta = findVocabMetadata(coreWord);
+      const coreMask = getActiveCoreEntry()?.coreWordMask || state.runtime?.activeCoreWordMask || '';
+      const coreDisplay = coreWord || coreMask || '(đang ẩn)';
+      const coreMeta = coreWord ? findVocabMetadata(coreWord) : null;
       const coreDesc = coreMeta && (coreMeta.meaningVi || coreMeta.meaningEn)
         ? `${coreMeta.meaningVi || coreMeta.meaningEn}`
         : getActiveClueText();
@@ -1555,16 +2169,16 @@
       });
       const prompts = sortedDiscovered.slice(0, 5);
       const promptHtml = prompts.length
-        ? prompts.map((item, idx) => {
+        ? prompts.map((item) => {
             const desc = item.meaningText
               ? window.appApi.escapeHtml(item.meaningText)
               : 'Từ tiếng Anh hợp lệ — bấm Ôn Volcard để luyện sâu.';
             return `<div class="review-prompt-chip" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
               <span><strong>${window.appApi.escapeHtml(item.word)}</strong> <span class="small-muted">(${item.wordCategory}${item.solvedAsCore ? ' · Đã giải' : ''})</span> · ${desc}</span>
-              <button type="button" class="pixel-chip-btn review-tts-btn" data-tts-word="${window.appApi.escapeHtml(item.word)}" style="min-height:28px;padding:2px 8px"><i class="bi bi-volume-up-fill"></i></button>
+              <button type="button" class="pixel-chip-btn review-tts-btn" data-tts-word="${window.appApi.escapeHtml(item.word)}" aria-label="Nghe phát âm ${window.appApi.escapeHtml(item.word)}" style="min-height:28px;padding:2px 8px"><i class="bi bi-volume-up-fill"></i></button>
             </div>`;
           }).join('')
-        : `<div class="review-prompt-chip">Core Word hiện tại: <strong>${window.appApi.escapeHtml(coreWord)}</strong> — ${window.appApi.escapeHtml(coreDesc)}</div>`;
+        : `<div class="review-prompt-chip">Core Word hiện tại: <strong>${window.appApi.escapeHtml(coreDisplay)}</strong> — ${window.appApi.escapeHtml(coreDesc)}</div>`;
       const wrongSummary = state.wrongWords.length
         ? `<div class="small-muted">Cần ôn lại (${state.wrongWords.length}): <strong>${window.appApi.escapeHtml(state.wrongWords.slice(0, 5).join(', '))}</strong></div>`
         : '';
@@ -1574,7 +2188,7 @@
           <strong><i class="bi bi-journal-bookmark-fill"></i> Sổ Tay Từ Vựng Trận Đấu</strong>
           <span>Tìm thấy ${state.discoveredWords.length} từ (${state.topicCount} chủ đề · ${state.hintsUsedCount} gợi ý)</span>
         </div>
-        <div class="small-muted">Từ khóa đang giải: <strong>${window.appApi.escapeHtml(coreWord)}</strong> · ${window.appApi.escapeHtml(coreDesc)}</div>
+        <div class="small-muted">Từ khóa đang giải: <strong>${window.appApi.escapeHtml(coreDisplay)}</strong> · ${window.appApi.escapeHtml(coreDesc)}</div>
         ${wrongSummary}
         <div class="review-prompt-list">${promptHtml}</div>`;
       reviewPanel.querySelectorAll('.review-tts-btn').forEach((btn) => {
@@ -1585,6 +2199,61 @@
     }
   }
 
+  async function finalizeServerOverlaySession(res, win, capturedEpoch, capturedUserId, capturedToken, finishedRaidId){
+    const latestAuth = window.appApi.getAuth();
+    const latestEpoch = window.appApi.getAuthEpoch?.() ?? 0;
+    if (!latestAuth || latestEpoch !== capturedEpoch || Number(latestAuth.userId || 0) !== capturedUserId || (latestAuth.accessToken || null) !== capturedToken) {
+      return;
+    }
+    renderBattleResultOverlay('CONFIRMED', res, win);
+    if (res.userLevelCurrent) {
+      latestAuth.levelCurrent = res.userLevelCurrent;
+      latestAuth.xpTotal = res.userXpTotal;
+      latestAuth.coins = res.userCoins;
+      window.appApi.saveAuth(latestAuth);
+      window.appApi.renderNavUser();
+    }
+    window.appApi.showXpRewardToast?.({
+      sourceLabel: 'Lex Raid',
+      eventKey: `raid-${finishedRaidId}`,
+      xpEarned: res.xpEarned || 0,
+      coinsEarned: res.coinsEarned || 0,
+      levelUpOccurred: Boolean(res.levelUpOccurred),
+      newLevel: res.userLevelCurrent,
+      newXpTotal: res.userXpTotal
+    });
+    if (window.appApi.isBackendConnected?.() && window.RaidProgressionStore?.hydrateFromServerSnapshot) {
+      try {
+        const snap = await window.appApi.getProgression();
+        if ((window.appApi.getAuthEpoch?.() ?? 0) === capturedEpoch) {
+          window.RaidProgressionStore.hydrateFromServerSnapshot(snap);
+        }
+      } catch (_) {}
+    }
+  }
+
+  function requestServerFinishConfirmation(win){
+    const capturedEpoch = window.appApi.getAuthEpoch?.() ?? 0;
+    const capturedUserId = Number(window.appApi.getAuth()?.userId || 0);
+    const capturedToken = window.appApi.getAuth()?.accessToken || null;
+    const finishedRaidId = state.raidSessionId;
+    renderBattleResultOverlay('PENDING', null, win);
+    window.appApi.finishRaidSession(finishedRaidId, {
+      resultCode: win ? 'WON' : 'LOST',
+      scoreTotal: state.score
+    }).then(async (res) => {
+      if (res) {
+        await finalizeServerOverlaySession(res, win, capturedEpoch, capturedUserId, capturedToken, finishedRaidId);
+      } else {
+        renderBattleResultOverlay('ERROR', null, win);
+      }
+    }).catch(() => {
+      if ((window.appApi.getAuthEpoch?.() ?? 0) === capturedEpoch) {
+        renderBattleResultOverlay('ERROR', null, win);
+      }
+    });
+  }
+
   function clearSkillTickTimers(){
     if (Array.isArray(state.skillTickTimers) && state.skillTickTimers.length) {
       state.skillTickTimers.forEach((id) => clearTimeout(id));
@@ -1592,15 +2261,21 @@
     }
   }
 
-  function finishBattle(win){
-    if (state.finished || (state.transitioning && !win)) return;
+  function finishBattle(win, confirmedSession = null, defeatedBy = null){
+    if (state.finished || (state.transitioning && !win && !confirmedSession)) return;
     state.finished = true;
+    state.lastFinishWin = Boolean(win);
+    if (defeatedBy) state.defeatedBy = defeatedBy;
     clearInterval(state.timer);
     clearSkillTickTimers();
+    setActionButtonsBusy(false);
     if (typeof renderSkillBar === 'function') renderSkillBar();
-    document.getElementById('finishOverlay').classList.add('is-open');
+    const overlayEl = document.getElementById('finishOverlay');
+    overlayEl?.classList.add('is-open');
     document.getElementById('finishTitle').textContent = win ? 'Victory' : 'Battle ended';
-    document.getElementById('finishHeading').textContent = win ? 'Boss Defeated!' : 'Trận đấu kết thúc';
+    document.getElementById('finishHeading').textContent = win
+      ? 'Boss Defeated!'
+      : (state.defeatedBy === 'TURN_LIMIT_EXCEEDED' ? 'Hết Lượt Chiến Đấu' : 'Trận Đấu Kết Thúc');
 
     if(!state.raidSessionId){
       if (!state.completionRecorded && window.RaidProgressionStore?.recordBattleCompletion) {
@@ -1618,61 +2293,21 @@
         state.grantedRewards = progRes?.grantedRewards || [];
       }
       renderBattleResultOverlay('PREVIEW', null, win);
+      requestAnimationFrame(() => document.getElementById('finishReplayBtn')?.focus());
       return;
     }
 
-    renderBattleResultOverlay('PENDING', null, win);
+    if (confirmedSession && (confirmedSession.status === 'WON' || confirmedSession.status === 'LOST')) {
+      const capturedEpoch = window.appApi.getAuthEpoch?.() ?? 0;
+      const capturedUserId = Number(window.appApi.getAuth()?.userId || 0);
+      const capturedToken = window.appApi.getAuth()?.accessToken || null;
+      finalizeServerOverlaySession(confirmedSession, win, capturedEpoch, capturedUserId, capturedToken, state.raidSessionId);
+      requestAnimationFrame(() => document.getElementById('finishReplayBtn')?.focus());
+      return;
+    }
 
-    const capturedEpoch = window.appApi.getAuthEpoch?.() ?? 0;
-    const capturedUserId = Number(window.appApi.getAuth()?.userId || 0);
-    const capturedToken = window.appApi.getAuth()?.accessToken || null;
-    const finishedRaidId = state.raidSessionId;
-
-    window.appApi.finishRaidSession(finishedRaidId, {
-      resultCode: win ? 'WON' : 'LOST',
-      scoreTotal: state.score,
-      xpEarned: state.score,
-      coinsEarned: Math.floor(state.score / 5)
-    }).then(async (res) => {
-      const latestAuth = window.appApi.getAuth();
-      const latestEpoch = window.appApi.getAuthEpoch?.() ?? 0;
-      if (!latestAuth || latestEpoch !== capturedEpoch || Number(latestAuth.userId || 0) !== capturedUserId || (latestAuth.accessToken || null) !== capturedToken) {
-        return;
-      }
-      if (res) {
-        renderBattleResultOverlay('CONFIRMED', res, win);
-        if (res.userLevelCurrent) {
-          latestAuth.levelCurrent = res.userLevelCurrent;
-          latestAuth.xpTotal = res.userXpTotal;
-          latestAuth.coins = res.userCoins;
-          window.appApi.saveAuth(latestAuth);
-          window.appApi.renderNavUser();
-        }
-        window.appApi.showXpRewardToast?.({
-          sourceLabel: 'Lex Raid',
-          eventKey: `raid-${finishedRaidId}`,
-          xpEarned: res.xpEarned || 0,
-          coinsEarned: res.coinsEarned || 0,
-          levelUpOccurred: Boolean(res.levelUpOccurred),
-          newLevel: res.userLevelCurrent,
-          newXpTotal: res.userXpTotal
-        });
-        if (window.appApi.isBackendConnected?.() && window.RaidProgressionStore?.hydrateFromServerSnapshot) {
-          try {
-            const snap = await window.appApi.getProgression();
-            if ((window.appApi.getAuthEpoch?.() ?? 0) === capturedEpoch) {
-              window.RaidProgressionStore.hydrateFromServerSnapshot(snap);
-            }
-          } catch (_) {}
-        }
-      } else {
-        renderBattleResultOverlay('ERROR', null, win);
-      }
-    }).catch(() => {
-      if ((window.appApi.getAuthEpoch?.() ?? 0) === capturedEpoch) {
-        renderBattleResultOverlay('ERROR', null, win);
-      }
-    });
+    requestServerFinishConfirmation(win);
+    requestAnimationFrame(() => document.getElementById('finishReplayBtn')?.focus());
   }
 
   async function syncSession(){
@@ -1737,23 +2372,24 @@
     tickTimer(true);
   }
 
-  async function triggerBossDeathAndVictory() {
+  async function triggerBossDeathAndVictory(confirmedSession = null) {
     state.transitioning = true;
     clearInterval(state.timer);
-    
+
     updateRaidRenderer({ playBossDeath: true });
     playFrameMonster(state.bossTheme, 'hit', 500);
     renderStatus("Quái vật cuối cùng đã bị hạ gục! Chiến thắng!", "success");
 
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    finishBattle(true);
+    await new Promise(resolve => setTimeout(resolve, 1100));
+
     state.transitioning = false;
+    finishBattle(true, confirmedSession, null);
   }
 
   async function submitWord(){
     if (state.finished || state.transitioning || state.isSubmitting) return;
     state.isSubmitting = true;
+    setActionButtonsBusy(true);
     try {
       const word = normalizeWord(state.currentWord);
       const isWhitelist2 = word.length === 2 && isValidWord(word);
@@ -1775,7 +2411,9 @@
         flashInvalidSelection(invalidKeys, 'Từ này đã dùng rồi, hãy ghép từ khác.');
         return;
       }
-      if(!isValidWord(word)){
+      const lexStatus = window.LexRaidBalance?.getLexiconStatus?.();
+      const skipLocalLexCheck = Boolean(state.raidSessionId && lexStatus && lexStatus.status === 'DEGRADED_STARTER');
+      if(!skipLocalLexCheck && !isValidWord(word)){
         if (!state.wrongWords.includes(word)) state.wrongWords.push(word);
         const chNo = Number(state.stage?.chapterNo || 1);
         if (chNo <= 1) {
@@ -1794,16 +2432,44 @@
 
       let backendResult = null;
       if(state.raidSessionId){
+        const pathSig = pathPayload.map((t) => `${t.row}:${t.col}`).join(',');
+        const actionId = getOrCreateActionId('submitWord', `${state.raidSessionId}|${state.turn}|${word}|${pathSig}`);
         try{
-          backendResult = await window.appApi.submitRaidWord(state.raidSessionId, { submittedWord: word, word, normalizedWord: word, path: pathPayload, boardJson: JSON.stringify(state.board), roundNo: state.turn, selectedPathJson: JSON.stringify(pathPayload) });
+          backendResult = await window.appApi.submitRaidWord(state.raidSessionId, {
+            submittedWord: word,
+            word,
+            normalizedWord: word,
+            path: pathPayload,
+            boardJson: JSON.stringify(state.board),
+            roundNo: state.turn,
+            selectedPathJson: JSON.stringify(pathPayload),
+            actionId
+          });
+          clearPendingAction('submitWord');
         }catch(error){
-          renderStatus(error?.message || 'Lỗi kết nối máy chủ khi gửi từ (không tự chuyển sang Preview Mode).');
+          renderStatus({
+            text: error?.message || 'Lỗi kết nối máy chủ khi gửi từ (actionId được giữ nguyên để thử gửi lại an toàn).',
+            tone: 'danger',
+            badge: 'NETWORK',
+            retryAction: () => submitWord()
+          });
           return;
         }
       }
 
       if(backendResult && backendResult.accepted === false){
-        flashInvalidSelection(invalidKeys, backendResult.rejectionReason || `Backend từ chối từ ${word}.`);
+        const serverSyncedBoard = Array.isArray(backendResult.board) && backendResult.board.length > 0;
+        applyServerCombatState(backendResult);
+        syncRuntimeCoreFromResult(backendResult);
+        fillBars();
+        renderCore();
+        if (serverSyncedBoard) {
+          state.selected = [];
+          renderBoard(false);
+          renderStatus(backendResult.rejectionReason || `Backend từ chối từ ${word}. Bảng chữ đã được đồng bộ lại.`, 'danger');
+        } else {
+          flashInvalidSelection(invalidKeys, backendResult.rejectionReason || `Backend từ chối từ ${word}.`);
+        }
         return;
       }
 
@@ -1815,51 +2481,34 @@
       let bonusDamage = 0;
       let manaGain = 0;
       let isTopicMatch = isTopicWord(word);
+      let serverWaveAdvanced = false;
+      let serverBoardProvided = false;
+
+      const consumedTilesSnapshot = state.selected.map((t) => ({ row: t.row, col: t.col, value: t.value }));
+      let deferredNextBoard = null;
 
       if(backendResult && backendResult.accepted){
         accepted = true;
         const previousIndex = state.currentCoreIndex;
-        state.score += Number(backendResult.scoreGain || 0);
-        state.combo = Number(backendResult.comboAfter || (state.combo + 1));
-        state.rage = Number(backendResult.rageValue ?? state.rage);
-        state.bossShield = Number(backendResult.bossShieldRemaining ?? state.bossShield);
-        state.bossHp = Number(backendResult.bossHpRemaining ?? state.bossHp);
+        serverWaveAdvanced = applyServerCombatState(backendResult);
         isTopicMatch = Boolean(backendResult.topicBonusApplied || backendResult.wordCategory === 'TOPIC' || backendResult.wordCategory === 'CORE');
         wordCategory = backendResult.wordCategory || (isTopicMatch ? 'TOPIC' : 'GLOBAL');
         damageDealt = Number(backendResult.damageDealt || 0) + Number(backendResult.shieldDamage || 0);
         bonusDamage = Number(backendResult.bonusDamage || 0);
         manaGain = Number(backendResult.manaGain || 0);
-        if (backendResult.manaAfter !== undefined && backendResult.manaAfter !== null) {
-          state.previewMana = Math.min(state.maxPreviewMana, Number(backendResult.manaAfter));
-        } else {
-          state.previewMana = Math.min(state.maxPreviewMana, state.previewMana + manaGain);
-        }
-        if (backendResult.skillCooldowns && typeof backendResult.skillCooldowns === 'object') {
-          state.skillCooldowns = { ...backendResult.skillCooldowns };
-        }
-        if (typeof backendResult.waveIndex === 'number' && backendResult.waveIndex > state.waveIndex) {
-          state.waveIndex = backendResult.waveIndex;
-          state.bossMaxHp = Math.max(Number(state.bossHp || 100), Number(state.stage?.boss?.baseHp || 100));
-          state.bossMaxShield = Math.max(Number(state.bossShield || 0), 0);
-        }
-        if (typeof backendResult.totalWaves === 'number') {
-          state.totalWaves = backendResult.totalWaves;
-        }
-        if (backendResult.currentEnemyName && state.currentBossDetails) {
-          state.currentBossDetails.name = backendResult.currentEnemyName;
-        }
         if (isTopicMatch) state.topicCount += 1;
         if(word.length >= 5) state.longWord += 1;
-        coreSolved = backendResult.coreSolved || false;
+        coreSolved = Boolean(backendResult.coreSolved);
         if (coreSolved) {
           state.lexicalUnlocked = true;
         }
-        if(syncRuntimeCoreFromResult(backendResult)){
+        serverBoardProvided = Array.isArray(backendResult.board) && backendResult.board.length > 0;
+        if (serverBoardProvided) {
+          deferredNextBoard = backendResult.board;
+        }
+        if(syncRuntimeCoreFromResult(backendResult, { deferBoard: true })){
           movedCoreFromSubmit = state.currentCoreIndex > previousIndex;
-          state.guessed = !movedCoreFromSubmit;
-          state.revealedIndexes = movedCoreFromSubmit
-            ? []
-            : Array.from({ length: getActiveCoreWord().length }, (_, index) => index);
+          state.guessed = false;
         }
       } else {
         // Preview Mode deterministic combat metrics matching backend LexRaidBalanceConfig
@@ -1939,12 +2588,20 @@
         damageDealt,
         manaGain,
         meaningText: meaningText || null,
-        hasMeaningCard: Boolean(meaningText)
+        hasMeaningCard: Boolean(meaningText),
+        morphologyVerified: Boolean(backendResult?.morphologyVerified),
+        morphologyForm: backendResult?.morphologyForm || null,
+        morphologyRoot: backendResult?.morphologyRoot || null,
+        morphologyEffectLabel: backendResult?.morphologyEffectLabel || null,
+        bossMechanicEvent: backendResult?.bossMechanicEvent || null
       };
       recordWordJournal(wordEntry);
       renderWordFeedback(wordEntry);
+      if (backendResult?.bossMechanicEvent === 'CARAPACE_SHATTERED') {
+        syncRendererState({ bossMechanicEvent: 'CARAPACE_SHATTERED' });
+      }
 
-      if(!movedCoreFromSubmit && !coreSolved){
+      if(!state.raidSessionId && !movedCoreFromSubmit && !coreSolved){
         nextReveal();
       }
 
@@ -1952,14 +2609,63 @@
       setHeroMode('attack', 650);
       playFrameMonster(state.bossTheme, 'hit', 420);
 
-      refillSelected();
+      // Compute Preview Mode surgical replacement board (replacing ONLY consumed slots with new random letters)
+      if (!serverBoardProvided) {
+        if (window.LexRaidBalance?.replaceUsedTilesClient) {
+          deferredNextBoard = window.LexRaidBalance.replaceUsedTilesClient(state.board, consumedTilesSnapshot, getActiveCoreWord());
+        } else {
+          refillSelected();
+          deferredNextBoard = state.board.map((r) => r.slice());
+        }
+      }
       state.selected = [];
-      tickSkillCooldowns();
+      if (!state.raidSessionId) {
+        tickSkillCooldowns();
+      }
       fillBars();
       renderCore();
       renderObjectives();
       renderRecent();
       if (typeof renderSkillBar === 'function') renderSkillBar();
+
+      // Play 2-stage choreographed tile transition: Stage 1 (Consume Burst) -> Stage 2 (Frost Drop-In on replaced slots)
+      const isFullBoardSwap = Boolean(serverWaveAdvanced || coreSolved);
+      await animateBoardTileTransition(consumedTilesSnapshot, deferredNextBoard, isFullBoardSwap);
+
+      // Backend authoritative outcome handling (WON / LOST / WAVE_ENTER / Boss Counterattack)
+      if (backendResult) {
+        const counterText = formatBossCounterText(backendResult);
+        const replayTag = backendResult.replayed ? ' · Đã đồng bộ lại lượt trước' : '';
+        if (Number(backendResult.bossDamageToPlayer || 0) > 0) {
+          setTimeout(() => {
+            if (!state.finished) {
+              syncRendererState({ playBossTurn: true });
+              setHeroMode('guard', 500);
+            }
+          }, 420);
+        }
+        if (backendResult.raidStatus === 'WON') {
+          triggerBossDeathAndVictory(backendResult.session || null);
+          return;
+        }
+        if (backendResult.raidStatus === 'LOST') {
+          renderStatus(`${word} (${damageDealt} DMG)${counterText ? ` · ${counterText}` : ''}${replayTag}`, 'danger');
+          finishBattle(false, backendResult.session || null, backendResult.defeatedBy || null);
+          return;
+        }
+        if (serverWaveAdvanced) {
+          updateRaidRenderer({ playBossSpawn: true, bossTheme: state.bossTheme, bossRarity: state.bossRarity, waveIndex: state.waveIndex });
+          renderStatus(`${word} kết liễu đợt trước! ${counterText}${replayTag}`, 'success');
+          tickTimer(true);
+          return;
+        }
+        const categoryTag = wordCategory === 'TOPIC'
+          ? `Chủ đề +${bonusDamage} DMG`
+          : (wordCategory === 'CORE' ? 'Core Word!' : 'Từ tiếng Anh');
+        renderStatus(`${word} (${categoryTag}) · ${damageDealt} DMG · +${manaGain} MP${counterText ? ` · ${counterText}` : ''}${replayTag}`, 'success');
+        tickTimer(true);
+        return;
+      }
 
       const hasMorePreviewWaves = !state.raidSessionId && state.waveIndex < state.totalWaves;
       if(state.bossHp <= 0){
@@ -1987,11 +2693,11 @@
         ? `Chủ đề +${bonusDamage} sát thương`
         : (wordCategory === 'CORE' ? 'Core Word!' : 'Từ tiếng Anh');
       renderStatus(`${word} (${categoryTag}) · ${damageDealt} DMG · +${manaGain} MP`, 'success');
-      renderBoard(false);
       tickTimer(true);
       syncSession();
     } finally {
       state.isSubmitting = false;
+      setActionButtonsBusy(false);
       if (typeof renderSkillBar === 'function') renderSkillBar();
     }
   }
@@ -1999,11 +2705,12 @@
   async function guessCoreWord(){
     if (state.finished || state.transitioning || state.isSubmitting) return;
     state.isSubmitting = true;
+    setActionButtonsBusy(true);
     try {
       const target = getActiveCoreWord();
       const guess = normalizeWord(currentWord() || state.currentWord || '');
       if(!guess){
-        renderStatus('Hãy chọn các chữ để ghép từ rồi mới guess core word.');
+        renderStatus('Hãy chọn các chữ để ghép từ rồi mới đoán Từ Khóa Cốt Lõi.');
         return;
       }
 
@@ -2011,58 +2718,111 @@
       const activeCoreWordId = getActiveCoreWordId();
 
       if(state.raidSessionId && activeCoreWordId){
+        const actionId = getOrCreateActionId('guessCoreWord', `${state.raidSessionId}|${state.turn}|${activeCoreWordId}|${guess}`);
         try{
           backendResult = await window.appApi.guessCoreWord(state.raidSessionId, {
             stageCoreWordId: activeCoreWordId,
-            guessedWord: guess
+            guessedWord: guess,
+            actionId
           });
+          clearPendingAction('guessCoreWord');
         }catch(error){
-          renderStatus(error?.message || 'Lỗi kết nối máy chủ khi đoán Core Word.');
+          renderStatus({
+            text: error?.message || 'Lỗi kết nối máy chủ khi đoán Core Word (actionId được giữ nguyên để thử gửi lại an toàn).',
+            tone: 'danger',
+            badge: 'NETWORK',
+            retryAction: () => guessCoreWord()
+          });
           return;
         }
       }
 
       if(backendResult){
+        const serverWaveAdvanced = applyServerCombatState(backendResult);
+        syncRuntimeCoreFromResult(backendResult);
+        const counterText = formatBossCounterText(backendResult);
+        const replayTag = backendResult.replayed ? ' · Đã đồng bộ lại lượt trước' : '';
+
         if(backendResult.accepted){
-          const previousIndex = state.currentCoreIndex;
           state.coreGuess += 1;
           state.lexicalUnlocked = true;
-          state.score += Number(backendResult.scoreGain || 0);
-          state.bossHp = 0; // set HP to 0 for transition
-          state.bossShield = 0;
-          state.rage = Number(backendResult.rageValue ?? state.rage);
-          syncRendererState({ playAttack: true, damage: Number(backendResult.damageDealt || 55), isTopicWord: true });
+          const dmg = Number(backendResult.damageDealt || 45);
+          const unlockedMeaning = Array.isArray(backendResult.unlockedClues) && backendResult.unlockedClues.length
+            ? backendResult.unlockedClues[0]
+            : null;
+          const solvedEntry = {
+            word: guess,
+            wordCategory: 'CORE',
+            damageDealt: dmg,
+            manaGain: 0,
+            meaningText: unlockedMeaning,
+            hasMeaningCard: Boolean(unlockedMeaning),
+            solvedAsCore: true
+          };
+          recordWordJournal(solvedEntry);
+          renderWordFeedback(solvedEntry);
+
+          syncRendererState({ playAttack: true, damage: dmg, isTopicWord: true });
           setHeroMode('attack', 650);
           playFrameMonster(state.bossTheme, 'hit', 500);
 
-          syncRuntimeCoreFromResult(backendResult);
-          const moved = state.currentCoreIndex > previousIndex;
-          state.guessed = !moved;
-          state.revealedIndexes = moved ? [] : Array.from({ length: getActiveCoreWord().length }, (_, index) => index);
-
+          state.selected = [];
           fillBars();
           renderCore();
           renderObjectives();
-          renderSkillBar();
+          renderBoard(false);
+          if (typeof renderSkillBar === 'function') renderSkillBar();
 
-          if(moved){
-            triggerBossDeathAndNextWave();
-          }else{
-            triggerBossDeathAndVictory();
+          if (backendResult.raidStatus === 'WON') {
+            triggerBossDeathAndVictory(backendResult.session || null);
+            return;
           }
+          if (backendResult.raidStatus === 'LOST') {
+            renderStatus(`Đoán đúng "${guess}" (${dmg} DMG)${counterText ? ` · ${counterText}` : ''}${replayTag}`, 'warning');
+            finishBattle(false, backendResult.session || null, backendResult.defeatedBy || null);
+            return;
+          }
+          if (serverWaveAdvanced) {
+            updateRaidRenderer({ playBossSpawn: true, bossTheme: state.bossTheme, bossRarity: state.bossRarity, waveIndex: state.waveIndex });
+            renderStatus(`Core Word "${guess}" (${dmg} DMG) kết liễu đợt trước! ${counterText}${replayTag}`, 'success');
+            tickTimer(true);
+            return;
+          }
+          if (Number(backendResult.bossDamageToPlayer || 0) > 0) {
+            setTimeout(() => {
+              if (!state.finished) {
+                syncRendererState({ playBossTurn: true });
+                setHeroMode('guard', 500);
+              }
+            }, 420);
+          }
+          renderStatus(`Chính xác Core Word "${guess}" (${dmg} DMG, phá khiên)${counterText ? ` · ${counterText}` : ''}${replayTag}`, 'success');
+          tickTimer(true);
           return;
         }
 
-        if (typeof backendResult.bossShieldRemaining === 'number') state.bossShield = backendResult.bossShieldRemaining;
-        if (typeof backendResult.bossHpRemaining === 'number') state.bossHp = backendResult.bossHpRemaining;
-        if (typeof backendResult.rageValue === 'number') state.rage = backendResult.rageValue;
-        resetSelection();
+        // Server ALREADY applied +5 shield penalty and authoritative Boss counterattack — NEVER double-call bossTurn()!
+        if (!state.wrongWords.includes(guess)) state.wrongWords.push(guess);
+        if (Number(backendResult.bossDamageToPlayer || 0) > 0) {
+          syncRendererState({ playBossTurn: true });
+          setHeroMode('guard', 600);
+          playFrameMonster(state.bossTheme, 'attack', 750);
+        }
+        state.selected = [];
         fillBars();
         renderCore();
         renderObjectives();
-        renderStatus(backendResult.rejectionReason || 'Sai core word, boss phản công.');
-        bossTurn('Đoán sai core word, boss phản công.');
-        syncSession();
+        renderBoard(false);
+        if (typeof renderSkillBar === 'function') renderSkillBar();
+        renderStatus(
+          `${backendResult.rejectionReason || 'Core word chưa đúng'} (+${Number(backendResult.shieldDamage || 5)} Shield Boss)${counterText ? ` · ${counterText}` : ''}${replayTag}`,
+          'danger'
+        );
+        if (backendResult.raidStatus === 'LOST' || state.playerHp <= 0) {
+          finishBattle(false, backendResult.session || null, backendResult.defeatedBy || (state.playerHp <= 0 ? 'PLAYER_HP_ZERO' : 'TURN_LIMIT_EXCEEDED'));
+          return;
+        }
+        tickTimer(true);
         return;
       }
 
@@ -2127,6 +2887,7 @@
       syncSession();
     } finally {
       state.isSubmitting = false;
+      setActionButtonsBusy(false);
       if (typeof renderSkillBar === 'function') renderSkillBar();
     }
   }
@@ -2370,12 +3131,14 @@
     }
 
     if (state.raidSessionId && window.appApi?.isBackendConnected?.() && window.appApi.castRaidSkill) {
-      const actionId = `skill-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      const actionId = getOrCreateActionId('castSkill', `${state.raidSessionId}|${state.turn}|${skill.id}`);
       state.isSubmitting = true;
+      setActionButtonsBusy(true);
       renderSkillBar();
       return (async () => {
         try {
           const res = await window.appApi.castRaidSkill(state.raidSessionId, { skillCode: skill.id, actionId });
+          clearPendingAction('castSkill');
           if (!res || res.accepted === false) {
             if (typeof res?.manaAfter === 'number') state.previewMana = res.manaAfter;
             if (res?.skillCooldowns && typeof res.skillCooldowns === 'object') {
@@ -2387,21 +3150,7 @@
             return false;
           }
 
-          const prevWave = Number(state.waveIndex || 1);
-          if (typeof res.manaAfter === 'number') state.previewMana = res.manaAfter;
-          if (typeof res.playerHp === 'number') state.playerHp = res.playerHp;
-          if (typeof res.playerMaxHp === 'number') state.playerMaxHp = res.playerMaxHp;
-          if (typeof res.bossHpRemaining === 'number') state.bossHp = res.bossHpRemaining;
-          if (typeof res.bossShieldRemaining === 'number') state.bossShield = res.bossShieldRemaining;
-          if (typeof res.rageValue === 'number') state.rage = res.rageValue;
-          if (typeof res.waveIndex === 'number') state.waveIndex = res.waveIndex;
-          if (typeof res.totalWaves === 'number') state.totalWaves = res.totalWaves;
-          if (res.skillCooldowns && typeof res.skillCooldowns === 'object') {
-            state.skillCooldowns = { ...res.skillCooldowns };
-          }
-          if (res.currentEnemyName && state.currentBossDetails) {
-            state.currentBossDetails.name = res.currentEnemyName;
-          }
+          const waveAdvanced = applyServerCombatState(res);
 
           const totalSkillDmg = Number(res.damageDealt || 0) + Number(res.shieldDamage || 0);
           applyServerSkillStatus(res.statusApplied, skill);
@@ -2415,10 +3164,8 @@
             playFrameMonster(state.bossTheme, 'hit', 420);
           }
 
-          if (Number(state.waveIndex || 1) > prevWave) {
-            state.bossMaxHp = Math.max(Number(state.bossHp || 100), Number(state.stage?.boss?.baseHp || 100));
-            state.bossMaxShield = Math.max(0, Number(state.bossShield || 0));
-            updateRaidRenderer({ playBossSpawn: true, bossTheme: state.bossTheme, waveIndex: state.waveIndex });
+          if (waveAdvanced) {
+            updateRaidRenderer({ playBossSpawn: true, bossTheme: state.bossTheme, bossRarity: state.bossRarity, waveIndex: state.waveIndex });
           }
 
           fillBars();
@@ -2428,21 +3175,28 @@
           const effectSummary = totalSkillDmg > 0
             ? `gây ${totalSkillDmg} sát thương`
             : (Number(res.healHp || 0) > 0 ? `hồi +${res.healHp} HP` : 'kích hoạt hiệu ứng');
+          const replayTag = res.replayed ? ' · Đã đồng bộ lại' : '';
           renderStatus(
-            `${skill.name} (Lv${res.skillLevel || skill.level || 1}): ${effectSummary} · MP ${state.previewMana}/${state.maxPreviewMana}`,
+            `${skill.name} (Lv${res.skillLevel || skill.level || 1}): ${effectSummary} · MP ${state.previewMana}/${state.maxPreviewMana}${waveAdvanced ? ` · Đợt ${state.waveIndex}/${state.totalWaves}!` : ''}${replayTag}`,
             'success',
             { badge: 'SERVER SKILL' }
           );
 
           if (res.raidStatus === 'WON' || (state.bossHp <= 0 && Number(state.waveIndex || 1) >= Number(state.totalWaves || 1))) {
-            triggerBossDeathAndVictory();
+            triggerBossDeathAndVictory(res.session || null);
           }
           return true;
         } catch (err) {
-          renderStatus(err?.message || 'Lỗi máy chủ khi thi triển kỹ năng.', 'warning', { badge: 'SERVER SKILL' });
+          renderStatus({
+            text: err?.message || 'Lỗi máy chủ khi thi triển kỹ năng (actionId được giữ nguyên để thử lại an toàn).',
+            tone: 'warning',
+            badge: 'SERVER SKILL',
+            retryAction: () => castKnightSkill(skillId)
+          });
           return false;
         } finally {
           state.isSubmitting = false;
+          setActionButtonsBusy(false);
           renderSkillBar();
         }
       })();
@@ -2602,7 +3356,7 @@
         name: regStage?.title || 'Whispering Rain Gate',
         description: regStage?.lore || 'Cửa ải Mưa Thầm — ghép từ vựng mở phong ấn và hạ gục quái vật cổ đại.',
         boardRows: 5,
-        boardCols: 5,
+        boardCols: 7,
         turnLimit: 5,
         timePerRoundSec: 20,
         difficulty: regStage && regStage.chapter >= 4 ? 'HARD' : 'NORMAL',
@@ -2675,7 +3429,7 @@
     }
 
     if(!applyBoardFromPayload(state.runtime?.board)){
-      state.board = buildFallbackBoard(getActiveCoreWord(), state.stage.boardRows || 5, state.stage.boardCols || 5);
+      state.board = buildFallbackBoard(getActiveCoreWord(), state.stage.boardRows || 5, state.stage.boardCols || 7);
     }
 
     try{
@@ -2689,6 +3443,8 @@
         });
         state.raidSessionId = session?.raidSessionId || session?.id || null;
         if(session) {
+          state.turn = Number(session.currentRound ?? 1);
+          state.maxTurns = Number(session.maxTurns ?? state.stage?.turnLimit ?? 10);
           state.waveIndex = Number(session.waveIndex ?? 1);
           state.totalWaves = Number(session.totalWaves ?? 5);
           state.playerHp = Number(session.playerHp ?? state.playerHp);
@@ -2701,6 +3457,15 @@
           if (Array.isArray(session.encounterRoster) && session.encounterRoster.length) {
             state.serverEncounterRoster = session.encounterRoster;
           }
+          if (Array.isArray(session.board) && session.board.length) {
+            applyBoardFromPayload(session.board);
+          }
+          applyServerEnemyMetadata(state.waveIndex, session.currentEnemyCode, session.currentEnemyName);
+          state.bossMechanicCode = session.bossMechanicCode || null;
+          state.bossMechanicName = session.bossMechanicName || null;
+          state.bossMechanicState = session.bossMechanicState || null;
+          state.bossMechanicHint = session.bossMechanicHint || null;
+          state.lastBossMechanicEvent = null;
         }
       } else {
         state.raidSessionId = null;
@@ -2762,7 +3527,11 @@
     document.getElementById('submitWordBtn').onclick = () => { playSwingSfx(); return submitWord(); };
     document.getElementById('guessCoreBtn').onclick = () => { playSwingSfx(); return guessCoreWord(); };
     document.getElementById('clearPathBtn').onclick = ()=>resetSelection();
+    document.getElementById('passTurnBtn')?.addEventListener('click', () => bossTurn('Bạn bỏ lượt, boss phản công.', 'PASS'));
     document.getElementById('finishBattleBtn').onclick = ()=>finishBattle(false);
+    document.getElementById('finishRetrySyncBtn')?.addEventListener('click', () => {
+      if (state.raidSessionId) requestServerFinishConfirmation(state.lastFinishWin);
+    });
     document.getElementById('cycleBossPreviewBtn')?.addEventListener('click', cyclePreviewBoss);
     document.getElementById('hintMeaningBtn')?.addEventListener('click', useMeaningHint);
     document.getElementById('hintRevealBtn')?.addEventListener('click', useRevealLetterHint);
@@ -2770,6 +3539,53 @@
     document.getElementById('modeCampaignBtn')?.addEventListener('click', () => setPlayMode('campaign'));
     document.getElementById('modePracticeBtn')?.addEventListener('click', () => setPlayMode('practice'));
     updateHintControls();
+
+    // P8 Desktop Keyboard Play: A-Z picks next unused matching tile, Backspace pops, Enter attacks, Esc clears
+    document.addEventListener('keydown', (e) => {
+      if (state.finished || state.transitioning || state.isSubmitting) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = (e.target?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (document.querySelector('#rpgActiveModal, #bossInfoModal.is-open, #finishOverlay.is-open')) return;
+
+      if (e.key === 'Backspace') {
+        if (state.selected.length) {
+          e.preventDefault();
+          state.selected.pop();
+          renderWord();
+          updateBoardSelection();
+        }
+        return;
+      }
+      if (e.key === 'Escape') {
+        if (state.selected.length) {
+          e.preventDefault();
+          resetSelection();
+        }
+        return;
+      }
+      if (e.key === 'Enter' && tag !== 'button' && tag !== 'a') {
+        if (state.selected.length) {
+          e.preventDefault();
+          playSwingSfx();
+          submitWord();
+        }
+        return;
+      }
+      if (/^[a-zA-Z]$/.test(e.key)) {
+        const ch = e.key.toUpperCase();
+        const usedKeys = new Set(state.selected.map((t) => boardKey(t.row, t.col)));
+        for (let r = 0; r < state.board.length; r += 1) {
+          for (let c = 0; c < (state.board[r]?.length || 0); c += 1) {
+            if (String(state.board[r][c] || '').toUpperCase() === ch && !usedKeys.has(boardKey(r, c))) {
+              e.preventDefault();
+              addTileToPath(r, c);
+              return;
+            }
+          }
+        }
+      }
+    });
 
     // Initialize boss info modal with Escape close, focus trap, and focus return
     const bossInfoBtn = document.getElementById('bossInfoBtn');

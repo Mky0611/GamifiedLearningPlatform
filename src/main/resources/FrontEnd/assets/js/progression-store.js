@@ -5,6 +5,25 @@
  */
 (function (root) {
   const STORE_KEY = 'glp.p5.demoProgression.v1';
+  let serverHydratedCache = null;
+  let serverHydratedUserId = null;
+
+  function activeStoreKey() {
+    const uid = root.appApi?.getCurrentUserId?.();
+    if (uid && root.appApi?.isBackendConnected?.()) {
+      return `glp.p8.sqlProgression.u.${uid}`;
+    }
+    return STORE_KEY;
+  }
+
+  function clearServerCache() {
+    const prevUid = serverHydratedUserId;
+    serverHydratedCache = null;
+    serverHydratedUserId = null;
+    if (prevUid) {
+      try { root.localStorage?.removeItem(`glp.p8.sqlProgression.u.${prevUid}`); } catch (_) {}
+    }
+  }
 
   function createDefaultState() {
     const reg = root.RaidRegistry;
@@ -59,8 +78,14 @@
 
   function loadState() {
     const def = createDefaultState();
+    const uid = root.appApi?.getCurrentUserId?.();
+    const isSql = Boolean(uid && root.appApi?.isBackendConnected?.());
+    if (isSql && serverHydratedCache && serverHydratedUserId === uid) {
+      return serverHydratedCache;
+    }
+    const key = activeStoreKey();
     try {
-      const raw = root.localStorage?.getItem(STORE_KEY);
+      const raw = root.localStorage?.getItem(key);
       if (!raw) {
         syncLegacyUnitPref(def.selectedHero);
         return def;
@@ -111,17 +136,23 @@
 
   function syncLegacyUnitPref(heroId) {
     try {
-      const prefs = root.GLP_API?.getAccountPreferences?.() || {};
-      const safeLegacy = heroId === 'arcane_mage' ? (prefs.unitCode || 'warrior') : heroId;
-      if (prefs.unitCode !== safeLegacy && root.GLP_API?.saveAccountPreferences) {
-        root.GLP_API.saveAccountPreferences({ ...prefs, unitCode: safeLegacy });
+      const api = root.appApi || root.GLP_API;
+      const prefs = api?.getAccountPreferences?.() || {};
+      if (prefs.unitCode !== heroId && api?.saveAccountPreferences) {
+        api.saveAccountPreferences({ ...prefs, unitCode: heroId, selectedUnitCode: heroId });
       }
     } catch (_) {}
   }
 
   function saveState(state) {
+    const uid = root.appApi?.getCurrentUserId?.();
+    const isSql = Boolean(uid && root.appApi?.isBackendConnected?.());
+    if (isSql) {
+      serverHydratedCache = state;
+      serverHydratedUserId = uid;
+    }
     try {
-      root.localStorage?.setItem(STORE_KEY, JSON.stringify(state));
+      root.localStorage?.setItem(activeStoreKey(), JSON.stringify(state));
     } catch (_) {}
     return state;
   }
@@ -556,10 +587,11 @@
     return hydrated;
   }
 
-  root.RaidProgressionStore = {
+    root.RaidProgressionStore = {
     STORE_KEY,
     loadState,
     saveState,
+    clearServerCache,
     hydrateFromServerSnapshot,
     isHeroUnlocked,
     selectHero,

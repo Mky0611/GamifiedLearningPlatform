@@ -15,15 +15,20 @@ BEGIN TRY
     BEGIN TRANSACTION;
 
     -- 1. CF-10: DB-level uniqueness on dbo.reward_transactions(source_type, source_id)
+    --    FAIL-FAST SAFETY GUARD: Never silently delete duplicate reward rows.
+    --    If duplicates exist, abort so PO can audit exact rows & XP/Coin impact first.
     IF OBJECT_ID('dbo.reward_transactions', 'U') IS NOT NULL
     BEGIN
-        ;WITH DupRewards AS (
-            SELECT reward_transaction_id,
-                   ROW_NUMBER() OVER (PARTITION BY source_type, source_id ORDER BY reward_transaction_id ASC) AS rn
+        IF EXISTS (
+            SELECT 1
             FROM dbo.reward_transactions
             WHERE source_id IS NOT NULL
+            GROUP BY source_type, source_id
+            HAVING COUNT(*) > 1
         )
-        DELETE FROM DupRewards WHERE rn > 1;
+        BEGIN
+            THROW 50001, 'ABORT: Duplicate (source_type, source_id) rows detected in dbo.reward_transactions. Audit duplicates with PO before creating UQ_reward_transactions_source.', 1;
+        END;
 
         IF NOT EXISTS (
             SELECT 1 FROM sys.indexes

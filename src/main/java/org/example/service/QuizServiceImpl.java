@@ -34,6 +34,13 @@ public class QuizServiceImpl implements QuizService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private RewardTransactionRepository rewardTransactionRepository;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private MasteryService masteryService;
+
+    public void setMasteryService(MasteryService masteryService) {
+        this.masteryService = masteryService;
+    }
+
     @Override
     @Transactional(readOnly = true)
     public List<QuizSetDto> getActiveQuestionSets() {
@@ -175,7 +182,17 @@ public class QuizServiceImpl implements QuizService {
         attempt.setIsCorrect(correct);
         attempt.setResponseTimeMs(request.getResponseTimeMs());
         attempt.setPointsEarned(points);
-        quizAttemptRepository.save(attempt);
+        try {
+            quizAttemptRepository.save(attempt);
+        } catch (org.springframework.dao.DataIntegrityViolationException duplicateAttempt) {
+            throw new IllegalArgumentException("Cau hoi nay da duoc tra loi trong session hien tai");
+        }
+
+        // V1 Feature B: Update linked VocabularyWord SM-2 mastery once per unique quiz attempt
+        MasterySummaryDto.QuizMasteryUpdateDto masteryUpdate = null;
+        if (masteryService != null && question.getWord() != null && session.getUser() != null) {
+            masteryUpdate = masteryService.recordQuizAnswerOutcome(session.getUser(), question.getWord(), correct);
+        }
 
         int answeredCount = (int) quizAttemptRepository.countByGameSessionGameSessionId(gameSessionId);
         int updatedScore = defaultInt(session.getScoreTotal(), 0) + points;
@@ -248,6 +265,15 @@ public class QuizServiceImpl implements QuizService {
                 .newLevel(newLevel)
                 .newXpTotal(newXpTotal)
                 .newCoins(newCoins)
+                .linkedWordId(masteryUpdate != null ? masteryUpdate.getWordId() : (question.getWord() != null ? question.getWord().getWordId() : null))
+                .linkedWordText(masteryUpdate != null ? masteryUpdate.getWordText() : (question.getWord() != null ? question.getWord().getWordText() : null))
+                .masteryUpdated(masteryUpdate != null && masteryUpdate.isUpdated())
+                .masteryState(masteryUpdate != null ? masteryUpdate.getMasteryState() : null)
+                .masteryScore(masteryUpdate != null ? masteryUpdate.getMasteryScore() : null)
+                .nextReviewAt(masteryUpdate != null ? masteryUpdate.getNextReviewAt() : null)
+                .intervalDays(masteryUpdate != null ? masteryUpdate.getIntervalDays() : null)
+                .dueForRecall(masteryUpdate != null && masteryUpdate.isDueForRecall())
+                .masteryMessage(masteryUpdate != null ? masteryUpdate.getMessage() : null)
                 .build();
     }
 
@@ -260,6 +286,8 @@ public class QuizServiceImpl implements QuizService {
                         .difficulty(q.getDifficulty())
                         .pointsBase(q.getPointsBase())
                         .orderNo(q.getOrderNo())
+                        .wordId(q.getWord() != null ? q.getWord().getWordId() : null)
+                        .wordText(q.getWord() != null ? q.getWord().getWordText() : null)
                         .options(answerRepository.findByQuestionQuestionIdOrderByAnswerOrderAsc(q.getQuestionId()).stream()
                                 .map(a -> QuizAnswerOptionDto.builder()
                                         .answerId(a.getAnswerId())
