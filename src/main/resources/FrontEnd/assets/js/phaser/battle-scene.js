@@ -62,16 +62,23 @@
       this._pendingLoads = new Map();
       this._lastProfile = null;
       this._lastHeroMovedX = 0;
+      this._lastImpactTier = null;
+      this._lastShakeTriggered = false;
+      this._onMotionChange = null;
 
       if (isQaEnvironment()) {
-        window.__LEX_RAID_SCENE_STATE__ = () => ({
+        this._qaStateFn = () => ({
           fsmState: this.fsmState,
           unitCode: this.battleState.unitCode,
           bossTheme: this.battleState.bossTheme,
           bossRarity: this.battleState.bossRarity || 'NORMAL',
+          bossMechanicState: this.battleState.bossMechanicState || null,
           heroMode: this.battleState.heroMode,
           bossMode: this.battleState.bossMode,
           isBossDying: this.isBossDying,
+          reducedMotion: this.isReducedMotion(),
+          lastImpactTier: this._lastImpactTier,
+          lastShakeTriggered: this._lastShakeTriggered,
           groundY: (window.RaidPhaserConfig && window.RaidPhaserConfig.groundY) || 302,
           heroX: this.hero ? Math.round(this.hero.x) : null,
           heroY: this.hero ? Math.round(this.hero.y) : null,
@@ -89,7 +96,48 @@
           lastProfile: this._lastProfile,
           lastHeroMovedX: Math.round(this._lastHeroMovedX)
         });
+        window.__LEX_RAID_SCENE_STATE__ = this._qaStateFn;
       }
+    }
+
+    isReducedMotion() {
+      if (window.LexSeason && typeof window.LexSeason.isReducedMotion === 'function') {
+        return Boolean(window.LexSeason.isReducedMotion());
+      }
+      if (document.documentElement?.dataset?.motion === 'reduced') return true;
+      return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+    }
+
+    triggerCameraShake(durationMs, intensity) {
+      if (this.isReducedMotion() || !this.cameras?.main) {
+        this._lastShakeTriggered = false;
+        return false;
+      }
+      this._lastShakeTriggered = true;
+      this.cameras.main.shake(durationMs, intensity);
+      return true;
+    }
+
+    triggerPresentationHitStop(durationMs) {
+      if (this.isReducedMotion() || durationMs <= 0) return;
+      const token = this._actionToken;
+      if (this.hero?.anims?.isPlaying) this.hero.anims.pause();
+      if (this.boss?.anims?.isPlaying) this.boss.anims.pause();
+      this.addSafeTimer(durationMs, () => {
+        if (token !== this._actionToken) return;
+        if (this.hero?.anims?.isPaused) this.hero.anims.resume();
+        if (this.boss?.anims?.isPaused) this.boss.anims.resume();
+      });
+    }
+
+    resolveImpactTier(payload = {}) {
+      const evt = String(payload?.bossMechanicEvent || '');
+      if (evt === 'CARAPACE_RESISTED') return 'RESISTED';
+      if (evt === 'CARAPACE_SHATTERED' || this._lastProfile === 'ULTIMATE') return 'LARGE';
+      if (evt === 'CARAPACE_EXPOSED_HIT' || payload?.morphologyVerified || payload?.isTopicWord || payload?.skillMeta) {
+        return 'MEDIUM';
+      }
+      return 'SMALL';
     }
 
     isBusy() {
@@ -186,6 +234,13 @@
       };
       this._onSeasonChange = () => this.syncChristmasAtmosphere();
       window.addEventListener('glp:seasonchange', this._onSeasonChange);
+      this._onMotionChange = () => {
+        if (this.isReducedMotion()) {
+          this.settleActiveActionImmediately();
+          this.drawChristmasSnow();
+        }
+      };
+      window.addEventListener('glp:motionchange', this._onMotionChange);
       this.scale.on('resize', this._onScaleResize);
     }
 
@@ -284,8 +339,7 @@
 
     update(time, delta) {
       if (!this.xmasSnowGfx || !this.xmasSnowGfx.visible || !this.xmasFlakes || document.hidden) return;
-      const reduced = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
-      if (reduced) return;
+      if (this.isReducedMotion()) return;
 
       this.xmasSnowAccMs += delta || 16;
       if (this.xmasSnowAccMs < 33) return;
@@ -315,11 +369,21 @@
       this.stopBossTimer();
       this.clearHeroAnimListeners();
       this.cleanupTempObjects();
-      if (this.hero) this.tweens.killTweensOf(this.hero);
-      if (this.boss) this.tweens.killTweensOf(this.boss);
+      if (this.hero) {
+        this.tweens.killTweensOf(this.hero);
+        if (this.hero.anims?.isPaused) this.hero.anims.resume();
+      }
+      if (this.boss) {
+        this.tweens.killTweensOf(this.boss);
+        if (this.boss.anims?.isPaused) this.boss.anims.resume();
+      }
       if (this._onSeasonChange) {
         window.removeEventListener('glp:seasonchange', this._onSeasonChange);
         this._onSeasonChange = null;
+      }
+      if (this._onMotionChange) {
+        window.removeEventListener('glp:motionchange', this._onMotionChange);
+        this._onMotionChange = null;
       }
       if (this.xmasTintOverlay) {
         this.xmasTintOverlay.destroy();
@@ -348,9 +412,10 @@
       }
       this.vfxPool.forEach((s) => s.destroy());
       this.vfxPool = [];
-      if (typeof window !== 'undefined' && window.__LEX_RAID_SCENE_STATE__) {
+      if (typeof window !== 'undefined' && this._qaStateFn && window.__LEX_RAID_SCENE_STATE__ === this._qaStateFn) {
         delete window.__LEX_RAID_SCENE_STATE__;
       }
+      this._qaStateFn = null;
     }
 
     addSafeTimer(delay, callback) {
@@ -823,8 +888,10 @@
 
       if (this.battleState.bossMechanicEvent === 'CARAPACE_SHATTERED') {
         this.battleState.bossMechanicEvent = null;
-        const reduced = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
-        if (!reduced) {
+        if (this.isReducedMotion()) {
+          const staticMark = this.trackTempObject(this.add.circle(cx, cy, radius + 6, 0x22d3ee, 0.16).setStrokeStyle(3, 0x22d3ee, 0.95).setDepth(24));
+          this.addSafeTimer(340, () => this.destroyTempObject(staticMark));
+        } else {
           const ring = this.trackTempObject(this.add.circle(cx, cy, radius, 0x22d3ee, 0.14).setStrokeStyle(3, 0x22d3ee, 0.95).setDepth(24));
           this.tweens.add({
             targets: ring,
@@ -846,9 +913,13 @@
       this.cleanupTempObjects();
       if (this.hero) {
         this.tweens.killTweensOf(this.hero);
+        if (this.hero.anims?.isPaused) this.hero.anims.resume();
         this.hero.clearTint();
       }
-      if (this.boss && !this.isBossDying) this.tweens.killTweensOf(this.boss);
+      if (this.boss && !this.isBossDying) {
+        this.tweens.killTweensOf(this.boss);
+        if (this.boss.anims?.isPaused) this.boss.anims.resume();
+      }
       this.fsmState = STATES.IDLE;
       const base = this.getBaseCoords();
       if (this.hero) {
@@ -871,7 +942,7 @@
 
     spawnFloatingText(text, x, y, color = '#ffebb3', big = false) {
       if (!text || !this.scene || !this.scene.isActive()) return;
-      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+      const reduced = this.isReducedMotion();
       const label = this.add.text(Math.round(x), Math.round(y), String(text), {
         fontFamily: 'Pixelify Sans, sans-serif',
         fontSize: big ? '24px' : '18px',
@@ -882,7 +953,7 @@
       }).setOrigin(0.5, 1).setDepth(22);
       this.trackTempObject(label);
       if (reduced) {
-        this.addSafeTimer(420, () => this.destroyTempObject(label));
+        this.addSafeTimer(480, () => this.destroyTempObject(label));
         return;
       }
       this.tweens.add({
@@ -897,36 +968,85 @@
 
     applyBossHitReaction(dmgVal, payload, hitVfxAnim, labelSuffix = '', customY = null) {
       const base = this.getBaseCoords();
-      this.showHitFlash();
+      const reduced = this.isReducedMotion();
+      const tier = this.resolveImpactTier(payload);
+      const evt = String(payload?.bossMechanicEvent || '');
+      this._lastImpactTier = tier;
+
+      this.showHitFlash({ tier, x: base.bossX, y: customY ?? (base.bossY - 56) });
       this.setBattleState({ bossMode: 'hit' });
-      if (hitVfxAnim) {
-        this.spawnPooledVfx(hitVfxAnim, base.bossX - 10, customY ?? (base.bossY - 54), 2.1, false);
+
+      if (hitVfxAnim && (!reduced || tier === 'LARGE')) {
+        this.spawnPooledVfx(hitVfxAnim, base.bossX - 10, customY ?? (base.bossY - 54), tier === 'RESISTED' ? 1.55 : 2.1, false);
       }
+
+      if (tier === 'LARGE') {
+        this.triggerPresentationHitStop(70);
+      } else if (tier === 'MEDIUM') {
+        this.triggerPresentationHitStop(48);
+      }
+
       if (dmgVal > 0) {
-        const floatText = `${payload?.isTopicWord && !labelSuffix ? `-${dmgVal} CRIT!` : `-${dmgVal}${labelSuffix}`}`;
-        const floatColor = payload?.isTopicWord ? '#fde047' : '#ffffff';
-        this.spawnFloatingText(floatText, base.bossX + (Math.random() * 14 - 7), (customY ?? (base.bossY - 96)), floatColor, Boolean(payload?.isTopicWord || payload?.skillMeta));
+        let floatText = `-${dmgVal}${labelSuffix}`;
+        let floatColor = '#ffffff';
+        let isBig = Boolean(payload?.isTopicWord || payload?.skillMeta || payload?.morphologyVerified);
+        if (evt === 'CARAPACE_SHATTERED') {
+          floatText = `PHÁ GIÁP! -${dmgVal}${labelSuffix}`;
+          floatColor = '#22d3ee';
+          isBig = true;
+        } else if (evt === 'CARAPACE_RESISTED') {
+          floatText = `-${dmgVal} KHÁNG`;
+          floatColor = '#fbbf24';
+          isBig = false;
+        } else if (evt === 'CARAPACE_EXPOSED_HIT') {
+          floatText = `-${dmgVal} +35%${labelSuffix}`;
+          floatColor = '#67e8f9';
+          isBig = true;
+        } else if (payload?.isTopicWord && !labelSuffix) {
+          floatText = `-${dmgVal} CRIT!`;
+          floatColor = '#fde047';
+          isBig = true;
+        } else if (payload?.morphologyVerified && !labelSuffix) {
+          floatText = `-${dmgVal} ✦`;
+          floatColor = '#a5f3fc';
+          isBig = true;
+        }
+        const jitterX = reduced ? 0 : (Math.random() * 14 - 7);
+        this.spawnFloatingText(floatText, base.bossX + jitterX, (customY ?? (base.bossY - 96)), floatColor, isBig);
       } else if (payload?.combatLabel) {
         this.spawnFloatingText(payload.combatLabel, base.bossX, base.bossY - 96, '#fde047', true);
       }
+
       if (this.boss && !this.isBossDying) {
         this.tweens.killTweensOf(this.boss);
         this.boss.setPosition(base.bossX, base.bossY);
-        this.tweens.add({
-          targets: this.boss,
-          x: base.bossX + 12,
-          y: base.bossY,
-          duration: 75,
-          yoyo: true,
-          ease: 'Sine.InOut',
-          onUpdate: () => { if (this.bossShadow) this.bossShadow.setPosition(this.boss.x, base.bossY + 2); },
-          onComplete: () => {
-            if (this.boss && !this.isBossDying) {
-              this.boss.setPosition(base.bossX, base.bossY);
-              if (this.bossShadow) this.bossShadow.setPosition(base.bossX, base.bossY + 2);
+        if (reduced) {
+          // Static accessible hit feedback: steady tint pulse without positional shake
+          this.boss.setTint(tier === 'RESISTED' ? 0xfbbf24 : (tier === 'LARGE' ? 0x67e8f9 : 0xffe4b5));
+          const token = this._actionToken;
+          this.addSafeTimer(180, () => {
+            if (token === this._actionToken && this.boss && !this.isBossDying) {
+              this.applyVisualState(false);
             }
-          }
-        });
+          });
+        } else {
+          const knockX = tier === 'RESISTED' ? 5 : (tier === 'LARGE' ? 16 : 11);
+          this.tweens.add({
+            targets: this.boss,
+            x: base.bossX + knockX,
+            y: base.bossY,
+            duration: tier === 'LARGE' ? 90 : 75,
+            yoyo: true,
+            ease: 'Sine.InOut',
+            onUpdate: () => { if (this.bossShadow) this.bossShadow.setPosition(this.boss.x, base.bossY + 2); },
+            onComplete: () => {
+              if (this.boss && !this.isBossDying) {
+                this.boss.setPosition(base.bossX, base.bossY);
+                if (this.bossShadow) this.bossShadow.setPosition(base.bossX, base.bossY + 2);
+              }
+            }
+          });
+        }
       }
     }
 
@@ -1065,16 +1185,19 @@
       const animDurationMs = Math.round((totalFrames / animRate) * 1000);
       const targetHitFrame = Math.min(totalFrames - 1, Math.max(0, Number(heroModeMeta.hitFrame ?? Math.floor(totalFrames / 2))));
 
+      const reduced = this.isReducedMotion();
       this.fsmState = STATES.APPROACH;
-      this.setBattleState({ heroMode: 'run', bossMode: 'idle' });
-      this.spawnPooledVfx('vfx-dash-mono-anim', base.heroX - 12, base.heroY - 12, 1.8, false);
+      this.setBattleState({ heroMode: reduced ? 'attack' : 'run', bossMode: 'idle' });
+      if (!reduced) {
+        this.spawnPooledVfx('vfx-dash-mono-anim', base.heroX - 12, base.heroY - 12, 1.8, false);
+      }
 
       this.tweens.killTweensOf(this.hero);
       this.tweens.add({
         targets: this.hero,
-        x: targetX,
+        x: reduced ? base.heroX : targetX,
         y: base.heroY,
-        duration: 160,
+        duration: reduced ? 10 : 160,
         ease: 'Quad.Out',
         onUpdate: () => { if (this.heroShadow) this.heroShadow.setPosition(this.hero.x, base.heroY + 2); },
         onComplete: () => {
@@ -1152,28 +1275,31 @@
       const hitCount = Math.max(1, Number(skillMeta?.hitCount || 2));
       const dmgPerHit = Math.max(1, Math.round(totalDmg / hitCount));
 
+      const reduced = this.isReducedMotion();
       this.fsmState = STATES.APPROACH;
       this.playHeroAnimSafe(skillMeta.heroAnim || 'attack2');
-      this.spawnPooledVfx(skillMeta.vfxAnim || 'vfx-pvfx-blink-dash', base.heroX + 18, base.heroY - 46, 2.0, false);
+      if (!reduced) {
+        this.spawnPooledVfx(skillMeta.vfxAnim || 'vfx-pvfx-blink-dash', base.heroX + 18, base.heroY - 46, 2.0, false);
 
-      // Spawn translucent afterimage clone that fades smoothly
-      if (this.hero && this.textures.exists(this.hero.texture.key)) {
-        const ghost = this.add.sprite(base.heroX + 40, base.heroY, this.hero.texture.key, 0)
-          .setScale(this.hero.scaleX, this.hero.scaleY)
-          .setOrigin(this.hero.originX, this.hero.originY)
-          .setAlpha(0.55)
-          .setTint(0x7dd3fc)
-          .setDepth(4);
-        this.trackTempObject(ghost);
-        this.tweens.add({ targets: ghost, alpha: 0, duration: 240, onComplete: () => this.destroyTempObject(ghost) });
+        // Spawn translucent afterimage clone that fades smoothly
+        if (this.hero && this.textures.exists(this.hero.texture.key)) {
+          const ghost = this.add.sprite(base.heroX + 40, base.heroY, this.hero.texture.key, 0)
+            .setScale(this.hero.scaleX, this.hero.scaleY)
+            .setOrigin(this.hero.originX, this.hero.originY)
+            .setAlpha(0.55)
+            .setTint(0x7dd3fc)
+            .setDepth(4);
+          this.trackTempObject(ghost);
+          this.tweens.add({ targets: ghost, alpha: 0, duration: 240, onComplete: () => this.destroyTempObject(ghost) });
+        }
       }
 
       this.tweens.killTweensOf(this.hero);
       this.tweens.add({
         targets: this.hero,
-        x: dashTargetX,
+        x: reduced ? base.heroX : dashTargetX,
         y: base.heroY,
-        duration: 115,
+        duration: reduced ? 10 : 115,
         ease: 'Cubic.InOut',
         onUpdate: () => { if (this.heroShadow) this.heroShadow.setPosition(this.hero.x, base.heroY + 2); },
         onComplete: () => {
@@ -1234,12 +1360,12 @@
           if (this.anims.exists(projAnim)) proj.play(projAnim);
           this.trackTempObject(proj);
 
-          const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+          const reduced = this.isReducedMotion();
           this.tweens.add({
             targets: proj,
             x: endX,
             y: endY,
-            duration: reduced ? 60 : 210,
+            duration: reduced ? 40 : 210,
             ease: 'Linear',
             onComplete: () => {
               this.destroyTempObject(proj);
@@ -1417,7 +1543,7 @@
       const cfg = window.RaidPhaserConfig;
       const base = this.getBaseCoords();
       this._lastHeroMovedX = 0;
-      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+      const reduced = this.isReducedMotion();
 
       this.fsmState = STATES.ATTACK;
       this.playHeroAnimSafe(skillMeta.heroAnim || 'attack2');
@@ -1443,7 +1569,7 @@
       });
     }
 
-    playBossTurnSequence() {
+    playBossTurnSequence(payload = {}) {
       if (!this.boss || this.isBossDying) return;
       if (this.isInLockedCombatState() || this.fsmState === STATES.GUARD) this.settleActiveActionImmediately();
 
@@ -1455,27 +1581,33 @@
       const bossAtkMeta = bossCfg.attack || { frames: 4, rate: 10 };
       const atkFrameCount = Array.isArray(bossAtkMeta.frames) ? bossAtkMeta.frames.length : Number(bossAtkMeta.frames || 4);
       const bossAtkMs = Math.max(360, Math.round((atkFrameCount / Math.max(1, Number(bossAtkMeta.rate || 10))) * 1000));
+      const reduced = this.isReducedMotion();
+      const bossDamage = Number(payload?.bossDamage || 0);
 
       this.fsmState = STATES.HURT;
       this.setBattleState({ bossMode: 'attack' });
 
-      this.tweens.killTweensOf(this.boss);
-      this.tweens.add({
-        targets: this.boss,
-        x: base.bossX - 42,
-        y: base.bossY,
-        duration: 160,
-        yoyo: true,
-        ease: 'Quad.Out',
-        onUpdate: () => { if (this.bossShadow) this.bossShadow.setPosition(this.boss.x, base.bossY + 2); },
-        onComplete: () => {
-          if (token !== this._actionToken || this.isBossDying) return;
-          this.boss.setPosition(base.bossX, base.bossY);
-          if (this.bossShadow) this.bossShadow.setPosition(base.bossX, base.bossY + 2);
-          this.cameras.main.shake(110, 0.003);
+      const onHeroImpact = () => {
+        if (token !== this._actionToken || this.isBossDying) return;
+        this.boss.setPosition(base.bossX, base.bossY);
+        if (this.bossShadow) this.bossShadow.setPosition(base.bossX, base.bossY + 2);
+        this.triggerCameraShake(110, 0.0028);
+        if (!reduced) {
           this.spawnPooledVfx('vfx-ring-ember-anim', base.heroX + 18, base.heroY - 48, 2.2, true);
-          if (this.hero) {
-            this.hero.setTint(0xff9999);
+        } else {
+          const hitRing = this.trackTempObject(this.add.circle(base.heroX, base.heroY - 54, 42, 0xef4444, 0.14).setStrokeStyle(3, 0xf87171, 0.9).setDepth(20));
+          this.addSafeTimer(240, () => this.destroyTempObject(hitRing));
+        }
+        if (bossDamage > 0) {
+          this.spawnFloatingText(`-${bossDamage} HP`, base.heroX, base.heroY - 98, '#fca5a5', true);
+        }
+        if (this.hero) {
+          this.hero.setTint(0xff9999);
+          if (reduced) {
+            this.addSafeTimer(200, () => {
+              if (token === this._actionToken && this.hero) this.hero.clearTint();
+            });
+          } else {
             this.tweens.add({
               targets: this.hero,
               x: base.heroX - 8,
@@ -1489,32 +1621,80 @@
               }
             });
           }
-          this.addSafeTimer(90, () => {
-            if (token !== this._actionToken || this.isBossDying) return;
-            this.setBattleState({ bossMode: 'idle', heroMode: 'guard' });
-          });
-          this.addSafeTimer(bossAtkMs, () => {
-            if (token !== this._actionToken || this.isBossDying) return;
-            this.fsmState = STATES.IDLE;
-            this.setBattleState({ heroMode: 'idle' });
-          });
         }
+        this.addSafeTimer(90, () => {
+          if (token !== this._actionToken || this.isBossDying) return;
+          this.setBattleState({ bossMode: 'idle', heroMode: 'guard' });
+        });
+        this.addSafeTimer(reduced ? 240 : bossAtkMs, () => {
+          if (token !== this._actionToken || this.isBossDying) return;
+          this.fsmState = STATES.IDLE;
+          this.setBattleState({ heroMode: 'idle' });
+        });
+      };
+
+      this.tweens.killTweensOf(this.boss);
+      if (reduced) {
+        this.addSafeTimer(40, onHeroImpact);
+        return;
+      }
+      this.tweens.add({
+        targets: this.boss,
+        x: base.bossX - 42,
+        y: base.bossY,
+        duration: 160,
+        yoyo: true,
+        ease: 'Quad.Out',
+        onUpdate: () => { if (this.bossShadow) this.bossShadow.setPosition(this.boss.x, base.bossY + 2); },
+        onComplete: onHeroImpact
       });
     }
 
-    showHitFlash() {
-      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-      if (reduced) return;
-      const cfg = window.RaidPhaserConfig;
-      const flash = this.add.rectangle(cfg.canvasWidth / 2, cfg.canvasHeight / 2, cfg.canvasWidth, cfg.canvasHeight, 0xfff5df, 0.0).setDepth(20);
-      this.trackTempObject(flash);
+    showHitFlash(opts = {}) {
+      const reduced = this.isReducedMotion();
+      const base = this.getBaseCoords();
+      const tier = opts?.tier || 'SMALL';
+      const fxX = Number.isFinite(opts?.x) ? opts.x : base.bossX;
+      const fxY = Number.isFinite(opts?.y) ? opts.y : (base.bossY - 56);
+
+      const palette = {
+        RESISTED: { fill: 0xf59e0b, stroke: 0xfef3c7, r: 44 },
+        SMALL: { fill: 0xfff5df, stroke: 0xfde68a, r: 42 },
+        MEDIUM: { fill: 0x38bdf8, stroke: 0xe0f2fe, r: 52 },
+        LARGE: { fill: 0x22d3ee, stroke: 0xfef08a, r: 62 }
+      }[tier] || { fill: 0xfff5df, stroke: 0xfde68a, r: 42 };
+
+      // Compact localized target ring (photosensitivity-safe: well below WCAG 2.3.1 11% area threshold)
+      if (reduced) {
+        this._lastShakeTriggered = false;
+        const staticMark = this.trackTempObject(
+          this.add.circle(fxX, fxY, palette.r, palette.fill, 0.14).setStrokeStyle(3, palette.stroke, 0.9).setDepth(20)
+        );
+        this.addSafeTimer(200, () => this.destroyTempObject(staticMark));
+        return;
+      }
+
+      const ring = this.trackTempObject(
+        this.add.circle(fxX, fxY, palette.r * 0.72, palette.fill, 0.22).setStrokeStyle(3, palette.stroke, 0.92).setDepth(20)
+      );
       this.tweens.add({
-        targets: flash,
-        alpha: { from: 0.24, to: 0 },
-        duration: 120,
-        onComplete: () => this.destroyTempObject(flash)
+        targets: ring,
+        scaleX: tier === 'LARGE' ? 1.55 : 1.28,
+        scaleY: tier === 'LARGE' ? 1.55 : 1.28,
+        alpha: 0,
+        duration: tier === 'LARGE' ? 240 : 150,
+        ease: 'Cubic.Out',
+        onComplete: () => this.destroyTempObject(ring)
       });
-      this.cameras.main.shake(80, 0.0022);
+
+      // Reserve camera shake strictly for consequential beats (Medium / Large); never on Routine or Resisted hits
+      if (tier === 'LARGE') {
+        this.triggerCameraShake(140, 0.0042);
+      } else if (tier === 'MEDIUM') {
+        this.triggerCameraShake(95, 0.002);
+      } else {
+        this._lastShakeTriggered = false;
+      }
     }
 
     playBossDeathSequence() {
@@ -1526,20 +1706,28 @@
       this.clearHeroAnimListeners();
       this.cleanupTempObjects();
       this.stopBossTimer();
-      if (this.hero) this.tweens.killTweensOf(this.hero);
+      if (this.hero) {
+        this.tweens.killTweensOf(this.hero);
+        if (this.hero.anims?.isPaused) this.hero.anims.resume();
+      }
       this.tweens.killTweensOf(this.boss);
+      if (this.boss.anims?.isPaused) this.boss.anims.resume();
       this.tweens.killTweensOf(this.bossShadow);
 
       const base = this.getBaseCoords();
-      this.spawnPooledVfx('vfx-fire-burst-anim', this.boss.x, this.boss.y - 36, 2.6, false);
-      this.spawnPooledVfx('fx-explosion-anim', this.boss.x, this.boss.y - 24, 1.5, false);
-      this.cameras.main.shake(260, 0.007);
+      const reduced = this.isReducedMotion();
+      this._lastImpactTier = 'LARGE';
+      if (!reduced) {
+        this.spawnPooledVfx('vfx-fire-burst-anim', this.boss.x, this.boss.y - 36, 2.6, false);
+        this.spawnPooledVfx('fx-explosion-anim', this.boss.x, this.boss.y - 24, 1.5, false);
+      }
+      this.triggerCameraShake(220, 0.0055);
 
       this.tweens.add({
         targets: [this.boss, this.bossShadow],
         alpha: 0,
-        scaleY: 0,
-        duration: 620,
+        scaleY: reduced ? this.boss.scaleY : 0,
+        duration: reduced ? 160 : 620,
         ease: 'Quad.In',
         onComplete: () => {
           this.stopBossTimer();
@@ -1561,7 +1749,7 @@
       const base = this.getBaseCoords();
       const rarity = String(this.battleState.bossRarity || 'NORMAL').toUpperCase();
       const isMajorBoss = rarity === 'CHAPTER_BOSS' || rarity === 'GUARDIAN' || Boolean(payload?.dramatic);
-      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+      const reduced = this.isReducedMotion();
       if (isMajorBoss && !reduced) {
         const cfg = window.RaidPhaserConfig;
         const dim = this.add.rectangle(cfg.canvasWidth / 2, cfg.canvasHeight / 2, cfg.canvasWidth, cfg.canvasHeight, 0x0c0705, 0.48).setDepth(3);

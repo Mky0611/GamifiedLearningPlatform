@@ -191,8 +191,8 @@
       </div>
       <div>Chọn từ tiếng Anh đúng với nghĩa <em>"${window.appApi.escapeHtml(ch.promptMeaning || '')}"</em></div>
       <div class="volcard-recall-options">
-        ${(ch.options || []).map((opt) =>
-          `<button class="volcard-recall-choice" type="button" data-recall-option="${window.appApi.escapeHtml(opt)}">${window.appApi.escapeHtml(opt)}</button>`
+        ${(ch.options || []).map((opt, idx) =>
+          `<button class="volcard-recall-choice" type="button" data-recall-option="${window.appApi.escapeHtml(opt)}" data-recall-index="${idx + 1}"><span class="volcard-recall-key" aria-hidden="true">${idx + 1}</span> ${window.appApi.escapeHtml(opt)}</button>`
         ).join('')}
       </div>
     `;
@@ -201,12 +201,16 @@
       state.activeChallenge = null;
       renderRecallBox();
       renderCard();
+      document.getElementById('volcardRecallBtn')?.focus();
     });
     box.querySelectorAll('[data-recall-option]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         submitRecallOption(btn.dataset.recallOption);
       });
+    });
+    requestAnimationFrame(() => {
+      box.querySelector('[data-recall-option]')?.focus();
     });
   }
 
@@ -424,7 +428,9 @@
 
     if (elCard) {
       elCard.classList.toggle('is-flipped', state.flipped);
-      elCard.setAttribute('aria-pressed', String(state.flipped));
+    }
+    if (flipBtn) {
+      flipBtn.setAttribute('aria-pressed', String(state.flipped));
     }
     requestAnimationFrame(fitFlashWord);
     status(`Đang xem thẻ ${state.index + 1}/${state.cards.length}${totalCount > state.cards.length ? ` (tổng ${totalCount} từ)` : ''}. Click thẻ hoặc nhấn Space để lật.`);
@@ -705,11 +711,24 @@
     document.addEventListener('keydown', (e) => {
       const tag = (e.target?.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'textarea' || document.querySelector('#rpgActiveModal')) return;
-      if (e.key === 'Escape' && state.activeChallenge) {
-        e.preventDefault();
-        state.activeChallenge = null;
-        renderRecallBox();
-        renderCard();
+      if (state.activeChallenge) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          state.activeChallenge = null;
+          renderRecallBox();
+          renderCard();
+          document.getElementById('volcardRecallBtn')?.focus();
+          return;
+        }
+        if (/^[1-4]$/.test(e.key) && !state.recallBusy) {
+          const idx = Number(e.key) - 1;
+          const opt = state.activeChallenge.options?.[idx];
+          if (opt) {
+            e.preventDefault();
+            submitRecallOption(opt);
+          }
+          return;
+        }
         return;
       }
       if (e.key === 'ArrowLeft') { e.preventDefault(); prevCard(); }

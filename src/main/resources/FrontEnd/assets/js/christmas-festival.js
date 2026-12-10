@@ -303,6 +303,11 @@
     }
   }
 
+  function onMotionChange() {
+    reducedMotion = Boolean(window.LexSeason?.isReducedMotion?.() || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+    syncSnowPlayback();
+  }
+
   function cleanup() {
     if (rafId) {
       window.cancelAnimationFrame(rafId);
@@ -312,6 +317,7 @@
     document.removeEventListener('visibilitychange', onVisibilityChange);
     window.removeEventListener('glp:seasonchange', onSeasonChange);
     window.removeEventListener('glp:themechange', onThemeChange);
+    window.removeEventListener('glp:motionchange', onMotionChange);
     window.removeEventListener('pagehide', cleanup);
     mounted = false;
   }
@@ -321,11 +327,8 @@
     mounted = true;
 
     const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    reducedMotion = Boolean(mq?.matches);
-    mq?.addEventListener?.('change', (ev) => {
-      reducedMotion = Boolean(ev.matches);
-      syncSnowPlayback();
-    });
+    reducedMotion = Boolean(window.LexSeason?.isReducedMotion?.() || mq?.matches);
+    mq?.addEventListener?.('change', () => onMotionChange());
 
     hydratePixelArt();
     mountNavLights();
@@ -336,6 +339,7 @@
     document.addEventListener('visibilitychange', onVisibilityChange);
     window.addEventListener('glp:seasonchange', onSeasonChange);
     window.addEventListener('glp:themechange', onThemeChange);
+    window.addEventListener('glp:motionchange', onMotionChange);
     window.addEventListener('pagehide', cleanup);
   }
 

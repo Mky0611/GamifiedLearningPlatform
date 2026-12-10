@@ -61,10 +61,10 @@ body.raid-body{
 
 .fighter-panel,.boss-panel{
   padding:8px 10px;
-  background:#251b14;
-  border:3px solid var(--wood-dark,#1c120c);
+  background:#221812;
+  border:2px solid #4a3525;
   border-radius:0 !important;
-  box-shadow:inset 0 0 0 2px var(--gold-base,#d49b29), 0 4px 0 rgba(0,0,0,.45);
+  box-shadow:0 3px 0 rgba(0,0,0,.38);
   color:#fff4df;
   display:flex;
   flex-direction:column;
@@ -156,8 +156,8 @@ body.raid-body{
 .rarity-pill--guardian{background:#9333ea;color:#faf5ff}
 .rarity-pill--chapter_boss{background:#dc2626;color:#fff7ed;border-color:#fbbf24}
 .phase-pill{background:#1c120c;color:#fbbf24;border-color:#9a3412}
-.boss-telegraph-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.telegraph-pill{font-size:.68rem;font-weight:700;color:#fde68a;background:rgba(180,83,9,.28);border:1px solid #b45309;padding:1px 6px}
+.boss-telegraph-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-height:24px}
+.telegraph-pill{font-size:.68rem;font-weight:700;color:#fde68a;background:rgba(180,83,9,.28);border:1px solid #b45309;padding:1px 6px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .telegraph-pill.is-danger{color:#fecaca;background:rgba(185,28,28,.45);border-color:#ef4444}
 .boss-status-pills{display:inline-flex;gap:4px;flex-wrap:wrap}
 .status-chip-mini{font-family:var(--font-pixel,'Pixelify Sans',monospace);font-size:.58rem;padding:1px 5px;background:#1e293b;color:#93c5fd;border:1px solid #3b82f6}
@@ -171,9 +171,9 @@ body.raid-body{
 
 /* Large Responsive Battle Stage */
 .arena-panel{
-  display:grid;gap:5px;overflow:hidden;padding:6px;
-  background:#1e1510;border:4px solid var(--wood-dark,#1c120c);border-radius:0 !important;
-  box-shadow:inset 0 0 0 2px var(--gold-base,#d49b29), 0 6px 0 rgba(0,0,0,.5);
+  display:grid;gap:6px;overflow:hidden;padding:6px;
+  background:#1b130e;border:3px solid #140d09;border-radius:0 !important;
+  box-shadow:0 4px 0 rgba(0,0,0,.45);
 }
 .battle-stage{
   position:relative;
@@ -181,8 +181,8 @@ body.raid-body{
   height:var(--stage-h,248px);
   --stage-h:clamp(220px,31vh,310px);
   margin:0 auto;min-width:0;
-  background:#18100c;border:4px solid #1c120c;border-radius:0 !important;padding:0;overflow:hidden;
-  box-shadow:inset 0 0 0 2px #d49b29, 0 4px 0 rgba(0,0,0,.5);
+  background:#140e0a;border:3px solid #3c2a1a;border-radius:0 !important;padding:0;overflow:hidden;
+  box-shadow:0 3px 0 rgba(0,0,0,.4);
 }
 .battle-stage::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at center bottom,rgba(255,244,230,.08),transparent 45%);pointer-events:none;z-index:1}
 .raid-phaser-mount{position:absolute;inset:0;display:grid;place-items:center;width:100%;height:100%;min-width:0;overflow:hidden;background:transparent;z-index:0}
@@ -195,9 +195,9 @@ body.raid-body{
 
 /* Compact Skill Bar */
 .skill-bar-preview{
-  display:flex;align-items:center;gap:6px;padding:4px 6px;flex-wrap:wrap;min-height:48px;
-  background:#1c120c;border:3px solid #3c2a1a;
-  box-shadow:inset 0 0 0 1px #d49b29, 0 2px 0 rgba(0,0,0,.45);
+  display:flex;align-items:center;align-content:flex-start;gap:6px;padding:5px 7px;flex-wrap:wrap;min-height:102px;
+  background:#18100c;border:2px solid #473222;
+  box-shadow:0 2px 0 rgba(0,0,0,.35);
 }
 .skill-bar-preview__meta{display:flex;align-items:center;gap:4px;flex-shrink:0;padding-right:5px;border-right:2px solid #3c2a1a}
 .skill-mp-pill{font-family:var(--font-pixel,'Pixelify Sans',monospace);font-size:.64rem;font-weight:700;color:#93c5fd;background:#111c2d;border:2px solid #2563eb;padding:2px 5px;white-space:nowrap}
@@ -364,14 +364,14 @@ html[data-theme="daylight"] body.raid-body .attack-dock.is-valid-word .attack-do
   animation:attackReadyPulse 1.4s ease-in-out infinite;
 }
 @keyframes attackReadyPulse{
-  0%,100%{transform:translateY(0);filter:brightness(1)}
-  50%{transform:translateY(-1px);filter:brightness(1.1)}
+  0%,100%{filter:brightness(1)}
+  50%{filter:brightness(1.09)}
 }
 
 .board-shell{
-  background:#5c5147;color:#fff;border:4px solid #1c120c;
-  box-shadow:inset -3px -3px 0 #3f362e, inset 3px 3px 0 #8a7d71, 0 5px 0 rgba(0,0,0,.42);
-  border-radius:0;padding:8px 10px;
+  background:#4c433b;color:#fff;border:3px solid #140d09;
+  box-shadow:0 4px 0 rgba(0,0,0,.4);
+  border-radius:0;padding:9px 10px;
 }
 .board-command-wrap{display:grid;gap:8px}
 .board-grid-section{display:flex;justify-content:center;align-items:center;min-height:224px;perspective:700px}
@@ -478,6 +478,16 @@ html[data-theme="daylight"] body.raid-body .attack-dock.is-valid-word .attack-do
     transition:opacity .12s ease !important;
   }
 }
+:root[data-motion="reduced"] .word-rune-chip,
+:root[data-motion="reduced"] #submitWordBtn.is-ready,
+:root[data-motion="reduced"] .board-tile.is-consuming,
+:root[data-motion="reduced"] .board-tile.is-consuming::after,
+:root[data-motion="reduced"] .board-tile.is-spawning,
+:root[data-motion="reduced"] .board-tile.is-spawning::before,
+:root[data-motion="reduced"] .board-tile.is-wave-spawning{
+  animation:none !important;
+  transition:opacity .12s ease !important;
+}
 
 .hint-toolbar{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 @media (min-width:721px){
@@ -485,7 +495,7 @@ html[data-theme="daylight"] body.raid-body .attack-dock.is-valid-word .attack-do
   .hint-toolbar #finishBattleBtn{min-height:30px !important;padding:3px 8px;font-size:.7rem !important}
 }
 .board-objectives-section{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.mini-wood-card{background:#473123;border:2px solid #1a0f08;box-shadow:inset -2px -2px 0 #2e1d13, inset 2px 2px 0 #6d4d38;padding:6px 8px}
+.mini-wood-card{background:#34241a;border:2px solid #1a0f08;padding:6px 8px}
 .board-banner-wood-small{display:block;font-family:var(--font-pixel,'Pixelify Sans',monospace);font-size:.68rem;font-weight:700;color:#ffebb3;text-transform:uppercase;margin-bottom:4px;border-bottom:1px solid #1a0f08;padding-bottom:2px}
 .board-objectives-section .objective-item{display:flex;align-items:center;gap:5px;padding:3px 5px;background:rgba(0,0,0,.18);font-size:.68rem;color:#ebd2b6;margin-bottom:3px}
 .board-objectives-section .objective-item:last-child{margin-bottom:0}
@@ -497,8 +507,8 @@ html[data-theme="daylight"] body.raid-body .attack-dock.is-valid-word .attack-do
 .board-objectives-section .recent-word-chip{display:inline-block;padding:1px 5px;font-size:.64rem;background:rgba(0,0,0,.25);color:#fce7cf;margin:0 3px 3px 0;text-transform:uppercase;font-weight:700;border:1px solid rgba(0,0,0,.2)}
 
 .paper-card{
-  background:#fae9c5;color:#442d16;border:3px solid #1c120c;border-radius:0 !important;
-  box-shadow:inset 0 0 0 2px #d49b29, 0 4px 0 rgba(0,0,0,.4);padding:10px 12px;
+  background:#f8ebd0;color:#2c1d11;border:2px solid #5b3e2b;border-radius:0 !important;
+  box-shadow:0 3px 0 rgba(0,0,0,.32);padding:10px 12px;
 }
 .core-head-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .paper-card h2,
@@ -546,7 +556,7 @@ html[data-theme="daylight"] body.raid-body .attack-dock.is-valid-word .attack-do
 .finish-unlock-chip img{width:34px;height:34px;image-rendering:pixelated;border:2px solid #5b3e2b;background:#261a12;flex-shrink:0}
 
 /* Accessible focus */
-.btn-soft:focus-visible,.board-tile:focus-visible,.info-btn:focus-visible,.pixel-chip-btn:focus-visible,.skill-preview-chip:focus-visible{outline:3px solid #f3c46a;outline-offset:2px}
+.btn-soft:focus-visible,.board-tile:focus-visible,.info-btn:focus-visible,.pixel-chip-btn:focus-visible,.skill-preview-chip:focus-visible,.skill-deck-tab:focus-visible,.skill-sound-toggle:focus-visible{outline:3px solid #f3c46a;outline-offset:2px}
 
 /* Pixel Modal */
 .pixel-modal{position:fixed;inset:0;background:rgba(14,10,8,.85);display:none;align-items:center;justify-content:center;z-index:180;padding:16px}
@@ -568,6 +578,9 @@ html[data-theme="daylight"] body.raid-body .attack-dock.is-valid-word .attack-do
 .element-badge--ice{color:#a5f3fc;background:rgba(8,145,178,.35);border:1px solid #06b6d4}
 .element-badge--tech{color:#bbf7d0;background:rgba(21,128,61,.35);border:1px solid #22c55e}
 
+@media (min-width:1024px){
+  .fighter-panel,.boss-panel{min-height:166px}
+}
 /* Responsive Breakpoints */
 @media (max-width:1180px) and (min-width:1024px){
   :root{--tile-size:36px}
@@ -635,6 +648,10 @@ html[data-theme="daylight"] body.raid-body .attack-dock.is-valid-word .attack-do
  * LexRaid V1 — Verified Morphology Pills, Boss Prototype Carapace HUD &
  * GPU-Friendly Responsive Effects (prefers-reduced-motion compliant)
  * ============================================================================ */
+.boss-mechanic-banner[hidden],
+.player-danger-badge[hidden]{
+  display:none !important;
+}
 .boss-mechanic-banner{
   margin-top:6px;
   padding:6px 10px;
@@ -748,4 +765,57 @@ html,body{max-width:100%;overflow-x:clip}
   .boss-mechanic-banner.is-shattered{
     box-shadow:inset 0 0 0 2px #22d3ee;
   }
+}
+:root[data-motion="reduced"] .boss-mechanic-banner,
+:root[data-motion="reduced"] .boss-mechanic-banner.is-event-shatter,
+:root[data-motion="reduced"] .boss-mechanic-banner.is-event-resist,
+:root[data-motion="reduced"] .word-morph-pill,
+:root[data-motion="reduced"] .word-boss-pill,
+:root[data-motion="reduced"] .board-tile,
+:root[data-motion="reduced"] .pixel-bar__fill{
+  animation:none !important;
+  transition:none !important;
+}
+:root[data-motion="reduced"] .boss-mechanic-banner.is-shattered{
+  box-shadow:inset 0 0 0 2px #22d3ee;
+}
+
+/* P10 Selective Adoption: Non-color Low-HP / Low-Turn Danger Indicator, Forfeit Confirm & Phone Landscape */
+.player-danger-badge{
+  margin-top:6px;
+  padding:5px 8px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  border:2px solid #f87171;
+  background:rgba(127,29,29,.92);
+  color:#fef2f2;
+  font-size:.72rem;
+  font-weight:800;
+  line-height:1.25;
+}
+.fighter-panel.is-danger-low{
+  box-shadow:inset 0 0 0 2px #f87171, 0 4px 0 rgba(0,0,0,.45);
+}
+.pixel-btn--confirm-armed{
+  background:#b91c1c !important;
+  border-color:#fef08a !important;
+  color:#fffbeb !important;
+  box-shadow:inset 0 0 0 2px #fca5a5, 0 3px 0 #1c120c !important;
+}
+@media (pointer:coarse){
+  .hint-toolbar .pixel-chip-btn,
+  .hint-toolbar .pixel-btn,
+  .attack-dock .pixel-btn,
+  #guessCoreBtn{
+    min-height:44px !important;
+  }
+}
+@media (max-height:500px) and (orientation:landscape){
+  .raid-header{padding:4px 8px;margin-bottom:4px}
+  .raid-header .section-kicker,.raid-chip-row,.raid-sub{display:none}
+  .battle-stage{height:clamp(108px,32vh,152px)}
+  .attack-dock{padding:5px 8px;gap:6px}
+  .attack-dock__word{min-height:36px;padding:3px 6px}
+  .finish-card{max-height:94vh;padding:12px 14px}
 }

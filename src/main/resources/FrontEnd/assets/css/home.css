@@ -87,13 +87,12 @@ body.home-body {
 .hero-companion-dock {
   margin-top: auto;
   display: grid;
-  grid-template-columns: 88px minmax(0, 1fr);
+  grid-template-columns: 84px minmax(0, 1fr);
   gap: 14px;
   align-items: center;
   padding: 12px 14px;
   background: var(--surface-elevated, #efe3c8);
-  border: 3px solid var(--border, #8b6d43);
-  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.2), 0 3px 0 rgba(0, 0, 0, 0.25);
+  border: 2px solid var(--border, #8b6d43);
   max-width: 100%;
 }
 
@@ -348,9 +347,15 @@ body.home-body {
   flex-wrap: wrap;
   margin-bottom: 14px;
   padding: 12px 16px;
-  background: #241710;
-  border: 3px solid #140d09;
-  box-shadow: inset 0 0 0 2px rgba(212, 155, 41, 0.4), 0 4px 0 rgba(0, 0, 0, 0.4);
+  background: rgba(24, 17, 13, 0.88);
+  border: 2px solid #5b3e2b;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.home-bar-head .section-kicker {
+  background: #140d09;
+  color: #f6c344;
+  border-color: #5b3e2b;
 }
 
 .home-bar-title {
@@ -370,9 +375,11 @@ body.home-body {
 .card-grid--3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+#featuredGamesGrid { min-height: 220px; }
 
 .card-grid--2 {
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: start;
 }
 
 .feature-card {
@@ -385,12 +392,13 @@ body.home-body {
 }
 
 .feature-card:hover {
-  transform: translateY(-4px);
-  box-shadow: inset 0 0 0 2px #d49b29, 0 9px 0 rgba(0, 0, 0, 0.45);
+  transform: translateY(-3px);
+  border-color: #d49b29;
+  box-shadow: 0 7px 0 rgba(0, 0, 0, 0.35);
 }
 
 .feature-card.is-flagship {
-  box-shadow: inset 0 0 0 2px #d49b29, 0 5px 0 rgba(0, 0, 0, 0.45);
+  border-color: #d49b29;
 }
 
 .feature-card__art {
@@ -513,6 +521,7 @@ body.home-body {
 .leaderboard-list {
   display: grid;
   gap: 9px;
+  min-height: 290px;
 }
 
 .leaderboard-item {
@@ -682,4 +691,10 @@ body.home-body {
     animation: none !important;
     transition: none !important;
   }
+}
+:root[data-motion="reduced"] .hero-boss-avatar,
+:root[data-motion="reduced"] .feature-card,
+:root[data-motion="reduced"] .feature-card__art img {
+  animation: none !important;
+  transition: none !important;
 }

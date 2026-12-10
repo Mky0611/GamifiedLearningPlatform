@@ -5,24 +5,24 @@
 
 .account-shell {
   display: grid;
-  gap: 22px;
-  padding: 24px 0 48px;
+  gap: 16px;
+  padding: 18px 0 40px;
 }
 
 .account-hero {
-  padding: 24px 28px;
+  padding: 16px 20px;
 }
 
 .account-layout {
   display: grid;
-  grid-template-columns: 340px 1fr;
-  gap: 24px;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 18px;
   align-items: start;
 }
 
 .account-panel,
 .option-panel {
-  padding: 24px;
+  padding: 20px;
 }
 
 /* Profile Card (Left Panel) */
@@ -112,16 +112,15 @@
 
 .stat-pill {
   flex: 1;
-  background: #1c120c;
-  border: 2px solid var(--wood-frame, #3c2a1a);
+  background: #1a120c;
+  border: 2px solid #4a3525;
   padding: 8px 10px;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   color: #eeddc5;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  box-shadow: inset 1px 1px 0 #3a2517, inset -1px -1px 0 #0d0805;
 }
 
 .stat-pill strong {
@@ -139,13 +138,12 @@
 }
 
 .metric-item {
-  background: #1e130c;
-  border: 2px solid var(--wood-frame, #3c2a1a);
+  background: #1a120c;
+  border: 2px solid #4a3525;
   padding: 10px 4px;
   display: grid;
   justify-items: center;
   text-align: center;
-  box-shadow: inset 1px 1px 0 #3a2517, inset -1px -1px 0 #0d0805;
 }
 
 .metric-val {
@@ -177,15 +175,17 @@
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 16px;
 }
+#unitGrid { min-height: 440px; }
+#avatarGrid { min-height: 180px; }
 
 .option-card {
-  padding: 16px;
+  padding: 14px;
   background: var(--surface-elevated, #f7ebd4);
   color: var(--text-primary, #1c120c);
-  border: 3px solid var(--border, #3c2a1a);
-  box-shadow: inset 1px 1px 0 rgba(255,255,255,0.22), 0 3px 0 0 rgba(0,0,0,0.4);
+  border: 2px solid var(--border, #8b6d43);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.22);
   display: grid;
-  gap: 12px;
+  gap: 10px;
   cursor: pointer;
   transition: transform 0.1s ease;
   position: relative;
@@ -320,8 +320,9 @@
 .hall-mode-note{font-size:.74rem;color:#f3e4be;background:#1c120c;padding:3px 8px;border:1px solid #5b3e2b}
 .hall-attribution-note{font-size:.72rem;color:#e7d5b5;text-align:center;line-height:1.35;margin-top:4px}
 
-.hall-tabs{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:14px;margin-bottom:18px;border-bottom:3px solid var(--border,#8b6d43)}
-.hall-tab{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:7px 12px;border:2px solid var(--border,#8b6d43);background:var(--surface-elevated,#efe3c8);color:var(--text-primary,#281b12);font-family:var(--font-pixel,'Pixelify Sans',monospace);font-size:.8rem;font-weight:700;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.hall-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:12px;margin-bottom:16px;border-bottom:3px solid var(--border,#8b6d43)}
+.hall-tab{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 10px;white-space:nowrap;flex-shrink:0;border:2px solid var(--border,#8b6d43);background:var(--surface-elevated,#efe3c8);color:var(--text-primary,#281b12);font-family:var(--font-display,'Be Vietnam Pro',sans-serif);font-size:.78rem;font-weight:800;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.22)}
+@media (max-width: 980px){.hall-tabs{flex-wrap:wrap;overflow-x:visible}}
 .hall-tab:hover{background:var(--surface-panel,#fff7e6)}
 .hall-tab.is-active{background:var(--primary,#d49b29);color:var(--text-on-primary,#1c120c);border-color:var(--focus-ring,#8f6010);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 2px 0 #000}
 .hall-tab:focus-visible,.pixel-chip-btn:focus-visible,.skill-node-btn:focus-visible{outline:3px solid var(--focus-ring,#f6c344);outline-offset:2px}

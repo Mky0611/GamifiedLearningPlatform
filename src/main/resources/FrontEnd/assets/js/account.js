@@ -1083,6 +1083,10 @@
 
   async function init() {
     window.appApi.bindMobileNav();
+    const tabParam = new URLSearchParams(window.location.search || '').get('tab');
+    if (tabParam && ['heroes', 'tree', 'spellbook', 'loadout', 'chapters', 'mastery'].includes(tabParam)) {
+      state.activeTab = tabParam;
+    }
     bindListenersOnce();
     await refreshAccountSession();
   }

@@ -31,6 +31,7 @@ import java.util.regex.Pattern;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -85,11 +86,13 @@ class P2VolcardQuizIntegrationTest {
         assertFalse(qSetsRes.getResponse().getContentAsString().contains("Basic quiz questions for testing."),
                 "Stub quiz description should be replaced");
 
-        // BUG-016: Public routes and SEO files
+        // BUG-016: Public routes and SEO files (forwarded directly without 302 redirect round-trip)
         mockMvc.perform(get("/robots.txt")).andExpect(status().isOk());
         mockMvc.perform(get("/sitemap.xml")).andExpect(status().isOk());
         mockMvc.perform(get("/404.html")).andExpect(status().isOk());
-        mockMvc.perform(get("/app/typography")).andExpect(status().isFound());
+        mockMvc.perform(get("/app/typography"))
+                .andExpect(status().isOk())
+                .andExpect(forwardedUrl("/ui/src/pages/typography-specimen.html"));
 
         // BUG-015: DisplayName >40 chars or with < > must be rejected (400)
         mockMvc.perform(post("/api/v1/auth/register")

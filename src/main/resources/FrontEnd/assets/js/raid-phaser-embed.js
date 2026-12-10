@@ -64,7 +64,10 @@
     let slashFxClock = 0;
     let slashFxActive = false;
     let activeFloatingLabel = '';
+    let activeHeroLabel = '';
     let lastHeroMovedX = 0;
+    let lastImpactTier = null;
+    const isReduced = () => Boolean(window.LexSeason?.isReducedMotion?.() || document.documentElement?.dataset?.motion === 'reduced' || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
 
     function heroMeta() {
       const unit = HERO_SHEETS[state.unitCode] || HERO_SHEETS.warrior;
@@ -102,7 +105,7 @@
       if (lungeTimer > 0) {
         lungeTimer = Math.max(0, lungeTimer - dt);
         const phase = 1 - (lungeTimer / Math.max(1, lungeTotal));
-        const staysAtRange = isSupportCast || ['PROJECTILE', 'CHANNEL_BEAM', 'GROUND_CAST', 'SKY_STRIKE', 'SHIELD_CAST', 'SELF_HEAL', 'ULTIMATE'].includes(currentProfile) || state.unitCode === 'archer' || state.unitCode === 'arcane_mage';
+        const staysAtRange = isReduced() || isSupportCast || ['PROJECTILE', 'CHANNEL_BEAM', 'GROUND_CAST', 'SKY_STRIKE', 'SHIELD_CAST', 'SELF_HEAL', 'ULTIMATE'].includes(currentProfile) || state.unitCode === 'archer' || state.unitCode === 'arcane_mage';
         lungeOffset = staysAtRange ? 0 : Math.round(Math.sin(phase * Math.PI) * 120);
         lastHeroMovedX = Math.max(lastHeroMovedX, Math.abs(lungeOffset));
         if (lungeTimer === 0) {
@@ -119,10 +122,11 @@
       if (bossTurnTimer > 0) {
         bossTurnTimer = Math.max(0, bossTurnTimer - dt);
         const bPhase = 1 - (bossTurnTimer / 420);
-        bossOffset = -Math.round(Math.sin(bPhase * Math.PI) * 36);
+        bossOffset = isReduced() ? 0 : -Math.round(Math.sin(bPhase * Math.PI) * 36);
         if (bossTurnTimer === 0) {
           state.bossMode = 'idle';
           state.heroMode = 'idle';
+          activeHeroLabel = '';
         }
       }
 
@@ -263,6 +267,15 @@
         }
       }
 
+      if (activeHeroLabel && bossTurnTimer > 0) {
+        ctx.save();
+        ctx.font = 'bold 18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fca5a5';
+        ctx.fillText(activeHeroLabel, heroX, groundY - 108);
+        ctx.restore();
+      }
+
       requestAnimationFrame(render);
     }
     requestAnimationFrame(render);
@@ -277,9 +290,13 @@
           unitCode: state.unitCode,
           bossTheme: state.bossTheme,
           bossRarity: state.bossRarity || 'NORMAL',
+          bossMechanicState: state.bossMechanicState || null,
           heroMode: state.heroMode,
           bossMode: state.bossMode,
           isBossDying: false,
+          reducedMotion: isReduced(),
+          lastImpactTier,
+          lastShakeTriggered: false,
           groundY,
           heroX: Math.round((cfg.heroX || 300) + Number(heroCfg.battleOffsetX || 0) + lungeOffset),
           heroY: Number(heroCfg.battleY || groundY),
@@ -319,13 +336,17 @@
           slashFxActive = true;
           slashFxClock = 0;
           const dmgVal = Number(next.damage || sm.previewDmg || 0);
+          lastImpactTier = next.bossMechanicEvent === 'CARAPACE_RESISTED' ? 'RESISTED'
+            : (next.bossMechanicEvent === 'CARAPACE_SHATTERED' ? 'LARGE'
+              : ((next.morphologyVerified || next.isTopicWord || next.bossMechanicEvent === 'CARAPACE_EXPOSED_HIT') ? 'MEDIUM' : 'SMALL'));
           activeFloatingLabel = sm.healHp ? `+${sm.healHp} HP` : (sm.mitigationPct ? `GUARD -${sm.mitigationPct}%` : (dmgVal > 0 ? `-${dmgVal}` : ''));
         }
         if (next && next.playBossTurn) {
-          bossTurnTimer = 420;
+          bossTurnTimer = isReduced() ? 220 : 420;
           state.bossMode = 'attack';
           state.heroMode = 'guard';
           bossFrame = 0;
+          activeHeroLabel = Number(next.bossDamage || 0) > 0 ? `-${Number(next.bossDamage)} HP` : '';
         }
         if (next && next.resetActors) {
           lungeTimer = 0;

@@ -6,6 +6,7 @@
  */
 (function () {
   const STORAGE_KEY = 'glp.theme';
+  const MOTION_STORAGE_KEY = 'glp.reducedMotion';
   const ACTIVE_SEASON = 'christmas';
 
   function resolveActiveSeason() {
@@ -22,15 +23,67 @@
     return resolveActiveSeason();
   }
 
-  function syncReducedMotionAttr() {
+  function getMotionQueryOverride() {
     try {
-      const reduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-      document.documentElement.dataset.motion = reduced ? 'reduced' : 'full';
-      return reduced;
+      const q = new URLSearchParams(window.location.search || '');
+      const val = q.get('reducedMotion');
+      if (val === '1' || val === 'true') return true;
+      if (val === '0' || val === 'false') return false;
+    } catch (e) {}
+    return null;
+  }
+
+  function getSavedMotionPreference() {
+    try {
+      const saved = window.localStorage.getItem(MOTION_STORAGE_KEY);
+      if (saved === 'reduced') return true;
+      if (saved === 'full') return false;
+    } catch (e) {}
+    return null;
+  }
+
+  let sessionMotionOverride = null;
+
+  function resolveReducedMotion() {
+    if (sessionMotionOverride !== null) return sessionMotionOverride;
+    const queryOverride = getMotionQueryOverride();
+    if (queryOverride !== null) return queryOverride;
+    const saved = getSavedMotionPreference();
+    if (saved !== null) return saved;
+    try {
+      return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     } catch (e) {
-      document.documentElement.dataset.motion = 'full';
       return false;
     }
+  }
+
+  function syncReducedMotionAttr(notify = false) {
+    const reduced = resolveReducedMotion();
+    const prev = document.documentElement.dataset.motion;
+    document.documentElement.dataset.motion = reduced ? 'reduced' : 'full';
+    if (notify || (prev && prev !== document.documentElement.dataset.motion)) {
+      try {
+        window.dispatchEvent(new CustomEvent('glp:motionchange', {
+          detail: { reduced, mode: document.documentElement.dataset.motion }
+        }));
+      } catch (e) {}
+    }
+    return reduced;
+  }
+
+  function setReducedMotion(value) {
+    if (value === null || value === undefined || value === 'system') {
+      sessionMotionOverride = null;
+      try { window.localStorage.removeItem(MOTION_STORAGE_KEY); } catch (e) {}
+    } else {
+      sessionMotionOverride = Boolean(value);
+      try { window.localStorage.setItem(MOTION_STORAGE_KEY, sessionMotionOverride ? 'reduced' : 'full'); } catch (e) {}
+    }
+    return syncReducedMotionAttr(true);
+  }
+
+  function toggleReducedMotion() {
+    return setReducedMotion(!resolveReducedMotion());
   }
 
   function getSavedThemePreference() {
@@ -122,7 +175,7 @@
   syncReducedMotionAttr();
   try {
     const motionMq = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
-    motionMq?.addEventListener?.('change', syncReducedMotionAttr);
+    motionMq?.addEventListener?.('change', () => syncReducedMotionAttr(true));
   } catch (e) {}
 
   window.LexTheme = {
@@ -136,7 +189,9 @@
   window.LexSeason = {
     isEnabled: isSeasonEnabled,
     getSeason: getSeasonMode,
-    isReducedMotion: () => document.documentElement.dataset.motion === 'reduced'
+    isReducedMotion: () => document.documentElement.dataset.motion === 'reduced',
+    setReducedMotion,
+    toggleReducedMotion
   };
 
   if (document.readyState === 'loading') {

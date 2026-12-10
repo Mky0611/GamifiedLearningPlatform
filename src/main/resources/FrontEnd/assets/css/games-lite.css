@@ -4,25 +4,48 @@
    ========================================================================== */
 
 .game-lite-shell {
-  padding: 24px 0 48px;
+  padding: 18px 0 40px;
 }
 
 .game-lite-hero,
 .game-card-lite,
 .mini-stats {
-  padding: 24px 28px;
+  padding: 20px 22px;
 }
 
 .game-lite-hero {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  gap: 24px;
+  gap: 18px;
   align-items: center;
   overflow: hidden;
-  border: 4px solid var(--wood-frame, #3c2a1a);
-  background: var(--wood-panel, #241710);
-  box-shadow: inset 2px 2px 0 #4a3424, inset -2px -2px 0 #150d08, 0 6px 0 0 rgba(0,0,0,0.5);
+  border: 3px solid #140d09;
+  background: var(--surface-wood, #241710);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4);
   color: #eeddc5;
+}
+
+.game-lite-hero--compact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+}
+
+.game-lite-hero--compact .game-lite-hero__copy {
+  gap: 6px;
+}
+
+.game-lite-hero--compact .section-title {
+  font-size: clamp(1.2rem, 2vw, 1.5rem);
+}
+
+.game-lite-hero--compact .game-lite-hero__actions {
+  margin-top: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
 }
 
 .game-lite-hero > *,
@@ -130,28 +153,28 @@
 
 .game-grid-lite {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: 24px;
-  margin-top: 24px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 18px;
+  margin-top: 18px;
   align-items: start;
 }
 
 .game-card-lite {
   display: grid;
-  gap: 18px;
-  border: 4px solid var(--wood-frame, #3c2a1a);
-  background: #faebd2;
-  box-shadow: inset 0 0 0 2px var(--gold-base, #d49b29), 0 6px 0 0 rgba(0,0,0,0.5);
-  color: var(--wood-dark, #1c120c);
+  gap: 16px;
+  border: 3px solid var(--border, #8b6d43);
+  background: var(--surface-panel, #fff7e6);
+  box-shadow: 0 4px 0 var(--shadow-elevated, rgba(0, 0, 0, 0.28));
+  color: var(--text-primary, #1c120c);
 }
 
 .mini-stats {
   display: grid;
-  gap: 16px;
+  gap: 14px;
   align-content: start;
-  border: 4px solid var(--wood-frame, #3c2a1a);
-  background: var(--wood-panel, #241710);
-  box-shadow: inset 2px 2px 0 #4a3424, inset -2px -2px 0 #150d08, 0 6px 0 0 rgba(0,0,0,0.5);
+  border: 3px solid #140d09;
+  background: var(--surface-wood, #241710);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4);
   color: #eeddc5;
 }
 
@@ -160,7 +183,18 @@
   justify-content: space-between;
   gap: 12px;
   align-items: flex-start;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  min-height: 92px;
+}
+.module-heading .rpg-status-pill {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+@media (max-width: 720px) {
+  .module-heading {
+    flex-wrap: wrap;
+    min-height: 0;
+  }
 }
 
 .module-pill {
@@ -184,12 +218,11 @@
 }
 
 .mini-stat-card {
-  padding: 12px 14px;
-  background: #1c120c;
-  border: 2px solid var(--wood-frame, #3c2a1a);
-  box-shadow: inset 1px 1px 0 #3a2517, inset -1px -1px 0 #0d0805;
+  padding: 10px 12px;
+  background: #1a120c;
+  border: 2px solid #4a3525;
   display: grid;
-  gap: 4px;
+  gap: 3px;
 }
 
 .mini-stat-card strong {
@@ -286,6 +319,10 @@
   transition: width 0.25s ease;
 }
 
+#quizMount {
+  min-height: 360px;
+}
+
 .quiz-question-card,
 .quiz-intro-card,
 .quiz-summary-card {
@@ -321,6 +358,7 @@
 }
 
 .quiz-set-option.is-active .small-muted,
+.quiz-set-option.is-active .quiz-set-option__meta,
 .quiz-set-option.is-active strong {
   color: #1c120c !important;
 }
@@ -331,7 +369,7 @@
   flex-wrap: wrap;
   font-size: 0.8rem;
   font-weight: 700;
-  color: #4d3927;
+  color: var(--text-secondary, #4d3927);
 }
 
 .quiz-actions-bar {
@@ -476,6 +514,13 @@
   .quiz-mastery-sync {
     animation: none !important;
   }
+}
+:root[data-motion="reduced"] .quiz-progress-bar .pixel-bar__fill,
+:root[data-motion="reduced"] .choice-btn {
+  transition: none !important;
+}
+:root[data-motion="reduced"] .quiz-mastery-sync {
+  animation: none !important;
 }
 
 /* Memory Tiles */

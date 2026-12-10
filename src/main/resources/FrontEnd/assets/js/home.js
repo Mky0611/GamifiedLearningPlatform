@@ -4,25 +4,25 @@
       icon: '/ui/assets/ui/kibyra/icon26.png',
       href: '/app/minigame',
       badge: 'RPG CHÍNH',
-      time: '3–5 PHÚT',
+      time: 'BẢNG 5×7',
       cta: 'Vào Đấu Boss',
-      shortDesc: 'Ghép từ trên bảng 5×5, tích Mana và tung chiêu hạ Boss.'
+      shortDesc: 'Ghép từ trên bảng 5×7, phá giáp Boss bằng biến thể hình thái và tung kỹ năng.'
     },
     VOLCARD: {
       icon: '/ui/assets/ui/kibyra/icon32.png',
       href: '/app/volcard',
       badge: 'FLASHCARD',
       time: 'CEFR & IT',
-      cta: 'Lật Thẻ',
-      shortDesc: 'Học nhanh từ vựng tiếng Anh & thuật ngữ IT kèm phát âm.'
+      cta: 'Mở Cổ Thư',
+      shortDesc: 'Học nhanh từ vựng CEFR & thuật ngữ IT kèm phát âm và kiểm tra Recall.'
     },
     QUIZ: {
       icon: '/ui/assets/ui/kibyra/icon37.png',
       href: '/app/quiz',
-      badge: 'ĐẤU TRÍ',
-      time: 'NHỊP NHANH',
+      badge: 'MASTERY',
+      time: 'SQL SRS',
       cta: 'Làm Quiz',
-      shortDesc: 'Trắc nghiệm phản xạ kiểm tra nghĩa từ và kiến thức cốt lõi.'
+      shortDesc: 'Trắc nghiệm tốc độ cao, tự động đồng bộ tiến độ ôn tập vào hàng đợi SRS.'
     },
     CODE_PUZZLE: {
       icon: '/ui/assets/ui/kibyra/icon27.png',
@@ -50,7 +50,7 @@
     }
   };
 
-  const ORDER = ['LEX_RAID', 'VOLCARD', 'QUIZ', 'CODE_PUZZLE', 'MEMORY', 'SPEED_MATH'];
+  const CORE_ORDER = ['LEX_RAID', 'VOLCARD', 'QUIZ'];
 
   function gameCard(game) {
     const code = String(game.code || '').toUpperCase();
@@ -68,7 +68,7 @@
     return `
       <article class="soft-card feature-card ${isMain ? 'is-flagship' : ''}" data-code="${window.appApi.escapeHtml(code)}">
         <div class="feature-card__art">
-          <img src="${meta.icon}" alt="${title}">
+          <img src="${meta.icon}" alt="" width="48" height="48">
           <span class="feature-card__badge">${window.appApi.escapeHtml(meta.badge)}</span>
         </div>
         <div>
@@ -88,18 +88,12 @@
     const defaults = [
       { code: 'LEX_RAID', name: 'Lex Raid · Đấu Boss' },
       { code: 'VOLCARD', name: 'Cổ Thư Volcard' },
-      { code: 'QUIZ', name: 'Quiz Phản Xạ' },
-      { code: 'CODE_PUZZLE', name: 'Code Puzzle' },
-      { code: 'MEMORY', name: 'Memory Match' },
-      { code: 'SPEED_MATH', name: 'Speed Math' }
+      { code: 'QUIZ', name: 'Quiz & Mastery' }
     ];
-    const incoming = Array.isArray(games) && games.length ? [...games] : defaults;
-    incoming.sort((a, b) => {
-      const ia = ORDER.indexOf(String(a.code || '').toUpperCase());
-      const ib = ORDER.indexOf(String(b.code || '').toUpperCase());
-      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-    });
-    el.innerHTML = incoming.map(gameCard).join('');
+    const incoming = Array.isArray(games) && games.length ? games : [];
+    const byCode = new Map(incoming.map((g) => [String(g.code || '').toUpperCase(), g]));
+    const coreGames = CORE_ORDER.map((code, idx) => byCode.get(code) || defaults[idx]);
+    el.innerHTML = coreGames.map(gameCard).join('');
   }
 
   function renderLeaderboard(users, mode = 'live') {
@@ -152,7 +146,7 @@
       description: 'Cua Khổng Lồ Crabby đang trấn giữ cổng cảng. Ghép từ tiếng Anh để phá giáp và mở khóa Arcane Mage!',
       boss: { name: 'Crabby' },
       boardRows: 5,
-      boardCols: 5,
+      boardCols: 7,
       difficulty: 'CHAPTER 1'
     };
     const href = `/app/minigame?stageId=${data.stageId || 1}`;
@@ -160,15 +154,15 @@
       <div class="hero-panel__content">
         <div class="hero-stage-top">
           <div>
-            <span class="section-kicker"><i class="bi bi-lightning-charge-fill"></i> Nhiệm Vụ Đề Xuất</span>
+            <span class="section-kicker"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i> Nhiệm Vụ Đề Xuất</span>
             <div class="hero-stage-name">${window.appApi.escapeHtml(data.name)}</div>
           </div>
-          <img class="hero-boss-avatar" src="/ui/assets/ui/avatars/portrait-boss-crabby.png" alt="Boss ${window.appApi.escapeHtml(data.boss?.name || 'Crabby')}">
+          <img class="hero-boss-avatar" src="/ui/assets/ui/avatars/portrait-boss-crabby.png" alt="Boss ${window.appApi.escapeHtml(data.boss?.name || 'Crabby')}" width="72" height="72">
         </div>
         <p class="hero-stage-desc">${window.appApi.escapeHtml(data.description || 'Sẵn sàng bước vào trận đánh từ vựng 5 đợt quái.')}</p>
         <div class="hero-stage-tags">
           <span class="hero-stage-tag">Boss: ${window.appApi.escapeHtml(data.boss?.name || 'Crabby')}</span>
-          <span class="hero-stage-tag">Bảng ${data.boardRows || 5}×${data.boardCols || 5}</span>
+          <span class="hero-stage-tag">Bảng ${data.boardRows || 5}×${data.boardCols || 7}</span>
           <span class="hero-stage-tag">5 Đợt Quái</span>
         </div>
         <div class="hero-stage-loot">
@@ -177,31 +171,24 @@
           <div><span>Chế Độ</span><strong>Chiến Dịch</strong></div>
         </div>
         <div class="hero-actions-row">
-          <a class="pixel-btn pixel-btn--primary" href="${href}"><i class="bi bi-controller"></i> Khiêu Chiến Ngay</a>
-          <a class="pixel-btn pixel-btn--wood" href="/app/account">Bản Đồ Ải</a>
+          <a class="pixel-btn pixel-btn--primary" href="${href}"><i class="bi bi-controller" aria-hidden="true"></i> Khiêu Chiến Ngay</a>
+          <a class="pixel-btn pixel-btn--wood" href="/app/account?tab=chapters">Bản Đồ Ải</a>
         </div>
       </div>`;
 
     grid.innerHTML = `
       <article class="soft-card stage-preview-card">
-        <span class="badge-soft"><i class="bi bi-stars"></i> Lộ Trình 30 Giây</span>
+        <span class="badge-soft"><i class="bi bi-diagram-3-fill" aria-hidden="true"></i> Vòng Lặp Học &amp; Tiến Hóa</span>
+        <h3 style="margin:2px 0 0;font-weight:800;font-size:1.08rem;color:var(--text-primary)">Từ Vựng → Đấu Boss → Quiz → Mastery</h3>
         <div class="loop-steps">
-          <div class="loop-step"><span>BƯỚC 01</span><strong>Nối chữ 5×5</strong></div>
-          <div class="loop-step"><span>BƯỚC 02</span><strong>Tích Mana</strong></div>
-          <div class="loop-step"><span>BƯỚC 03</span><strong>Tung Kỹ Năng</strong></div>
+          <div class="loop-step"><span>01 · CHIẾN THUẬT</span><strong>Ghép từ 5×7 &amp; biến thể</strong></div>
+          <div class="loop-step"><span>02 · PHÁ GIÁP</span><strong>Đòn hình thái &amp; Kỹ năng</strong></div>
+          <div class="loop-step"><span>03 · GHI NHỚ</span><strong>Quiz &amp; SQL Recall SRS</strong></div>
         </div>
+        <p class="muted" style="margin:0;font-size:0.86rem">4 lớp nhân vật · 27 kỹ năng Lv 1–3 · tiến độ từ vựng đồng bộ trực tiếp vào Sảnh Anh Hùng.</p>
         <div class="stage-preview-card__footer">
-          <span class="small-muted">77.017 từ tiếng Anh hợp lệ đều gây sát thương</span>
-          <a class="pixel-btn pixel-btn--primary" href="${href}">Thử Ngay</a>
-        </div>
-      </article>
-      <article class="soft-card stage-preview-card">
-        <span class="badge-soft"><i class="bi bi-diagram-3-fill"></i> Tiến Hóa RPG</span>
-        <div style="font-weight:800;font-size:1.02rem;color:var(--text-primary)">4 Lớp Nhân Vật · 27 Kỹ Năng · Word Mastery</div>
-        <p class="muted" style="margin:0;font-size:0.86rem">Nâng cấp kỹ năng Lv 1–3, thử chiêu trên Bù Nhìn Tập Luyện và ôn tập từ vựng chống quên.</p>
-        <div class="stage-preview-card__footer">
-          <span class="small-muted">Knight · Archer · Lancer · Mage</span>
-          <a class="pixel-btn pixel-btn--wood" href="/app/account">Mở Sảnh Anh Hùng</a>
+          <a class="pixel-btn pixel-btn--primary" href="/app/account?tab=mastery">Ôn Recall Ngay</a>
+          <a class="pixel-btn pixel-btn--wood" href="/app/account">Sảnh Anh Hùng</a>
         </div>
       </article>`;
   }

@@ -31,46 +31,40 @@
   <link rel="icon" type="image/png" href="/ui/assets/imgs/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&family=Lora:wght@600;700&family=Pixelify+Sans:wght@500;700&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Pixelify+Sans:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="/ui/assets/css/pixel-rpg.css">
   <link rel="stylesheet" href="/ui/assets/css/base.css">
   <link rel="stylesheet" href="/ui/assets/css/theme.css">
   <link rel="stylesheet" href="/ui/assets/css/volcard.css">
-  <link rel="stylesheet" href="/ui/assets/css/christmas-festival.css">
-  <script src="/ui/assets/js/theme-system.js"></script>
+  <link rel="preload" as="style" href="/ui/assets/css/christmas-festival.css" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="/ui/assets/css/christmas-festival.css"></noscript>
+  <script>(function(){try{var t=localStorage.getItem('glp.theme');if(t!=='daylight'&&t!=='moonlight'){t=matchMedia('(prefers-color-scheme: dark)').matches?'moonlight':'daylight'}var d=document.documentElement;d.dataset.theme=t;d.dataset.preferredTheme=t;d.dataset.season='christmas';var m=localStorage.getItem('glp.reducedMotion');d.dataset.motion=(m==='reduced'||(m!=='full'&&matchMedia('(prefers-reduced-motion: reduce)').matches))?'reduced':'full';}catch(e){}})();</script>
+  <script defer src="/ui/assets/js/theme-system.js"></script>
 </head>
 <body class="pixel-cursor" data-world="forest">
   <div class="app-shell">
     <header class="main-nav">
       <div class="page-container main-nav__inner">
         <a href="/app/home" class="brand">
-          <img class="brand__logo" src="/ui/assets/imgs/logo-mark.png" alt="Lex Raid emblem">
+          <img class="brand__logo" src="/ui/assets/imgs/logo-mark.png" alt="Lex Raid emblem" width="42" height="42">
           <span>Lex Raid</span>
         </a>
         <button class="mobile-nav-toggle" id="mobileNavToggle" type="button" aria-label="Mở menu"><i class="bi bi-list"></i></button>
         <nav class="nav-links" id="mainNavLinks">
-          <a class="nav-link-soft" href="/app/home"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon40.png" alt=""><span>Trang chủ</span></a>
-          <a class="nav-link-soft" href="/app/minigame"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon26.png" alt=""><span>Đấu Boss</span></a>
-          <a class="nav-link-soft is-active" href="/app/volcard"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon32.png" alt=""><span>Kho từ vựng</span></a>
-          <a class="nav-link-soft" href="/app/quiz"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon37.png" alt=""><span>Quiz</span></a>
-          <a class="nav-link-soft" href="/app/account"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon4.png" alt=""><span>Nhân vật</span></a>
+          <a class="nav-link-soft" href="/app/home"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon40.png" alt="" width="20" height="20"><span>Trang chủ</span></a>
+          <a class="nav-link-soft" href="/app/minigame"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon26.png" alt="" width="20" height="20"><span>Đấu Boss</span></a>
+          <a class="nav-link-soft is-active" href="/app/volcard"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon32.png" alt="" width="20" height="20"><span>Kho từ vựng</span></a>
+          <a class="nav-link-soft" href="/app/quiz"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon37.png" alt="" width="20" height="20"><span>Quiz</span></a>
+          <a class="nav-link-soft" href="/app/account"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon4.png" alt="" width="20" height="20"><span>Nhân vật</span></a>
           <div id="navUserArea"></div>
         </nav>
       </div>
     </header>
 
     <main class="page-container volcard-shell">
-      <div class="christmas-stage-ribbon christmas-only">
-        <div class="christmas-stage-ribbon__left">
-          <span class="xmas-pixel-art" data-xmas-svg="bell"></span>
-          <div>
-            <span class="christmas-stage-ribbon__title">WINTER SPELLBOOK · CHRISTMAS PIXEL FESTIVAL</span>
-            <span class="christmas-stage-ribbon__sub">Ôn tập thẻ bài thần chú dưới tuyết rơi nhẹ và ánh nến ấm áp</span>
-          </div>
-        </div>
-        <span class="christmas-stage-ribbon__tag"><span class="xmas-pixel-art" data-xmas-svg="tree" style="width:16px;height:16px"></span>Winter Study</span>
-      </div>
       <div class="volcard-grid">
         <section class="soft-card card-stage pixel-panel-parchment winter-snowcap-card">
           <div class="volcard-header-top">
@@ -84,12 +78,12 @@
             </span>
           </div>
 
-          <div class="volcard-progress-wrap" aria-label="Tiến độ xem bộ thẻ">
+          <div class="volcard-progress-wrap">
             <div class="volcard-progress-meta">
               <span id="volcardProgressText">Thẻ 0 / 0</span>
               <span id="volcardMasteryText">Đăng nhập để đồng bộ Word Mastery</span>
             </div>
-            <div class="pixel-bar volcard-progress-bar">
+            <div class="pixel-bar volcard-progress-bar" role="progressbar" aria-label="Tiến độ xem bộ thẻ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
               <div class="pixel-bar__fill pixel-bar__fill--xp" id="volcardProgressFill" style="width:0%"></div>
             </div>
           </div>
@@ -117,7 +111,7 @@
 
           <div class="flash-stage">
             <div>
-              <div class="flash-card" id="flashCard" tabindex="0" role="button" aria-label="Thẻ từ vựng, nhấn Enter hoặc Space để lật thẻ">
+              <div class="flash-card" id="flashCard" tabindex="0" role="region" aria-label="Thẻ từ vựng">
                 <div class="flash-card__inner">
                   <!-- Mặt trước: Từ tiếng Anh, POS, CEFR, IT Domain, Âm thanh -->
                   <div class="flash-face flash-face--front">
@@ -203,9 +197,9 @@
     </main>
   </div>
 
-  <script src="/ui/assets/js/world-environment.js"></script>
-  <script src="/ui/assets/js/christmas-festival.js"></script>
-  <script src="/ui/assets/js/api.js"></script>
-  <script src="/ui/assets/js/volcard.js"></script>
+  <script defer src="/ui/assets/js/world-environment.js"></script>
+  <script defer src="/ui/assets/js/christmas-festival.js"></script>
+  <script defer src="/ui/assets/js/api.js"></script>
+  <script defer src="/ui/assets/js/volcard.js"></script>
 </body>
 </html>

@@ -19,3 +19,16 @@ preview-server.js
 P0_QA_AUDIT.md
 *.md
 *.csv
+*.zip
+node_modules/
+package.json
+package-lock.json
+playwright.config.js
+playwright-report/
+test-results/
+qa-artifacts/
+lighthouse-reports/
+tests/
+scripts/
+P9_Originality_Research/
+P10_Game_Anything_Adoption/

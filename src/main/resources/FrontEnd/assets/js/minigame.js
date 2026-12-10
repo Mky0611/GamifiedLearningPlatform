@@ -53,7 +53,10 @@
     royalGuardActive: false,
     royalGuardMitigationPct: 0,
     royalGuardReflect: 0,
-    soundEnabled: false,
+    soundEnabled: (() => { try { return localStorage.getItem('glp.raidSound') === 'on'; } catch (e) { return false; } })(),
+    swingAudio: null,
+    forfeitConfirmTimer: null,
+    forfeitArmed: false,
     hintCharges: 3,
     hintsUsedCount: 0,
     boardSeedOffset: 0,
@@ -839,7 +842,7 @@
     state.transitioning = true;
     pauseTimer(true);
     const banner = document.getElementById('bossEntranceBanner');
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    const reduced = Boolean(window.LexSeason?.isReducedMotion?.() || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
     if (banner) {
       const bossTitle = themeLabel[state.bossTheme] || state.currentBossDetails?.name || 'Boss';
       const elementVal = state.currentBossDetails?.element || 'SHADOW';
@@ -893,7 +896,10 @@
     const mode = nextMode === 'practice' ? 'practice' : 'campaign';
     const { silent = false, skipTimer = false } = opts || {};
     if (!silent && state.raidSessionId && mode !== state.playMode && !state.finished) {
-      const targetUrl = `/app/minigame?stageId=${encodeURIComponent(state.stage?.stageId || stageId)}&mode=${mode}`;
+      const nextParams = new URLSearchParams(location.search || '');
+      nextParams.set('stageId', String(state.stage?.stageId || stageId));
+      nextParams.set('mode', mode);
+      const targetUrl = `/app/minigame?${nextParams.toString()}`;
       if (state.turn > 1 || state.discoveredWords.length > 0) {
         if (!window.confirm(`Chuyển sang ${mode === 'practice' ? 'Practice Mode' : 'Campaign Mode'} sẽ bắt đầu phiên chiến đấu mới trên SQL Server. Tiếp tục?`)) {
           return;
@@ -906,8 +912,14 @@
     const campaignBtn = document.getElementById('modeCampaignBtn');
     const practiceBtn = document.getElementById('modePracticeBtn');
     const modeBadge = document.getElementById('raidModeBadge');
-    if (campaignBtn) campaignBtn.classList.toggle('is-active', mode === 'campaign');
-    if (practiceBtn) practiceBtn.classList.toggle('is-active', mode === 'practice');
+    if (campaignBtn) {
+      campaignBtn.classList.toggle('is-active', mode === 'campaign');
+      campaignBtn.setAttribute('aria-pressed', String(mode === 'campaign'));
+    }
+    if (practiceBtn) {
+      practiceBtn.classList.toggle('is-active', mode === 'practice');
+      practiceBtn.setAttribute('aria-pressed', String(mode === 'practice'));
+    }
     if (modeBadge) {
       modeBadge.innerHTML = mode === 'practice'
         ? '<i class="bi bi-cup-hot-fill"></i> Practice Mode · Học thư giãn'
@@ -1299,6 +1311,38 @@
     setFillBar('bossRageBar', rage, maxRage);
     setFillBar('bossRageBarGhost', rage, maxRage);
 
+    const setProgressAria = (id, now, max) => {
+      const bar = document.getElementById(id);
+      if (!bar) return;
+      bar.setAttribute('aria-valuemax', String(Math.max(1, Number(max || 1))));
+      bar.setAttribute('aria-valuenow', String(Math.max(0, Number(now || 0))));
+    };
+    setProgressAria('playerHpProgress', state.playerHp, maxPlayerHp);
+    setProgressAria('bossHpProgress', hp, maxHp);
+    setProgressAria('bossShieldProgress', shield, maxShield || 1);
+    setProgressAria('bossRageProgress', rage, maxRage);
+
+    const hpPct = (state.playerHp / maxPlayerHp) * 100;
+    const isLowHp = state.playerHp > 0 && hpPct <= 30;
+    const turnMaxNum = state.playMode === 'practice' ? 999 : Math.max(1, Number(state.maxTurns || state.stage?.turnLimit || 10));
+    const turnsRemaining = Math.max(0, turnMaxNum - Number(state.turn || 1) + 1);
+    const isLowTurns = state.playMode !== 'practice' && !state.finished && turnsRemaining <= 2;
+    const fighterPanel = document.querySelector('.fighter-panel');
+    if (fighterPanel) fighterPanel.classList.toggle('is-danger-low', isLowHp || isLowTurns);
+    const dangerBadge = document.getElementById('playerDangerBadge');
+    if (dangerBadge) {
+      const alerts = [];
+      if (isLowHp) alerts.push(`HP thấp (${Math.round(hpPct)}%)`);
+      if (isLowTurns) alerts.push(`Còn ${turnsRemaining} lượt`);
+      if (alerts.length && !state.finished) {
+        dangerBadge.hidden = false;
+        dangerBadge.innerHTML = `<i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> <span>Cảnh báo: ${alerts.join(' · ')}</span>`;
+      } else {
+        dangerBadge.hidden = true;
+        dangerBadge.innerHTML = '';
+      }
+    }
+
     const bossAvatarImg = document.querySelector('.avatar-boss img');
     if (bossAvatarImg) {
       const theme = state.bossTheme || 'crabby';
@@ -1541,9 +1585,17 @@
     return `<span class="board-tile__letter ${klass}">${value || '&nbsp;'}</span>`;
   }
 
+  function formatTileAriaLabel(letter, row, col, orderNum = 0){
+    const ch = String(letter || '').toUpperCase() || 'trống';
+    const pos = `hàng ${row + 1} cột ${col + 1}`;
+    return orderNum > 0
+      ? `Chữ ${ch}, ${pos}, đã chọn thứ tự ${orderNum}`
+      : `Chữ ${ch}, ${pos}, chưa chọn`;
+  }
+
   function buildBoardMarkup(){
     return state.board.flatMap((row, rowIndex)=>row.map((ch, colIndex)=>`
-      <button class="board-tile" data-key="${boardKey(rowIndex, colIndex)}" data-row="${rowIndex}" data-col="${colIndex}" data-letter="${ch}" type="button">${renderTileLetter(ch)}</button>`)).join('');
+      <button class="board-tile" data-key="${boardKey(rowIndex, colIndex)}" data-row="${rowIndex}" data-col="${colIndex}" data-letter="${ch}" type="button" aria-pressed="false" aria-label="${formatTileAriaLabel(ch, rowIndex, colIndex, 0)}">${renderTileLetter(ch)}</button>`)).join('');
   }
 
   function syncBoardTiles(changedKeys = null){
@@ -1557,6 +1609,7 @@
       const letter = state.board[row]?.[col] || '';
       button.dataset.letter = letter;
       button.innerHTML = renderTileLetter(letter);
+      button.setAttribute('aria-label', formatTileAriaLabel(letter, row, col, 0));
     });
   }
 
@@ -1658,12 +1711,16 @@
     const invalid = new Set(invalidKeys);
     const evalState = evaluateLiveWordState(state.selected.map((t) => t.value || state.board[t.row]?.[t.col] || '').join(''));
     el.querySelectorAll('.board-tile').forEach((button)=>{
-      const key = button.dataset.key || boardKey(Number(button.dataset.row), Number(button.dataset.col));
-      const orderNum = orderByKey.get(key);
+      const r = Number(button.dataset.row);
+      const c = Number(button.dataset.col);
+      const key = button.dataset.key || boardKey(r, c);
+      const orderNum = orderByKey.get(key) || 0;
       const isSel = Boolean(orderNum);
       button.classList.toggle('is-selected', isSel);
       button.classList.toggle('is-valid-chain', isSel && evalState.isValid);
       button.classList.toggle('is-invalid', invalid.has(key));
+      button.setAttribute('aria-pressed', String(isSel));
+      button.setAttribute('aria-label', formatTileAriaLabel(button.dataset.letter, r, c, orderNum));
       let badge = button.querySelector('.board-tile__order');
       if (isSel) {
         if (!badge) {
@@ -1751,6 +1808,29 @@
       const button = event.target.closest('.board-tile');
       if (!button) return;
       addTileToPath(Number(button.dataset.row), Number(button.dataset.col));
+    });
+
+    el.addEventListener('pointercancel', () => {
+      state.dragging = false;
+      state.lastHoveredKey = '';
+    });
+
+    el.addEventListener('keydown', (event) => {
+      const button = event.target.closest('.board-tile');
+      if (!button) return;
+      const r = Number(button.dataset.row);
+      const c = Number(button.dataset.col);
+      const rows = state.board.length || 5;
+      const cols = state.board[0]?.length || 7;
+      let nr = r;
+      let nc = c;
+      if (event.key === 'ArrowRight') nc = (c + 1) % cols;
+      else if (event.key === 'ArrowLeft') nc = (c - 1 + cols) % cols;
+      else if (event.key === 'ArrowDown') nr = (r + 1) % rows;
+      else if (event.key === 'ArrowUp') nr = (r - 1 + rows) % rows;
+      else return;
+      event.preventDefault();
+      el.querySelector(`.board-tile[data-row="${nr}"][data-col="${nc}"]`)?.focus();
     });
   }
 
@@ -1913,7 +1993,7 @@
         const counterMsg = formatBossCounterText(res);
         const replayTag = res?.replayed ? ' · Đã đồng bộ lại lượt trước' : '';
         if (Number(res?.bossDamageToPlayer || 0) > 0) {
-          syncRendererState({ playBossTurn: true });
+          syncRendererState({ playBossTurn: true, bossDamage: Number(res.bossDamageToPlayer) });
           setHeroMode('guard', 600);
           playFrameMonster(state.bossTheme, 'attack', 750);
         }
@@ -2019,7 +2099,7 @@
       finalMessage = `${message} Royal Guard chặn đòn (-${bossDmg} HP thay vì -${rawBossDmg}${reflect ? `, phản ${reflect} băng` : ''}).`;
     }
     state.playerHp = Math.max(0, state.playerHp - bossDmg);
-    syncRendererState({ playBossTurn: true });
+    syncRendererState({ playBossTurn: true, bossDamage: bossDmg });
     setHeroMode('guard', 600);
     playFrameMonster(state.bossTheme, 'attack', 750);
     fillBars();
@@ -2597,15 +2677,20 @@
       };
       recordWordJournal(wordEntry);
       renderWordFeedback(wordEntry);
-      if (backendResult?.bossMechanicEvent === 'CARAPACE_SHATTERED') {
-        syncRendererState({ bossMechanicEvent: 'CARAPACE_SHATTERED' });
-      }
 
       if(!state.raidSessionId && !movedCoreFromSubmit && !coreSolved){
         nextReveal();
       }
 
-      syncRendererState({ playAttack: true, damage: damageDealt, isTopicWord: isTopicMatch || wordCategory === 'CORE' });
+      syncRendererState({
+        playAttack: true,
+        damage: damageDealt,
+        isTopicWord: isTopicMatch || wordCategory === 'CORE',
+        morphologyVerified: Boolean(backendResult?.morphologyVerified),
+        morphologyEffectLabel: backendResult?.morphologyEffectLabel || null,
+        bossMechanicEvent: backendResult?.bossMechanicEvent || null,
+        bossMechanicState: state.bossMechanicState || null
+      });
       setHeroMode('attack', 650);
       playFrameMonster(state.bossTheme, 'hit', 420);
 
@@ -2637,9 +2722,10 @@
         const counterText = formatBossCounterText(backendResult);
         const replayTag = backendResult.replayed ? ' · Đã đồng bộ lại lượt trước' : '';
         if (Number(backendResult.bossDamageToPlayer || 0) > 0) {
+          const bDmg = Number(backendResult.bossDamageToPlayer);
           setTimeout(() => {
             if (!state.finished) {
-              syncRendererState({ playBossTurn: true });
+              syncRendererState({ playBossTurn: true, bossDamage: bDmg });
               setHeroMode('guard', 500);
             }
           }, 420);
@@ -2757,12 +2843,19 @@
             manaGain: 0,
             meaningText: unlockedMeaning,
             hasMeaningCard: Boolean(unlockedMeaning),
-            solvedAsCore: true
+            solvedAsCore: true,
+            bossMechanicEvent: backendResult?.bossMechanicEvent || null
           };
           recordWordJournal(solvedEntry);
           renderWordFeedback(solvedEntry);
 
-          syncRendererState({ playAttack: true, damage: dmg, isTopicWord: true });
+          syncRendererState({
+            playAttack: true,
+            damage: dmg,
+            isTopicWord: true,
+            bossMechanicEvent: backendResult?.bossMechanicEvent || null,
+            bossMechanicState: state.bossMechanicState || null
+          });
           setHeroMode('attack', 650);
           playFrameMonster(state.bossTheme, 'hit', 500);
 
@@ -2789,9 +2882,10 @@
             return;
           }
           if (Number(backendResult.bossDamageToPlayer || 0) > 0) {
+            const bDmg = Number(backendResult.bossDamageToPlayer);
             setTimeout(() => {
               if (!state.finished) {
-                syncRendererState({ playBossTurn: true });
+                syncRendererState({ playBossTurn: true, bossDamage: bDmg });
                 setHeroMode('guard', 500);
               }
             }, 420);
@@ -2804,7 +2898,7 @@
         // Server ALREADY applied +5 shield penalty and authoritative Boss counterattack — NEVER double-call bossTurn()!
         if (!state.wrongWords.includes(guess)) state.wrongWords.push(guess);
         if (Number(backendResult.bossDamageToPlayer || 0) > 0) {
-          syncRendererState({ playBossTurn: true });
+          syncRendererState({ playBossTurn: true, bossDamage: Number(backendResult.bossDamageToPlayer) });
           setHeroMode('guard', 600);
           playFrameMonster(state.bossTheme, 'attack', 750);
         }
@@ -2998,6 +3092,7 @@
     const skills = getVisibleSkillsForDeck();
     const cycleBtn = document.getElementById('cycleBossPreviewBtn');
     if (cycleBtn) {
+      cycleBtn.hidden = isBackend;
       cycleBtn.disabled = isBackend || state.finished;
       cycleBtn.title = isBackend ? 'Đổi quái vật Preview chỉ dùng trong chế độ xem trước' : 'Đổi quái vật Preview (Slime & Skeleton)';
     }
@@ -3013,11 +3108,13 @@
     const metaPill = `<span class="skill-mp-pill" title="${isBackend ? 'Mana chiến đấu đồng bộ SQL Server' : 'Mana chiến đấu từ ghép từ vựng'}">${isBackend ? 'MP' : 'Demo MP'} ${state.previewMana}/${state.maxPreviewMana}</span>${guardPill}`;
     const deckLabel = state.skillDeck === 'spell' ? 'Loadout' : 'Phép (4)';
 
+    const isReduced = Boolean(window.LexSeason?.isReducedMotion?.());
     bar.innerHTML = `
       <div class="skill-bar-preview__meta">
         ${metaPill}
-        <button class="skill-deck-tab ${state.skillDeck === 'spell' ? 'is-active' : ''}" id="skillDeckToggle" type="button" title="Chuyển giữa Loadout Hero & Phép Nguyên Tố">${deckLabel}</button>
-        <button class="skill-sound-toggle ${state.soundEnabled ? 'is-on' : ''}" id="raidSoundBtn" type="button" title="${state.soundEnabled ? 'Tắt âm thanh VFX' : 'Bật âm thanh VFX (Mặc định tắt)'}" aria-label="Bật tắt âm thanh"><i class="bi ${state.soundEnabled ? 'bi-volume-up-fill' : 'bi-volume-mute-fill'}"></i></button>
+        <button class="skill-deck-tab ${state.skillDeck === 'spell' ? 'is-active' : ''}" id="skillDeckToggle" type="button" title="Chuyển giữa Loadout Hero & Phép Nguyên Tố" aria-pressed="${state.skillDeck === 'spell'}">${deckLabel}</button>
+        <button class="skill-sound-toggle ${state.soundEnabled ? 'is-on' : ''}" id="raidSoundBtn" type="button" title="${state.soundEnabled ? 'Tắt âm thanh VFX' : 'Bật âm thanh VFX (Mặc định tắt)'}" aria-label="${state.soundEnabled ? 'Tắt âm thanh VFX' : 'Bật âm thanh VFX'}" aria-pressed="${state.soundEnabled}"><i class="bi ${state.soundEnabled ? 'bi-volume-up-fill' : 'bi-volume-mute-fill'}" aria-hidden="true"></i></button>
+        <button class="skill-sound-toggle ${isReduced ? 'is-on' : ''}" id="raidMotionBtn" type="button" title="${isReduced ? 'Đang bật Giảm chuyển động · Nhấn để bật đầy đủ hiệu ứng' : 'Tắt rung lắc & bật Giảm chuyển động (Reduced Motion)'}" aria-label="${isReduced ? 'Đang bật Giảm chuyển động' : 'Bật Giảm chuyển động'}" aria-pressed="${isReduced}"><i class="bi ${isReduced ? 'bi-pause-circle-fill' : 'bi-stars'}" aria-hidden="true"></i></button>
       </div>
       ${skills.map((s) => {
         const elig = getStaticSkillEligibility(s);
@@ -3044,7 +3141,18 @@
     if (sndBtn) {
       sndBtn.addEventListener('click', () => {
         state.soundEnabled = !state.soundEnabled;
+        try { localStorage.setItem('glp.raidSound', state.soundEnabled ? 'on' : 'off'); } catch (e) {}
         renderSkillBar();
+      });
+    }
+    const motionBtn = document.getElementById('raidMotionBtn');
+    if (motionBtn) {
+      motionBtn.addEventListener('click', () => {
+        const nextReduced = window.LexSeason?.toggleReducedMotion?.();
+        renderSkillBar();
+        renderStatus(nextReduced
+          ? 'Đã bật chế độ Giảm chuyển động (tắt rung màn hình và hoạt ảnh lớn).'
+          : 'Đã bật lại hiệu ứng chiến đấu đầy đủ.', 'info');
       });
     }
   }
@@ -3052,9 +3160,12 @@
   function playSwingSfx(){
     if (!state.soundEnabled || typeof Audio === 'undefined') return;
     try {
-      const audio = new Audio('/ui/assets/audio/fx-slash-swing.wav');
-      audio.volume = 0.25;
-      audio.play().catch(() => {});
+      if (!state.swingAudio) {
+        state.swingAudio = new Audio('/ui/assets/audio/fx-slash-swing.wav');
+        state.swingAudio.volume = 0.25;
+      }
+      state.swingAudio.currentTime = 0;
+      state.swingAudio.play().catch(() => {});
     } catch (e) {}
   }
 
@@ -3158,7 +3269,13 @@
 
           state.activeSkillId = skill.id;
           playSwingSfx();
-          syncRendererState({ playSkill: true, skillMeta: skill, damage: totalSkillDmg });
+          syncRendererState({
+            playSkill: true,
+            skillMeta: skill,
+            damage: totalSkillDmg,
+            bossMechanicEvent: res?.bossMechanicEvent || null,
+            bossMechanicState: state.bossMechanicState || null
+          });
           setHeroMode(skill.heroAnim === 'guard' ? 'guard' : 'attack', 650);
           if (totalSkillDmg > 0) {
             playFrameMonster(state.bossTheme, 'hit', 420);
@@ -3175,9 +3292,10 @@
           const effectSummary = totalSkillDmg > 0
             ? `gây ${totalSkillDmg} sát thương`
             : (Number(res.healHp || 0) > 0 ? `hồi +${res.healHp} HP` : 'kích hoạt hiệu ứng');
+          const carapaceNote = res?.bossMechanicEvent === 'CARAPACE_EXPOSED_HIT' ? ' · Xuyên Giáp Vỡ (+35% DMG)' : '';
           const replayTag = res.replayed ? ' · Đã đồng bộ lại' : '';
           renderStatus(
-            `${skill.name} (Lv${res.skillLevel || skill.level || 1}): ${effectSummary} · MP ${state.previewMana}/${state.maxPreviewMana}${waveAdvanced ? ` · Đợt ${state.waveIndex}/${state.totalWaves}!` : ''}${replayTag}`,
+            `${skill.name} (Lv${res.skillLevel || skill.level || 1}): ${effectSummary}${carapaceNote} · MP ${state.previewMana}/${state.maxPreviewMana}${waveAdvanced ? ` · Đợt ${state.waveIndex}/${state.totalWaves}!` : ''}${replayTag}`,
             'success',
             { badge: 'SERVER SKILL' }
           );
@@ -3524,11 +3642,45 @@
     // Start turn timer only after interactive board is mounted and rendered
     tickTimer(true);
 
-    document.getElementById('submitWordBtn').onclick = () => { playSwingSfx(); return submitWord(); };
-    document.getElementById('guessCoreBtn').onclick = () => { playSwingSfx(); return guessCoreWord(); };
-    document.getElementById('clearPathBtn').onclick = ()=>resetSelection();
-    document.getElementById('passTurnBtn')?.addEventListener('click', () => bossTurn('Bạn bỏ lượt, boss phản công.', 'PASS'));
-    document.getElementById('finishBattleBtn').onclick = ()=>finishBattle(false);
+    function disarmForfeitConfirm() {
+      if (state.forfeitConfirmTimer) {
+        clearTimeout(state.forfeitConfirmTimer);
+        state.forfeitConfirmTimer = null;
+      }
+      state.forfeitArmed = false;
+      const btn = document.getElementById('finishBattleBtn');
+      if (btn) {
+        btn.classList.remove('pixel-btn--confirm-armed');
+        btn.innerHTML = '<i class="bi bi-flag" aria-hidden="true"></i> Kết Thúc';
+      }
+    }
+
+    document.getElementById('submitWordBtn').onclick = () => { disarmForfeitConfirm(); playSwingSfx(); return submitWord(); };
+    document.getElementById('guessCoreBtn').onclick = () => { disarmForfeitConfirm(); playSwingSfx(); return guessCoreWord(); };
+    document.getElementById('clearPathBtn').onclick = () => { disarmForfeitConfirm(); resetSelection(); };
+    document.getElementById('passTurnBtn')?.addEventListener('click', () => { disarmForfeitConfirm(); bossTurn('Bạn bỏ lượt, boss phản công.', 'PASS'); });
+    document.getElementById('finishBattleBtn').onclick = () => {
+      if (state.finished) return;
+      if (!state.forfeitArmed) {
+        state.forfeitArmed = true;
+        const btn = document.getElementById('finishBattleBtn');
+        if (btn) {
+          btn.classList.add('pixel-btn--confirm-armed');
+          btn.innerHTML = '<i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Xác nhận thoát?';
+        }
+        renderStatus('Bấm "Xác nhận thoát?" lần nữa trong 4 giây để kết thúc sớm trận đấu (hoặc nhấn Esc để hủy).', 'warning');
+        state.forfeitConfirmTimer = setTimeout(disarmForfeitConfirm, 4000);
+        return;
+      }
+      disarmForfeitConfirm();
+      finishBattle(false);
+    };
+    window.addEventListener('blur', () => {
+      state.dragging = false;
+      state.lastHoveredKey = '';
+      disarmForfeitConfirm();
+    });
+    window.addEventListener('glp:motionchange', () => renderSkillBar());
     document.getElementById('finishRetrySyncBtn')?.addEventListener('click', () => {
       if (state.raidSessionId) requestServerFinishConfirmation(state.lastFinishWin);
     });
@@ -3558,6 +3710,12 @@
         return;
       }
       if (e.key === 'Escape') {
+        if (state.forfeitArmed) {
+          e.preventDefault();
+          disarmForfeitConfirm();
+          renderStatus('Đã hủy yêu cầu kết thúc trận.', 'info');
+          return;
+        }
         if (state.selected.length) {
           e.preventDefault();
           resetSelection();
@@ -3665,6 +3823,25 @@
             e.preventDefault();
             first.focus();
           }
+        }
+      });
+    }
+
+    // Trap keyboard Tab navigation inside Finish Result dialog while open
+    const finishOverlayEl = document.getElementById('finishOverlay');
+    if (finishOverlayEl) {
+      document.addEventListener('keydown', (e) => {
+        if (!finishOverlayEl.classList.contains('is-open') || e.key !== 'Tab') return;
+        const focusables = getModalFocusable(finishOverlayEl);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
         }
       });
     }

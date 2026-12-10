@@ -30,29 +30,34 @@
   }
   </script>
   <link rel="icon" type="image/png" href="/ui/assets/imgs/favicon.png">
+  <link rel="preload" as="image" href="/ui/assets/backgrounds/worlds/mountain-dusk/mountain-dusk-a.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&family=Lora:wght@600;700&family=Pixelify+Sans:wght@500;700&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Pixelify+Sans:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="/ui/assets/css/pixel-rpg.css">
   <link rel="stylesheet" href="/ui/assets/css/base.css">
   <link rel="stylesheet" href="/ui/assets/css/theme.css">
   <link rel="stylesheet" href="/ui/assets/css/minigame.css">
-  <link rel="stylesheet" href="/ui/assets/css/christmas-festival.css">
-  <script src="/ui/assets/js/theme-system.js"></script>
+  <link rel="preload" as="style" href="/ui/assets/css/christmas-festival.css" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="/ui/assets/css/christmas-festival.css"></noscript>
+  <script>(function(){try{var t=localStorage.getItem('glp.theme');if(t!=='daylight'&&t!=='moonlight'){t=matchMedia('(prefers-color-scheme: dark)').matches?'moonlight':'daylight'}var d=document.documentElement;d.dataset.theme=t;d.dataset.preferredTheme=t;d.dataset.season='christmas';var q=new URLSearchParams(location.search).get('reducedMotion');var m=localStorage.getItem('glp.reducedMotion');var r=(q==='1'||q==='true')?true:(q==='0'||q==='false')?false:(m==='reduced'?true:(m==='full'?false:matchMedia('(prefers-reduced-motion: reduce)').matches));d.dataset.motion=r?'reduced':'full';}catch(e){}})();</script>
+  <script defer src="/ui/assets/js/theme-system.js"></script>
 </head>
 <body class="raid-body pixel-cursor" data-world="mountain-dusk">
 <div class="app-shell">
   <header class="main-nav">
     <div class="page-container main-nav__inner">
-      <a href="/app/home" class="brand"><img class="brand__logo" src="/ui/assets/imgs/logo-mark.png" alt="Lex Raid emblem"><span>Lex Raid</span></a>
+      <a href="/app/home" class="brand"><img class="brand__logo" src="/ui/assets/imgs/logo-mark.png" alt="Lex Raid emblem" width="42" height="42"><span>Lex Raid</span></a>
       <button class="mobile-nav-toggle" id="mobileNavToggle" type="button" aria-label="Mở menu"><i class="bi bi-list"></i></button>
       <nav class="nav-links" id="mainNavLinks">
-        <a class="nav-link-soft" href="/app/home"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon40.png" alt=""><span>Trang chủ</span></a>
-        <a class="nav-link-soft is-active" href="/app/minigame"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon26.png" alt=""><span>Đấu Boss</span></a>
-        <a class="nav-link-soft" href="/app/volcard"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon32.png" alt=""><span>Kho từ vựng</span></a>
-        <a class="nav-link-soft" href="/app/quiz"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon37.png" alt=""><span>Quiz</span></a>
-        <a class="nav-link-soft" href="/app/account"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon4.png" alt=""><span>Nhân vật</span></a>
+        <a class="nav-link-soft" href="/app/home"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon40.png" alt="" width="20" height="20"><span>Trang chủ</span></a>
+        <a class="nav-link-soft is-active" href="/app/minigame"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon26.png" alt="" width="20" height="20"><span>Đấu Boss</span></a>
+        <a class="nav-link-soft" href="/app/volcard"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon32.png" alt="" width="20" height="20"><span>Kho từ vựng</span></a>
+        <a class="nav-link-soft" href="/app/quiz"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon37.png" alt="" width="20" height="20"><span>Quiz</span></a>
+        <a class="nav-link-soft" href="/app/account"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon4.png" alt="" width="20" height="20"><span>Nhân vật</span></a>
         <div id="navUserArea"></div>
       </nav>
     </div>
@@ -62,18 +67,14 @@
     <section class="soft-card pixel-panel-wood raid-header winter-snowcap-card">
       <div class="raid-header__grid">
         <div class="raid-header__title-wrap">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <span class="section-kicker" id="raidModeBadge"><i class="bi bi-shield-shaded"></i> Campaign · Boss Hunt</span>
-            <span class="xmas-pixel-art christmas-only" data-xmas-svg="wreath" style="width:20px;height:20px"></span>
-          </div>
+          <span class="section-kicker" id="raidModeBadge"><i class="bi bi-shield-shaded" aria-hidden="true"></i> Campaign · Boss Hunt</span>
           <h1 class="raid-title" id="stageTitle">Đang tải ải...</h1>
           <p class="raid-sub" id="stageSubtitle" style="margin: 2px 0 0;">Ghép từ tiếng Anh bất kỳ để tấn công và hồi Mana; từ thuộc chủ đề gây +30% sát thương!</p>
         </div>
         <div class="raid-header__brand">
           <div class="raid-mode-switch" role="group" aria-label="Chế độ chơi">
-            <span class="xmas-pixel-art christmas-only" data-xmas-svg="lantern" style="width:20px;height:20px;margin-right:4px"></span>
-            <button class="pixel-chip-btn is-active" id="modeCampaignBtn" type="button">Campaign</button>
-            <button class="pixel-chip-btn" id="modePracticeBtn" type="button">Practice</button>
+            <button class="pixel-chip-btn is-active" id="modeCampaignBtn" type="button" aria-pressed="true">Campaign</button>
+            <button class="pixel-chip-btn" id="modePracticeBtn" type="button" aria-pressed="false">Practice</button>
           </div>
           <div class="raid-chip-row" id="stageChipRow"></div>
         </div>
@@ -83,7 +84,7 @@
     <section class="raid-layout">
       <aside class="soft-card fighter-panel raid-cell raid-cell--fighter">
         <div class="hud-compact-top">
-          <div class="avatar-hero"><img id="heroAvatarImg" src="/ui/assets/ui/avatars/portrait-hero-warrior.png" alt="hero avatar"></div>
+          <div class="avatar-hero"><img id="heroAvatarImg" src="/ui/assets/ui/avatars/portrait-hero-warrior.png" alt="hero avatar" width="44" height="44"></div>
           <div class="hud-compact-meta">
             <div class="hud-title-line">
               <strong id="playerName">Hiệp Sĩ Lexia</strong>
@@ -93,8 +94,9 @@
           </div>
         </div>
         <div class="bar-stack bar-stack--player">
-          <div><div class="pixel-bar__label"><span><i class="bi bi-heart-fill me-1" style="color: #ef4444;"></i> HP</span><strong id="playerHpValue">100 / 100</strong></div><div class="pixel-bar pixel-bar--segmented"><div class="pixel-bar__fill pixel-bar__fill--ghost pixel-bar__fill--player" id="playerHpBarGhost"></div><div class="pixel-bar__fill pixel-bar__fill--player" id="playerHpBar"></div></div></div>
+          <div><div class="pixel-bar__label"><span><i class="bi bi-heart-fill me-1" style="color: #ef4444;" aria-hidden="true"></i> HP</span><strong id="playerHpValue">100 / 100</strong></div><div class="pixel-bar pixel-bar--segmented" id="playerHpProgress" role="progressbar" aria-label="Máu người chơi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="pixel-bar__fill pixel-bar__fill--ghost pixel-bar__fill--player" id="playerHpBarGhost"></div><div class="pixel-bar__fill pixel-bar__fill--player" id="playerHpBar"></div></div></div>
         </div>
+        <div class="player-danger-badge" id="playerDangerBadge" hidden role="status" aria-live="polite"></div>
         <div class="fighter-kv fighter-kv--inline">
           <div class="fighter-kv__row"><span>Turn</span><strong id="turnValue">1/5</strong></div>
           <div class="fighter-kv__row"><span>Timer</span><strong id="timerValue">00:45</strong></div>
@@ -105,7 +107,7 @@
 
       <aside class="soft-card boss-panel raid-cell raid-cell--boss">
         <div class="hud-compact-top">
-          <div class="avatar-boss"><img src="/ui/assets/ui/avatars/portrait-boss-crabby.png" alt="boss avatar"></div>
+          <div class="avatar-boss"><img src="/ui/assets/ui/avatars/portrait-boss-crabby.png" alt="boss avatar" width="44" height="44"></div>
           <div class="hud-compact-meta">
             <div class="boss-title-row">
               <span class="boss-crown-badge" id="bossCrownBadge" style="display:none"><i class="bi bi-trophy-fill"></i> BOSS</span>
@@ -114,10 +116,10 @@
               <span class="phase-pill" id="bossPhaseBadge">P1</span>
               <span class="element-badge" id="bossElement">Arcane</span>
               <button class="info-btn" id="bossInfoBtn" type="button" title="Xem thông tin quái vật" aria-label="Xem thông tin quái vật">
-                <img src="/ui/assets/ui/kibyra/icon5.png" alt="">
+                <img src="/ui/assets/ui/kibyra/icon5.png" alt="" width="20" height="20">
               </button>
               <button class="info-btn" id="cycleBossPreviewBtn" type="button" title="Đổi quái vật Preview (Slime & Skeleton)" aria-label="Đổi quái vật Preview">
-                <img src="/ui/assets/ui/kibyra/icon33.png" alt="">
+                <img src="/ui/assets/ui/kibyra/icon33.png" alt="" width="20" height="20">
               </button>
             </div>
             <div class="boss-telegraph-row" id="bossTelegraphBar">
@@ -128,10 +130,10 @@
           </div>
         </div>
         <div class="bar-stack bar-stack--boss">
-          <div><div class="pixel-bar__label"><span><i class="bi bi-skull-fill me-1 text-danger"></i> HP</span><strong id="bossHpValue">100 / 100</strong></div><div class="pixel-bar pixel-bar--segmented"><div class="pixel-bar__fill pixel-bar__fill--ghost pixel-bar__fill--hp" id="bossHpBarGhost"></div><div class="pixel-bar__fill pixel-bar__fill--hp" id="bossHpBar"></div></div></div>
+          <div><div class="pixel-bar__label"><span><i class="bi bi-skull-fill me-1 text-danger" aria-hidden="true"></i> HP</span><strong id="bossHpValue">100 / 100</strong></div><div class="pixel-bar pixel-bar--segmented" id="bossHpProgress" role="progressbar" aria-label="Máu Boss" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="pixel-bar__fill pixel-bar__fill--ghost pixel-bar__fill--hp" id="bossHpBarGhost"></div><div class="pixel-bar__fill pixel-bar__fill--hp" id="bossHpBar"></div></div></div>
           <div class="bar-stack-split">
-            <div><div class="pixel-bar__label"><span><i class="bi bi-shield-fill me-1 text-primary"></i> Shield</span><strong id="bossShieldValue">30 / 30</strong></div><div class="pixel-bar"><div class="pixel-bar__fill pixel-bar__fill--ghost pixel-bar__fill--shield" id="bossShieldBarGhost"></div><div class="pixel-bar__fill pixel-bar__fill--shield" id="bossShieldBar"></div></div></div>
-            <div><div class="pixel-bar__label"><span><i class="bi bi-lightning-fill me-1 text-warning"></i> Rage</span><strong id="bossRageValue">0 / 20</strong></div><div class="pixel-bar"><div class="pixel-bar__fill pixel-bar__fill--ghost pixel-bar__fill--rage" id="bossRageBarGhost"></div><div class="pixel-bar__fill pixel-bar__fill--rage" id="bossRageBar"></div></div></div>
+            <div><div class="pixel-bar__label"><span><i class="bi bi-shield-fill me-1 text-primary" aria-hidden="true"></i> Shield</span><strong id="bossShieldValue">30 / 30</strong></div><div class="pixel-bar" id="bossShieldProgress" role="progressbar" aria-label="Giáp Boss" aria-valuemin="0" aria-valuemax="30" aria-valuenow="30"><div class="pixel-bar__fill pixel-bar__fill--ghost pixel-bar__fill--shield" id="bossShieldBarGhost"></div><div class="pixel-bar__fill pixel-bar__fill--shield" id="bossShieldBar"></div></div></div>
+            <div><div class="pixel-bar__label"><span><i class="bi bi-lightning-fill me-1 text-warning" aria-hidden="true"></i> Rage</span><strong id="bossRageValue">0 / 20</strong></div><div class="pixel-bar" id="bossRageProgress" role="progressbar" aria-label="Nộ Boss" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0"><div class="pixel-bar__fill pixel-bar__fill--ghost pixel-bar__fill--rage" id="bossRageBarGhost"></div><div class="pixel-bar__fill pixel-bar__fill--rage" id="bossRageBar"></div></div></div>
           </div>
         </div>
         <div class="boss-kv boss-kv--inline">
@@ -143,7 +145,7 @@
 
       <section class="soft-card arena-panel raid-cell raid-cell--arena">
         <div class="battle-stage battle-stage--engine">
-          <div id="raidPhaserMount" class="raid-phaser-mount"></div>
+          <div id="raidPhaserMount" class="raid-phaser-mount" aria-hidden="true"></div>
           <div class="battle-stage__actors battle-stage__actors--fallback" aria-hidden="true">
             <div class="left"><div class="pixel-unit pixel-unit--warrior is-idle" id="heroStageSprite"></div></div>
             <div class="right">
@@ -167,8 +169,8 @@
         </div>
         <div class="raid-engine-note" id="raidEngineNote"></div>
         <div class="skill-bar-preview" id="knightSkillBar" role="toolbar" aria-label="Kỹ năng &amp; Phép thuật Hiệp sĩ"></div>
-        <div id="wordFeedbackToast" class="word-feedback-toast" aria-live="polite"></div>
-        <div id="raidStatus" class="raid-status-wrap"></div>
+        <div id="wordFeedbackToast" class="word-feedback-toast" role="status" aria-live="polite"></div>
+        <div id="raidStatus" class="raid-status-wrap" role="status" aria-live="polite" aria-atomic="true"></div>
       </section>
 
       <div class="attack-dock raid-cell raid-cell--dock" id="attackDock">
@@ -210,7 +212,7 @@
             <button class="pixel-btn pixel-btn--wood" id="finishBattleBtn" type="button" style="min-height: 36px; font-size: 0.74rem; margin-left: auto;"><i class="bi bi-flag"></i> Kết Thúc</button>
           </div>
           <div class="board-kbd-hint" id="boardKbdHint">
-            <i class="bi bi-keyboard" aria-hidden="true"></i> Phím tắt: gõ <strong>A–Z</strong> chọn chữ · <strong>Backspace</strong> lùi · <strong>Enter</strong> tấn công · <strong>Esc</strong> xóa
+            <i class="bi bi-keyboard" aria-hidden="true"></i> Phím tắt: gõ <strong>A–Z</strong> hoặc <strong>↑↓←→ + Enter</strong> chọn chữ · <strong>Backspace</strong> lùi · <strong>Enter</strong> tấn công · <strong>Esc</strong> xóa
           </div>
           <div class="board-objectives-section">
             <div class="mini-wood-card">
@@ -286,22 +288,22 @@
   </div>
 </div>
 
-<script src="/ui/assets/vendor/phaser.min.js"></script>
-<script src="/ui/assets/js/world-environment.js"></script>
-<script src="/ui/assets/js/christmas-festival.js"></script>
-<script src="/ui/assets/js/api.js"></script>
-<script src="/ui/assets/js/phaser/raid-config.js"></script>
-<script src="/ui/assets/js/raid-registry.js"></script>
-<script src="/ui/assets/js/progression-store.js"></script>
-<script src="/ui/assets/js/phaser/boot-scene.js"></script>
-<script src="/ui/assets/js/phaser/battle-scene.js"></script>
-<script src="/ui/assets/js/phaser/ui-scene.js"></script>
-<script src="/ui/assets/js/phaser/cursor-system.js"></script>
-<script src="/ui/assets/js/phaser/raid-phaser-main.js"></script>
-<script src="/ui/assets/js/raid-phaser-embed.js"></script>
-<script src="/ui/assets/js/combat-balance.js"></script>
-<script src="/ui/assets/js/encounter-registry.js"></script>
-<script src="/ui/assets/js/minigame.js"></script>
+<script defer src="/ui/assets/vendor/phaser.min.js"></script>
+<script defer src="/ui/assets/js/world-environment.js"></script>
+<script defer src="/ui/assets/js/christmas-festival.js"></script>
+<script defer src="/ui/assets/js/api.js"></script>
+<script defer src="/ui/assets/js/phaser/raid-config.js"></script>
+<script defer src="/ui/assets/js/raid-registry.js"></script>
+<script defer src="/ui/assets/js/progression-store.js"></script>
+<script defer src="/ui/assets/js/phaser/boot-scene.js"></script>
+<script defer src="/ui/assets/js/phaser/battle-scene.js"></script>
+<script defer src="/ui/assets/js/phaser/ui-scene.js"></script>
+<script defer src="/ui/assets/js/phaser/cursor-system.js"></script>
+<script defer src="/ui/assets/js/phaser/raid-phaser-main.js"></script>
+<script defer src="/ui/assets/js/raid-phaser-embed.js"></script>
+<script defer src="/ui/assets/js/combat-balance.js"></script>
+<script defer src="/ui/assets/js/encounter-registry.js"></script>
+<script defer src="/ui/assets/js/minigame.js"></script>
 <div class="pixel-modal" id="bossInfoModal" role="dialog" aria-modal="true" aria-labelledby="modalBossName">
   <div class="pixel-modal__content">
     <div class="pixel-modal__header">

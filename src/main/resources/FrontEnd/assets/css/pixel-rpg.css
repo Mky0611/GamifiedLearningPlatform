@@ -47,15 +47,15 @@
   --rage-shadow: #9a3412;
   --gold-coin: #f59e0b;
 
-  /* Ink & Dual-Script Typography (VN diacritics safe) */
+  /* Ink & Dual-Script Typography (VN diacritics safe — 3 lean webfont families) */
   --ink-deep: #140e0a;
   --ink-primary: #281b12;
   --ink-muted: #5c4636;
-  --font-fantasy: 'Lora', 'Be Vietnam Pro', Georgia, serif;
-  --font-pixel: 'Pixelify Sans', 'Silkscreen', 'JetBrains Mono', monospace;
+  --font-fantasy: 'Pixelify Sans', 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-pixel: 'Pixelify Sans', 'JetBrains Mono', monospace;
   --font-display: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   --font-body: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', 'VT323', ui-monospace, monospace;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   /* Stepped Shadows & Spacing Grid */
   --pixel-shadow-sm: 0 2px 0 0 rgba(0, 0, 0, 0.4);
@@ -70,20 +70,16 @@
 }
 
 /* ==============================================================================
- * REAL 9-SLICE FANTASY PANELS (Stitched Tiny Swords & Kenney Textures)
+ * CRISP MINIMAL PIXEL RPG PANELS (Clean 3px frames, high readability, zero bloat)
  * ============================================================================== */
 .pixel-panel,
 .pixel-panel-parchment {
   position: relative;
-  background-color: var(--parchment-base);
-  color: var(--ink-primary);
-  border-style: solid;
-  border-width: 10px;
+  background-color: var(--surface-panel, var(--parchment-light));
+  color: var(--text-primary, var(--ink-primary));
+  border: 3px solid var(--border, #8b6d43);
   border-radius: 0 !important;
-  border-image-source: url('/ui/assets/ui/slices/paper-regular.png');
-  border-image-slice: 44 52 45 52;
-  border-image-repeat: stretch;
-  box-shadow: inset 0 0 0 2px #d4b887, var(--pixel-shadow-md);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 0 rgba(20, 13, 9, 0.28);
   box-sizing: border-box;
 }
 
@@ -91,42 +87,30 @@
   position: relative;
   background-color: var(--parchment-light);
   color: var(--ink-primary);
-  border-style: solid;
-  border-width: 18px 20px 22px 20px;
+  border: 3px solid var(--border, #8b6d43);
   border-radius: 0 !important;
-  border-image-source: url('/ui/assets/ui/slices/banner-scroll.png');
-  border-image-slice: 68 84 111 100 fill;
-  border-image-repeat: stretch;
-  filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.45));
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 4px 0 rgba(0, 0, 0, 0.35);
   box-sizing: border-box;
 }
 
 .pixel-panel-wood {
   position: relative;
-  background-color: #261911;
-  background-image: linear-gradient(180deg, rgba(31, 20, 14, 0.94), rgba(22, 15, 10, 0.97));
-  color: #fff4df;
-  border-style: solid;
-  border-width: 12px;
+  background-color: var(--surface-wood, #241811);
+  background-image: linear-gradient(180deg, rgba(34, 24, 18, 0.96), rgba(22, 16, 12, 0.98));
+  color: var(--text-on-dark, #fff4df);
+  border: 3px solid #140d09;
   border-radius: 0 !important;
-  border-image-source: url('/ui/assets/ui/slices/wood-board.png');
-  border-image-slice: 85 84 103 84;
-  border-image-repeat: stretch;
-  box-shadow: inset 0 0 0 2px rgba(212, 155, 41, 0.5), var(--pixel-shadow-md);
+  box-shadow: inset 0 1px 0 rgba(255, 235, 179, 0.16), 0 4px 0 rgba(0, 0, 0, 0.44);
   box-sizing: border-box;
 }
 
 .pixel-panel-special {
   position: relative;
-  background-color: #242b35;
+  background-color: #212a36;
   color: #f4efe6;
-  border-style: solid;
-  border-width: 14px;
+  border: 3px solid #10161e;
   border-radius: 0 !important;
-  border-image-source: url('/ui/assets/ui/slices/paper-special.png');
-  border-image-slice: 44 55 43 55;
-  border-image-repeat: stretch;
-  box-shadow: inset 0 0 0 2px rgba(246, 195, 68, 0.35), var(--pixel-shadow-md);
+  box-shadow: inset 0 1px 0 rgba(246, 195, 68, 0.25), 0 4px 0 rgba(0, 0, 0, 0.44);
   box-sizing: border-box;
 }
 
@@ -162,7 +146,7 @@
 }
 
 /* ==============================================================================
- * REAL 3-SLICE FANTASY RIBBON HEADERS
+ * CRISP PIXEL SECTION BADGES / RIBBONS
  * ============================================================================== */
 .pixel-ribbon,
 .pixel-banner {
@@ -170,42 +154,41 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 6px 34px;
-  font-family: var(--font-display);
-  font-size: 0.92rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
+  gap: 7px;
+  min-height: 32px;
+  padding: 5px 12px;
+  font-family: var(--font-pixel);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #fff9ec;
-  text-shadow: 2px 2px 0 #1c120c;
-  border-style: solid;
-  border-width: 8px 28px;
-  border-image-source: url('/ui/assets/ui/slices/ribbon-red.png');
-  border-image-slice: 0 97 0 98 fill;
-  border-image-repeat: stretch;
-  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.45));
-  background: transparent;
+  background: #a62629;
+  border: 2px solid #140d09;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 2px 0 rgba(0, 0, 0, 0.35);
   box-sizing: border-box;
+  width: fit-content;
 }
 
 .pixel-ribbon--blue {
-  border-image-source: url('/ui/assets/ui/slices/ribbon-blue.png');
+  background: #1d4ed8;
+  color: #ffffff;
 }
 
 .pixel-ribbon--red {
-  border-image-source: url('/ui/assets/ui/slices/ribbon-red.png');
+  background: #a62629;
+  color: #fff9ec;
 }
 
 .pixel-ribbon--gold {
+  background: var(--gold-bright);
   color: #1c120c;
-  text-shadow: 1px 1px 0 rgba(255, 245, 210, 0.75);
-  border-image-source: url('/ui/assets/ui/slices/ribbon-yellow.png');
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 0 rgba(0, 0, 0, 0.3);
 }
 
 .pixel-ribbon--purple {
-  border-image-source: url('/ui/assets/ui/slices/ribbon-purple.png');
+  background: #6d28d9;
+  color: #ffffff;
 }
 
 /* ==============================================================================
@@ -782,16 +765,12 @@
   width: min(460px, 100%);
   max-height: calc(100vh - 32px);
   overflow-y: auto;
-  background: #efe0bf;
-  color: #281b12;
-  border-style: solid;
-  border-width: 12px;
-  border-image-source: url('/ui/assets/ui/slices/paper-regular.png');
-  border-image-slice: 44 52 45 52;
-  border-image-repeat: stretch;
-  box-shadow: inset 0 0 0 2px #c8a974, 0 12px 0 rgba(0, 0, 0, 0.6);
+  background: var(--surface-panel, #fff7e6);
+  color: var(--text-primary, #281b12);
+  border: 3px solid var(--border, #5b3e2b);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 0 rgba(0, 0, 0, 0.5);
   padding: 20px 22px;
-  animation: rpgDialogPopIn 0.26s cubic-bezier(0.18, 0.89, 0.32, 1.12) forwards;
+  animation: rpgDialogPopIn 0.24s cubic-bezier(0.18, 0.89, 0.32, 1.12) forwards;
 }
 
 .rpg-modal-overlay.is-closing .rpg-modal-dialog {

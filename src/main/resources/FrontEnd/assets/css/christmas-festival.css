@@ -179,7 +179,7 @@ html[data-season="christmas"] .main-nav {
   position: relative;
 }
 
-/* Shared Festive Snow-Cap trim */
+/* Shared Festive Snow-Cap trim — subtle 2px icy frost top highlight (zero striped noise) */
 html[data-season="christmas"] .winter-snowcap-card {
   position: relative;
 }
@@ -187,20 +187,13 @@ html[data-season="christmas"] .winter-snowcap-card {
 html[data-season="christmas"] .winter-snowcap-card::before {
   content: '';
   position: absolute;
-  left: -3px;
-  right: -3px;
-  top: -5px;
-  height: 5px;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
   pointer-events: none;
-  background: repeating-linear-gradient(
-    90deg,
-    #f4f9ff 0 18px,
-    #cfe7ff 18px 26px,
-    transparent 26px 32px,
-    #f4f9ff 32px 54px
-  );
-  border-top: 2px solid #09111f;
-  z-index: 3;
+  background: linear-gradient(90deg, transparent 0%, rgba(186, 230, 253, 0.72) 25%, rgba(244, 249, 255, 0.9) 50%, rgba(186, 230, 253, 0.72) 75%, transparent 100%);
+  z-index: 2;
 }
 
 /* Home Christmas Pixel Festival Hero Banner (compact, zero layout obstruction) */
@@ -388,18 +381,18 @@ html[data-season="christmas"] .quiz-summary-card {
 }
 
 html[data-season="christmas"] .raid-header {
-  border-bottom: 3px solid #7dd3fc;
-  box-shadow: inset 0 0 0 2px #1e6b3a, inset 0 2px 0 rgba(186, 230, 253, 0.45), 0 4px 0 rgba(9, 17, 31, 0.5);
+  border-bottom: 3px solid #38bdf8;
+  box-shadow: 0 3px 0 rgba(9, 17, 31, 0.42);
 }
 
 html[data-season="christmas"] .arena-panel {
-  border-color: #144d2a;
-  box-shadow: inset 0 0 0 2px #d49b29, 0 4px 0 rgba(9, 17, 31, 0.55);
+  border-color: #21573a;
+  box-shadow: 0 4px 0 rgba(9, 17, 31, 0.48);
 }
 
 html[data-season="christmas"] .board-shell {
-  border-color: #144d2a;
-  box-shadow: inset -3px -3px 0 #1b3126, inset 3px 3px 0 #3f6b53, 0 5px 0 rgba(9, 17, 31, 0.48);
+  border-color: #21573a;
+  box-shadow: 0 4px 0 rgba(9, 17, 31, 0.44);
 }
 
 html[data-season="christmas"][data-theme="daylight"] .festival-banner {
@@ -521,7 +514,7 @@ html[data-season="christmas"] .rpg-toast {
   }
 }
 
-/* Reduced Motion Respect (Section 6) */
+/* Reduced Motion Respect (Section 6 + in-game data-motion toggle) */
 @media (prefers-reduced-motion: reduce) {
   .christmas-bulb {
     animation: none !important;
@@ -530,4 +523,11 @@ html[data-season="christmas"] .rpg-toast {
   .festival-banner__cta:hover {
     transform: none !important;
   }
+}
+:root[data-motion="reduced"] .christmas-bulb {
+  animation: none !important;
+  opacity: 1 !important;
+}
+:root[data-motion="reduced"] .festival-banner__cta:hover {
+  transform: none !important;
 }

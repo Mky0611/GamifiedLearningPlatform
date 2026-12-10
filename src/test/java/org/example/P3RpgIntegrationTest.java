@@ -45,18 +45,25 @@ class P3RpgIntegrationTest {
 
     @Test
     void viewControllerPreservesQueryParamsAndStage6PracticeAndSkillsPersistOnP6Test() throws Exception {
-        // BUG-002: ViewController must preserve query parameters on 302 redirects (raw query & param map)
-        mockMvc.perform(get("/app/minigame?qa=1&stageId=6&mode=practice"))
-                .andExpect(status().isFound())
-                .andExpect(header().string("Location", "/ui/src/pages/minigame.html?qa=1&stageId=6&mode=practice"));
+        // BUG-002 / V1 Perf: ViewController forwards directly (200 OK, zero redirect round-trip) while preserving query params on the request
+        MvcResult miniRes = mockMvc.perform(get("/app/minigame?qa=1&stageId=6&mode=practice"))
+                .andExpect(status().isOk())
+                .andExpect(forwardedUrl("/ui/src/pages/minigame.html"))
+                .andReturn();
+        assertEquals("qa=1&stageId=6&mode=practice", miniRes.getRequest().getQueryString());
 
-        mockMvc.perform(get("/app/volcard").param("setId", "1").param("cefr", "B1"))
-                .andExpect(status().isFound())
-                .andExpect(header().string("Location", "/ui/src/pages/volcard.html?setId=1&cefr=B1"));
+        MvcResult volRes = mockMvc.perform(get("/app/volcard").param("setId", "1").param("cefr", "B1"))
+                .andExpect(status().isOk())
+                .andExpect(forwardedUrl("/ui/src/pages/volcard.html"))
+                .andReturn();
+        assertEquals("1", volRes.getRequest().getParameter("setId"));
+        assertEquals("B1", volRes.getRequest().getParameter("cefr"));
 
-        mockMvc.perform(get("/").param("lang", "vi"))
-                .andExpect(status().isFound())
-                .andExpect(header().string("Location", "/app/home?lang=vi"));
+        MvcResult rootRes = mockMvc.perform(get("/").param("lang", "vi"))
+                .andExpect(status().isOk())
+                .andExpect(forwardedUrl("/ui/src/pages/home.html"))
+                .andReturn();
+        assertEquals("vi", rootRes.getRequest().getParameter("lang"));
 
         // Register isolated test player
         String suffix = String.valueOf(System.currentTimeMillis());

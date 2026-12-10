@@ -342,7 +342,7 @@
             <p class="small-muted">Đúng ${correctCount}/${total} câu · Tổng EXP hiện tại: ${Number(res.newXpTotal || 0).toLocaleString('vi-VN')} XP (Lv ${Number(res.newLevel || 1)}).</p>
             <div class="quiz-actions-bar">
               <button class="pixel-btn pixel-btn--primary" type="button" data-quiz-restart>Làm lượt mới</button>
-              <a class="pixel-btn ${hasDueWords ? 'pixel-btn--emerald' : 'pixel-btn--wood'}" href="/app/account"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> ${hasDueWords ? 'Ôn Recall Ngay' : 'Xem Mastery & Nhân vật'}</a>
+              <a class="pixel-btn ${hasDueWords ? 'pixel-btn--emerald' : 'pixel-btn--wood'}" href="/app/account?tab=mastery"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> ${hasDueWords ? 'Ôn Recall Ngay' : 'Xem Mastery & Nhân vật'}</a>
               <a class="pixel-btn pixel-btn--wood" href="/app/home">Về Home</a>
             </div>
           </div>`;

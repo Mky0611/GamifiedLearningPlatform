@@ -31,69 +31,49 @@
   <link rel="icon" type="image/png" href="/ui/assets/imgs/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&family=Lora:wght@600;700&family=Pixelify+Sans:wght@500;700&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Pixelify+Sans:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet"><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="/ui/assets/css/pixel-rpg.css">
   <link rel="stylesheet" href="/ui/assets/css/base.css">
   <link rel="stylesheet" href="/ui/assets/css/theme.css">
   <link rel="stylesheet" href="/ui/assets/css/games-lite.css">
-  <link rel="stylesheet" href="/ui/assets/css/christmas-festival.css">
-  <script src="/ui/assets/js/theme-system.js"></script>
+  <link rel="preload" as="style" href="/ui/assets/css/christmas-festival.css" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="/ui/assets/css/christmas-festival.css"></noscript>
+  <script>(function(){try{var t=localStorage.getItem('glp.theme');if(t!=='daylight'&&t!=='moonlight'){t=matchMedia('(prefers-color-scheme: dark)').matches?'moonlight':'daylight'}var d=document.documentElement;d.dataset.theme=t;d.dataset.preferredTheme=t;d.dataset.season='christmas';var m=localStorage.getItem('glp.reducedMotion');d.dataset.motion=(m==='reduced'||(m!=='full'&&matchMedia('(prefers-reduced-motion: reduce)').matches))?'reduced':'full';}catch(e){}})();</script>
+  <script defer src="/ui/assets/js/theme-system.js"></script>
 </head>
 <body class="pixel-cursor" data-world="academy">
   <div class="app-shell">
     <header class="main-nav">
       <div class="page-container main-nav__inner">
         <a href="/app/home" class="brand">
-          <img class="brand__logo" src="/ui/assets/imgs/logo-mark.png" alt="Lex Raid emblem">
+          <img class="brand__logo" src="/ui/assets/imgs/logo-mark.png" alt="Lex Raid emblem" width="42" height="42">
           <span>Lex Raid</span>
         </a>
         <button class="mobile-nav-toggle" id="mobileNavToggle" type="button" aria-label="Mở menu"><i class="bi bi-list"></i></button>
         <nav class="nav-links" id="mainNavLinks">
-          <a class="nav-link-soft" href="/app/home"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon40.png" alt=""><span>Trang chủ</span></a>
-          <a class="nav-link-soft" href="/app/minigame"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon26.png" alt=""><span>Đấu Boss</span></a>
-          <a class="nav-link-soft" href="/app/volcard"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon32.png" alt=""><span>Kho từ vựng</span></a>
-          <a class="nav-link-soft is-active" href="/app/quiz"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon37.png" alt=""><span>Quiz</span></a>
-          <a class="nav-link-soft" href="/app/account"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon4.png" alt=""><span>Nhân vật</span></a>
+          <a class="nav-link-soft" href="/app/home"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon40.png" alt="" width="20" height="20"><span>Trang chủ</span></a>
+          <a class="nav-link-soft" href="/app/minigame"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon26.png" alt="" width="20" height="20"><span>Đấu Boss</span></a>
+          <a class="nav-link-soft" href="/app/volcard"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon32.png" alt="" width="20" height="20"><span>Kho từ vựng</span></a>
+          <a class="nav-link-soft is-active" href="/app/quiz"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon37.png" alt="" width="20" height="20"><span>Quiz</span></a>
+          <a class="nav-link-soft" href="/app/account"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon4.png" alt="" width="20" height="20"><span>Nhân vật</span></a>
           <div id="navUserArea"></div>
         </nav>
       </div>
     </header>
 
     <main class="page-container game-lite-shell">
-      <div class="christmas-stage-ribbon christmas-only">
-        <div class="christmas-stage-ribbon__left">
-          <span class="xmas-pixel-art" data-xmas-svg="candy"></span>
-          <div>
-            <span class="christmas-stage-ribbon__title">HOLIDAY TRIAL · CHRISTMAS PIXEL QUIZ</span>
-            <span class="christmas-stage-ribbon__sub">Hoàn thành khảo hạch mùa đông để nhận điểm XP xác thực từ máy chủ</span>
-          </div>
-        </div>
-        <span class="christmas-stage-ribbon__tag"><span class="xmas-pixel-art" data-xmas-svg="gifts" style="width:16px;height:16px"></span>Festive Quiz</span>
-      </div>
-      <section class="soft-card game-lite-hero pixel-panel-wood winter-snowcap-card">
+      <section class="soft-card game-lite-hero game-lite-hero--compact pixel-panel-wood winter-snowcap-card">
         <div class="game-lite-hero__copy">
-          <span class="section-kicker"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon53.png" alt=""> Học Viện Hoàng Gia · Quiz Challenge</span>
-          <h1 class="section-title">Khảo Hạch Từ Vựng CEFR &amp; Thuật Ngữ IT</h1>
-          <p class="section-text">Vượt qua các câu hỏi trắc nghiệm tiếng Anh chuyên ngành để tích lũy EXP, rèn luyện phản xạ từ vựng trước giờ săn Boss.</p>
-          <div class="game-lite-hero__facts">
-            <span class="hero-fact">English / IT Terms</span>
-            <span class="hero-fact">CEFR A1–C2</span>
-            <span class="hero-fact">Tích lũy EXP</span>
-          </div>
-          <div class="game-lite-hero__actions">
-            <a class="pixel-btn pixel-btn--primary" href="/app/minigame"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon17.png" alt=""> Sang Đấu Boss</a>
-            <a class="pixel-btn pixel-btn--wood" href="/app/volcard"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon32.png" alt=""> Ôn Cổ Thư</a>
-          </div>
+          <span class="section-kicker"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon53.png" alt="" width="20" height="20"> Quiz &amp; Mastery · CEFR &amp; IT</span>
+          <h1 class="section-title">Khảo Hạch Từ Vựng &amp; Đồng Bộ SRS</h1>
+          <p class="section-text">Trắc nghiệm nhanh bằng phím <strong>1–4</strong> &amp; <strong>Enter</strong>; kết quả tự động cập nhật hàng đợi ôn tập Recall.</p>
         </div>
-        <div class="game-lite-hero__art game-lite-hero__art--compact">
-          <div class="academy-crest-card">
-            <img src="/ui/assets/ui/kibyra/icon53.png" alt="Royal Academy Crest">
-            <div>
-              <strong>Royal Academy</strong>
-              <span>Trả lời đúng liên tiếp để mở khóa danh hiệu học viện.</span>
-            </div>
-          </div>
+        <div class="game-lite-hero__actions">
+          <a class="pixel-btn pixel-btn--primary" href="/app/minigame"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon17.png" alt="" width="20" height="20"> Sang Đấu Boss</a>
+          <a class="pixel-btn pixel-btn--wood" href="/app/volcard"><img class="nav-pixel-icon" src="/ui/assets/ui/kibyra/icon32.png" alt="" width="20" height="20"> Ôn Cổ Thư</a>
         </div>
       </section>
 
@@ -110,8 +90,8 @@
               <span id="quizModeText">Đang chuẩn bị...</span>
             </span>
           </div>
-          <div class="quiz-progress-bar-wrap" aria-label="Tiến độ câu hỏi">
-            <div class="pixel-bar quiz-progress-bar">
+          <div class="quiz-progress-bar-wrap">
+            <div class="pixel-bar quiz-progress-bar" role="progressbar" aria-label="Tiến độ câu hỏi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
               <div class="pixel-bar__fill pixel-bar__fill--xp" id="quizProgressBar" style="width: 0%;"></div>
             </div>
           </div>
@@ -140,18 +120,20 @@
     </main>
   </div>
 
-  <script src="/ui/assets/js/world-environment.js"></script>
-  <script src="/ui/assets/js/christmas-festival.js"></script>
-  <script src="/ui/assets/js/api.js"></script>
-  <script src="/ui/assets/js/games-lite.js"></script>
+  <script defer src="/ui/assets/js/world-environment.js"></script>
+  <script defer src="/ui/assets/js/christmas-festival.js"></script>
+  <script defer src="/ui/assets/js/api.js"></script>
+  <script defer src="/ui/assets/js/games-lite.js"></script>
   <script>
-    window.gamesLite.initShell();
-    window.gamesLite.mountQuiz({
-      mountId: 'quizMount',
-      scoreId: 'quizScore',
-      progressId: 'quizProgress',
-      streakId: 'quizStreak',
-      noteId: 'quizNote'
+    document.addEventListener('DOMContentLoaded', function () {
+      window.gamesLite.initShell();
+      window.gamesLite.mountQuiz({
+        mountId: 'quizMount',
+        scoreId: 'quizScore',
+        progressId: 'quizProgress',
+        streakId: 'quizStreak',
+        noteId: 'quizNote'
+      });
     });
   </script>
 </body>

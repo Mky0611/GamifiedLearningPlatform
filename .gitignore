@@ -10,6 +10,10 @@ __pycache__/
 *.pyc
 *.log
 *.tmp
+playwright-report/
+test-results/
+qa-artifacts/
+lighthouse-reports/
 
 # Secrets and environment files
 .env

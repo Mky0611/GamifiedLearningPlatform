@@ -225,7 +225,7 @@ html[data-theme="moonlight"] body:not(.raid-body) .nav-link-soft.is-active {
   border-color: var(--border);
 }
 
-/* Light/Slate Parchment Panels */
+/* Light/Slate Parchment Panels — Crisp minimal 3px Pixel RPG frames */
 html[data-theme="daylight"] body:not(.raid-body) .soft-card:not(.pixel-panel-wood),
 html[data-theme="moonlight"] body:not(.raid-body) .soft-card:not(.pixel-panel-wood),
 html[data-theme="daylight"] body:not(.raid-body) .paper-card:not(.pixel-panel-wood),
@@ -245,7 +245,13 @@ html[data-theme="moonlight"] body:not(.raid-body) .hero-card {
   background-color: var(--surface-panel);
   color: var(--text-primary);
   border-color: var(--border);
-  box-shadow: 0 6px 0 var(--shadow-elevated);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 0 var(--shadow-elevated);
+}
+
+html[data-theme="moonlight"] body:not(.raid-body) .pixel-panel-wood {
+  background-color: var(--surface-wood);
+  background-image: linear-gradient(180deg, #24303c 0%, #1a232d 100%);
+  border-color: #465b6e;
 }
 
 html[data-theme="daylight"] body:not(.raid-body) .muted,
@@ -269,6 +275,14 @@ html[data-theme="moonlight"] body:not(.raid-body) h2,
 html[data-theme="moonlight"] body:not(.raid-body) h3,
 html[data-theme="moonlight"] body:not(.raid-body) .section-title {
   color: var(--text-primary);
+}
+html[data-theme="daylight"] body:not(.raid-body) .pixel-ribbon--gold,
+html[data-theme="moonlight"] body:not(.raid-body) .pixel-ribbon--gold {
+  color: #1c120c !important;
+}
+html[data-theme="daylight"] body:not(.raid-body) .pixel-ribbon:not(.pixel-ribbon--gold),
+html[data-theme="moonlight"] body:not(.raid-body) .pixel-ribbon:not(.pixel-ribbon--gold) {
+  color: #fff9ec !important;
 }
 
 /* Keep explicit hero/section headings over dark world backdrop sharp in both modes */
@@ -454,10 +468,10 @@ html[data-theme="daylight"] body.raid-body .raid-header {
 }
 html[data-theme="daylight"] body.raid-body .fighter-panel,
 html[data-theme="daylight"] body.raid-body .boss-panel {
-  background: #fff9ec;
+  background: #fffaf0;
   color: #1d2633;
-  border-color: #144d2a;
-  box-shadow: inset 0 0 0 2px #d49b29, 0 4px 0 rgba(15, 23, 42, 0.22);
+  border-color: #1c5332;
+  box-shadow: 0 3px 0 rgba(15, 23, 42, 0.18);
 }
 html[data-theme="daylight"] body.raid-body .boss-panel.is-chapter-boss {
   background: linear-gradient(180deg, #fff0ef 0%, #ffe0de 100%) !important;
@@ -485,8 +499,8 @@ html[data-theme="daylight"] body.raid-body .boss-kv__row strong {
 }
 html[data-theme="daylight"] body.raid-body .arena-panel {
   background: #f5efe0;
-  border-color: #144d2a;
-  box-shadow: inset 0 0 0 2px #d49b29, 0 5px 0 rgba(15, 23, 42, 0.24);
+  border-color: #1c5332;
+  box-shadow: 0 4px 0 rgba(15, 23, 42, 0.2);
 }
 html[data-theme="daylight"] body.raid-body .skill-bar-preview {
   background: #ede2c9;
@@ -505,9 +519,32 @@ html[data-theme="daylight"] body.raid-body .skill-preview-chip:hover:not(:disabl
 }
 html[data-theme="daylight"] body.raid-body .skill-preview-chip:disabled {
   background: #e5dcc6;
-  color: #6b5a49;
-  border-color: #b5a389;
+  color: #4a3a2a;
+  border-color: #9e8a6e;
 }
+html[data-theme="daylight"] body.raid-body .skill-preview-chip__cd {
+  color: #1d4ed8;
+}
+html[data-theme="daylight"] body.raid-body .skill-preview-chip:disabled .skill-preview-chip__cd {
+  color: #374151;
+}
+html[data-theme="daylight"] body.raid-body .telegraph-pill {
+  color: #78350f;
+  background: #fef3c7;
+  border-color: #b45309;
+}
+html[data-theme="daylight"] body.raid-body .telegraph-pill.is-danger {
+  color: #7f1d1d;
+  background: #fee2e2;
+  border-color: #dc2626;
+}
+html[data-theme="daylight"] body.raid-body .element-badge--fire { color: #7c2d12; background: #ffedd5; border-color: #c2410c; }
+html[data-theme="daylight"] body.raid-body .element-badge--water { color: #0c4a6e; background: #e0f2fe; border-color: #0369a1; }
+html[data-theme="daylight"] body.raid-body .element-badge--shadow { color: #3b0764; background: #f3e8ff; border-color: #7e22ce; }
+html[data-theme="daylight"] body.raid-body .element-badge--arcane { color: #831843; background: #fce7f3; border-color: #be185d; }
+html[data-theme="daylight"] body.raid-body .element-badge--void { color: #1f2937; background: #e5e7eb; border-color: #4b5563; }
+html[data-theme="daylight"] body.raid-body .element-badge--ice { color: #164e63; background: #cffafe; border-color: #0e7490; }
+html[data-theme="daylight"] body.raid-body .element-badge--tech { color: #14532d; background: #dcfce7; border-color: #15803d; }
 html[data-theme="daylight"] body.raid-body .board-shell {
   background: linear-gradient(180deg, #e7f0ec 0%, #d8e6df 100%);
   color: #1b2430;
@@ -581,23 +618,24 @@ html[data-theme="moonlight"] body.raid-body .main-nav {
 html[data-theme="moonlight"] body.raid-body .fighter-panel,
 html[data-theme="moonlight"] body.raid-body .boss-panel {
   background: #162233;
-  border-color: #2d4360;
-  box-shadow: inset 0 0 0 2px #d49b29, 0 4px 0 rgba(4, 9, 18, 0.65);
+  border-color: #36506e;
+  box-shadow: 0 3px 0 rgba(4, 9, 18, 0.55);
 }
 html[data-theme="moonlight"] body.raid-body .arena-panel {
   background: #121c2a;
-  border-color: #1e6b3a;
+  border-color: #2b5442;
+  box-shadow: 0 4px 0 rgba(4, 9, 18, 0.55);
 }
 html[data-theme="moonlight"] body.raid-body .board-shell {
   background: linear-gradient(180deg, #1b2a3c 0%, #131e2c 100%);
-  border-color: #1e6b3a;
-  box-shadow: inset -3px -3px 0 #0c141f, inset 3px 3px 0 #314b68, 0 5px 0 rgba(4, 9, 18, 0.6);
+  border-color: #2b5442;
+  box-shadow: inset 0 1px 0 rgba(139, 224, 255, 0.14), 0 4px 0 rgba(4, 9, 18, 0.55);
 }
 html[data-theme="moonlight"] body.raid-body .paper-card {
   background: #1a2738;
   color: #f3e9d2;
-  border-color: #1e6b3a;
-  box-shadow: inset 0 0 0 2px #d49b29, 0 4px 0 rgba(4, 9, 18, 0.55);
+  border-color: #36506e;
+  box-shadow: 0 3px 0 rgba(4, 9, 18, 0.45);
 }
 html[data-theme="moonlight"] body.raid-body .paper-card .muted {
   color: #cbd5e1;
