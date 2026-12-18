@@ -110,3 +110,115 @@
   padding: 4px 0;
   box-sizing: border-box;
 }
+
+/* Compact Tiny Swords 9-slice buttons (balanced RPG proportions, no oversized bricks) */
+.ts-btn--compact {
+  min-height: 38px;
+  padding: 0 12px;
+  border-width: 10px 12px;
+  font-size: 0.82rem;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+/* Authentic Tiny Swords 3-slice Bar Tracks + 4-Tone Glossy Fills (V5)
+   Dark solid background-color fallbacks guarantee WCAG AA contrast for overlaid values */
+.ts-bar {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  border-style: solid;
+  border-image-repeat: stretch;
+  image-rendering: pixelated;
+  background-color: #16100d;
+  overflow: hidden;
+  border-radius: 0 !important;
+}
+.ts-bar--big {
+  height: 22px;
+  border-width: 0 11px;
+  border-image-source: url('/ui/assets/ui/slices/tiny-stitched/bar-base.png');
+  border-image-slice: 0 24 0 24 fill;
+}
+.ts-bar--sml {
+  height: 15px;
+  border-width: 0 9px;
+  border-image-source: url('/ui/assets/ui/slices/smallbar-track.png');
+  border-image-slice: 0 15 0 15 fill;
+}
+.ts-bar__cavity {
+  position: absolute;
+  left: -5px;
+  right: -5px;
+  top: 23%;
+  bottom: 29%;
+  overflow: hidden;
+  background-color: #140e0b;
+}
+.ts-bar--sml .ts-bar__cavity {
+  left: -4px;
+  right: -4px;
+  top: 26%;
+  bottom: 26%;
+}
+.ts-bar__fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  transform-origin: left center;
+  transition: transform 0.28s cubic-bezier(0.25, 0.8, 0.25, 1), width 0.28s ease;
+}
+.ts-bar__fill--hp-green {
+  background-color: #115e32 !important;
+  background-image: url('/ui/assets/ui/slices/tiny-stitched/fill-hp-green.png') !important;
+}
+.ts-bar__fill--hp-red {
+  background-color: #8b182a !important;
+  background-image: url('/ui/assets/ui/slices/tiny-stitched/fill-hp-red.png') !important;
+}
+.ts-bar__fill--mp-blue {
+  background-color: #134696 !important;
+  background-image: url('/ui/assets/ui/slices/tiny-stitched/fill-mp-blue.png') !important;
+}
+.ts-bar__fill--shield-ice {
+  background-color: #1d4b63 !important;
+  background-image: url('/ui/assets/ui/slices/tiny-stitched/fill-shield-ice.png') !important;
+}
+.ts-bar__fill--rage-amber {
+  background-color: #8a3208 !important;
+  background-image: url('/ui/assets/ui/slices/tiny-stitched/fill-rage-amber.png') !important;
+}
+.ts-bar__fill--xp-gold {
+  background-color: #784a08 !important;
+  background-image: url('/ui/assets/ui/slices/tiny-stitched/fill-xp-gold.png') !important;
+}
+.ts-bar__text {
+  position: absolute;
+  inset: 0 -8px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', 'Pixelify Sans', monospace;
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+  text-shadow: 0 1px 0 #090606, 0 -1px 0 #090606, 1px 0 0 #090606, -1px 0 0 #090606;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.ts-bar--sml .ts-bar__text {
+  font-size: 0.58rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ts-bar__fill { transition: none !important; }
+}
+:root[data-motion="reduced"] .ts-bar__fill { transition: none !important; }

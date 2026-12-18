@@ -1318,6 +1318,16 @@
       bar.setAttribute('aria-valuenow', String(Math.max(0, Number(now || 0))));
     };
     setProgressAria('playerHpProgress', state.playerHp, maxPlayerHp);
+    const curMp = Math.max(0, Number(state.previewMana ?? 0));
+    const maxMp = Math.max(1, Number(state.maxPreviewMana ?? 8));
+    setFillBar('playerMpBar', curMp, maxMp);
+    setProgressAria('playerMpProgress', curMp, maxMp);
+    const mpValEl = document.getElementById('playerMpValue');
+    if (mpValEl) mpValEl.textContent = `${curMp}/${maxMp}`;
+    const mpHudEl = document.getElementById('playerMpHudValue');
+    if (mpHudEl) mpHudEl.textContent = `${curMp}/${maxMp}`;
+    const comboInline = document.getElementById('comboHudInline');
+    if (comboInline) comboInline.textContent = `x${state.combo}`;
     setProgressAria('bossHpProgress', hp, maxHp);
     setProgressAria('bossShieldProgress', shield, maxShield || 1);
     setProgressAria('bossRageProgress', rage, maxRage);
@@ -3104,6 +3114,18 @@
       if (elig.code === 'CORE_CLUE') return '<span class="skill-preview-chip__cd">CORE</span>';
       return s.manaCost > 0 ? `<span class="skill-preview-chip__cd">${s.manaCost}MP</span>` : '<span class="skill-preview-chip__cd">0MP</span>';
     };
+    const curMp = Math.max(0, Number(state.previewMana ?? 0));
+    const maxMp = Math.max(1, Number(state.maxPreviewMana ?? 8));
+    setFillBar('playerMpBar', curMp, maxMp);
+    const mpValEl = document.getElementById('playerMpValue');
+    if (mpValEl) mpValEl.textContent = `${curMp}/${maxMp}`;
+    const mpHudEl = document.getElementById('playerMpHudValue');
+    if (mpHudEl) mpHudEl.textContent = `${curMp}/${maxMp}`;
+    const mpProg = document.getElementById('playerMpProgress');
+    if (mpProg) {
+      mpProg.setAttribute('aria-valuemax', String(maxMp));
+      mpProg.setAttribute('aria-valuenow', String(curMp));
+    }
     const guardPill = state.royalGuardActive ? `<span class="skill-mp-pill skill-mp-pill--guard" title="Khiên kích hoạt (-${state.royalGuardMitigationPct}% DMG)">GUARD</span>` : '';
     const metaPill = `<span class="skill-mp-pill" title="${isBackend ? 'Mana chiến đấu đồng bộ SQL Server' : 'Mana chiến đấu từ ghép từ vựng'}">${isBackend ? 'MP' : 'Demo MP'} ${state.previewMana}/${state.maxPreviewMana}</span>${guardPill}`;
     const deckLabel = state.skillDeck === 'spell' ? 'Loadout' : 'Phép (4)';

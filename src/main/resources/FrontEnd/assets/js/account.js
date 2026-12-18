@@ -93,13 +93,14 @@
     const bestScore = liveProfile?.bestScore ?? Math.max(0, ...(Object.values(prog?.chapterProgress || {}).map((c) => c.bestScore || 0)));
 
     document.getElementById('accountDisplayName').textContent = name;
-    document.getElementById('accountLevelText').textContent = `Level ${level}`;
-    document.getElementById('accountXpRatio').textContent = `${xpInLevel}/${levelSpan} XP (${xpTotal.toLocaleString('vi-VN')} tổng)`;
-    document.getElementById('accountXpBar').style.width = `${Math.min(100, Math.max(0, progressPercent))}%`;
-    document.getElementById('accountXpNeededText').textContent = `Còn ${xpNeeded.toLocaleString('vi-VN')} XP tới cấp tiếp theo (${progressPercent.toFixed(1)}%)`;
+    document.getElementById('accountLevelText').textContent = `LV ${level}`;
+    document.getElementById('accountXpRatio').textContent = `${xpInLevel.toLocaleString('vi-VN')} / ${levelSpan.toLocaleString('vi-VN')}`;
+    const xpPctClamped = Math.min(100, Math.max(0, progressPercent));
+    document.getElementById('accountXpBar').style.width = `${xpPctClamped}%`;
+    document.getElementById('accountXpNeededText').textContent = `Còn ${xpNeeded.toLocaleString('vi-VN')} XP tới cấp tiếp theo · Tổng ${xpTotal.toLocaleString('vi-VN')} XP`;
     document.getElementById('accountCoins').textContent = coins.toLocaleString('vi-VN');
     document.getElementById('accountStreak').textContent = streak;
-    document.getElementById('accountStagesCleared').textContent = liveProfile?.stagesCleared ?? clearedCount;
+    document.getElementById('accountStagesCleared').textContent = `${liveProfile?.stagesCleared ?? clearedCount} / 6`;
     document.getElementById('accountTotalBattles').textContent = totalBattles;
     document.getElementById('accountBestScore').textContent = Number(bestScore || 0).toLocaleString('vi-VN');
 
@@ -107,13 +108,15 @@
     const spEl = document.getElementById('demoSpBadge');
     if (spEl && prog) {
       const modeTag = isConnected ? 'SQL Server' : 'Demo';
-      spEl.innerHTML = `<i class="bi bi-gem"></i> ${modeTag} · ${prog.skillPoints} SP · ${prog.unlockedHeroes.length}/4 Anh hùng`;
+      spEl.innerHTML = `<i class="bi bi-gem" aria-hidden="true"></i> ${modeTag} · ${prog.skillPoints} SP · ${prog.unlockedHeroes.length}/4 Anh hùng`;
     }
+    const spInline = document.getElementById('profileSpInline');
+    if (spInline && prog) spInline.textContent = `${prog.skillPoints} SP`;
     const modeNoteEl = document.getElementById('hallModeNote');
     if (modeNoteEl) {
       modeNoteEl.textContent = isConnected
-        ? 'Đã đồng bộ dữ liệu SQL Server · Tài khoản đang hoạt động'
-        : 'Chế độ Demo cục bộ (chưa đăng nhập / chưa đồng bộ SQL Server)';
+        ? 'Đã đồng bộ SQL Server · Tài khoản hoạt động'
+        : 'Chế độ Demo cục bộ (chưa đồng bộ SQL Server)';
     }
     const resetDemoBtn = document.getElementById('resetDemoProgBtn');
     if (resetDemoBtn) {
@@ -123,7 +126,24 @@
     const av = avatars.find((v) => v.code === state.avatarCode) || avatars[0];
     const heroMeta = reg()?.getHero(state.unitCode);
     document.getElementById('accountProfileAvatar').src = av.url;
-    document.getElementById('accountSummary').textContent = `Đang xuất chiến: ${heroMeta?.name || state.unitCode} · ${av.name}`;
+    document.getElementById('accountSummary').textContent = `${heroMeta?.name || state.unitCode} · ${heroMeta?.role || av.name}`;
+
+    if (heroMeta) {
+      const titleEl = document.getElementById('profileHeroTitle');
+      if (titleEl) titleEl.textContent = heroMeta.title || heroMeta.role || '';
+      const hpVal = document.getElementById('profileHeroHpVal');
+      const hpBar = document.getElementById('profileHeroHpBar');
+      if (hpVal) hpVal.textContent = `${heroMeta.baseHp} / ${heroMeta.baseHp}`;
+      if (hpBar) hpBar.style.width = `${Math.min(100, Math.round((heroMeta.baseHp / 120) * 100))}%`;
+      const mpVal = document.getElementById('profileHeroMpVal');
+      const mpBar = document.getElementById('profileHeroMpBar');
+      if (mpVal) mpVal.textContent = `${heroMeta.baseMp} / ${heroMeta.maxMp}`;
+      if (mpBar) mpBar.style.width = `${Math.min(100, Math.round((heroMeta.baseMp / Math.max(1, heroMeta.maxMp)) * 100))}%`;
+      const atkEl = document.getElementById('profileAtkVal');
+      if (atkEl) atkEl.textContent = `×${Number(heroMeta.attackScale || 1).toFixed(2)}`;
+      const styleEl = document.getElementById('profileStyleVal');
+      if (styleEl) styleEl.textContent = heroMeta.isRanged ? 'Tầm xa' : 'Cận chiến';
+    }
   }
 
   function renderHeroesTab() {
@@ -134,25 +154,48 @@
       grid.innerHTML = heroes.map((h) => {
         const unlocked = store()?.isHeroUnlocked(h.heroId, prog);
         const selected = unlocked && h.heroId === state.unitCode;
+        const displayName = h.heroId === 'arcane_mage' ? 'Arcane Mage' : (h.shortName || h.name);
+        const hpPct = Math.min(100, Math.round((Number(h.baseHp || 100) / 120) * 100));
+        const mpPct = Math.min(100, Math.round((Number(h.baseMp || 6) / 10) * 100));
+        const atkScale = Number(h.attackScale || 1);
+        const atkPct = Math.min(100, Math.round((atkScale / 1.25) * 100));
+        const brief = (h.strengths && h.strengths[0]) ? h.strengths[0] : (h.role || '');
+        const lockShort = h.unlockRule?.stageId ? `Vượt Ải ${h.unlockRule.stageId} để mở` : 'Đang khóa';
+        const lockFull = h.unlockRule?.label || 'Chưa mở khóa';
+        const primaryBtnCls = selected
+          ? 'ts-btn-red ts-btn--compact v5-hero-cta'
+          : (unlocked ? 'ts-btn-blue ts-btn--compact v5-hero-cta' : 'v5-hero-cta v5-hero-cta--locked');
+        const primaryLabel = selected ? 'Đang chọn' : (unlocked ? 'Chọn xuất chiến' : lockShort);
         return `
-          <div class="option-card ${selected ? 'is-selected' : ''} ${unlocked ? '' : 'is-locked'}" data-hero-card="${h.heroId}">
-            <span class="option-card__badge"><i class="bi bi-check2"></i></span>
-            <div class="unit-stage"><div class="pixel-unit pixel-unit--${h.heroId} is-idle"></div></div>
-            <div>
-              <strong style="display:block;font-size:1.1rem">${window.appApi.escapeHtml(h.name)}</strong>
-              <div class="small-muted" style="margin:3px 0 6px">${window.appApi.escapeHtml(h.role)}</div>
-              <div class="unit-meta-pills">
-                <span class="unit-pill">HP ${h.baseHp}</span>
-                <span class="unit-pill">MP ${h.baseMp}/${h.maxMp}</span>
-                <span class="unit-pill ${unlocked ? '' : 'unit-pill--locked'}">${unlocked ? 'ĐÃ MỞ KHÓA' : 'ĐANG KHÓA'}</span>
+          <div class="option-card v5-hero-card ${selected ? 'is-selected' : ''} ${unlocked ? '' : 'is-locked'}" data-hero-card="${h.heroId}">
+            <div class="unit-stage">
+              <span class="option-card__badge" aria-hidden="true"><i class="bi bi-check2"></i></span>
+              ${!unlocked ? '<span class="v5-lock-badge">ĐANG KHÓA</span>' : ''}
+              <div class="pixel-unit pixel-unit--${h.heroId} is-idle"></div>
+            </div>
+            <div class="v5-hero-card__body">
+              <div class="v5-hero-card__head">
+                <strong class="v5-hero-card__name">${window.appApi.escapeHtml(displayName)}</strong>
+                <div class="v5-hero-card__role">${window.appApi.escapeHtml(h.role)}</div>
               </div>
-              <ul class="hero-strength-list">
-                ${(h.strengths || []).map((s) => `<li>${window.appApi.escapeHtml(s)}</li>`).join('')}
-              </ul>
-              ${!unlocked ? `<div class="hero-lock-reason"><i class="bi bi-lock-fill"></i> ${window.appApi.escapeHtml(h.unlockRule?.label || '')}</div>` : ''}
-              <div class="hero-card-actions">
-                <button class="pixel-chip-btn ${selected ? 'is-active' : ''}" data-select-hero="${h.heroId}" type="button" ${unlocked ? '' : 'disabled'}>${selected ? 'Đang chọn' : (unlocked ? 'Chọn xuất chiến' : 'Đang khóa')}</button>
-                <button class="pixel-chip-btn" data-preview-hero="${h.heroId}" type="button"><i class="bi bi-play-fill"></i> Thử Hình Nộm</button>
+              <div class="v5-hero-mini-bars">
+                <div class="v5-mini-bar">
+                  <div class="v5-mini-bar__head"><span>HP</span><strong>${h.baseHp}</strong></div>
+                  <div class="ts-bar ts-bar--sml"><div class="ts-bar__cavity"><div class="ts-bar__fill ts-bar__fill--hp-red" style="width:${hpPct}%"></div></div></div>
+                </div>
+                <div class="v5-mini-bar">
+                  <div class="v5-mini-bar__head"><span>MP</span><strong>${h.baseMp}/${h.maxMp}</strong></div>
+                  <div class="ts-bar ts-bar--sml"><div class="ts-bar__cavity"><div class="ts-bar__fill ts-bar__fill--mp-blue" style="width:${mpPct}%"></div></div></div>
+                </div>
+                <div class="v5-mini-bar">
+                  <div class="v5-mini-bar__head"><span>ATK</span><strong>×${atkScale.toFixed(2)}</strong></div>
+                  <div class="ts-bar ts-bar--sml"><div class="ts-bar__cavity"><div class="ts-bar__fill ts-bar__fill--xp-gold" style="width:${atkPct}%"></div></div></div>
+                </div>
+              </div>
+              <p class="v5-hero-card__desc">${window.appApi.escapeHtml(brief)}</p>
+              <div class="hero-card-actions v5-hero-card__actions">
+                <button class="${primaryBtnCls}" data-select-hero="${h.heroId}" type="button" ${unlocked ? '' : `disabled title="${window.appApi.escapeHtml(lockFull)}"`}>${window.appApi.escapeHtml(primaryLabel)}</button>
+                <button class="pixel-chip-btn v5-hero-preview-btn" data-preview-hero="${h.heroId}" type="button"><i class="bi bi-play-fill" aria-hidden="true"></i> Thử chiêu</button>
               </div>
             </div>
           </div>`;
