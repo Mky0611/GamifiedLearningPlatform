@@ -819,3 +819,371 @@ html,body{max-width:100%;overflow-x:clip}
   .attack-dock__word{min-height:36px;padding:3px 6px}
   .finish-card{max-height:94vh;padding:12px 14px}
 }
+
+
+/* ============================================================================
+ * LEX RAID V3 — PURE PIXEL MINIMAL ARENA (Figma Page 05 & Page 07 Screen 2)
+ * Unified obsidian-slate deck · Carved Questwood skill slots · Compact Core Word
+ * Keeps all tile consume/spawn animations, reduced-motion, and WCAG AA intact
+ * ============================================================================ */
+body.v3-arena-body {
+  background: #0b0f17;
+  color: #f6efe0;
+}
+body.v3-arena-body .world-backdrop__scrim {
+  background: linear-gradient(180deg, rgba(8, 12, 20, 0.82) 0%, rgba(11, 15, 23, 0.94) 100%);
+}
+body.v3-arena-body .raid-shell {
+  padding: 8px 0 calc(20px + env(safe-area-inset-bottom, 0px));
+  width: min(1400px, calc(100vw - 24px));
+}
+body.v3-arena-body .raid-header {
+  padding: 6px 14px;
+  background: rgba(15, 21, 34, 0.94);
+  border: 2px solid #334155;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.55);
+}
+body.v3-arena-body .raid-header::after { opacity: 0.14; }
+body.v3-arena-body .raid-title {
+  font-family: 'Pixelify Sans', 'Be Vietnam Pro', monospace;
+  letter-spacing: 0.03em;
+  color: #ffebb3;
+  text-shadow: 0 2px 0 #090d16;
+}
+body.v3-arena-body .raid-chip {
+  background: #0f172a;
+  border-color: #475569;
+  color: #fde68a;
+}
+body.v3-arena-body .pixel-chip-btn {
+  background: #141c2c;
+  border-color: #475569;
+  color: #e2e8f0;
+  font-family: 'Pixelify Sans', 'Be Vietnam Pro', monospace;
+  letter-spacing: 0.02em;
+}
+body.v3-arena-body .pixel-chip-btn:hover:not(:disabled) {
+  background: #1e293b;
+  border-color: #f6c344;
+  color: #fef3c7;
+}
+body.v3-arena-body .pixel-chip-btn.is-active {
+  background: #f6c344;
+  color: #140d09;
+  border-color: #090d16;
+}
+
+/* Desktop 2-Column Command Deck with generous stage height */
+@media (min-width: 1024px) {
+  body.v3-arena-body .raid-layout {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr) clamp(376px, 34vw, 448px);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  body.v3-arena-body .fighter-panel,
+  body.v3-arena-body .boss-panel {
+    min-height: 138px;
+    padding: 8px 12px;
+  }
+  body.v3-arena-body .battle-stage {
+    --stage-h: clamp(260px, 37vh, 360px);
+    width: 100%;
+  }
+  body.v3-arena-body .fighter-kv--inline,
+  body.v3-arena-body .boss-kv--inline {
+    margin-top: auto;
+    padding: 3px 6px;
+  }
+}
+
+/* Sleek Dark Slate Fighter & Boss HUD Panels */
+body.v3-arena-body .fighter-panel,
+body.v3-arena-body .boss-panel {
+  background: rgba(15, 22, 36, 0.94);
+  border: 2px solid #334155;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.5);
+  color: #f6efe0;
+}
+body.v3-arena-body .fighter-panel { border-color: #475569; }
+body.v3-arena-body .boss-panel { border-color: #7f1d1d; }
+body.v3-arena-body .fighter-kv--inline,
+body.v3-arena-body .boss-kv--inline {
+  background: #0a0f1a;
+  border-color: #293548;
+}
+body.v3-arena-body .avatar-hero,
+body.v3-arena-body .avatar-boss {
+  border: 2px solid #090d16;
+  box-shadow: inset 0 0 0 1.5px #f6c344;
+  background: #141c2c;
+}
+body.v3-arena-body .arena-panel {
+  background: #0f1522;
+  border: 2px solid #334155;
+  padding: 6px;
+  gap: 8px;
+}
+body.v3-arena-body .battle-stage {
+  border: 3px solid #1e293b;
+  box-shadow: inset 0 0 0 1px #090d16;
+  background: #0d0a14;
+}
+body.v3-arena-body .raid-phaser-mount canvas {
+  object-fit: cover !important;
+  object-position: center bottom !important;
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  body.v3-arena-body .raid-phaser-mount canvas {
+    object-fit: contain !important;
+  }
+}
+
+/* Carved Questwood Icon-First Skill Slots */
+body.v3-arena-body .skill-bar-preview {
+  min-height: 68px;
+  padding: 6px 8px;
+  gap: 8px;
+  background: #0a0f1a;
+  border: 2px solid #293548;
+  align-items: center;
+}
+body.v3-arena-body .skill-bar-preview__meta {
+  border-right-color: #293548;
+  padding-right: 8px;
+  gap: 6px;
+}
+body.v3-arena-body .skill-mp-pill {
+  background: #0f1e36;
+  border-color: #3b82f6;
+  color: #bae6fd;
+  padding: 4px 8px;
+  font-size: 0.72rem;
+}
+body.v3-arena-body .skill-deck-tab {
+  min-height: 36px;
+  padding: 4px 10px;
+  background: #182234;
+  border-color: #475569;
+  color: #f1f5f9;
+}
+body.v3-arena-body .skill-sound-toggle {
+  min-width: 38px;
+  min-height: 38px;
+  background: #182234;
+  border-color: #475569;
+  color: #e2e8f0;
+}
+html[data-theme] body.v3-arena-body .skill-preview-chip {
+  position: relative;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  min-width: 58px;
+  min-height: 58px;
+  padding: 4px 6px;
+  background-color: #1e1610 !important;
+  background-image: url('/ui/assets/ui/questwood/Buttons/slot_normal.png') !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  image-rendering: pixelated;
+  border: 2px solid #140d09;
+  box-shadow: 0 3px 0 #070a12;
+  color: #fff6e5;
+}
+html[data-theme] body.v3-arena-body .skill-preview-chip:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #f6c344;
+  background-image: url('/ui/assets/ui/questwood/Buttons/slot_selected.png') !important;
+}
+html[data-theme] body.v3-arena-body .skill-preview-chip.is-active {
+  border-color: #f6c344;
+  background-image: url('/ui/assets/ui/questwood/Buttons/slot_selected.png') !important;
+  box-shadow: 0 0 0 2px rgba(246, 195, 68, 0.5), 0 3px 0 #070a12;
+}
+html[data-theme] body.v3-arena-body .skill-preview-chip:disabled {
+  background-image: url('/ui/assets/ui/questwood/Buttons/slot_disabled.png') !important;
+  opacity: 0.78;
+}
+body.v3-arena-body .skill-preview-chip img {
+  width: 28px;
+  height: 28px;
+}
+/* Visually hide long text labels so slots stay clean icon-only while preserving screen-reader names */
+body.v3-arena-body .skill-preview-chip__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+html[data-theme] body.v3-arena-body .skill-preview-chip__cd {
+  font-size: 0.62rem;
+  font-weight: 700;
+  background: #090d16 !important;
+  color: #fde68a !important;
+  padding: 0 4px;
+  border: 1px solid #475569;
+  line-height: 1.25;
+}
+body.v3-arena-body .skill-lv-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-size: 0.52rem;
+  padding: 0 3px;
+}
+
+/* Compact 1-Row Core Word Strip */
+body.v3-arena-body .paper-card.raid-cell--core {
+  background: rgba(15, 22, 36, 0.94);
+  color: #f6efe0;
+  border: 2px solid #334155;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+body.v3-arena-body .paper-card.raid-cell--core .core-head-row {
+  margin-bottom: 0;
+}
+body.v3-arena-body .paper-card.raid-cell--core h2 {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 0.84rem;
+  letter-spacing: 0.08em;
+  color: #f6c344;
+  text-shadow: none;
+}
+body.v3-arena-body .core-mask {
+  margin: 0;
+  gap: 5px;
+  min-height: 36px;
+}
+body.v3-arena-body .core-mask__slot {
+  width: 34px;
+  height: 36px;
+  font-size: 1.1rem;
+  background: #0b101a;
+  color: #fff6e5;
+  border: 2px solid #475569;
+  box-shadow: none;
+}
+body.v3-arena-body .core-mask__slot.is-revealed {
+  background: #fef3c7;
+  color: #1c120c;
+  border-color: #d49b29;
+  box-shadow: 0 2px 0 #090d16;
+}
+body.v3-arena-body .core-clue-text {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  margin: 0;
+  color: #cbd5e1 !important;
+}
+
+/* Right Command Column: Board & Attack Dock */
+body.v3-arena-body .attack-dock {
+  background: linear-gradient(180deg, #111b2e 0%, #0b1220 100%);
+  border: 2.5px solid #475569;
+  box-shadow: inset 0 0 0 1px #1e293b, 0 4px 0 rgba(0, 0, 0, 0.55);
+  padding: 10px 12px;
+}
+body.v3-arena-body .v3-btn-attack {
+  min-height: 46px;
+  border-width: 14px 16px;
+  font-size: 0.92rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: none;
+}
+body.v3-arena-body #submitWordBtn.is-ready {
+  border-image: none !important;
+  border-width: 3px !important;
+  padding: 8px 14px !important;
+}
+body.v3-arena-body .v3-btn-clear {
+  min-height: 46px;
+  background: #1e293b;
+  border-color: #475569;
+  color: #f1f5f9;
+}
+body.v3-arena-body .board-shell {
+  background: #121824;
+  border: 2px solid #334155;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.5);
+  padding: 10px;
+}
+body.v3-arena-body .board-tile {
+  background: #fff6e2;
+  color: #111827;
+  border: 2.5px solid #0b0f17;
+  box-shadow: inset -2px -2px 0 #d9c59d, inset 2px 2px 0 #ffffff, 0 3px 0 #070a12;
+}
+body.v3-arena-body .mini-wood-card {
+  background: #0b101a;
+  border: 1.5px solid #293548;
+}
+body.v3-arena-body .board-banner-wood-small {
+  color: #f6c344;
+  border-bottom-color: #293548;
+}
+body.v3-arena-body .board-kbd-hint {
+  background: #0a0f1a;
+  border-color: #293548;
+  color: #cbd5e1;
+}
+
+/* Mobile Arena (matches Figma Mobile App Screen 2: Stage + Dock + 5x7 Board fit thumb zone) */
+@media (max-width: 720px) {
+  :root { --tile-size: clamp(36px, calc((100vw - 40px) / var(--board-cols, 7) - 4px), 47px); }
+  body.v3-arena-body .raid-shell { width: min(100vw - 10px, 1400px); padding: 4px 0 18px; }
+  body.v3-arena-body .raid-layout {
+    grid-template-areas: 'arena' 'dock' 'board' 'core' 'fighter' 'boss';
+    gap: 6px;
+  }
+  body.v3-arena-body .battle-stage {
+    height: clamp(134px, 34vw, 182px);
+    border-width: 2px;
+  }
+  body.v3-arena-body .arena-hud-player,
+  body.v3-arena-body .arena-hud-boss {
+    background: rgba(10, 15, 26, 0.88);
+    border-color: #d49b29;
+    padding: 3px 7px;
+  }
+  body.v3-arena-body .arena-hud-boss { border-color: #ef4444; }
+  body.v3-arena-body .skill-bar-preview {
+    min-height: 54px;
+    padding: 5px 6px;
+    gap: 6px;
+  }
+  body.v3-arena-body .skill-bar-preview__meta {
+    width: 100%;
+    border-right: 0;
+    border-bottom: 1px solid rgba(71, 85, 105, 0.45);
+    padding: 0 0 4px;
+    justify-content: space-between;
+  }
+  html[data-theme] body.v3-arena-body .skill-preview-chip {
+    min-width: 48px;
+    min-height: 48px;
+    padding: 2px 4px;
+    flex: 1 1 0;
+    max-width: 68px;
+  }
+  body.v3-arena-body .skill-preview-chip img { width: 24px; height: 24px; }
+  body.v3-arena-body .skill-sound-toggle { min-width: 44px; min-height: 44px; }
+  body.v3-arena-body .attack-dock { padding: 8px; gap: 6px; }
+  body.v3-arena-body .attack-dock__meta { font-size: 0.7rem; }
+  body.v3-arena-body .board-shell { padding: 7px 6px; }
+  body.v3-arena-body .board-grid-section { min-height: 0; }
+  body.v3-arena-body .board-grid { gap: 4px; min-height: 0; }
+}

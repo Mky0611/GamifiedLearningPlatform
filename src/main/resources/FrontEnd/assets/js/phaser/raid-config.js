@@ -40,7 +40,8 @@
         run: { url: '/ui/assets/units/warrior/run.png', frames: 6, rate: 10 },
         attack: { url: '/ui/assets/units/warrior/attack.png', frames: 4, rate: 10, hitFrame: 2 },
         attack2: { url: '/ui/assets/sprites/tiny-swords/Warrior_Attack2.png', frames: 4, rate: 11, hitFrame: 2 },
-        guard: { url: '/ui/assets/units/warrior/guard.png', frames: 6, rate: 8, hitFrame: 2 }
+        cast: { url: '/ui/assets/units/warrior/cast.png', frames: 6, rate: 11, hitFrame: 3 },
+        guard: { url: '/ui/assets/units/warrior/guard.png', frames: 6, rate: 9, hitFrame: 2 }
       },
       lancer: {
         frameWidth: 192,
@@ -55,9 +56,10 @@
         portrait: '/ui/assets/ui/avatars/portrait-hero-lancer.png',
         idle: { url: '/ui/assets/units/lancer/normalized/idle.png', frames: 12, rate: 10 },
         run: { url: '/ui/assets/units/lancer/normalized/run.png', frames: 6, rate: 12 },
-        attack: { url: '/ui/assets/units/lancer/normalized/attack.png', frames: 3, rate: 10, hitFrame: 2 },
-        attack2: { url: '/ui/assets/units/lancer/normalized/attack.png', frames: 3, rate: 12, hitFrame: 2 },
-        guard: { url: '/ui/assets/units/lancer/normalized/guard.png', frames: 6, rate: 8, hitFrame: 2 }
+        attack: { url: '/ui/assets/units/lancer/normalized/attack_smooth.png', frames: 6, rate: 13, hitFrame: 3 },
+        attack2: { url: '/ui/assets/units/lancer/normalized/attack_smooth.png', frames: 6, rate: 15, hitFrame: 3 },
+        cast: { url: '/ui/assets/units/lancer/normalized/cast.png', frames: 6, rate: 11, hitFrame: 3 },
+        guard: { url: '/ui/assets/units/lancer/normalized/guard.png', frames: 6, rate: 9, hitFrame: 2 }
       },
       archer: {
         frameWidth: 192,
@@ -72,9 +74,10 @@
         portrait: '/ui/assets/ui/avatars/portrait-hero-archer.png',
         idle: { url: '/ui/assets/units/archer/idle.png', frames: 6, rate: 8 },
         run: { url: '/ui/assets/units/archer/run.png', frames: 4, rate: 10 },
-        attack: { url: '/ui/assets/units/archer/attack.png', frames: 8, rate: 12, hitFrame: 5 },
-        attack2: { url: '/ui/assets/units/archer/attack.png', frames: 8, rate: 14, hitFrame: 5 },
-        guard: { url: '/ui/assets/units/archer/idle.png', frames: 6, rate: 8, hitFrame: 2 }
+        attack: { url: '/ui/assets/units/archer/attack.png', frames: 8, rate: 13, hitFrame: 5 },
+        attack2: { url: '/ui/assets/units/archer/attack.png', frames: 8, rate: 15, hitFrame: 5 },
+        cast: { url: '/ui/assets/units/archer/cast.png', frames: 6, rate: 11, hitFrame: 3 },
+        guard: { url: '/ui/assets/units/archer/cast.png', frames: 6, rate: 10, hitFrame: 3 }
       },
       arcane_mage: {
         frameWidth: 210,
@@ -93,7 +96,8 @@
         attack: { url: '/ui/assets/units/arcane_mage/attack1.png', frames: 4, rate: 12, hitFrame: 2 },
         attack2: { url: '/ui/assets/units/arcane_mage/attack2.png', frames: 4, rate: 14, hitFrame: 2 },
         attack3: { url: '/ui/assets/units/arcane_mage/attack3.png', frames: 4, rate: 10, hitFrame: 2 },
-        guard: { url: '/ui/assets/units/arcane_mage/drink.png', frames: 6, rate: 8, hitFrame: 3 },
+        cast: { url: '/ui/assets/units/arcane_mage/cast.png', frames: 6, rate: 11, hitFrame: 3 },
+        guard: { url: '/ui/assets/units/arcane_mage/drink.png', frames: 6, rate: 9, hitFrame: 3 },
         hit: { url: '/ui/assets/units/arcane_mage/hit.png', frames: 4, rate: 10 },
         death: { url: '/ui/assets/units/arcane_mage/death.png', frames: 7, rate: 10 }
       }
@@ -149,11 +153,11 @@
       { id: 'heavy_slash', name: 'Heavy Slash', deckGroup: 'knight', icon: '/ui/assets/ui/kibyra/icon18.png', manaCost: 2, cooldown: 2, heroAnim: 'attack2', vfxAnim: 'vfx-slash-down', vfxScale: 2.5, vfxHitAnim: 'vfx-fire-burst-anim', hitStopMs: 45, allowedHeroes: ['warrior'], previewDmg: 20, desc: 'Bổ kiếm hạng nặng kích nổ hỏa diễm (+45% preview, Warrior).' },
       { id: 'royal_guard', name: 'Royal Guard', deckGroup: 'both', icon: '/ui/assets/ui/kibyra/icon19.png', manaCost: 1, cooldown: 2, heroAnim: 'guard', vfxAnim: 'vfx-parry-frost-anim', vfxScale: 2.8, vfxHitAnim: 'vfx-ring-frost-anim', selfTarget: true, allowedHeroes: ['warrior', 'lancer'], mitigationPct: 75, reflectDmg: 6, desc: 'Dựng khiên hoàng gia giảm 75% sát thương đòn boss kế & phản 6 băng.' },
       { id: 'blade_storm', name: 'Blade Storm', deckGroup: 'knight', icon: '/ui/assets/ui/kibyra/icon26.png', manaCost: 3, cooldown: 3, heroAnim: 'attack2', vfxAnim: 'vfx-slash-spin', vfxExtraAnim: 'vfx-slash-side', vfxScale: 2.6, vfxHitAnim: 'vfx-ring-ember-anim', allowedHeroes: ['warrior'], minCombo: 2, previewDmg: 18, desc: 'Xoáy kiếm đa vòng càn quét boss (Yêu cầu Combo >= x2, Warrior).' },
-      { id: 'sacred_recovery', name: 'Sacred Recovery', deckGroup: 'both', icon: '/ui/assets/ui/kibyra/icon14.png', manaCost: 2, cooldown: 3, heroAnim: 'guard', vfxAnim: 'vfx-heal-frost-anim', vfxScale: 2.8, vfxHitAnim: 'vfx-ring-arcane-anim', selfTarget: true, allowedHeroes: ['warrior', 'lancer', 'archer'], healHp: 18, desc: 'Hồi phục 18 sinh lực hiệp sĩ trong chế độ xem trước kỹ năng.' },
-      { id: 'lexical_judgment', name: 'Lexical Judgment', deckGroup: 'both', icon: '/ui/assets/ui/kibyra/icon59.png', manaCost: 4, cooldown: 4, heroAnim: 'attack2', vfxAnim: 'vfx-thunder-burst-anim', vfxExtraAnim: 'vfx-ring-arcane-anim', vfxScale: 2.6, vfxHitAnim: 'vfx-fire-burst-anim', hitStopMs: 55, allowedHeroes: ['warrior', 'lancer', 'archer'], requiresCoreClue: true, previewDmg: 24, desc: 'Triệu hồi Thiên Lôi Ngôn Từ (Yêu cầu mở manh mối Core Word).' },
+      { id: 'sacred_recovery', name: 'Sacred Recovery', deckGroup: 'both', icon: '/ui/assets/ui/kibyra/icon14.png', manaCost: 2, cooldown: 3, heroAnim: 'cast', vfxAnim: 'vfx-heal-frost-anim', vfxScale: 2.8, vfxHitAnim: 'vfx-ring-arcane-anim', selfTarget: true, allowedHeroes: ['warrior', 'lancer', 'archer', 'arcane_mage'], healHp: 18, desc: 'Hồi phục 18 sinh lực hiệp sĩ trong chế độ xem trước kỹ năng.' },
+      { id: 'lexical_judgment', name: 'Lexical Judgment', deckGroup: 'both', icon: '/ui/assets/ui/kibyra/icon59.png', manaCost: 4, cooldown: 4, heroAnim: 'cast', vfxAnim: 'vfx-thunder-burst-anim', vfxExtraAnim: 'vfx-ring-arcane-anim', vfxScale: 2.6, vfxHitAnim: 'vfx-fire-burst-anim', hitStopMs: 55, allowedHeroes: ['warrior', 'lancer', 'archer', 'arcane_mage'], requiresCoreClue: true, previewDmg: 24, desc: 'Triệu hồi Thiên Lôi Ngôn Từ (Yêu cầu mở manh mối Core Word).' },
       { id: 'fire_blade', name: 'Fire Blade', deckGroup: 'spell', icon: '/ui/assets/ui/kibyra/icon11.png', manaCost: 2, cooldown: 2, heroAnim: 'attack2', vfxAnim: 'vfx-slash-side', vfxExtraAnim: 'vfx-spark-ember-anim', vfxScale: 2.5, vfxHitAnim: 'vfx-fire-burst-anim', allowedHeroes: ['warrior', 'lancer', 'archer'], previewDmg: 16, applyStatus: 'burn', statusTurns: 2, desc: 'Hỏa Kiếm 16 DMG + Thiêu đốt 2 lượt (-7 HP/lượt, khóa hồi Slime).' },
-      { id: 'frost_seal', name: 'Frost Seal', deckGroup: 'spell', icon: '/ui/assets/ui/kibyra/icon27.png', manaCost: 2, cooldown: 3, heroAnim: 'guard', vfxAnim: 'vfx-ring-frost-anim', vfxExtraAnim: 'vfx-parry-frost-anim', vfxScale: 2.6, vfxHitAnim: 'vfx-ice-spikes-anim', isRemoteSpell: true, allowedHeroes: ['warrior', 'lancer', 'archer'], previewDmg: 14, applyStatus: 'frost', statusTurns: 2, timeBonusSec: 4, desc: 'Ấn Băng 14 DMG, giảm 30% công địch 2 lượt & +4s thời gian lượt.' },
-      { id: 'thunder_strike', name: 'Thunder Strike', deckGroup: 'spell', icon: '/ui/assets/ui/kibyra/icon57.png', manaCost: 3, cooldown: 3, heroAnim: 'attack2', vfxAnim: 'vfx-thunder-burst-anim', vfxExtraAnim: 'vfx-spark-frost-anim', vfxScale: 2.7, vfxHitAnim: 'vfx-ring-arcane-anim', isRemoteSpell: true, hitStopMs: 50, allowedHeroes: ['warrior', 'lancer', 'archer'], previewDmg: 16, shieldMultiplier: 2, applyStatus: 'stunOnBreak', desc: 'Lôi Kích gây x2 sát thương Shield & Choáng 1 lượt khi phá giáp.' }
+      { id: 'frost_seal', name: 'Frost Seal', deckGroup: 'spell', icon: '/ui/assets/ui/kibyra/icon27.png', manaCost: 2, cooldown: 3, heroAnim: 'cast', vfxAnim: 'vfx-ring-frost-anim', vfxExtraAnim: 'vfx-parry-frost-anim', vfxScale: 2.6, vfxHitAnim: 'vfx-ice-spikes-anim', isRemoteSpell: true, allowedHeroes: ['warrior', 'lancer', 'archer', 'arcane_mage'], previewDmg: 14, applyStatus: 'frost', statusTurns: 2, timeBonusSec: 4, desc: 'Ấn Băng 14 DMG, giảm 30% công địch 2 lượt & +4s thời gian lượt.' },
+      { id: 'thunder_strike', name: 'Thunder Strike', deckGroup: 'spell', icon: '/ui/assets/ui/kibyra/icon57.png', manaCost: 3, cooldown: 3, heroAnim: 'cast', vfxAnim: 'vfx-thunder-burst-anim', vfxExtraAnim: 'vfx-spark-frost-anim', vfxScale: 2.7, vfxHitAnim: 'vfx-ring-arcane-anim', isRemoteSpell: true, hitStopMs: 50, allowedHeroes: ['warrior', 'lancer', 'archer', 'arcane_mage'], previewDmg: 16, shieldMultiplier: 2, applyStatus: 'stunOnBreak', desc: 'Lôi Kích gây x2 sát thương Shield & Choáng 1 lượt khi phá giáp.' }
     ],
     bosses: {
       captain: {

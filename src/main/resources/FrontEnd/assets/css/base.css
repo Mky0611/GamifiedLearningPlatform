@@ -79,10 +79,12 @@ a{text-decoration:none;color:inherit} button,input{font:inherit} img{max-width:1
 .footer-note{margin-top:24px;padding:16px 20px;background:#241710;border:2px solid var(--border,#5b3e2b);color:#eeddc5;text-shadow:1px 1px 0 #140d09}
 .avatar-stack{display:flex;align-items:center}.avatar-stack img{width:48px;height:48px;border-radius:0;object-fit:contain;image-rendering:pixelated;background:#241a14;padding:3px;margin-left:-8px;border:2px solid #d49b29}.avatar-stack img:first-child{margin-left:0}
 
-.pixel-unit{image-rendering:pixelated;background-repeat:no-repeat;background-position:0 0}.pixel-unit--warrior{width:192px;height:192px;background-size:auto 192px}.pixel-unit--warrior.is-idle{background-image:url('/ui/assets/units/warrior/idle.png');animation:warriorIdle 1s steps(8) infinite}.pixel-unit--warrior.is-run{background-image:url('/ui/assets/units/warrior/run.png');animation:warriorRun .8s steps(6) infinite}.pixel-unit--warrior.is-attack{background-image:url('/ui/assets/units/warrior/attack.png');animation:warriorAttack .6s steps(4) 1 forwards}.pixel-unit--warrior.is-guard{background-image:url('/ui/assets/units/warrior/guard.png');animation:warriorGuard .8s steps(6) infinite}
-.pixel-unit--archer{width:192px;height:192px;background-size:auto 192px}.pixel-unit--archer.is-idle{background-image:url('/ui/assets/units/archer/idle.png');animation:archerIdle .9s steps(6) infinite}.pixel-unit--archer.is-run{background-image:url('/ui/assets/units/archer/run.png');animation:archerRun .7s steps(4) infinite}.pixel-unit--archer.is-attack{background-image:url('/ui/assets/units/archer/attack.png');animation:archerAttack .95s steps(8) 1 forwards}.pixel-unit--archer.is-guard{background-image:url('/ui/assets/units/archer/idle.png');animation:archerIdle .9s steps(6) infinite}
-.pixel-unit--lancer{width:192px;height:192px;background-size:auto 192px;transform-origin:50% 84%}.pixel-unit--lancer.is-idle{background-image:url('/ui/assets/units/lancer/normalized/idle.png');animation:lancerIdle 1.1s steps(12) infinite}.pixel-unit--lancer.is-run{background-image:url('/ui/assets/units/lancer/normalized/run.png');animation:lancerRun .7s steps(6) infinite}.pixel-unit--lancer.is-attack{background-image:url('/ui/assets/units/lancer/normalized/attack.png');animation:lancerAttack .55s steps(3) 1 forwards}.pixel-unit--lancer.is-guard{background-image:url('/ui/assets/units/lancer/normalized/guard.png');animation:lancerGuard .7s steps(6) infinite}
-.pixel-unit--arcane_mage{width:210px;height:180px;background-size:auto 180px;transform-origin:50% 92%}.pixel-unit--arcane_mage.is-idle{background-image:url('/ui/assets/units/arcane_mage/idle.png');animation:mageIdle .75s steps(6) infinite}.pixel-unit--arcane_mage.is-run{background-image:url('/ui/assets/units/arcane_mage/run.png');animation:mageRun .6s steps(7) infinite}.pixel-unit--arcane_mage.is-attack{background-image:url('/ui/assets/units/arcane_mage/attack1.png');animation:mageAttack .35s steps(4) 1 forwards}.pixel-unit--arcane_mage.is-guard{background-image:url('/ui/assets/units/arcane_mage/drink.png');animation:mageGuard .75s steps(6) infinite}
+.pixel-unit{image-rendering:pixelated;background-repeat:no-repeat;background-position:0 0;transition:transform .18s cubic-bezier(.22,1.25,.36,1),opacity .16s ease}.pixel-unit.is-swapping{animation:pixelUnitSwap .2s cubic-bezier(.22,1.25,.36,1) both}
+.pixel-unit--warrior{width:192px;height:192px;background-size:auto 192px}.pixel-unit--warrior.is-idle{background-image:url('/ui/assets/units/warrior/idle.png');animation:warriorIdle 1s steps(8) infinite}.pixel-unit--warrior.is-run{background-image:url('/ui/assets/units/warrior/run.png');animation:warriorRun .8s steps(6) infinite}.pixel-unit--warrior.is-attack{background-image:url('/ui/assets/units/warrior/attack.png');animation:warriorAttack .5s steps(4) 1 forwards}.pixel-unit--warrior.is-cast{background-image:url('/ui/assets/units/warrior/cast.png');animation:warriorGuard .55s steps(6) 1 forwards}.pixel-unit--warrior.is-guard{background-image:url('/ui/assets/units/warrior/guard.png');animation:warriorGuard .7s steps(6) 1 forwards}
+.pixel-unit--archer{width:192px;height:192px;background-size:auto 192px}.pixel-unit--archer.is-idle{background-image:url('/ui/assets/units/archer/idle.png');animation:archerIdle .9s steps(6) infinite}.pixel-unit--archer.is-run{background-image:url('/ui/assets/units/archer/run.png');animation:archerRun .7s steps(4) infinite}.pixel-unit--archer.is-attack{background-image:url('/ui/assets/units/archer/attack.png');animation:archerAttack .68s steps(8) 1 forwards}.pixel-unit--archer.is-cast{background-image:url('/ui/assets/units/archer/cast.png');animation:warriorGuard .55s steps(6) 1 forwards}.pixel-unit--archer.is-guard{background-image:url('/ui/assets/units/archer/cast.png');animation:warriorGuard .62s steps(6) 1 forwards}
+.pixel-unit--lancer{width:192px;height:192px;background-size:auto 192px;transform-origin:50% 84%}.pixel-unit--lancer.is-idle{background-image:url('/ui/assets/units/lancer/normalized/idle.png');animation:lancerIdle 1.1s steps(12) infinite}.pixel-unit--lancer.is-run{background-image:url('/ui/assets/units/lancer/normalized/run.png');animation:lancerRun .7s steps(6) infinite}.pixel-unit--lancer.is-attack{background-image:url('/ui/assets/units/lancer/normalized/attack_smooth.png');animation:lancerGuard .48s steps(6) 1 forwards}.pixel-unit--lancer.is-cast{background-image:url('/ui/assets/units/lancer/normalized/cast.png');animation:lancerGuard .55s steps(6) 1 forwards}.pixel-unit--lancer.is-guard{background-image:url('/ui/assets/units/lancer/normalized/guard.png');animation:lancerGuard .65s steps(6) 1 forwards}
+.pixel-unit--arcane_mage{width:210px;height:180px;background-size:auto 180px;transform-origin:50% 92%}.pixel-unit--arcane_mage.is-idle{background-image:url('/ui/assets/units/arcane_mage/idle.png');animation:mageIdle .75s steps(6) infinite}.pixel-unit--arcane_mage.is-run{background-image:url('/ui/assets/units/arcane_mage/run.png');animation:mageRun .6s steps(7) infinite}.pixel-unit--arcane_mage.is-attack{background-image:url('/ui/assets/units/arcane_mage/attack1.png');animation:mageAttack .36s steps(4) 1 forwards}.pixel-unit--arcane_mage.is-cast{background-image:url('/ui/assets/units/arcane_mage/cast.png');animation:mageGuard .55s steps(6) 1 forwards}.pixel-unit--arcane_mage.is-guard{background-image:url('/ui/assets/units/arcane_mage/drink.png');animation:mageGuard .68s steps(6) 1 forwards}
+@keyframes pixelUnitSwap{0%{opacity:.25;filter:brightness(1.4)}100%{opacity:1;filter:brightness(1)}}
 @keyframes warriorIdle{from{background-position:0 0}to{background-position:-1536px 0}}@keyframes warriorRun{from{background-position:0 0}to{background-position:-1152px 0}}@keyframes warriorAttack{from{background-position:0 0}to{background-position:-768px 0}}@keyframes warriorGuard{from{background-position:0 0}to{background-position:-1152px 0}}
 @keyframes archerIdle{from{background-position:0 0}to{background-position:-1152px 0}}@keyframes archerRun{from{background-position:0 0}to{background-position:-768px 0}}@keyframes archerAttack{from{background-position:0 0}to{background-position:-1536px 0}}
 @keyframes lancerIdle{from{background-position:0 0}to{background-position:-2304px 0}}@keyframes lancerRun{from{background-position:0 0}to{background-position:-1152px 0}}@keyframes lancerAttack{from{background-position:0 0}to{background-position:-576px 0}}@keyframes lancerGuard{from{background-position:0 0}to{background-position:-1152px 0}}
@@ -145,5 +147,56 @@ textarea:focus-visible,
 @media (prefers-reduced-motion: reduce) {
   .pixel-unit {
     animation: none !important;
+  }
+}
+
+/* Shared Mobile App Bottom Tab Bar (Figma Page 07 · visible <= 768px on non-combat hubs) */
+.v4-mobile-tabbar {
+  display: none;
+}
+@media (max-width: 768px) {
+  body.has-mobile-tabbar .app-shell {
+    padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+  }
+  .v4-mobile-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 150;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    background: rgba(12, 17, 28, 0.97);
+    border-top: 3px solid #3b2a1e;
+    padding: 4px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+  .v4-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 48px;
+    color: #cbd5e1;
+    border: 2px solid transparent;
+    font-family: var(--font-pixel, 'Pixelify Sans', monospace);
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .v4-tab img {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    opacity: 0.72;
+  }
+  .v4-tab.is-active {
+    background: #241a11;
+    border-color: #f6c344;
+    color: #f6c344;
+  }
+  .v4-tab.is-active img {
+    opacity: 1;
   }
 }

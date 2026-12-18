@@ -1,0 +1,252 @@
+[
+  {
+    "src": "ui/tiny/button-blue.png",
+    "dst": "ui/slices/tiny-stitched/button-blue.png",
+    "size": [
+      154,
+      158
+    ],
+    "grid": [
+      3,
+      3
+    ],
+    "sliceTRBL": [
+      47,
+      45,
+      47,
+      45
+    ],
+    "colWidths": [
+      45,
+      64,
+      45
+    ],
+    "rowHeights": [
+      47,
+      64,
+      47
+    ]
+  },
+  {
+    "src": "ui/tiny/button-red.png",
+    "dst": "ui/slices/tiny-stitched/button-red.png",
+    "size": [
+      154,
+      158
+    ],
+    "grid": [
+      3,
+      3
+    ],
+    "sliceTRBL": [
+      47,
+      45,
+      47,
+      45
+    ],
+    "colWidths": [
+      45,
+      64,
+      45
+    ],
+    "rowHeights": [
+      47,
+      64,
+      47
+    ]
+  },
+  {
+    "src": "ui/tiny/button-blue-pressed.png",
+    "dst": "ui/slices/tiny-stitched/button-blue-pressed.png",
+    "size": [
+      164,
+      149
+    ],
+    "grid": [
+      3,
+      3
+    ],
+    "sliceTRBL": [
+      36,
+      50,
+      49,
+      50
+    ],
+    "colWidths": [
+      50,
+      64,
+      50
+    ],
+    "rowHeights": [
+      36,
+      64,
+      49
+    ]
+  },
+  {
+    "src": "ui/tiny/button-red-pressed.png",
+    "dst": "ui/slices/tiny-stitched/button-red-pressed.png",
+    "size": [
+      164,
+      149
+    ],
+    "grid": [
+      3,
+      3
+    ],
+    "sliceTRBL": [
+      36,
+      50,
+      49,
+      50
+    ],
+    "colWidths": [
+      50,
+      64,
+      50
+    ],
+    "rowHeights": [
+      36,
+      64,
+      49
+    ]
+  },
+  {
+    "src": "ui/tiny/paper.png",
+    "dst": "ui/slices/tiny-stitched/paper.png",
+    "size": [
+      168,
+      153
+    ],
+    "grid": [
+      3,
+      3
+    ],
+    "sliceTRBL": [
+      44,
+      52,
+      45,
+      52
+    ],
+    "colWidths": [
+      52,
+      64,
+      52
+    ],
+    "rowHeights": [
+      44,
+      64,
+      45
+    ]
+  },
+  {
+    "src": "ui/tiny/paper-special.png",
+    "dst": "ui/slices/tiny-stitched/paper-special.png",
+    "size": [
+      174,
+      151
+    ],
+    "grid": [
+      3,
+      3
+    ],
+    "sliceTRBL": [
+      44,
+      55,
+      43,
+      55
+    ],
+    "colWidths": [
+      55,
+      64,
+      55
+    ],
+    "rowHeights": [
+      44,
+      64,
+      43
+    ]
+  },
+  {
+    "src": "ui/tiny/wood-table.png",
+    "dst": "ui/slices/tiny-stitched/wood-table.png",
+    "size": [
+      232,
+      252
+    ],
+    "grid": [
+      3,
+      3
+    ],
+    "sliceTRBL": [
+      85,
+      84,
+      103,
+      84
+    ],
+    "colWidths": [
+      84,
+      64,
+      84
+    ],
+    "rowHeights": [
+      85,
+      64,
+      103
+    ]
+  },
+  {
+    "src": "ui/tiny/banner.png",
+    "dst": "ui/slices/tiny-stitched/banner.png",
+    "size": [
+      248,
+      243
+    ],
+    "grid": [
+      3,
+      3
+    ],
+    "sliceTRBL": [
+      68,
+      84,
+      111,
+      100
+    ],
+    "colWidths": [
+      100,
+      64,
+      84
+    ],
+    "rowHeights": [
+      68,
+      64,
+      111
+    ]
+  },
+  {
+    "src": "ui/tiny/bar-base.png",
+    "dst": "ui/slices/tiny-stitched/bar-base.png",
+    "size": [
+      112,
+      51
+    ],
+    "grid": [
+      3,
+      1
+    ],
+    "sliceTRBL": [
+      0,
+      24,
+      0,
+      24
+    ],
+    "colWidths": [
+      24,
+      64,
+      24
+    ],
+    "rowHeights": [
+      51
+    ]
+  }
+]

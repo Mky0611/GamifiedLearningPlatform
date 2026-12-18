@@ -198,6 +198,17 @@
       this.initVfxPool(16);
       this.spawnActors();
 
+      // Silently warm-load remaining hero classes in background so class switching is instant
+      this.time.delayedCall(450, () => {
+        if (!this.scene || !this.scene.isActive()) return;
+        const allUnits = Object.keys((window.RaidPhaserConfig && window.RaidPhaserConfig.heroes) || {});
+        allUnits.forEach((u) => {
+          if (u !== this.battleState.unitCode && !this.textures.exists(`hero-${u}-idle`)) {
+            this.ensureHeroLoaded(u);
+          }
+        });
+      });
+
       this.events.on('set-battle-state', this.setBattleState, this);
       this.events.on('play-attack-sequence', this.playAttackSequence, this);
       this.events.on('play-skill-sequence', this.playSkillSequence, this);
@@ -446,7 +457,7 @@
             key,
             frames: this.anims.generateFrameNumbers(texKey, { start: 0, end: meta.frames - 1 }),
             frameRate: meta.rate,
-            repeat: mode.startsWith('attack') ? 0 : -1
+            repeat: (mode === 'idle' || mode === 'run') ? -1 : 0
           });
         });
       });
@@ -630,7 +641,7 @@
 
     spawnPooledVfx(animKey, x, y, scale = 2.0, flipX = false, extraOpts = {}) {
       if (!animKey || !this.anims.exists(animKey)) return null;
-      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+      const reduced = this.isReducedMotion();
       if (reduced && !extraOpts.allowReduced) return null;
       let sp = this.vfxPool.find((item) => !item.active);
       if (!sp) {
@@ -691,11 +702,6 @@
 
       const cfg = window.RaidPhaserConfig;
       const unitCode = this.battleState.unitCode;
-      if (!this.textures.exists(`hero-${unitCode}-idle`)) {
-        this.ensureHeroLoaded(unitCode, () => {
-          if (this.battleState.unitCode === unitCode && this.scene.isActive()) this.spawnActors();
-        });
-      }
       if (!this.textures.exists(`boss-${this.battleState.bossTheme}-idle-0`) && !this.textures.exists(`boss-${this.battleState.bossTheme}-idle-sheet`)) {
         const bTheme = this.battleState.bossTheme;
         this.ensureBossLoaded(bTheme, () => {
@@ -703,19 +709,94 @@
         });
       }
 
-      const heroCfg = this.getHeroConfig(unitCode);
+      const heroReady = this.textures.exists(`hero-${unitCode}-idle`);
+      const renderUnit = heroReady ? unitCode : 'warrior';
+      const heroCfg = this.getHeroConfig(renderUnit);
       const base = this.getBaseCoords();
-      const heroTex = this.textures.exists(`hero-${unitCode}-idle`) ? `hero-${unitCode}-idle` : 'hero-warrior-idle';
+      const heroTex = heroReady ? `hero-${unitCode}-idle` : 'hero-warrior-idle';
 
-      this.hero = this.add.sprite(base.heroX, base.heroY, heroTex, 0);
+      this.hero = this.add.sprite(cfg.heroX + Number(heroCfg.battleOffsetX || 0), Number(heroCfg.battleY || cfg.groundY || 302), heroTex, 0);
       this.hero.setScale(Number(heroCfg.scale || cfg.heroScale || 1.35));
       this.hero.setOrigin(Number(heroCfg.originX || 0.5), Number(heroCfg.originY || 0.7135));
       this.hero.setDepth(5);
+      this.hero.__renderedUnit = renderUnit;
+
+      if (!heroReady) {
+        this.ensureHeroLoaded(unitCode, () => {
+          if (this.battleState.unitCode === unitCode && this.scene.isActive()) this.switchHeroSmooth(unitCode);
+        });
+      }
 
       this.heroShadow.setPosition(base.heroX, base.heroY + 2).setScale(Number(heroCfg.shadowScale || 1.1), 1).setVisible(true).setAlpha(0.25);
 
       this.boss = this.createBossSprite(this.battleState.bossTheme, this.battleState.bossMode);
       this.applyVisualState(true);
+    }
+
+    switchHeroSmooth(targetUnit) {
+      const unitCode = String(targetUnit || this.battleState.unitCode || 'warrior').toLowerCase();
+      if (!this.scene || !this.scene.isActive()) return;
+      if (!this.hero) {
+        this.spawnActors();
+        return;
+      }
+      if (!this.textures.exists(`hero-${unitCode}-idle`)) {
+        // Keep current hero visible with matching origin while lazy-loading (no originY pop/teleport)
+        this.ensureHeroLoaded(unitCode, () => {
+          if (this.battleState.unitCode === unitCode && this.scene.isActive()) {
+            this.switchHeroSmooth(unitCode);
+          }
+        });
+        return;
+      }
+      this.registerLoadedAnims();
+      const heroCfg = this.getHeroConfig(unitCode);
+      const base = this.getBaseCoords();
+      const targetScale = Number(heroCfg.scale || (window.RaidPhaserConfig && window.RaidPhaserConfig.heroScale) || 1.5);
+      const reduced = this.isReducedMotion();
+
+      this.tweens.killTweensOf(this.hero);
+      this.hero.setFlipX(false);
+      this.hero.clearTint();
+      this.hero.setTexture(`hero-${unitCode}-idle`, 0);
+      this.hero.setOrigin(Number(heroCfg.originX || 0.5), Number(heroCfg.originY || 0.7135));
+      this.hero.setPosition(base.heroX, base.heroY);
+      this.hero.__renderedUnit = unitCode;
+      this.battleState.heroMode = 'idle';
+
+      const idleKey = `anim-hero-${unitCode}-idle`;
+      if (this.anims.exists(idleKey)) this.hero.play(idleKey, false);
+
+      if (this.heroShadow) {
+        this.heroShadow.setPosition(base.heroX, base.heroY + 2).setScale(Number(heroCfg.shadowScale || 1.3), 1);
+      }
+
+      if (reduced) {
+        this.hero.setScale(targetScale).setAlpha(1);
+        return;
+      }
+
+      // Crisp pixel swap entrance: puff + brief squash-and-stretch (Boss stays completely untouched!)
+      this.spawnPooledVfx('vfx-dash-mono-anim', base.heroX, base.heroY - 10, 1.9, false, { depth: 4 });
+      this.hero.setScale(targetScale * 0.78, targetScale * 1.18).setAlpha(0.75);
+      this.tweens.add({
+        targets: this.hero,
+        scaleX: targetScale * 1.07,
+        scaleY: targetScale * 0.94,
+        alpha: 1,
+        duration: 95,
+        ease: 'Quad.Out',
+        onComplete: () => {
+          if (!this.hero || !this.hero.active) return;
+          this.tweens.add({
+            targets: this.hero,
+            scaleX: targetScale,
+            scaleY: targetScale,
+            duration: 90,
+            ease: 'Back.Out'
+          });
+        }
+      });
     }
 
     getEffectiveBossScale(theme) {
@@ -821,8 +902,14 @@
       const unitChanged = Boolean(next && Object.prototype.hasOwnProperty.call(next, 'unitCode') && next.unitCode !== prevUnit);
       const bossChanged = Boolean(next && ((Object.prototype.hasOwnProperty.call(next, 'bossTheme') && next.bossTheme !== prevBoss) || (Object.prototype.hasOwnProperty.call(next, 'bossRarity') && next.bossRarity !== prevRarity)));
 
-      if (this.scene.isActive() && (!this.hero || !this.boss || unitChanged)) {
+      if (this.scene.isActive() && (!this.hero || !this.boss)) {
         this.spawnActors();
+      } else if (this.scene.isActive() && unitChanged) {
+        if (this.isInLockedCombatState() || this.fsmState === STATES.GUARD) {
+          this.settleActiveActionImmediately();
+        }
+        this.switchHeroSmooth(this.battleState.unitCode);
+        if (bossChanged) this.applyVisualState(true);
       } else {
         this.applyVisualState(bossChanged);
       }
@@ -833,14 +920,21 @@
     applyVisualState(forceBossRecreate = false) {
       if (!this.hero || !this.boss) return;
       const desiredHeroMode = this.battleState.heroMode || 'idle';
-      let heroKey = `anim-hero-${this.battleState.unitCode}-${desiredHeroMode}`;
-      if (!this.anims.exists(heroKey)) heroKey = `anim-hero-${this.battleState.unitCode}-idle`;
+      const activeUnit = this.textures.exists(`hero-${this.battleState.unitCode}-idle`)
+        ? this.battleState.unitCode
+        : (this.hero.__renderedUnit || 'warrior');
+      let heroKey = `anim-hero-${activeUnit}-${desiredHeroMode}`;
+      if (!this.anims.exists(heroKey)) heroKey = `anim-hero-${activeUnit}-idle`;
       if (!this.anims.exists(heroKey)) heroKey = 'anim-hero-warrior-idle';
-      if (this.anims.exists(heroKey)) this.hero.play(heroKey, true);
+      if (this.anims.exists(heroKey) && this.hero.anims.currentAnim?.key !== heroKey) {
+        this.hero.play(heroKey, true);
+      }
 
-      const heroCfg = this.getHeroConfig(this.battleState.unitCode);
+      const heroCfg = this.getHeroConfig(activeUnit);
       const base = this.getBaseCoords();
-      this.hero.setScale(Number(heroCfg.scale || 1.56));
+      if (!this.tweens.isTweening(this.hero)) {
+        this.hero.setScale(Number(heroCfg.scale || 1.56));
+      }
       this.hero.setOrigin(Number(heroCfg.originX || 0.5), Number(heroCfg.originY || 0.7135));
 
       if (!this.isInLockedCombatState() && !this.isBossDying) {
@@ -914,7 +1008,10 @@
       if (this.hero) {
         this.tweens.killTweensOf(this.hero);
         if (this.hero.anims?.isPaused) this.hero.anims.resume();
+        this.hero.setFlipX(false);
         this.hero.clearTint();
+        const hc = this.getHeroConfig(this.hero.__renderedUnit || this.battleState.unitCode);
+        this.hero.setScale(Number(hc.scale || 1.56)).setAlpha(1);
       }
       if (this.boss && !this.isBossDying) {
         this.tweens.killTweensOf(this.boss);
@@ -1051,15 +1148,42 @@
     }
 
     playHeroAnimSafe(heroMode) {
-      const unit = this.battleState.unitCode;
-      const targetKey = this.anims.exists(`anim-hero-${unit}-${heroMode}`)
-        ? `anim-hero-${unit}-${heroMode}`
-        : (this.anims.exists(`anim-hero-${unit}-attack`) ? `anim-hero-${unit}-attack` : `anim-hero-${unit}-idle`);
-      this.setBattleState({ heroMode });
+      const unit = this.textures.exists(`hero-${this.battleState.unitCode}-idle`)
+        ? this.battleState.unitCode
+        : (this.hero?.__renderedUnit || 'warrior');
+      const fallbackOrder = [heroMode, 'cast', 'guard', 'attack', 'idle'];
+      let resolvedMode = 'idle';
+      let targetKey = `anim-hero-${unit}-idle`;
+      for (const m of fallbackOrder) {
+        if (m && this.anims.exists(`anim-hero-${unit}-${m}`)) {
+          resolvedMode = m;
+          targetKey = `anim-hero-${unit}-${m}`;
+          break;
+        }
+      }
+      this.battleState.heroMode = resolvedMode;
       if (this.hero && this.anims.exists(targetKey)) {
+        // Play once cleanly without double-triggering via setBattleState/applyVisualState
+        this.hero.setFlipX(false);
         this.hero.play(targetKey, false);
       }
       return targetKey;
+    }
+
+    playCastAnticipationTween() {
+      if (!this.hero || this.isReducedMotion()) return;
+      const hc = this.getHeroConfig(this.hero.__renderedUnit || this.battleState.unitCode);
+      const s = Number(hc.scale || 1.56);
+      this.tweens.killTweensOf(this.hero);
+      this.tweens.add({
+        targets: this.hero,
+        scaleX: s * 0.92,
+        scaleY: s * 1.09,
+        duration: 95,
+        yoyo: true,
+        ease: 'Sine.InOut',
+        onComplete: () => { if (this.hero && this.hero.active) this.hero.setScale(s); }
+      });
     }
 
     finishSkillToIdle(token, delayMs = 200) {
@@ -1095,7 +1219,26 @@
       }
 
       const skillMeta = payload.skillMeta || null;
-      const neededVfx = [skillMeta?.vfxAnim, skillMeta?.vfxExtraAnim, skillMeta?.vfxHitAnim].filter(Boolean);
+      const profile = this.resolveProfile(skillMeta);
+      const implicitVfx = [];
+      if (profile === 'PROJECTILE' || profile === 'MULTI_HIT') {
+        implicitVfx.push(this.battleState.unitCode === 'archer' ? 'vfx-proj-steel' : 'vfx-proj-arcane', 'vfx-impact-arcane');
+      } else if (profile === 'CHANNEL_BEAM') {
+        implicitVfx.push('vfx-pvfx-magic-circle', 'vfx-pvfx-arcane-beam', 'vfx-impact-arcane');
+      } else if (profile === 'GROUND_CAST') {
+        implicitVfx.push('vfx-pvfx-rune-trap', 'vfx-spell-ice-shatter');
+      } else if (profile === 'SKY_STRIKE') {
+        implicitVfx.push('vfx-spell-lightning-strike');
+      } else if (profile === 'SHIELD_CAST') {
+        implicitVfx.push('vfx-pvfx-shield-bubble');
+      } else if (profile === 'SELF_HEAL') {
+        implicitVfx.push('vfx-pvfx-holy-heal');
+      } else if (profile === 'DASH_STRIKE') {
+        implicitVfx.push('vfx-pvfx-blink-dash');
+      } else if (profile === 'ULTIMATE') {
+        implicitVfx.push('vfx-pvfx-magic-circle', 'vfx-spell-lightning-strike');
+      }
+      const neededVfx = Array.from(new Set([skillMeta?.vfxAnim, skillMeta?.vfxExtraAnim, skillMeta?.vfxHitAnim, ...implicitVfx].filter(Boolean)));
       const hasUnloaded = neededVfx.some((a) => {
         const tx = this.resolveVfxTexture(a);
         return tx && !this.textures.exists(tx);
@@ -1230,16 +1373,24 @@
             if (!impactFired) triggerImpact();
             this.clearHeroAnimListeners();
             this.fsmState = STATES.RETURN;
+            if (!reduced && this.hero) {
+              const runKey = `anim-hero-${this.hero.__renderedUnit || this.battleState.unitCode}-run`;
+              if (this.anims.exists(runKey)) {
+                this.hero.setFlipX(true);
+                this.hero.play(runKey, true);
+              }
+            }
             this.tweens.killTweensOf(this.hero);
             this.tweens.add({
               targets: this.hero,
               x: base.heroX,
               y: base.heroY,
-              duration: 165,
+              duration: reduced ? 10 : 175,
               ease: 'Quad.Out',
               onUpdate: () => { if (this.heroShadow) this.heroShadow.setPosition(this.hero.x, base.heroY + 2); },
               onComplete: () => {
                 if (token !== this._actionToken) return;
+                if (this.hero) this.hero.setFlipX(false);
                 this.fsmState = STATES.IDLE;
                 this.setBattleState({ heroMode: 'idle', bossMode: this.isBossDying ? this.battleState.bossMode : 'idle' });
               }
@@ -1315,15 +1466,23 @@
           this.addSafeTimer(hitCount * 110 + 130, () => {
             if (token !== this._actionToken) return;
             this.fsmState = STATES.RETURN;
+            if (!reduced && this.hero) {
+              const runKey = `anim-hero-${this.hero.__renderedUnit || this.battleState.unitCode}-run`;
+              if (this.anims.exists(runKey)) {
+                this.hero.setFlipX(true);
+                this.hero.play(runKey, true);
+              }
+            }
             this.tweens.add({
               targets: this.hero,
               x: base.heroX,
               y: base.heroY,
-              duration: 150,
+              duration: reduced ? 10 : 165,
               ease: 'Quad.Out',
               onUpdate: () => { if (this.heroShadow) this.heroShadow.setPosition(this.hero.x, base.heroY + 2); },
               onComplete: () => {
                 if (token !== this._actionToken) return;
+                if (this.hero) this.hero.setFlipX(false);
                 this.fsmState = STATES.IDLE;
                 this.setBattleState({ heroMode: 'idle', bossMode: this.isBossDying ? this.battleState.bossMode : 'idle' });
               }
@@ -1333,12 +1492,21 @@
       });
     }
 
-    // Profile 3 & 9 (Ranged): PROJECTILE / Ranged MULTI_HIT (Hero strictly holds base position!)
+    // Profile 3 & 9 (Ranged): PROJECTILE / Ranged MULTI_HIT (Release synced to hero hitFrame!)
     playProjectileSequence(token, skillMeta, payload, volleyCount = 1) {
       const base = this.getBaseCoords();
       this._lastHeroMovedX = 0;
       this.fsmState = STATES.ATTACK;
-      this.playHeroAnimSafe(skillMeta.heroAnim || 'attack');
+      const desiredMode = skillMeta.heroAnim || (skillMeta.id ? 'cast' : 'attack');
+      this.playHeroAnimSafe(desiredMode);
+      const heroCfg = this.getHeroConfig(this.battleState.unitCode);
+      const modeMeta = heroCfg[this.battleState.heroMode] || heroCfg.attack || { frames: 6, rate: 12, hitFrame: 3 };
+      const reduced = this.isReducedMotion();
+      const releaseDelayMs = reduced
+        ? 40
+        : Math.max(95, Math.round((Number(modeMeta.hitFrame ?? 3) / Math.max(1, Number(modeMeta.rate || 12))) * 1000));
+      const fullAnimMs = Math.round((Number(modeMeta.frames || 6) / Math.max(1, Number(modeMeta.rate || 12))) * 1000);
+      this.playCastAnticipationTween();
 
       const totalDmg = Number(payload.damage || skillMeta?.previewDmg || 15);
       const dmgPerBolt = Math.max(1, Math.round(totalDmg / volleyCount));
@@ -1347,7 +1515,7 @@
       const hitAnim = skillMeta.vfxHitAnim || 'vfx-impact-arcane';
 
       for (let i = 0; i < volleyCount; i++) {
-        this.addSafeTimer(95 + i * 105, () => {
+        this.addSafeTimer(releaseDelayMs + i * 105, () => {
           if (token !== this._actionToken || this.isBossDying) return;
           const startX = base.heroX + 52;
           const startY = base.heroY - 62 + ((i - (volleyCount - 1) / 2) * 14);
@@ -1360,7 +1528,6 @@
           if (this.anims.exists(projAnim)) proj.play(projAnim);
           this.trackTempObject(proj);
 
-          const reduced = this.isReducedMotion();
           this.tweens.add({
             targets: proj,
             x: endX,
@@ -1377,7 +1544,7 @@
         });
       }
 
-      this.finishSkillToIdle(token, 95 + (volleyCount - 1) * 105 + 310);
+      this.finishSkillToIdle(token, Math.max(fullAnimMs + 80, releaseDelayMs + (volleyCount - 1) * 105 + 280));
     }
 
     // Profile 4: CHANNEL_BEAM (Magic Circle + Beam across Arena + Multi Ticks)
@@ -1385,7 +1552,8 @@
       const base = this.getBaseCoords();
       this._lastHeroMovedX = 0;
       this.fsmState = STATES.ATTACK;
-      this.playHeroAnimSafe(skillMeta.heroAnim || 'attack3');
+      this.playHeroAnimSafe(skillMeta.heroAnim || 'cast');
+      this.playCastAnticipationTween();
 
       this.spawnPooledVfx('vfx-pvfx-magic-circle', base.heroX + 46, base.heroY - 60, 1.35, false);
 
@@ -1433,7 +1601,8 @@
       const base = this.getBaseCoords();
       this._lastHeroMovedX = 0;
       this.fsmState = STATES.ATTACK;
-      this.playHeroAnimSafe(skillMeta.heroAnim || 'guard');
+      this.playHeroAnimSafe(skillMeta.heroAnim || 'cast');
+      this.playCastAnticipationTween();
 
       // Summon ground rune underneath Boss
       this.spawnPooledVfx(skillMeta.vfxAnim || 'vfx-pvfx-rune-trap', base.bossX, base.bossY - 8, Number(skillMeta.vfxScale || 2.3), false, { depth: 4 });
@@ -1456,7 +1625,8 @@
       const base = this.getBaseCoords();
       this._lastHeroMovedX = 0;
       this.fsmState = STATES.ATTACK;
-      this.playHeroAnimSafe(skillMeta.heroAnim || 'attack2');
+      this.playHeroAnimSafe(skillMeta.heroAnim || 'cast');
+      this.playCastAnticipationTween();
 
       this.spawnPooledVfx('vfx-ring-arcane-anim', base.bossX, base.bossY - 12, 2.1, false, { depth: 4 });
       const strikeAnim = skillMeta.vfxAnim || 'vfx-spell-lightning-strike';
@@ -1495,8 +1665,8 @@
       const base = this.getBaseCoords();
       this._lastHeroMovedX = 0;
       const heroCfg = this.getHeroConfig(this.battleState.unitCode);
-      const guardMode = skillMeta.heroAnim || 'guard';
-      const guardMeta = heroCfg[guardMode] || heroCfg.guard || { frames: 6, rate: 8, hitFrame: 2 };
+      const guardMode = skillMeta.heroAnim || (profile === 'SELF_HEAL' ? 'cast' : 'guard');
+      const guardMeta = heroCfg[guardMode] || heroCfg.guard || { frames: 6, rate: 9, hitFrame: 2 };
       const animRate = Math.max(1, Number(guardMeta.rate || 8));
       const totalFrames = Math.max(1, Number(guardMeta.frames || 6));
       const animMs = Math.max(460, Math.round((totalFrames / animRate) * 1000));
@@ -1521,6 +1691,7 @@
       };
 
       const resolvedKey = this.playHeroAnimSafe(guardMode);
+      this.playCastAnticipationTween();
       this.onHeroAnimEvent('animationupdate', (anim, frame) => {
         if (token !== this._actionToken || !anim || anim.key !== resolvedKey) return;
         const zeroIdx = Math.max(0, Number(frame && frame.index ? frame.index - 1 : 0));

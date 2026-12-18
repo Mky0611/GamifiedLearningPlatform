@@ -1,0 +1,112 @@
+/* ==========================================================================
+ * LEX RAID — STITCHED TINY SWORDS 9-SLICE UI UTILITIES (Web-Ready)
+ * Generated from Unity 3x3 / 3x1 spaced grids via scripts/assets/process_pixel_assets.py
+ * Exact slice values match assets/ui/slices/tiny-stitched/manifest.json
+ * ========================================================================== */
+
+.ts-panel-wood {
+  border-style: solid;
+  border-width: 24px;
+  border-image-source: url('/ui/assets/ui/slices/tiny-stitched/wood-table.png');
+  border-image-slice: 85 84 103 84 fill;
+  border-image-repeat: round;
+  image-rendering: pixelated;
+  background-color: #2E1F16;
+  box-sizing: border-box;
+}
+
+.ts-panel-paper {
+  border-style: solid;
+  border-width: 18px;
+  border-image-source: url('/ui/assets/ui/slices/tiny-stitched/paper.png');
+  border-image-slice: 44 52 45 52 fill;
+  border-image-repeat: round;
+  image-rendering: pixelated;
+  background-color: #EFE0BF;
+  color: #1c120c;
+  box-sizing: border-box;
+}
+
+.ts-panel-slate {
+  border-style: solid;
+  border-width: 18px;
+  border-image-source: url('/ui/assets/ui/slices/tiny-stitched/paper-special.png');
+  border-image-slice: 44 55 43 55 fill;
+  border-image-repeat: round;
+  image-rendering: pixelated;
+  background-color: #2B3340;
+  color: #f4ece0;
+  box-sizing: border-box;
+}
+
+.ts-panel-banner {
+  border-style: solid;
+  border-width: 22px;
+  border-image-source: url('/ui/assets/ui/slices/tiny-stitched/banner.png');
+  border-image-slice: 68 84 111 100 fill;
+  border-image-repeat: round;
+  image-rendering: pixelated;
+  background-color: #EFE0BF;
+  color: #1c120c;
+  box-sizing: border-box;
+}
+
+.ts-btn-red,
+.ts-btn-blue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 18px;
+  border-style: solid;
+  border-width: 18px 20px;
+  border-image-slice: 47 45 47 45 fill;
+  border-image-repeat: round;
+  image-rendering: pixelated;
+  background-color: transparent;
+  color: #fffdf5;
+  font-family: 'Pixelify Sans', system-ui, sans-serif;
+  font-weight: 700;
+  text-shadow: 0 2px 0 rgba(16, 10, 8, 0.85);
+  cursor: pointer;
+  user-select: none;
+  box-sizing: border-box;
+  transition: transform 0.06s steps(2, end), filter 0.08s ease;
+}
+
+.ts-btn-red {
+  background-color: #B42E2E;
+  border-image-source: url('/ui/assets/ui/slices/tiny-stitched/button-red.png');
+}
+.ts-btn-red:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-1px); }
+.ts-btn-red:active:not(:disabled) {
+  border-image-source: url('/ui/assets/ui/slices/tiny-stitched/button-red-pressed.png');
+  border-image-slice: 36 50 49 50 fill;
+  transform: translateY(2px);
+}
+
+.ts-btn-blue {
+  background-color: #1D6175;
+  border-image-source: url('/ui/assets/ui/slices/tiny-stitched/button-blue.png');
+}
+.ts-btn-blue:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-1px); }
+.ts-btn-blue:active:not(:disabled) {
+  border-image-source: url('/ui/assets/ui/slices/tiny-stitched/button-blue-pressed.png');
+  border-image-slice: 36 50 49 50 fill;
+  transform: translateY(2px);
+}
+
+.ts-bar-track {
+  border-style: solid;
+  border-width: 0 14px;
+  border-image-source: url('/ui/assets/ui/slices/tiny-stitched/bar-base.png');
+  border-image-slice: 0 24 0 24 fill;
+  border-image-repeat: round;
+  image-rendering: pixelated;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  padding: 4px 0;
+  box-sizing: border-box;
+}

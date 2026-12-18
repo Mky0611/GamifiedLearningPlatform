@@ -85,6 +85,12 @@
   function renderGames(games) {
     const el = document.getElementById('featuredGamesGrid');
     if (!el) return;
+    if (el.dataset.v4Story === 'true') {
+      // V4 scroll-story keeps handcrafted HD-2D alternating bands; annotate live availability only.
+      const incoming = Array.isArray(games) && games.length ? games : [];
+      el.dataset.liveCount = String(incoming.length);
+      return;
+    }
     const defaults = [
       { code: 'LEX_RAID', name: 'Lex Raid · Đấu Boss' },
       { code: 'VOLCARD', name: 'Cổ Thư Volcard' },
@@ -197,9 +203,22 @@
     const sprite = document.getElementById('homeHeroSprite');
     if (!sprite) return;
     const safeHero = ['warrior', 'archer', 'lancer', 'arcane_mage'].includes(heroCode) ? heroCode : 'warrior';
+    const switched = sprite.dataset.heroCode && sprite.dataset.heroCode !== safeHero;
+    sprite.dataset.heroCode = safeHero;
     sprite.className = `pixel-unit pixel-unit--${safeHero} ${anim}`;
+    if (switched && !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) {
+      void sprite.offsetWidth;
+      sprite.classList.add('is-swapping');
+    }
     document.querySelectorAll('[data-hero-pick]').forEach((btn) => {
-      btn.classList.toggle('is-active', btn.dataset.heroPick === safeHero);
+      const active = btn.dataset.heroPick === safeHero;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      const tileSprite = btn.querySelector('.pixel-unit');
+      if (tileSprite) {
+        const tileCode = btn.dataset.heroPick || 'warrior';
+        tileSprite.className = `pixel-unit pixel-unit--${tileCode} ${active ? anim : 'is-idle'}`;
+      }
     });
   }
 
@@ -220,7 +239,9 @@
 
     if (auth) {
       const display = auth.displayName || auth.username || 'Hiệp Sĩ';
-      if (greetingEl) greetingEl.textContent = `Chào ${display}, săn Boss tiếp thôi!`;
+      if (greetingEl) {
+        greetingEl.textContent = `Chào ${display}, săn Boss tiếp thôi!`;
+      }
       if (quickAuthBtn) quickAuthBtn.style.display = 'none';
       if (joinBtn) {
         joinBtn.textContent = 'Hồ sơ của bạn →';
@@ -238,7 +259,9 @@
       if (xpFill) xpFill.style.width = `${pct}%`;
       if (statsEl) statsEl.textContent = `${xp.toLocaleString('vi-VN')} XP · ${coins.toLocaleString('vi-VN')} Xu · ${sp} SP`;
     } else {
-      if (greetingEl) greetingEl.textContent = 'Ghép Từ Đấu Boss. Lên Cấp Tiếng Anh & IT.';
+      if (greetingEl) {
+        greetingEl.innerHTML = 'Học Tiếng Anh<br>Như Chơi Game RPG';
+      }
       if (quickAuthBtn) quickAuthBtn.style.display = '';
       if (joinBtn) {
         joinBtn.textContent = 'Đăng nhập ghi danh →';
@@ -315,8 +338,9 @@
                 avatarCode: prevPref.avatarCode || 'avatar1',
                 selectedAvatarKey: window.appApi.toDbAvatarKey(prevPref.avatarCode || 'avatar1')
               });
+              const heroLabel = btn.querySelector('strong')?.textContent?.trim() || btn.textContent.trim();
               window.appApi.showGameToast?.({
-                title: `Đã đồng bộ ${btn.textContent} (SQL)`,
+                title: `Đã đồng bộ ${heroLabel} (SQL)`,
                 message: 'Lớp nhân vật đã được lưu lên SQL Server và sẵn sàng xuất chiến!',
                 tone: 'success',
                 icon: '/ui/assets/ui/kibyra/icon17.png',
@@ -335,8 +359,9 @@
               });
             }
           } else {
+            const heroLabel = btn.querySelector('strong')?.textContent?.trim() || btn.textContent.trim();
             window.appApi.showGameToast?.({
-              title: `Đã chọn ${btn.textContent}`,
+              title: `Đã chọn ${heroLabel}`,
               message: 'Sẵn sàng mang bộ kỹ năng này vào Đấu Boss!',
               tone: 'success',
               icon: '/ui/assets/ui/kibyra/icon17.png',
@@ -358,6 +383,91 @@
     document.getElementById('heroQuickAuthBtn')?.addEventListener('click', () => {
       window.appApi.openAuthModal?.('login');
     });
+
+    // V4 Interactive Flashcard Recall Preview
+    const previewCard = document.getElementById('v4PreviewFlashcard');
+    if (previewCard) {
+      previewCard.addEventListener('click', () => {
+        const hidden = previewCard.classList.toggle('is-hidden-meaning');
+        previewCard.setAttribute('aria-pressed', hidden ? 'true' : 'false');
+        const meaning = document.getElementById('v4PreviewMeaning');
+        const hint = document.getElementById('v4PreviewHint');
+        if (meaning) meaning.textContent = hidden ? 'Đang ẩn nghĩa (Recall)' : 'n. thuật toán';
+        if (hint) hint.textContent = hidden ? 'Bấm lại để kiểm tra đáp án' : 'Bấm thẻ để ẩn / hiện nghĩa (Recall)';
+      });
+    }
+
+    // V4 Interactive Quiz Preview
+    const previewQuiz = document.getElementById('v4PreviewQuiz');
+    if (previewQuiz) {
+      previewQuiz.querySelectorAll('[data-preview-opt]').forEach((opt) => {
+        opt.addEventListener('click', () => {
+          previewQuiz.querySelectorAll('[data-preview-opt]').forEach((b) => b.classList.remove('is-correct', 'is-wrong'));
+          const ok = opt.dataset.previewOpt === 'ok';
+          opt.classList.add(ok ? 'is-correct' : 'is-wrong');
+          const fb = document.getElementById('v4PreviewQuizFb');
+          if (fb) {
+            fb.textContent = ok
+              ? 'Chính xác! +12 XP · Lịch ôn SM-2 tiếp theo: 4 ngày.'
+              : 'Chưa đúng — "Deploy" là triển khai ứng dụng lên hệ thống.';
+            fb.style.color = ok ? '#86efac' : '#fecaca';
+          }
+        });
+      });
+    }
+  }
+
+  function isReducedMotion() {
+    return document.documentElement.dataset.motion === 'reduced' || Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+  }
+
+  function initScrollStoryMotion() {
+    const reveals = Array.from(document.querySelectorAll('.v4-reveal'));
+    if (isReducedMotion() || !('IntersectionObserver' in window)) {
+      reveals.forEach((el) => el.classList.add('is-visible'));
+    } else {
+      document.documentElement.classList.add('v4-anim-ready');
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+      );
+      reveals.forEach((el) => io.observe(el));
+    }
+
+    const layers = Array.from(document.querySelectorAll('[data-parallax]'));
+    if (!layers.length) return;
+    let ticking = false;
+    const updateParallax = () => {
+      ticking = false;
+      if (isReducedMotion()) {
+        layers.forEach((l) => { l.style.transform = ''; });
+        return;
+      }
+      const vh = window.innerHeight || 900;
+      for (const layer of layers) {
+        const band = layer.closest('.v4-band');
+        if (!band) continue;
+        const rect = band.getBoundingClientRect();
+        if (rect.bottom < -120 || rect.top > vh + 120) continue;
+        const speed = Number(layer.dataset.parallax || 0.1);
+        const offset = Math.max(-36, Math.min(36, (rect.top + rect.height / 2 - vh / 2) * speed));
+        layer.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+      }
+    };
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateParallax);
+      }
+    }, { passive: true });
+    updateParallax();
   }
 
   let homeRefreshEpoch = 0;
@@ -420,6 +530,7 @@
     window.appApi.renderNavUser();
     window.appApi.bindMobileNav();
     bindInteractiveDock();
+    initScrollStoryMotion();
     renderPlayerDock();
     renderGames([]);
     renderLeaderboard([], 'loading');

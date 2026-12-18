@@ -1,0 +1,20 @@
+{
+  "name": "Lex Raid · Kingdom of Words",
+  "short_name": "Lex Raid",
+  "description": "Học từ vựng tiếng Anh CEFR và thuật ngữ IT qua Fantasy Pixel RPG đấu Boss, Volcard và Quiz SM-2.",
+  "start_url": "/app/home",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0a0f1a",
+  "theme_color": "#0a0f1a",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/ui/assets/imgs/logo-mark.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -79,6 +79,16 @@ test.describe('LexRaid V1 — Responsive Layout, Asset Integrity & Visual Captur
         expect(failedRequests, `${pg.key} @ ${vp.name}: HTTP >= 400`).toEqual([]);
 
         if (vp.capture && ['desktop-1440', 'tablet-768', 'mobile-390', 'landscape-844'].includes(vp.name)) {
+          if (pg.key === 'home' && vp.name === 'desktop-1440') {
+            await page.evaluate(async () => {
+              for (let y = 0; y <= document.body.scrollHeight; y += 500) {
+                window.scrollTo(0, y);
+                await new Promise((r) => setTimeout(r, 80));
+              }
+              window.scrollTo(0, 0);
+              await new Promise((r) => setTimeout(r, 250));
+            });
+          }
           await page.screenshot({
             path: path.join(SCREENSHOT_DIR, `${pg.key}-${vp.name}.png`),
             fullPage: pg.key === 'home' && vp.name === 'desktop-1440'
@@ -104,6 +114,16 @@ test.describe('LexRaid V1 — Responsive Layout, Asset Integrity & Visual Captur
       await page.goto(pg.url, { waitUntil: 'networkidle' });
       await page.waitForTimeout(350);
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'moonlight');
+      if (pg.key === 'home') {
+        await page.evaluate(async () => {
+          for (let y = 0; y <= document.body.scrollHeight; y += 500) {
+            window.scrollTo(0, y);
+            await new Promise((r) => setTimeout(r, 80));
+          }
+          window.scrollTo(0, 0);
+          await new Promise((r) => setTimeout(r, 250));
+        });
+      }
       await page.screenshot({
         path: path.join(SCREENSHOT_DIR, `${pg.key}-desktop-1440-moonlight.png`),
         fullPage: pg.key === 'home'
