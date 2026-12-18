@@ -14,6 +14,16 @@
   background-color: #2E1F16;
   box-sizing: border-box;
 }
+.ts-panel-wood-dark {
+  border-style: solid;
+  border-width: 20px;
+  border-image-source: url('/ui/assets/ui/slices/tiny-stitched/wood-table-dark.png');
+  border-image-slice: 85 84 103 84 fill;
+  border-image-repeat: round;
+  image-rendering: pixelated;
+  background-color: #241710;
+  box-sizing: border-box;
+}
 
 .ts-panel-paper {
   border-style: solid;
@@ -111,16 +121,18 @@
   box-sizing: border-box;
 }
 
-/* Compact Tiny Swords 9-slice buttons (balanced RPG proportions, no oversized bricks) */
+/* Compact Tiny Swords 9-slice buttons (balanced RPG proportions, crisp pixel bevel) */
 .ts-btn--compact {
-  min-height: 38px;
+  min-height: 40px;
   padding: 0 12px;
-  border-width: 10px 12px;
+  border-width: 11px 14px;
+  border-image-repeat: stretch;
   font-size: 0.82rem;
   line-height: 1.1;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   text-decoration: none;
+  box-shadow: 0 3px 0 rgba(9, 6, 4, 0.72);
 }
 
 /* Authentic Tiny Swords 3-slice Bar Tracks + 4-Tone Glossy Fills (V5)

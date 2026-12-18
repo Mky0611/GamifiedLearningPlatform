@@ -1997,3 +1997,338 @@ html[data-theme] body.v5-cinema-body .v5-btn-finish:hover {
     height: clamp(104px, 31vh, 144px) !important;
   }
 }
+
+/* ============================================================================
+ * LEX RAID V5.1 — PIXEL-FIDELITY POLISH (Matches Figma Option B 33:352 & 40:203)
+ * Dark RPG navbar · Carved wood portrait frames · Bar icons · Skill-first dock
+ * Sleek dark status toasts · Real mini Tiny Swords bars + 1-row Core on Mobile
+ * ============================================================================ */
+html[data-theme] body.v5-cinema-body .main-nav {
+  background: #0b101b !important;
+  border-bottom: 2px solid #2b3548 !important;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.55) !important;
+}
+html[data-theme] body.v5-cinema-body .brand,
+html[data-theme] body.v5-cinema-body .brand span,
+html[data-theme] body.v5-cinema-body .nav-link-soft {
+  color: #f3e4cc !important;
+  text-shadow: none !important;
+}
+html[data-theme] body.v5-cinema-body .nav-link-soft:hover {
+  background: #182234 !important;
+  color: #fde68a !important;
+  border-color: #475569 !important;
+}
+html[data-theme] body.v5-cinema-body .nav-link-soft.is-active {
+  background: #f6c344 !important;
+  color: #161006 !important;
+  border-color: #090d16 !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 2px 0 #05080f !important;
+}
+html[data-theme] body.v5-cinema-body .nav-link-soft.is-active span { color: #161006 !important; }
+html[data-theme] body.v5-cinema-body .main-nav .theme-toggle-btn,
+html[data-theme] body.v5-cinema-body .main-nav .seasonal-toggle-btn {
+  background: #141c2c !important;
+  border-color: #475569 !important;
+  color: #fde68a !important;
+}
+
+/* Ultra-slim Stage Header (keeps h1 + Campaign/Practice visible with zero bloat) */
+html[data-theme] body.v5-cinema-body .raid-header {
+  padding: 4px 10px !important;
+  background: #0c1220 !important;
+  border: 1.5px solid #273247 !important;
+  min-height: 0;
+}
+html[data-theme] body.v5-cinema-body .raid-header .section-kicker,
+html[data-theme] body.v5-cinema-body .raid-header .raid-sub {
+  display: none !important;
+}
+html[data-theme] body.v5-cinema-body .raid-header__brand { min-height: 28px; }
+html[data-theme] body.v5-cinema-body .raid-chip-row { min-height: 24px; }
+html[data-theme] body.v5-cinema-body .raid-title {
+  font-size: 0.96rem !important;
+  line-height: 1.1;
+}
+
+/* Carved Questwood Portrait Frames & Left-Edge Tiny Swords Bar Icons */
+html[data-theme] body.v5-cinema-body .avatar-hero,
+html[data-theme] body.v5-cinema-body .avatar-boss {
+  width: 54px;
+  height: 54px;
+  border: 0 !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+  background-image: url('/ui/assets/ui/questwood/Windows/portrait_frame.png') !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  image-rendering: pixelated;
+  padding: 8px;
+}
+html[data-theme] body.v5-cinema-body .v5-bar-ico {
+  position: absolute;
+  left: -7px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  font-size: 0.72rem;
+  filter: drop-shadow(0 1px 0 #090606);
+  pointer-events: none;
+}
+html[data-theme] body.v5-cinema-body .ts-bar--sml .v5-bar-ico { font-size: 0.56rem; left: -6px; }
+html[data-theme] body.v5-cinema-body .v5-bar-ico--hp { color: #f87171; }
+html[data-theme] body.v5-cinema-body .v5-bar-ico--boss { color: #ef4444; }
+html[data-theme] body.v5-cinema-body .v5-bar-ico--mp { color: #60a5fa; }
+html[data-theme] body.v5-cinema-body .v5-bar-ico--shield { color: #7dd3fc; }
+html[data-theme] body.v5-cinema-body .v5-bar-ico--rage { color: #fbbf24; }
+
+/* Skill Slots FIRST on left, hide duplicate Demo MP pill (MP is already in Hero HUD bar) */
+html[data-theme] body.v5-cinema-body .skill-bar-preview {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+html[data-theme] body.v5-cinema-body .skill-preview-chip {
+  order: 1;
+  transition: transform 0.14s cubic-bezier(0.22, 1.25, 0.36, 1), border-color 0.14s ease, box-shadow 0.16s ease;
+}
+html[data-theme] body.v5-cinema-body .skill-bar-preview__meta {
+  order: 2;
+  border-right: 0 !important;
+  border-left: 1.5px solid #3c2e1c;
+  padding-right: 0 !important;
+  padding-left: 10px !important;
+  margin-left: 2px;
+  gap: 6px;
+}
+html[data-theme] body.v5-cinema-body .skill-bar-preview__meta .skill-mp-pill:not(.skill-mp-pill--guard) {
+  display: none !important;
+}
+
+/* Sleek Dark Translucent Status Toast (replaces jarring white/yellow bars) */
+html[data-theme] body.v5-cinema-body .raid-status-wrap {
+  margin-top: 0;
+}
+html[data-theme] body.v5-cinema-body .raid-status-wrap .inline-message {
+  background: rgba(15, 22, 36, 0.94) !important;
+  border: 1.5px solid #475569 !important;
+  color: #e2e8f0 !important;
+  box-shadow: none !important;
+  padding: 4px 10px !important;
+  font-size: 0.72rem !important;
+  line-height: 1.25;
+}
+html[data-theme] body.v5-cinema-body .raid-status-wrap .inline-message[data-tone="warning"] {
+  border-color: #b45309 !important;
+  background: rgba(38, 25, 12, 0.92) !important;
+  color: #fde68a !important;
+}
+html[data-theme] body.v5-cinema-body .raid-status-wrap .inline-message[data-tone="danger"],
+html[data-theme] body.v5-cinema-body .raid-status-wrap .inline-message[data-tone="error"] {
+  border-color: #b91c1c !important;
+  background: rgba(48, 16, 22, 0.94) !important;
+  color: #fecaca !important;
+}
+html[data-theme] body.v5-cinema-body .raid-status-wrap .inline-message[data-tone="success"] {
+  border-color: #15803d !important;
+  background: rgba(10, 38, 26, 0.94) !important;
+  color: #bbf7d0 !important;
+}
+
+/* Smooth Micro-Animations & Corner Pixel Depth */
+html[data-theme] body.v5-cinema-body .fighter-panel,
+html[data-theme] body.v5-cinema-body .v5-boss-card-box {
+  background-color: rgba(18, 13, 10, 0.92) !important;
+  background-image: linear-gradient(180deg, rgba(48, 34, 22, 0.35), rgba(12, 9, 7, 0.45)) !important;
+}
+html[data-theme] body.v5-cinema-body .arena-hud-center {
+  animation: v5HudFadeIn 0.28s ease-out both;
+}
+@keyframes v5HudFadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (min-width: 1024px) {
+  html[data-theme] body.v5-cinema-body {
+    --tile-size: clamp(46px, 3.85vw, 56px);
+  }
+  html[data-theme] body.v5-cinema-body .battle-stage {
+    --stage-h: clamp(360px, 49vh, 478px) !important;
+  }
+  html[data-theme] body.v5-cinema-body .raid-cell--fighter {
+    width: min(352px, calc(100% - 70px));
+  }
+  html[data-theme] body.v5-cinema-body .raid-cell--boss {
+    width: min(362px, calc(100% - 66px));
+  }
+  html[data-theme] body.v5-cinema-body .attack-dock__meta {
+    font-family: 'JetBrains Mono', 'Pixelify Sans', monospace;
+    font-size: 0.78rem !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Mobile & Tablet (<= 1023px): Real Mini Tiny Swords HUD Bars + 1-Row Core Word */
+@media (max-width: 1023px) {
+  html[data-theme] body.v5-cinema-body .v5-mob-hud {
+    display: flex !important;
+    align-items: center;
+    gap: 5px;
+    width: min(142px, 35vw);
+    padding: 4px 5px !important;
+    background: rgba(14, 11, 10, 0.92) !important;
+    border: 1.5px solid #d49b29 !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  }
+  html[data-theme] body.v5-cinema-body .v5-mob-hud--boss { border-color: #ef4444 !important; }
+  html[data-theme] body.v5-cinema-body .v5-mob-hud__av {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    border: 1.5px solid #d49b29;
+    background: #141c2c;
+    overflow: hidden;
+  }
+  html[data-theme] body.v5-cinema-body .v5-mob-hud--boss .v5-mob-hud__av { border-color: #ef4444; }
+  html[data-theme] body.v5-cinema-body .v5-mob-hud__av img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: pixelated;
+  }
+  html[data-theme] body.v5-cinema-body .v5-mob-hud__bars {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  html[data-theme] body.v5-cinema-body .v5-mob-hud__split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+  }
+  html[data-theme] body.v5-cinema-body .v5-mob-hud .ts-bar--sml {
+    height: 12px !important;
+    border-width: 0 6px !important;
+  }
+  html[data-theme] body.v5-cinema-body .v5-mob-hud .ts-bar__text {
+    font-size: 0.5rem !important;
+    inset: 0 -4px;
+  }
+  html[data-theme] body.v5-cinema-body .arena-hud-center {
+    min-width: 68px;
+    padding: 3px 6px;
+  }
+}
+
+@media (max-width: 720px) {
+  html[data-theme] body.v5-cinema-body .battle-stage {
+    height: clamp(142px, 39vw, 186px) !important;
+  }
+  html[data-theme] body.v5-cinema-body .skill-bar-preview {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px;
+    min-height: 0 !important;
+  }
+  html[data-theme] body.v5-cinema-body .skill-bar-preview__meta {
+    width: 100%;
+    border-left: 0 !important;
+    border-bottom: 0 !important;
+    border-top: 1px solid rgba(71, 85, 105, 0.38);
+    padding: 4px 0 0 !important;
+    margin: 2px 0 0;
+    justify-content: flex-end;
+  }
+  html[data-theme] body.v5-cinema-body .skill-deck-tab,
+  html[data-theme] body.v5-cinema-body .skill-sound-toggle {
+    min-height: 32px !important;
+    min-width: 34px !important;
+    padding: 2px 8px !important;
+    font-size: 0.68rem !important;
+  }
+  /* Sleek 1-Row Core Word Strip matching Figma 40:203 */
+  html[data-theme] body.v5-cinema-body .paper-card.raid-cell--core {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    padding: 5px 8px !important;
+  }
+  html[data-theme] body.v5-cinema-body .paper-card.raid-cell--core .core-head-row {
+    display: contents !important;
+  }
+  html[data-theme] body.v5-cinema-body .paper-card.raid-cell--core h2 {
+    order: 1;
+    font-size: 0.68rem !important;
+    white-space: nowrap;
+    letter-spacing: 0.03em;
+  }
+  html[data-theme] body.v5-cinema-body .v5-core-prefix { display: none !important; }
+  html[data-theme] body.v5-cinema-body .paper-card.raid-cell--core .core-mask {
+    order: 2;
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: center;
+    gap: 3px;
+    min-height: 26px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  html[data-theme] body.v5-cinema-body .core-mask__slot {
+    width: 22px !important;
+    height: 26px !important;
+    flex-shrink: 0;
+    font-size: 0.82rem !important;
+    border-width: 1.5px !important;
+  }
+  html[data-theme] body.v5-cinema-body .paper-card.raid-cell--core #guessCoreBtn {
+    order: 3;
+    flex-shrink: 0;
+    min-height: 30px !important;
+    border-width: 6px 8px !important;
+    padding: 0 8px !important;
+    font-size: 0.68rem !important;
+  }
+  html[data-theme] body.v5-cinema-body .core-clue-text {
+    display: none !important;
+  }
+  /* Compact single-line composer action bar */
+  html[data-theme] body.v5-cinema-body .v5-dock-bar {
+    flex-wrap: nowrap !important;
+    align-items: center;
+    gap: 6px;
+  }
+  html[data-theme] body.v5-cinema-body .attack-dock__meta {
+    flex: 1 1 auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  html[data-theme] body.v5-cinema-body .attack-dock__actions {
+    width: auto !important;
+    flex-shrink: 0;
+    gap: 5px;
+  }
+  html[data-theme] body.v5-cinema-body .v3-btn-clear {
+    min-width: 58px !important;
+    min-height: 36px !important;
+    padding: 4px 8px !important;
+    font-size: 0.72rem !important;
+  }
+  html[data-theme] body.v5-cinema-body .v3-btn-attack {
+    min-width: 112px !important;
+    min-height: 36px !important;
+    border-width: 8px 10px !important;
+    font-size: 0.76rem !important;
+    flex: 0 0 auto !important;
+  }
+}

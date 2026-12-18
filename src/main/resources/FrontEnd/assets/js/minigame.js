@@ -1304,12 +1304,18 @@
     document.getElementById('playerHpValue').textContent = `${state.playerHp} / ${maxPlayerHp}`;
     setFillBar('playerHpBar', state.playerHp, maxPlayerHp);
     setFillBar('playerHpBarGhost', state.playerHp, maxPlayerHp);
+    setFillBar('playerHpBarMob', state.playerHp, maxPlayerHp);
     setFillBar('bossHpBar', hp, maxHp);
     setFillBar('bossHpBarGhost', hp, maxHp);
+    setFillBar('bossHpBarMob', hp, maxHp);
     setFillBar('bossShieldBar', shield, maxShield || 1);
     setFillBar('bossShieldBarGhost', shield, maxShield || 1);
+    setFillBar('bossShieldBarMob', shield, maxShield || 1);
     setFillBar('bossRageBar', rage, maxRage);
     setFillBar('bossRageBarGhost', rage, maxRage);
+    setFillBar('bossRageBarMob', rage, maxRage);
+    const bossRageHud = document.getElementById('bossRageHudValue');
+    if (bossRageHud) bossRageHud.textContent = String(rage);
 
     const setProgressAria = (id, now, max) => {
       const bar = document.getElementById(id);
@@ -1321,6 +1327,7 @@
     const curMp = Math.max(0, Number(state.previewMana ?? 0));
     const maxMp = Math.max(1, Number(state.maxPreviewMana ?? 8));
     setFillBar('playerMpBar', curMp, maxMp);
+    setFillBar('playerMpBarMob', curMp, maxMp);
     setProgressAria('playerMpProgress', curMp, maxMp);
     const mpValEl = document.getElementById('playerMpValue');
     if (mpValEl) mpValEl.textContent = `${curMp}/${maxMp}`;
@@ -1358,11 +1365,15 @@
       const theme = state.bossTheme || 'crabby';
       bossAvatarImg.src = `/ui/assets/ui/avatars/portrait-boss-${theme}.png`;
       bossAvatarImg.alt = themeLabel[theme] || 'Boss';
+      const bossHudAv = document.getElementById('bossAvatarHudImg');
+      if (bossHudAv) bossHudAv.src = bossAvatarImg.src;
     }
     const heroAvatarImg = document.getElementById('heroAvatarImg');
     if (heroAvatarImg) {
       const unit = state.unitCode || 'warrior';
       heroAvatarImg.src = `/ui/assets/ui/avatars/portrait-hero-${unit}.png`;
+      const heroHudAv = document.getElementById('heroAvatarHudImg');
+      if (heroHudAv) heroHudAv.src = heroAvatarImg.src;
     }
     const roleEl = document.getElementById('heroRoleText');
     if (roleEl) {
@@ -1560,7 +1571,7 @@
 
     if (metaEl) {
       if (!evalState.clean) {
-        metaEl.textContent = 'Ghép từ tiếng Anh có nghĩa (-tion, -ing, -ed, -ly, quá khứ...) · Từ càng dài sát thương càng lớn!';
+        metaEl.textContent = '0 DMG · chọn chữ';
       } else if (evalState.isDuplicate) {
         metaEl.textContent = `Từ "${evalState.clean}" đã dùng trong trận này — hãy ghép từ khác để tiếp tục tấn công.`;
       } else if (evalState.isValid && evalState.metrics) {
@@ -3117,6 +3128,7 @@
     const curMp = Math.max(0, Number(state.previewMana ?? 0));
     const maxMp = Math.max(1, Number(state.maxPreviewMana ?? 8));
     setFillBar('playerMpBar', curMp, maxMp);
+    setFillBar('playerMpBarMob', curMp, maxMp);
     const mpValEl = document.getElementById('playerMpValue');
     if (mpValEl) mpValEl.textContent = `${curMp}/${maxMp}`;
     const mpHudEl = document.getElementById('playerMpHudValue');

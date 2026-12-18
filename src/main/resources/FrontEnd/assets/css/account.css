@@ -486,16 +486,42 @@ html[data-theme] body.v5-hall-body .world-backdrop__scrim {
 html[data-theme] body.v5-hall-body .page-container {
   width: min(1420px, calc(100vw - 24px));
 }
+/* Shared dark RPG navbar on Character Hall matching Figma 32:150 */
+html[data-theme] body.v5-hall-body .main-nav {
+  background: #100c09 !important;
+  border-bottom: 2px solid #3c2b1a !important;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.55) !important;
+}
+html[data-theme] body.v5-hall-body .brand,
+html[data-theme] body.v5-hall-body .brand span,
+html[data-theme] body.v5-hall-body .nav-link-soft {
+  color: #f3e4cc !important;
+  text-shadow: none !important;
+}
+html[data-theme] body.v5-hall-body .nav-link-soft:hover {
+  background: #241911 !important;
+  color: #fde68a !important;
+  border-color: #6b4e31 !important;
+}
+html[data-theme] body.v5-hall-body .nav-link-soft.is-active {
+  background: #f6c344 !important;
+  color: #161006 !important;
+  border-color: #140d08 !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 2px 0 #090604 !important;
+}
+html[data-theme] body.v5-hall-body .nav-link-soft.is-active span { color: #161006 !important; }
+html[data-theme] body.v5-hall-body .main-nav .theme-toggle-btn,
+html[data-theme] body.v5-hall-body .main-nav .seasonal-toggle-btn {
+  background: #1c1510 !important;
+  border-color: #6b4e31 !important;
+  color: #fde68a !important;
+}
 html[data-theme] body.v5-hall-body .account-shell {
-  padding: 12px 0 36px;
-  gap: 12px;
+  padding: 16px 0 36px;
+  gap: 10px;
 }
 html[data-theme] body.v5-hall-body .v5-hall-status-strip {
-  background: #17110d !important;
-  border: 2px solid #4a3520 !important;
-  padding: 8px 14px !important;
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.5) !important;
-  border-radius: 0 !important;
+  display: none !important;
 }
 html[data-theme] body.v5-hall-body .v5-hall-status-left {
   display: flex;
@@ -523,20 +549,29 @@ html[data-theme] body.v5-hall-body .account-layout {
   align-items: start;
 }
 
-/* Left Panel: Dark Wood Pixel Fantasy Stats Sheet */
+/* Left Panel: Real Tiny Swords Dark-Oak Plank Stats Sheet with Bolted Corners */
 html[data-theme] body.v5-hall-body .v5-stats-sheet {
-  background: linear-gradient(180deg, #2d1f16 0%, #201610 100%) !important;
-  border: 3px solid #6b4e31 !important;
-  box-shadow: inset 0 0 0 2px #140d08, inset 0 0 0 4px #4a3521, 0 5px 0 rgba(0, 0, 0, 0.6) !important;
-  padding: 18px 16px !important;
+  background-color: #241710 !important;
+  background-image: repeating-linear-gradient(180deg, rgba(10, 6, 4, 0.16) 0px, rgba(10, 6, 4, 0.16) 2px, transparent 2px, transparent 28px) !important;
+  border-style: solid !important;
+  border-width: 18px !important;
+  border-image-source: url('/ui/assets/ui/slices/tiny-stitched/wood-table-dark.png') !important;
+  border-image-slice: 85 84 103 84 fill !important;
+  border-image-repeat: round !important;
+  image-rendering: pixelated;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65) !important;
+  padding: 6px 4px !important;
   border-radius: 0 !important;
   color: #f6efe0 !important;
+}
+html[data-theme] body.v5-hall-body .v5-stats-sheet .profile-card {
+  image-rendering: auto;
 }
 html[data-theme] body.v5-hall-body .profile-card {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 12px;
+  gap: 11px;
   text-align: left;
 }
 html[data-theme] body.v5-hall-body .v5-profile-head {
@@ -545,13 +580,17 @@ html[data-theme] body.v5-hall-body .v5-profile-head {
   gap: 12px;
 }
 html[data-theme] body.v5-hall-body .profile-avatar {
-  width: 82px;
-  height: 82px;
+  width: 84px;
+  height: 84px;
   flex-shrink: 0;
-  border: 3px solid #140d08;
-  box-shadow: inset 0 0 0 2px #c89128, 0 3px 0 rgba(0, 0, 0, 0.55);
-  background: #17202b;
-  padding: 4px;
+  border: 0 !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+  background-image: url('/ui/assets/ui/questwood/Windows/portrait_frame.png');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  padding: 13px;
 }
 html[data-theme] body.v5-hall-body .v5-profile-identity {
   display: flex;
@@ -672,16 +711,29 @@ html[data-theme] body.v5-hall-body .v5-kpi-tile {
   box-shadow: inset 0 1px 0 rgba(255, 235, 195, 0.06);
 }
 html[data-theme] body.v5-hall-body .v5-kpi-ico {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   background: #241810;
-  border: 1px solid #5e442a;
+  border: 1.5px solid #5e442a;
+  box-shadow: inset 0 1px 0 rgba(255, 235, 195, 0.14);
   color: #f6c344;
-  font-size: 0.84rem;
+  font-size: 0.86rem;
+}
+html[data-theme] body.v5-hall-body .v5-kpi-tile:nth-child(1) .v5-kpi-ico { color: #f8fafc; }
+html[data-theme] body.v5-hall-body .v5-kpi-tile:nth-child(2) .v5-kpi-ico { color: #60a5fa; }
+html[data-theme] body.v5-hall-body .v5-kpi-tile:nth-child(3) .v5-kpi-ico { color: #fbbf24; }
+html[data-theme] body.v5-hall-body .v5-kpi-tile:nth-child(4) .v5-kpi-ico { color: #fb923c; }
+html[data-theme] body.v5-hall-body .v5-kpi-tile:nth-child(5) .v5-kpi-ico { color: #4ade80; }
+html[data-theme] body.v5-hall-body .v5-kpi-tile:nth-child(6) .v5-kpi-ico { color: #f6c344; }
+html[data-theme] body.v5-hall-body .v5-kpi-meta strong span {
+  font-family: inherit !important;
+  font-size: inherit !important;
+  color: inherit !important;
+  letter-spacing: 0 !important;
 }
 html[data-theme] body.v5-hall-body .v5-kpi-meta {
   display: flex;
@@ -842,10 +894,12 @@ html[data-theme] body.v5-hall-body .v5-hero-card {
   gap: 12px;
   border-radius: 0 !important;
   cursor: default;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.18s ease;
 }
 html[data-theme] body.v5-hall-body .v5-hero-card:hover {
-  border-color: #8f6010 !important;
-  transform: translateY(-2px);
+  border-color: #d49b29 !important;
+  transform: translateY(-4px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(246, 195, 68, 0.25) !important;
 }
 html[data-theme] body.v5-hall-body .v5-hero-card.is-selected {
   background: #20160f !important;
@@ -1021,9 +1075,12 @@ html[data-theme] body.v5-hall-body .v5-hero-preview-btn:hover {
 
 /* Harmonize secondary cards & tabs inside V5 dark Hall */
 html[data-theme] body.v5-hall-body .hall-backlog-box {
-  background: #1a130e !important;
-  border-color: #5e442a !important;
-  color: #e5d5be !important;
+  background: #120d0a !important;
+  border: 1px dashed #3d2c1c !important;
+  color: #c9b59b !important;
+  font-size: 0.74rem;
+  padding: 8px 12px;
+  margin-top: 20px;
 }
 html[data-theme] body.v5-hall-body .avatar-option {
   background: #19120e !important;

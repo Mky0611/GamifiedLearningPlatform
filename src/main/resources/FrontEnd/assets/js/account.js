@@ -134,7 +134,7 @@
       const hpVal = document.getElementById('profileHeroHpVal');
       const hpBar = document.getElementById('profileHeroHpBar');
       if (hpVal) hpVal.textContent = `${heroMeta.baseHp} / ${heroMeta.baseHp}`;
-      if (hpBar) hpBar.style.width = `${Math.min(100, Math.round((heroMeta.baseHp / 120) * 100))}%`;
+      if (hpBar) hpBar.style.width = '100%';
       const mpVal = document.getElementById('profileHeroMpVal');
       const mpBar = document.getElementById('profileHeroMpBar');
       if (mpVal) mpVal.textContent = `${heroMeta.baseMp} / ${heroMeta.maxMp}`;

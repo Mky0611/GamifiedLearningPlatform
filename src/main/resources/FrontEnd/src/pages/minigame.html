@@ -102,6 +102,7 @@
                   <div class="pixel-bar__fill pixel-bar__fill--ghost ts-bar__fill ts-bar__fill--hp-green" id="playerHpBarGhost"></div>
                   <div class="pixel-bar__fill pixel-bar__fill--player ts-bar__fill ts-bar__fill--hp-green" id="playerHpBar"></div>
                 </div>
+                <i class="bi bi-heart-fill v5-bar-ico v5-bar-ico--hp" aria-hidden="true"></i>
                 <span class="ts-bar__text">HP&nbsp;<strong id="playerHpValue">112 / 112</strong></span>
               </div>
               <div class="v5-mp-combo-row">
@@ -109,6 +110,7 @@
                   <div class="ts-bar__cavity">
                     <div class="pixel-bar__fill pixel-bar__fill--mana ts-bar__fill ts-bar__fill--mp-blue" id="playerMpBar"></div>
                   </div>
+                  <i class="bi bi-droplet-fill v5-bar-ico v5-bar-ico--mp" aria-hidden="true"></i>
                   <span class="ts-bar__text">MP&nbsp;<strong id="playerMpValue">6/8</strong></span>
                 </div>
                 <span class="v5-hud-combo" aria-hidden="true">COMBO <strong id="comboHudInline">x1</strong></span>
@@ -142,6 +144,7 @@
                     <div class="pixel-bar__fill pixel-bar__fill--ghost ts-bar__fill ts-bar__fill--hp-red" id="bossHpBarGhost"></div>
                     <div class="pixel-bar__fill pixel-bar__fill--hp ts-bar__fill ts-bar__fill--hp-red" id="bossHpBar"></div>
                   </div>
+                  <i class="bi bi-heart-fill v5-bar-ico v5-bar-ico--boss" aria-hidden="true"></i>
                   <span class="ts-bar__text">HP&nbsp;<strong id="bossHpValue">140 / 140</strong></span>
                 </div>
                 <div class="bar-stack-split">
@@ -150,6 +153,7 @@
                       <div class="pixel-bar__fill pixel-bar__fill--ghost ts-bar__fill ts-bar__fill--shield-ice" id="bossShieldBarGhost"></div>
                       <div class="pixel-bar__fill pixel-bar__fill--shield ts-bar__fill ts-bar__fill--shield-ice" id="bossShieldBar"></div>
                     </div>
+                    <i class="bi bi-shield-fill v5-bar-ico v5-bar-ico--shield" aria-hidden="true"></i>
                     <span class="ts-bar__text"><strong id="bossShieldValue">30 / 30</strong></span>
                   </div>
                   <div class="pixel-bar ts-bar ts-bar--sml" id="bossRageProgress" role="progressbar" aria-label="Nộ Boss" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0">
@@ -157,6 +161,7 @@
                       <div class="pixel-bar__fill pixel-bar__fill--ghost ts-bar__fill ts-bar__fill--rage-amber" id="bossRageBarGhost"></div>
                       <div class="pixel-bar__fill pixel-bar__fill--rage ts-bar__fill ts-bar__fill--rage-amber" id="bossRageBar"></div>
                     </div>
+                    <i class="bi bi-lightning-fill v5-bar-ico v5-bar-ico--rage" aria-hidden="true"></i>
                     <span class="ts-bar__text"><strong id="bossRageValue">0 / 20</strong></span>
                   </div>
                 </div>
@@ -186,18 +191,27 @@
           <div class="battle-stage__ground"></div>
           <div class="boss-entrance-banner" id="bossEntranceBanner" aria-live="polite"></div>
           <div class="arena-hud-overlay" id="arenaHudOverlay">
-            <div class="arena-hud-player">
-              <span class="arena-hud-badge arena-hud-badge--hp"><i class="bi bi-heart-fill me-1" aria-hidden="true"></i><strong id="playerHpHudValue">112</strong></span>
-              <span class="arena-hud-badge arena-hud-badge--mp"><i class="bi bi-droplet-fill me-1" aria-hidden="true"></i><strong id="playerMpHudValue">6/8</strong></span>
+            <div class="arena-hud-player v5-mob-hud v5-mob-hud--hero">
+              <div class="v5-mob-hud__av"><img id="heroAvatarHudImg" src="/ui/assets/ui/avatars/portrait-hero-warrior.png" alt="" width="28" height="28"></div>
+              <div class="v5-mob-hud__bars">
+                <div class="pixel-bar ts-bar ts-bar--sml"><div class="ts-bar__cavity"><div class="pixel-bar__fill ts-bar__fill ts-bar__fill--hp-green" id="playerHpBarMob"></div></div><span class="ts-bar__text"><strong id="playerHpHudValue">112</strong></span></div>
+                <div class="pixel-bar ts-bar ts-bar--sml"><div class="ts-bar__cavity"><div class="pixel-bar__fill ts-bar__fill ts-bar__fill--mp-blue" id="playerMpBarMob"></div></div><span class="ts-bar__text"><strong id="playerMpHudValue">6/8</strong></span></div>
+              </div>
             </div>
             <div class="arena-hud-center" aria-label="Wave và thời gian lượt">
               <span class="arena-hud-center__wave" id="waveHudValue">W1/5</span>
               <strong class="arena-hud-center__timer" id="timerHudValue">00:45</strong>
               <span class="sr-only" id="timerValue">00:45</span>
             </div>
-            <div class="arena-hud-boss">
-              <span class="arena-hud-badge arena-hud-badge--boss"><i class="bi bi-skull-fill me-1" aria-hidden="true"></i><strong id="bossHpHudValue">140</strong></span>
-              <span class="arena-hud-badge arena-hud-badge--shield"><i class="bi bi-shield-fill me-1" aria-hidden="true"></i><strong id="bossShieldHudValue">30</strong></span>
+            <div class="arena-hud-boss v5-mob-hud v5-mob-hud--boss">
+              <div class="v5-mob-hud__bars">
+                <div class="pixel-bar ts-bar ts-bar--sml"><div class="ts-bar__cavity"><div class="pixel-bar__fill ts-bar__fill ts-bar__fill--hp-red" id="bossHpBarMob"></div></div><span class="ts-bar__text"><strong id="bossHpHudValue">140</strong></span></div>
+                <div class="v5-mob-hud__split">
+                  <div class="pixel-bar ts-bar ts-bar--sml"><div class="ts-bar__cavity"><div class="pixel-bar__fill ts-bar__fill ts-bar__fill--shield-ice" id="bossShieldBarMob"></div></div><span class="ts-bar__text"><strong id="bossShieldHudValue">30</strong></span></div>
+                  <div class="pixel-bar ts-bar ts-bar--sml"><div class="ts-bar__cavity"><div class="pixel-bar__fill ts-bar__fill ts-bar__fill--rage-amber" id="bossRageBarMob"></div></div><span class="ts-bar__text"><strong id="bossRageHudValue">0</strong></span></div>
+                </div>
+              </div>
+              <div class="v5-mob-hud__av"><img id="bossAvatarHudImg" src="/ui/assets/ui/avatars/portrait-boss-crabby.png" alt="" width="28" height="28"></div>
             </div>
           </div>
         </div>
@@ -225,7 +239,7 @@
           </div>
         </div>
         <div class="v5-dock-bar">
-          <div class="attack-dock__meta" id="currentWordMeta">Từ dài gây sát thương cao · Hậu tố phá giáp</div>
+          <div class="attack-dock__meta" id="currentWordMeta">0 DMG · chọn chữ</div>
           <div class="attack-dock__actions">
             <button class="pixel-btn pixel-btn--wood v3-btn-clear" id="clearPathBtn" type="button"><i class="bi bi-x-lg" aria-hidden="true"></i> Xóa</button>
             <button class="ts-btn-red ts-btn--compact pixel-btn pixel-btn--primary v3-btn-attack" id="submitWordBtn" type="button"><i class="bi bi-lightning-fill" aria-hidden="true"></i> Tấn Công</button>
@@ -235,7 +249,7 @@
 
       <article class="paper-card raid-cell raid-cell--core">
         <div class="core-head-row">
-          <h2>Từ Khóa Cốt Lõi</h2>
+          <h2><span class="v5-core-prefix">Từ Khóa </span>Cốt Lõi</h2>
           <button class="ts-btn-blue ts-btn--compact pixel-btn pixel-btn--mana" id="guessCoreBtn" type="button"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i> Đoán Từ</button>
         </div>
         <div class="core-mask" id="coreMask"></div>
