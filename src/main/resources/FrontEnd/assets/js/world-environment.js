@@ -7,37 +7,28 @@
 (function () {
   const BIOMES = {
     village: {
-      label: 'Kingdom Village',
-      sky: ['#4d344f', '#895b69'],
+      label: 'Winter Starlight Village',
+      sky: ['#091224', '#162544'],
       layers: [
-        { src: '/ui/assets/backgrounds/worlds/gothicvania-town/background.png', speed: 4, align: 'bottom', scaleMode: 'coverY' },
-        { src: '/ui/assets/backgrounds/worlds/gothicvania-town/middleground.png', speed: 10, align: 'bottom', scaleMode: 'coverY' }
+        { src: '/ui/assets/backgrounds/v7/aurora_winter_kingdom.jpg', speed: 0, align: 'center', scaleMode: 'coverFull' }
       ],
-      fx: { src: '/ui/assets/effects/vfx/torch_flame_32x32.png', fw: 32, fh: 32, frames: 8, fps: 10, xPct: 0.08, yPct: 0.78, scale: 2 },
-      motes: '#ffd670',
+      motes: '#9de5ff',
       credit: ''
     },
     forest: {
-      label: 'Ancient Lexicon Grove',
-      sky: ['#243b24', '#4d7337'],
+      label: 'Candlelit Volcard Library',
+      sky: ['#141222', '#261d1c'],
       layers: [
-        { src: '/ui/assets/backgrounds/worlds/tall-forest/back.png', speed: 3, align: 'bottom', scaleMode: 'coverY' },
-        { src: '/ui/assets/backgrounds/worlds/tall-forest/far.png', speed: 7, align: 'bottom', scaleMode: 'coverY' },
-        { src: '/ui/assets/backgrounds/worlds/tall-forest/middle.png', speed: 12, align: 'bottom', scaleMode: 'coverY' }
+        { src: '/ui/assets/backgrounds/v7/volcard_study.jpg', speed: 0, align: 'center', scaleMode: 'coverFull' }
       ],
-      motes: '#d8f58d',
+      motes: '#ffe596',
       credit: ''
     },
     'mountain-dusk': {
-      label: 'Super Mountain Dusk',
-      sky: ['#261d3a', '#8c4c63'],
+      label: 'Winter Boss Citadel Bridge',
+      sky: ['#10152b', '#272646'],
       layers: [
-        { src: '/ui/assets/backgrounds/worlds/mountain-dusk/sky.png', speed: 0, align: 'top', scaleMode: 'cover' },
-        { src: '/ui/assets/backgrounds/worlds/mountain-dusk/far-clouds.png', speed: 6, align: 'top', scaleMode: 'coverWidth' },
-        { src: '/ui/assets/backgrounds/worlds/mountain-dusk/far-mountains.png', speed: 3, align: 'bottom', scaleMode: 'coverY' },
-        { src: '/ui/assets/backgrounds/worlds/mountain-dusk/mountains.png', speed: 6, align: 'bottom', scaleMode: 'coverY' },
-        { src: '/ui/assets/backgrounds/worlds/mountain-dusk/near-clouds.png', speed: 11, align: 'top', scaleMode: 'coverWidth' },
-        { src: '/ui/assets/backgrounds/worlds/mountain-dusk/trees.png', speed: 14, align: 'bottom', scaleMode: 'coverY' }
+        { src: '/ui/assets/backgrounds/v7/winter_boss_citadel.jpg', speed: 0, align: 'center', scaleMode: 'coverFull' }
       ],
       motes: '#ffcf87',
       credit: ''
@@ -60,25 +51,20 @@
       credit: 'Waterfall pixel art by Burcu Sak'
     },
     academy: {
-      label: 'Royal Academy Archive',
-      sky: ['#231d36', '#4a3554'],
+      label: 'Starlit Quiz Sanctuary',
+      sky: ['#121530', '#26244f'],
       layers: [
-        { src: '/ui/assets/backgrounds/worlds/mountain-dusk/sky.png', speed: 0, align: 'top', scaleMode: 'cover' },
-        { src: '/ui/assets/backgrounds/worlds/mountain-dusk/far-mountains.png', speed: 2, align: 'bottom', scaleMode: 'coverY' },
-        { src: '/ui/assets/backgrounds/worlds/mountain-dusk/far-clouds.png', speed: 5, align: 'top', scaleMode: 'coverWidth' }
+        { src: '/ui/assets/backgrounds/v7/quiz_sanctuary.jpg', speed: 0, align: 'center', scaleMode: 'coverFull' }
       ],
-      fx: { src: '/ui/assets/effects/vfx/campfire_64x64.png', fw: 64, fh: 64, frames: 12, fps: 10, xPct: 0.92, yPct: 0.84, scale: 1.5 },
-      motes: '#ffe596',
+      motes: '#a5c8ff',
       credit: ''
     },
     gate: {
-      label: 'Adventure Citadel Gate',
-      sky: ['#261d30', '#543547'],
+      label: 'Snowy Hero Campfire Clearing',
+      sky: ['#091724', '#132a36'],
       layers: [
-        { src: '/ui/assets/backgrounds/worlds/gothicvania-town/background.png', speed: 3, align: 'bottom', scaleMode: 'coverY' },
-        { src: '/ui/assets/backgrounds/worlds/gothicvania-town/middleground.png', speed: 8, align: 'bottom', scaleMode: 'coverY' }
+        { src: '/ui/assets/backgrounds/v7/winter_hero_campfire.jpg', speed: 0, align: 'center', scaleMode: 'coverFull' }
       ],
-      fx: { src: '/ui/assets/effects/vfx/torch_flame_32x32.png', fw: 32, fh: 32, frames: 8, fps: 10, xPct: 0.12, yPct: 0.72, scale: 2 },
       motes: '#ffb454',
       credit: ''
     }
@@ -168,10 +154,10 @@
 
   function resizeCanvas() {
     if (!canvas) return;
-    // Render at ~480px base width for crisp pixel scaling and low GPU/CPU overhead
+    // Crisp HD-2D scale while keeping GPU/CPU budget ultra-low
     const aspect = Math.max(0.5, window.innerWidth / Math.max(1, window.innerHeight));
-    const targetH = 270;
-    const targetW = Math.max(240, Math.round(targetH * aspect));
+    const targetH = 420;
+    const targetW = Math.max(320, Math.round(targetH * aspect));
     if (canvas.width !== targetW || canvas.height !== targetH) {
       canvas.width = targetW;
       canvas.height = targetH;
@@ -206,6 +192,18 @@
     if (!img || !ctx || !canvas) return;
     const cw = canvas.width;
     const ch = canvas.height;
+    if (scaleMode === 'coverFull') {
+      const s = Math.max(cw / img.width, ch / img.height);
+      const dw = img.width * s;
+      const dh = img.height * s;
+      const dx = (cw - dw) / 2;
+      const dy = (ch - dh) / 2;
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(img, dx, dy, dw, dh);
+      ctx.restore();
+      return;
+    }
     let drawW = img.width;
     let drawH = img.height;
     if (scaleMode === 'cover' || scaleMode === 'coverY') {

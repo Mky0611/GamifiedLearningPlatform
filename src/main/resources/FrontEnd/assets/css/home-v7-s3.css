@@ -1,0 +1,1007 @@
+/* ==========================================================================
+   LEX RAID V7 — OPTION S3: STARLIGHT AURORA & FLOATING PIXEL REALMS
+   Matches Approved Figma Master Page 15 (107:7) + Page 13 Easter Eggs (90:2)
+   Zero flat navy gaps · Grounded 60fps Canvas scenes · Full-bleed Aurora Footer
+   WCAG 2.2 AA Contrast across Moonlight & Daylight + prefers-reduced-motion
+   ========================================================================== */
+
+body.v4-home-body.v7-s3-body {
+  background: linear-gradient(180deg, #060b1c 0%, #09162b 34%, #110e2b 70%, #061124 100%);
+  color: #f4f7fc;
+  overflow-x: clip;
+}
+
+/* Hide legacy world backdrop on Home so continuous Starlight Aurora sky shines cleanly */
+body.v7-s3-body #worldBackdrop {
+  display: none !important;
+}
+
+.v7-s3-main {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  z-index: 2;
+  padding-top: 18px;
+}
+
+/* Continuous ambient aurora light curtains behind floating realms */
+.v7-s3-main::before,
+.v7-s3-main::after {
+  content: '';
+  position: fixed;
+  pointer-events: none;
+  z-index: 0;
+  border-radius: 50%;
+  filter: blur(95px);
+  opacity: 0.22;
+}
+.v7-s3-main::before {
+  width: 680px;
+  height: 360px;
+  top: 14%;
+  left: -140px;
+  background: radial-gradient(circle, #38f5c6 0%, transparent 72%);
+  animation: s3AuroraDriftA 14s ease-in-out infinite alternate;
+}
+.v7-s3-main::after {
+  width: 720px;
+  height: 380px;
+  top: 52%;
+  right: -160px;
+  background: radial-gradient(circle, #8f60ff 0%, transparent 72%);
+  animation: s3AuroraDriftB 16s ease-in-out infinite alternate;
+}
+@keyframes s3AuroraDriftA {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(64px, -24px, 0); }
+}
+@keyframes s3AuroraDriftB {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-68px, 28px, 0); }
+}
+
+.s3-container {
+  width: min(1328px, calc(100% - 32px));
+  margin: 0 auto 36px;
+  position: relative;
+  z-index: 2;
+}
+
+/* Floating Biome Portal Shell */
+.s3-realm {
+  position: relative;
+  border-radius: 26px;
+  overflow: hidden;
+  background: #0a1224;
+  border: 2px solid rgba(112, 250, 219, 0.68);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48), 0 0 36px rgba(68, 240, 200, 0.14);
+}
+.s3-realm--guild {
+  border-color: rgba(250, 204, 86, 0.78);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48), 0 0 34px rgba(250, 204, 86, 0.14);
+}
+.s3-realm--combat {
+  border-color: rgba(250, 108, 108, 0.82);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48), 0 0 36px rgba(250, 108, 108, 0.16);
+}
+.s3-realm--volcard {
+  border-color: rgba(250, 208, 96, 0.82);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48), 0 0 32px rgba(250, 208, 96, 0.14);
+}
+.s3-realm--quiz {
+  border-color: rgba(148, 178, 255, 0.82);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48), 0 0 32px rgba(148, 178, 255, 0.15);
+}
+.s3-realm--campfire {
+  border-color: rgba(112, 245, 184, 0.82);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48), 0 0 34px rgba(112, 245, 184, 0.16);
+}
+
+/* Status Pill Chips */
+.s3-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  background: rgba(10, 18, 36, 0.90);
+  color: #e6fff8;
+  border: 1px solid rgba(112, 250, 219, 0.85);
+}
+.s3-pill--gold {
+  background: rgba(48, 30, 8, 0.92);
+  border-color: rgba(255, 209, 92, 0.9);
+  color: #ffe89e;
+}
+.s3-pill--crimson {
+  background: rgba(78, 18, 28, 0.92);
+  border-color: rgba(255, 118, 118, 0.9);
+  color: #ffd4d4;
+}
+.s3-pill--blue {
+  background: rgba(28, 36, 86, 0.92);
+  border-color: rgba(158, 188, 255, 0.9);
+  color: #dce8ff;
+}
+.s3-pill--emerald {
+  background: rgba(12, 46, 42, 0.92);
+  border-color: rgba(112, 245, 184, 0.9);
+  color: #d6ffea;
+}
+
+.s3-btn-primary,
+.s3-btn-teal,
+.s3-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+.s3-btn-primary {
+  background: linear-gradient(180deg, #f05a54 0%, #d43836 100%);
+  color: #ffffff !important;
+  border: 1.5px solid #ffd269;
+  box-shadow: 0 4px 16px rgba(220, 56, 56, 0.35);
+}
+.s3-btn-teal {
+  background: linear-gradient(180deg, #2d8a92 0%, #1d646c 100%);
+  color: #ffffff !important;
+  border: 1.5px solid #8cf5ec;
+  box-shadow: 0 4px 16px rgba(34, 138, 146, 0.32);
+}
+.s3-btn-outline {
+  background: rgba(15, 28, 48, 0.88);
+  color: #fef3c7 !important;
+  border: 1.5px solid rgba(250, 204, 86, 0.82);
+}
+.s3-btn-primary:hover,
+.s3-btn-teal:hover,
+.s3-btn-outline:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+
+/* ==========================================================================
+   1. HERO: LIVING COZY CHRISTMAS HEARTH CABIN (100% Unobstructed + 7 Hotspots)
+   ========================================================================== */
+.s3-hero-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 960 / 460;
+  min-height: 360px;
+  max-height: 640px;
+  background: #140f1a;
+  overflow: hidden;
+}
+.s3-stage-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.s3-hero-clock {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  white-space: nowrap;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.s3-cat-speech {
+  position: absolute;
+  left: 50%;
+  bottom: 34%;
+  transform: translateX(-50%);
+  z-index: 6;
+  max-width: min(420px, calc(100% - 32px));
+  padding: 8px 16px;
+  border-radius: 12px;
+  background: rgba(255, 249, 235, 0.96);
+  color: #23170d !important;
+  border: 2px solid #f5b95b;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  transition: transform 0.2s ease;
+}
+.s3-cat-speech.is-pop {
+  transform: translateX(-50%) scale(1.05);
+}
+
+/* 7 Accessible Hidden Easter Egg Hotspots overlaid onto Cabin objects */
+.s3-hotspots {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+}
+.s3-hotspot {
+  position: absolute;
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  cursor: pointer;
+  padding: 0;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.s3-hotspot:hover,
+.s3-hotspot:focus-visible {
+  border-color: rgba(255, 224, 112, 0.85);
+  background: rgba(255, 224, 112, 0.10);
+  outline: none;
+}
+.s3-hotspot__ping {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #fde047;
+  border: 2px solid #0b1220;
+  box-shadow: 0 0 10px #fde047;
+  animation: s3Ping 2.4s ease-in-out infinite;
+}
+@keyframes s3Ping {
+  0%, 100% { transform: scale(0.9); opacity: 0.65; }
+  50% { transform: scale(1.25); opacity: 1; }
+}
+.s3-hotspot--cat       { left: 42%; top: 58%; width: 16%; height: 32%; }
+.s3-hotspot--fire      { left: 13%; top: 48%; width: 15%; height: 32%; }
+.s3-hotspot--stockings { left: 10%; top: 30%; width: 22%; height: 18%; }
+.s3-hotspot--window    { left: 53%; top: 18%; width: 18%; height: 36%; }
+.s3-hotspot--star      { left: 78%; top: 8%;  width: 10%; height: 18%; }
+.s3-hotspot--gifts     { left: 74%; top: 66%; width: 21%; height: 24%; }
+.s3-hotspot--heroes    { left: 25%; top: 66%; width: 16%; height: 24%; }
+
+.s3-hero-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 24px;
+  background: rgba(8, 15, 30, 0.94);
+  border-top: 1px solid rgba(112, 250, 219, 0.35);
+  flex-wrap: wrap;
+}
+.s3-hero-bar__hint {
+  font-size: 0.80rem;
+  font-weight: 700;
+  color: #d6fff4;
+  margin: 0;
+}
+
+/* ==========================================================================
+   2. TRANG 2 (ĐẢO NỔI #1): SẢNH GUILD ĐÊM ĐÔNG (2 Moved Cards Side-by-Side)
+   ========================================================================== */
+.s3-guild {
+  background-image: linear-gradient(rgba(8, 14, 28, 0.56), rgba(8, 14, 28, 0.64)),
+    url('/ui/assets/backgrounds/v7/winter_guild_hall.jpg');
+  background-size: cover;
+  background-position: center;
+  padding: 28px;
+}
+.s3-guild__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 24px;
+  align-items: stretch;
+}
+.s3-glass {
+  background: rgba(9, 16, 32, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 18px;
+  border: 1.5px solid rgba(250, 204, 86, 0.65);
+  padding: 24px;
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.s3-glass--frost {
+  border-color: rgba(110, 224, 255, 0.72);
+}
+
+html[data-theme] body.v7-s3-body .s3-welcome-title {
+  margin: 4px 0 0;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: clamp(1.75rem, 3.1vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: #ffffff !important;
+}
+html[data-theme] body.v7-s3-body .s3-welcome-sub {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: #dbe7f5 !important;
+}
+.s3-guild-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 2px;
+}
+.s3-guild-status-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.s3-guild-dock-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: auto;
+}
+.s3-guild-dock-row .v4-mini-hud {
+  margin-top: 0;
+  flex: 1 1 auto;
+  border-radius: 12px;
+  background: rgba(12, 22, 42, 0.92);
+}
+.s3-grounded-gift {
+  position: relative;
+  flex-shrink: 0;
+  width: 78px;
+  height: 74px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.s3-grounded-gift::before {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  width: 68px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(3, 6, 14, 0.75);
+  filter: blur(4px);
+}
+.s3-grounded-gift img {
+  position: relative;
+  z-index: 1;
+  width: 72px;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Progress Card (Right) */
+.s3-quota-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.s3-quota-head h2 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #fde047 !important;
+  letter-spacing: 0.04em;
+}
+.s3-meter {
+  display: grid;
+  gap: 6px;
+}
+.s3-meter__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: #e2e8f0;
+  font-weight: 600;
+}
+.s3-meter__row strong {
+  color: #fde68a;
+  font-weight: 800;
+}
+.s3-meter__track {
+  height: 13px;
+  border-radius: 999px;
+  background: #172033;
+  border: 1.5px solid #475569;
+  overflow: hidden;
+}
+.s3-meter__fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+.s3-meter__fill--green  { background: linear-gradient(90deg, #16a34a, #4ade80); }
+.s3-meter__fill--orange { background: linear-gradient(90deg, #ea580c, #fb923c); }
+.s3-meter__fill--cyan   { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+.s3-gift-banner {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(18, 28, 52, 0.92);
+  border: 1px solid rgba(250, 204, 86, 0.72);
+  font-size: 0.80rem;
+  color: #e2e8f0;
+}
+.s3-gift-banner strong {
+  display: block;
+  color: #fde047;
+  margin-bottom: 2px;
+}
+
+/* ==========================================================================
+   3. FEATURED REALMS GRID (#featuredGamesGrid: LexRaid full-width + Volcard/Quiz twin!)
+   ========================================================================== */
+.s3-realms-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+.s3-realm--combat {
+  grid-column: 1 / -1;
+}
+
+/* ĐẢO NỔI #2: BOSS CITADEL LIVE COMBAT */
+.s3-combat-wrap {
+  position: relative;
+  min-height: 430px;
+  display: flex;
+  align-items: center;
+}
+.s3-combat-wrap .s3-stage-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.s3-combat-copy {
+  position: relative;
+  z-index: 3;
+  width: min(500px, 100%);
+  padding: 32px 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: linear-gradient(90deg, rgba(9, 13, 28, 0.90) 0%, rgba(9, 13, 28, 0.72) 76%, transparent 100%);
+}
+html[data-theme] body.v7-s3-body .s3-h2 {
+  margin: 0;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: clamp(1.6rem, 2.8vw, 2.35rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: #ffffff !important;
+}
+html[data-theme] body.v7-s3-body .s3-lead {
+  margin: 0;
+  font-size: 0.90rem;
+  line-height: 1.58;
+  color: #e2ecf8 !important;
+}
+.s3-word-tiles {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.s3-word-tile {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: rgba(18, 86, 108, 0.92);
+  border: 1.5px solid #6ef5de;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+.s3-crit-note {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #7efce8;
+  letter-spacing: 0.03em;
+}
+
+/* ĐẢO NỔI #3: VOLCARD 3D LIBRARY (EXACT 4:3 Bell Cat safe framing!) */
+.s3-volcard-wrap {
+  position: relative;
+  min-height: 460px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px 26px;
+}
+.s3-volcard-wrap .s3-stage-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.s3-volcard-top,
+.s3-volcard-bottom {
+  position: relative;
+  z-index: 3;
+}
+.s3-volcard-card {
+  position: relative;
+  z-index: 3;
+  width: min(350px, 100%);
+  min-height: 196px;
+  margin: 14px 0;
+  padding: 20px 18px;
+  border-radius: 16px;
+  background: #fdf6e3 !important;
+  color: #161d2e !important;
+  border: 2px solid #f4c44e;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.35s ease;
+}
+.s3-volcard-card:hover {
+  transform: translateY(-3px) rotateY(-6deg);
+}
+.s3-volcard-card.is-hidden-meaning {
+  background: #17233b !important;
+  color: #f8fafc !important;
+  border-color: #6ef5de;
+}
+.s3-volcard-card__tag {
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #9a6522;
+}
+.s3-volcard-card.is-hidden-meaning .s3-volcard-card__tag { color: #7efce8; }
+.s3-volcard-card__word {
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 2rem;
+  letter-spacing: 0.04em;
+  color: inherit;
+}
+.s3-volcard-card__ipa { font-size: 0.86rem; font-weight: 700; opacity: 0.85; }
+.s3-volcard-card__hint { font-size: 0.74rem; opacity: 0.76; }
+
+/* ĐẢO NỔI #4: QUIZ SANCTUARY */
+.s3-quiz-wrap {
+  position: relative;
+  min-height: 460px;
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  background-image: linear-gradient(rgba(10, 14, 34, 0.62), rgba(10, 14, 34, 0.74)),
+    url('/ui/assets/backgrounds/v7/quiz_sanctuary.jpg');
+  background-size: cover;
+  background-position: center;
+}
+.s3-quiz-box {
+  background: rgba(11, 18, 38, 0.90);
+  border: 1.5px solid rgba(148, 178, 255, 0.78);
+  border-radius: 16px;
+  padding: 18px;
+  display: grid;
+  gap: 10px;
+}
+.s3-quiz-box .v4-quiz-preview__q {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+.s3-quiz-box .v4-quiz-preview__opts {
+  display: grid;
+  gap: 8px;
+}
+.s3-quiz-box .v4-quiz-opt {
+  text-align: left;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: rgba(18, 28, 52, 0.94);
+  color: #e2e8f0;
+  border: 1.5px solid rgba(94, 118, 168, 0.65);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.s3-quiz-box .v4-quiz-opt.is-correct {
+  background: rgba(14, 72, 48, 0.95);
+  border-color: #4ade80;
+  color: #bbf7d0;
+  font-weight: 800;
+}
+.s3-quiz-box .v4-quiz-opt.is-wrong {
+  background: rgba(92, 22, 32, 0.95);
+  border-color: #f87171;
+  color: #fecaca;
+}
+.s3-quiz-box .v4-quiz-preview__fb {
+  font-size: 0.80rem;
+  font-weight: 700;
+  color: #86efac;
+}
+
+/* ==========================================================================
+   4. ĐẢO NỔI #5: GROUNDED 4-HERO CAMPFIRE CLEARING (Canvas top + Dock bottom!)
+   ========================================================================== */
+.s3-campfire-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 960 / 380;
+  min-height: 290px;
+  max-height: 468px;
+  overflow: hidden;
+  background: #0a1522;
+}
+.s3-campfire-head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  padding: 20px 28px 34px;
+  background: linear-gradient(180deg, rgba(6, 12, 24, 0.86) 0%, transparent 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.s3-campfire-dock {
+  background: #091122;
+  padding: 18px 22px 22px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  border-top: 1px solid rgba(112, 245, 184, 0.28);
+}
+.s3-hero-pick-card {
+  background: rgba(16, 26, 46, 0.95);
+  border: 1.5px solid rgba(148, 163, 184, 0.45);
+  border-radius: 14px;
+  padding: 14px 16px;
+  color: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.s3-hero-pick-card strong {
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 1.04rem;
+  letter-spacing: 0.04em;
+  color: #fde047;
+}
+.s3-hero-pick-card[data-hero-pick="archer"] strong { color: #67e8f9; }
+.s3-hero-pick-card[data-hero-pick="lancer"] strong { color: #6ee7b7; }
+.s3-hero-pick-card[data-hero-pick="arcane_mage"] strong { color: #d8b4fe; }
+.s3-hero-pick-card small {
+  font-size: 0.78rem;
+  color: #cbd5e1;
+}
+.s3-hero-pick-card__cta {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  background: rgba(24, 42, 68, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+.s3-hero-pick-card.is-active,
+.s3-hero-pick-card:hover {
+  transform: translateY(-2px);
+  border-color: #fde047;
+  box-shadow: 0 0 18px rgba(250, 204, 86, 0.22);
+}
+.s3-hero-pick-card.is-active .s3-hero-pick-card__cta {
+  background: #d97706;
+  border-color: #fde047;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   5. FULL-BLEED AURORA WINTER KINGDOM HORIZON (ZERO SPLIT SEAM!)
+   ========================================================================== */
+.s3-aurora-horizon {
+  position: relative;
+  width: 100%;
+  min-height: 820px;
+  overflow: hidden;
+  padding: 46px 0 54px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+}
+.s3-aurora-horizon .s3-stage-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.s3-aurora-horizon::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 180px;
+  background: linear-gradient(180deg, #0b1024 0%, transparent 100%);
+  z-index: 1;
+  pointer-events: none;
+}
+.s3-aurora-horizon::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 220px;
+  background: linear-gradient(0deg, rgba(5, 10, 22, 0.92) 0%, transparent 100%);
+  z-index: 1;
+  pointer-events: none;
+}
+.s3-aurora-inner {
+  width: min(1328px, calc(100% - 32px));
+  margin: 0 auto;
+  position: relative;
+  z-index: 3;
+}
+.s3-aurora-pill-wrap {
+  text-align: center;
+  margin-bottom: 24px;
+}
+.s3-aurora-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px;
+}
+.s3-aurora-card {
+  background: rgba(9, 16, 34, 0.80) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 20px !important;
+  border: 1.5px solid rgba(110, 232, 255, 0.72) !important;
+  padding: 24px !important;
+  color: #f8fafc !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42) !important;
+}
+.s3-aurora-card--gold {
+  border-color: rgba(250, 204, 86, 0.78) !important;
+}
+.s3-aurora-card .hero-stage-name,
+.s3-aurora-card .v4-lb-title,
+.s3-aurora-card strong {
+  color: #ffffff !important;
+}
+.s3-aurora-card .hero-stage-desc,
+.s3-aurora-card .small-muted,
+.s3-aurora-card .muted {
+  color: #cbd5e1 !important;
+}
+.s3-aurora-card .leaderboard-item {
+  background: rgba(14, 24, 48, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+.s3-aurora-loop-wrap {
+  margin-top: 22px;
+}
+.s3-aurora-loop-wrap .stage-preview-card {
+  background: rgba(9, 16, 34, 0.80) !important;
+  backdrop-filter: blur(12px);
+  border-radius: 18px !important;
+  border: 1px solid rgba(112, 250, 219, 0.45) !important;
+  color: #f8fafc !important;
+}
+.s3-aurora-loop-wrap .stage-preview-card h3,
+.s3-aurora-loop-wrap .stage-preview-card strong { color: #ffffff !important; }
+.s3-aurora-loop-wrap .stage-preview-card .muted { color: #cbd5e1 !important; }
+.s3-aurora-loop-wrap .loop-step {
+  background: rgba(16, 28, 52, 0.86);
+  border-color: rgba(148, 163, 184, 0.35);
+}
+
+.s3-aurora-cta {
+  margin-top: clamp(90px, 14vw, 180px);
+  padding-left: clamp(0px, 24vw, 340px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+html[data-theme] body.v7-s3-body .s3-aurora-cta h2 {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-weight: 800;
+  color: #ffffff !important;
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.85);
+}
+html[data-theme] body.v7-s3-body .s3-aurora-cta p {
+  margin: 0;
+  font-size: 0.94rem;
+  color: #e0fcf6 !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+/* Secret Word Modal */
+.s3-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(4, 8, 18, 0.78);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.s3-modal-backdrop[hidden] {
+  display: none !important;
+}
+.s3-modal-card {
+  width: min(460px, 100%);
+  background: #0d172b;
+  border: 2px solid #f5c84c;
+  border-radius: 20px;
+  padding: 28px 24px;
+  text-align: center;
+  color: #f8fafc;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.s3-modal-card__word {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 2.1rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 4px 0 0;
+}
+.s3-modal-card__ipa {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.92rem;
+  color: #93c5fd;
+}
+.s3-modal-card__meaning {
+  font-size: 0.94rem;
+  color: #86efac;
+  line-height: 1.5;
+  margin: 4px 0 8px;
+}
+.s3-modal-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Daylight mode compatibility — keeps living winter night diorama crisp with bright light nav */
+html[data-theme="daylight"] body.v7-s3-body .v4-footer {
+  background: #070d1b;
+  color: #e2e8f0;
+}
+html[data-theme="daylight"] body.v7-s3-body .v4-footer a {
+  color: #93c5fd;
+}
+
+/* Reduced Motion support */
+html[data-motion="reduced"] .v7-s3-main::before,
+html[data-motion="reduced"] .v7-s3-main::after,
+html[data-motion="reduced"] .s3-hotspot__ping {
+  animation: none !important;
+}
+
+/* Responsive Breakpoints (Tablet <= 980px & Mobile <= 640px) */
+@media (max-width: 980px) {
+  .s3-guild__grid,
+  .s3-realms-grid,
+  .s3-aurora-grid {
+    grid-template-columns: 1fr;
+  }
+  .s3-campfire-dock {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .s3-aurora-cta {
+    padding-left: 0;
+    margin-top: 84px;
+    align-items: center;
+    text-align: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .s3-container,
+  .s3-aurora-inner {
+    width: calc(100% - 20px);
+    margin-bottom: 22px;
+  }
+  .s3-realm {
+    border-radius: 18px;
+  }
+  .s3-hero-stage {
+    min-height: 240px;
+  }
+  .s3-cat-speech {
+    bottom: 40%;
+    max-width: 230px;
+    font-size: 0.64rem;
+    padding: 4px 9px;
+  }
+  .s3-hero-clock {
+    top: 6px;
+    font-size: 0.56rem;
+    padding: 3px 8px;
+  }
+  .s3-hero-bar {
+    padding: 12px 14px;
+  }
+  .s3-guild {
+    padding: 14px;
+  }
+  .s3-glass {
+    padding: 16px;
+  }
+  .s3-guild-dock-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .s3-grounded-gift {
+    display: none;
+  }
+  .s3-combat-copy {
+    padding: 20px 16px;
+    background: rgba(9, 13, 28, 0.86);
+  }
+  .s3-volcard-wrap,
+  .s3-quiz-wrap {
+    padding: 18px 16px;
+    min-height: 400px;
+  }
+  .s3-campfire-head {
+    padding: 12px 14px;
+  }
+  .s3-campfire-head .s3-h2 {
+    font-size: 1.2rem;
+  }
+  .s3-campfire-dock {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+}
