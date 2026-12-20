@@ -152,17 +152,45 @@
     resizeCanvas();
   }
 
+  function isFullHdBiome(biomeId) {
+    const spec = BIOMES[biomeId || activeBiomeId];
+    return Boolean(spec?.layers?.some((l) => l.scaleMode === 'coverFull'));
+  }
+
   function resizeCanvas() {
     if (!canvas) return;
-    // Crisp HD-2D scale while keeping GPU/CPU budget ultra-low
-    const aspect = Math.max(0.5, window.innerWidth / Math.max(1, window.innerHeight));
-    const targetH = 420;
-    const targetW = Math.max(320, Math.round(targetH * aspect));
-    if (canvas.width !== targetW || canvas.height !== targetH) {
-      canvas.width = targetW;
-      canvas.height = targetH;
+    const vw = Math.max(320, window.innerWidth || 1280);
+    const vh = Math.max(240, window.innerHeight || 720);
+    const fullHd = isFullHdBiome(activeBiomeId);
+
+    if (fullHd) {
+      // Crisp Full HD HiDPI backing buffer (up to 1920x1080) for V7 HD-2D scenes!
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const maxW = vw <= 768 ? 1080 : 1920;
+      const maxH = vw <= 768 ? 1080 : 1080;
+      const targetW = Math.min(maxW, Math.max(vw <= 768 ? vw : 1440, Math.round(vw * dpr)));
+      const targetH = Math.min(maxH, Math.round(targetW * (vh / vw)));
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      canvas.style.imageRendering = 'auto';
+      if (ctx) {
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+      }
+    } else {
+      // Classic retro pixel-art parallax scale for low-res layered pixel biomes (e.g. waterfall)
+      const aspect = Math.max(0.5, vw / vh);
+      const targetH = 420;
+      const targetW = Math.max(320, Math.round(targetH * aspect));
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      canvas.style.imageRendering = 'pixelated';
+      if (ctx) ctx.imageSmoothingEnabled = false;
     }
-    if (ctx) ctx.imageSmoothingEnabled = false;
   }
 
   async function setBiome(biomeId) {
@@ -170,6 +198,7 @@
     activeBiomeId = id;
     const spec = BIOMES[id];
     ensureHost();
+    resizeCanvas();
 
     if (creditEl) {
       if (spec.credit) {
@@ -200,6 +229,7 @@
       const dy = (ch - dh) / 2;
       ctx.save();
       ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(img, dx, dy, dw, dh);
       ctx.restore();
       return;

@@ -1,7 +1,8 @@
 /**
- * LexRaid V7 — Option S3 Living Pixel Scenes Engine (60fps Canvas + 7 Hidden Easter Eggs)
- * Renders 5 grounded, multi-frame pixel-art animated stages using real local spritesheets,
+ * LexRaid V7 — Option S3 Living Pixel Scenes Engine (Full HD HiDPI + Autonomous Living World)
+ * Renders 5 razor-sharp Full HD grounded multi-frame pixel-art animated stages using real local spritesheets,
  * automatic 4 Time-of-Day lighting by real system clock (no manual season switcher),
+ * autonomous character choreography + distinct seamless Hover vs Click reactions (ZERO visible boxes or dots),
  * IntersectionObserver viewport culling, tab-visibility pause, and prefers-reduced-motion fallback.
  */
 (function () {
@@ -27,6 +28,33 @@
       document.documentElement.dataset.motion === 'reduced' ||
       Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)
     );
+  }
+
+  /**
+   * Synchronize a canvas backing buffer to crisp Full HD / HiDPI while preserving exact logical coordinates.
+   * Returns { ctx, W, H, scale } where W & H are always the logical design dimensions (e.g. 960x460).
+   */
+  function prepHiDPICanvas(canvas, logicalW, logicalH) {
+    if (!canvas) return null;
+    const isMobile = (window.innerWidth || 1280) <= 680;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cssW = canvas.clientWidth || logicalW;
+    // Guarantee full crispness: minimum 2x logical (1920px wide on desktop, 1296px on Volcard) so Full HD backgrounds shine!
+    const desiredScale = isMobile
+      ? Math.min(1.6, Math.max(1.25, (cssW * dpr) / logicalW))
+      : Math.min(2.25, Math.max(2.0, (cssW * dpr) / logicalW));
+    const targetW = Math.round(logicalW * desiredScale);
+    const targetH = Math.round(logicalH * desiredScale);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    const scaleX = canvas.width / logicalW;
+    const scaleY = canvas.height / logicalH;
+    ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+    return { ctx, W: logicalW, H: logicalH, scale: scaleX };
   }
 
   /**
@@ -105,7 +133,19 @@
     const dh = ih * scale;
     const dx = (W - dw) / 2;
     const dy = (H - dh) / 2;
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, dx, dy, dw, dh);
+    ctx.restore();
+  }
+
+  function drawPixelSheet(ctx, img, sx, sy, sw, sh, dx, dy, dw, dh) {
+    if (!img) return;
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+    ctx.restore();
   }
 
   function drawShadow(ctx, cx, gy, rx, ry, alpha = 0.48) {
@@ -125,6 +165,21 @@
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawFloorAura(ctx, cx, gy, rx, ry, colorStr, alpha = 0.42) {
+    ctx.save();
+    ctx.translate(cx, gy);
+    ctx.scale(1, ry / rx);
+    const g = ctx.createRadialGradient(0, 0, 2, 0, 0, rx);
+    g.addColorStop(0, colorStr.replace('ALPHA', String(alpha)));
+    g.addColorStop(0.65, colorStr.replace('ALPHA', String(alpha * 0.45)));
+    g.addColorStop(1, colorStr.replace('ALPHA', '0'));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, rx, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
@@ -160,6 +215,7 @@
 
     ctx.save();
     ctx.imageSmoothingEnabled = !pixelArt;
+    if (!pixelArt) ctx.imageSmoothingQuality = 'high';
     ctx.translate(cx, groundY - footPxFromTop + dh / 2 + yOffset);
     if (flip) ctx.scale(-1, 1);
     if (flashWhite) {
@@ -170,9 +226,11 @@
   }
 
   function drawSparkle(ctx, x, y, r, color) {
+    ctx.save();
     ctx.fillStyle = color;
-    ctx.fillRect(Math.round(x - r), Math.round(y - 1), Math.round(r * 2), 2);
-    ctx.fillRect(Math.round(x - 1), Math.round(y - r), 2, Math.round(r * 2));
+    ctx.fillRect(x - r, y - 1, r * 2, 2);
+    ctx.fillRect(x - 1, y - r, 2, r * 2);
+    ctx.restore();
   }
 
   function drawPixelHeart(ctx, cx, cy, s, color) {
@@ -184,9 +242,10 @@
       '0011100',
       '0001000'
     ];
+    ctx.save();
     ctx.fillStyle = color;
-    const ox = Math.round(cx - (7 * s) / 2);
-    const oy = Math.round(cy - (6 * s) / 2);
+    const ox = cx - (7 * s) / 2;
+    const oy = cy - (6 * s) / 2;
     for (let r = 0; r < pat.length; r++) {
       for (let c = 0; c < pat[r].length; c++) {
         if (pat[r][c] === '1') {
@@ -194,6 +253,7 @@
         }
       }
     }
+    ctx.restore();
   }
 
   // Automatic 4 Time-of-Day states by real system clock (ZERO manual season switcher!)
@@ -207,7 +267,7 @@
         key: 'morning',
         icon: '🌅',
         label: `${hh}:${mm} · Sáng Đông Trong Lành · Tự động theo giờ thực`,
-        tint: 'rgba(135, 206, 250, 0.08)',
+        tint: 'rgba(135, 206, 250, 0.06)',
         greeting: 'Chào buổi sáng! Làm 5 thẻ Volcard khởi động nhé! ☀',
         sleeping: false
       };
@@ -217,7 +277,7 @@
         key: 'sunset',
         icon: '🌇',
         label: `${hh}:${mm} · Chiều Hoàng Hôn Ấm · Tự động theo giờ thực`,
-        tint: 'rgba(255, 160, 72, 0.09)',
+        tint: 'rgba(255, 160, 72, 0.07)',
         greeting: 'Keng keng! Đến giờ ôn từ SM-2 buổi chiều rồi!',
         sleeping: false
       };
@@ -227,17 +287,17 @@
         key: 'night',
         icon: '🌙',
         label: `${hh}:${mm} · Đêm Giáng Sinh Rực Rỡ · Tự động theo giờ thực`,
-        tint: 'rgba(14, 24, 52, 0.06)',
-        greeting: 'Meow~ Lò sưởi ấm quá! Chạm vào mình hoặc đồ vật xem bí mật nhé! ♥',
+        tint: 'rgba(14, 24, 52, 0.04)',
+        greeting: 'Meow~ Lò sưởi ấm quá! Rê chuột hoặc chạm vào bọn mình xem phản ứng nhé! ♥',
         sleeping: false
       };
     }
     return {
       key: 'midnight',
       icon: '✨',
-      label: `${hh}:${mm} · Nửa Đêm Sao Băng & Mèo Ngủ · Tự động theo giờ thực`,
-      tint: 'rgba(10, 18, 46, 0.24)',
-      greeting: 'Zzz... Hẹn sáng mai ôn tiếp nhé, ngủ ngon!',
+      label: `${hh}:${mm} · Đêm Khuya Sao Băng · Tự động theo giờ thực`,
+      tint: 'rgba(10, 18, 46, 0.14)',
+      greeting: 'Zzz... Meow~ Đêm khuya rồi nhưng bọn mình vẫn thức canh lò sưởi cùng bạn đó! ✨',
       sleeping: true
     };
   }
@@ -260,14 +320,36 @@
   const state = {
     catClicks: 0,
     catHappyUntil: 0,
+    catBurstStart: -10,
     fireBlazeUntil: 0,
     treeRainbowUntil: 0,
+    stockingSparkUntil: 0,
     bossPeekStart: -10,
     shootingStarStart: -10,
     heroEmote: { warrior: 0, archer: 0, lancer: 0, arcane_mage: 0 },
     campfireHeroAction: { warrior: 0, archer: 0, lancer: 0, arcane_mage: 0 },
+    // Hover states (distinct subtle organic feedback — ZERO boxes!)
+    hoveredEgg: null, // 'cat' | 'fire' | 'stockings' | 'window' | 'star' | 'gifts' | 'heroes-left' | 'heroes-right' | null
+    hoveredHero: null, // 'warrior' | 'archer' | 'lancer' | 'arcane_mage' | null (live moving hit test!)
+    pointerX: -1,
+    pointerY: -1,
+    combatHover: false,
+    combatBoostUntil: 0,
+    volcardBellUntil: 0,
+    volcardHover: false,
+    campfireHover: false,
+    auroraHover: false,
+    auroraBoostUntil: 0,
     snowflakesBonus: Number(localStorage.getItem('glp.v7.xmasSnowflakes') || 320),
     catFriendUnlocked: localStorage.getItem('glp.v7.catFriendBadge') === '1'
+  };
+
+  // Live moving positions of Hearth Cabin heroes for accurate hover detection without boxes
+  const hearthHeroPos = {
+    warrior: { x: 256, y: 404 },
+    archer: { x: 344, y: 410 },
+    arcane_mage: { x: 616, y: 406 },
+    lancer: { x: 698, y: 412 }
   };
 
   function updateQuotaWidget() {
@@ -373,7 +455,7 @@
     setInterval(syncClock, 60000);
     updateQuotaWidget();
 
-    // Load all visual assets in parallel
+    // Load all crisp Full HD visual assets in parallel
     const A = '/ui/assets';
     const [
       bgHearth, bgCitadel, bgVolcard, bgCampfire, bgAurora,
@@ -454,187 +536,388 @@
         x0: x1 + (((i * 197 + 41) % 1000) / 1000) * (x2 - x1),
         y0: y1 + (((i * 313 + 17) % 1000) / 1000) * (y2 - y1),
         spd: 0.22 + (i % 5) * 0.09,
-        sz: i % 3 === 0 ? 3 : 2,
+        sz: i % 3 === 0 ? 2.6 : 1.8,
         a: 0.45 + (i % 4) * 0.14
       }));
 
-    const hearthWinSnow = makeFlakes(24, 515, 678, 86, 240);
-    const hearthEmbers = Array.from({ length: 16 }, (_, i) => ({
-      x0: 150 + ((i * 73) % 92),
-      y0: 278 + ((i * 29) % 42),
-      rise: 46 + (i % 4) * 18,
-      ph: i / 16
+    const hearthWinSnow = makeFlakes(28, 515, 678, 86, 240);
+    const hearthEmbers = Array.from({ length: 22 }, (_, i) => ({
+      x0: 148 + ((i * 73) % 98),
+      y0: 276 + ((i * 29) % 44),
+      rise: 46 + (i % 4) * 20,
+      ph: i / 22
     }));
     const treeLights = [
       [760, 130], [798, 162], [744, 184], [818, 204], [772, 224],
       [840, 248], [736, 260], [796, 280], [860, 296], [758, 314], [824, 324]
     ];
     const lightCols = ['#ff5c5c', '#ffde60', '#5cf0b2', '#70c6ff', '#d58cff'];
-    const citadelSnow = makeFlakes(32, 0, 960, 0, 380);
-    const campfireSnow = makeFlakes(34, 0, 960, 0, 380);
-    const campfireEmbers = Array.from({ length: 16 }, (_, i) => ({
+    const citadelSnow = makeFlakes(36, 0, 960, 0, 380);
+    const campfireSnow = makeFlakes(38, 0, 960, 0, 380);
+    const campfireEmbers = Array.from({ length: 20 }, (_, i) => ({
       x0: 452 + ((i * 37) % 56),
       y0: 252 + ((i * 19) % 34),
       rise: 65 + (i % 4) * 24,
-      ph: i / 16
+      ph: i / 20
     }));
-    const volcardDust = Array.from({ length: 20 }, (_, i) => ({
+    const volcardDust = Array.from({ length: 22 }, (_, i) => ({
       x0: 38 + ((i * 127) % 572),
       y0: 44 + ((i * 91) % 390),
       rise: 24 + (i % 4) * 10,
-      ph: i / 20
+      ph: i / 22
     }));
-    const auroraSnow = makeFlakes(34, 0, 960, 0, 560);
+    const auroraSnow = makeFlakes(38, 0, 960, 0, 560);
     const villageWins = [
       [518, 434], [546, 446], [588, 424], [632, 448],
       [684, 456], [742, 462], [774, 468], [456, 462]
     ];
 
     // -----------------------------------------------------------------------
-    // 1. RENDER HEARTH CABIN (960x460)
+    // 1. RENDER HEARTH CABIN (Logical 960x460 -> Full HD 1920x920!)
+    //    Autonomous Living Characters + Distinct Seamless Hover & Click Reactions
     // -----------------------------------------------------------------------
     function renderHearth(tSec) {
-      if (!hearthCanvas) return;
-      const ctx = hearthCanvas.getContext('2d');
-      const W = hearthCanvas.width;
-      const H = hearthCanvas.height;
+      const prep = prepHiDPICanvas(hearthCanvas, 960, 460);
+      if (!prep) return;
+      const { ctx, W, H } = prep;
       ctx.clearRect(0, 0, W, H);
       drawCover(ctx, bgHearth, W, H);
 
       const tod = getTimeOfDayState();
       const blaze = tSec < state.fireBlazeUntil;
+      const fireHover = state.hoveredEgg === 'fire';
       const rainbow = tSec < state.treeRainbowUntil;
-      const firePulse = 0.5 + 0.5 * Math.sin(tSec * (blaze ? 12 : 6));
+      const starHover = state.hoveredEgg === 'star';
+      const winHover = state.hoveredEgg === 'window';
+      const giftHover = state.hoveredEgg === 'gifts';
+      const stockHover = state.hoveredEgg === 'stockings' || tSec < state.stockingSparkUntil;
+      const catHover = state.hoveredEgg === 'cat';
 
-      // Warm fireplace light + clean flickering flames
-      drawGlow(ctx, 198, 308, blaze ? 210 : 145, 'rgba(255, 148, 48, ALPHA)', (blaze ? 0.45 : 0.24) + firePulse * 0.14);
+      const fireBoost = blaze ? 1.38 : (fireHover ? 1.16 : 1.0);
+      const firePulse = 0.5 + 0.5 * Math.sin(tSec * (blaze ? 12 : (fireHover ? 9 : 6)));
+
+      // Warm fireplace light + clean flickering flames (brightens naturally on hover, roars on click!)
+      drawGlow(
+        ctx,
+        198,
+        308,
+        148 * fireBoost,
+        'rgba(255, 148, 48, ALPHA)',
+        (blaze ? 0.46 : (fireHover ? 0.34 : 0.24)) + firePulse * 0.14
+      );
       if (vfxFire) {
-        const fIdx = Math.floor(tSec * (blaze ? 14 : 10)) % 12;
-        const fh = blaze ? 128 : 104;
-        ctx.save();
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(vfxFire, fIdx * 64, 0, 64, 64, 198 - fh / 2, 336 - fh, fh, fh);
-        ctx.restore();
+        const fIdx = Math.floor(tSec * (blaze ? 15 : (fireHover ? 12 : 10))) % 12;
+        const fh = Math.round(104 * (blaze ? 1.24 : (fireHover ? 1.11 : 1.0)));
+        drawPixelSheet(ctx, vfxFire, fIdx * 64, 0, 64, 64, 198 - fh / 2, 336 - fh, fh, fh);
       }
 
-      // Masked snow inside arched window + shooting star + sneaky Boss Captain peek!
+      // Stockings shimmer on hover / click (ZERO boxes!)
+      if (stockHover) {
+        const sp = 0.5 + 0.5 * Math.sin(tSec * 8);
+        drawGlow(ctx, 162, 176, 46, 'rgba(255, 224, 128, ALPHA)', 0.22 + sp * 0.14);
+        drawGlow(ctx, 272, 176, 46, 'rgba(255, 224, 128, ALPHA)', 0.22 + sp * 0.14);
+        drawSparkle(ctx, 152 + Math.sin(tSec * 5) * 6, 166, 4.5, '#fff4b8');
+        drawSparkle(ctx, 276 + Math.cos(tSec * 5) * 6, 172, 4.5, '#fff4b8');
+      }
+
+      // Masked snow inside arched window + shooting stars + autonomous/clicked Boss Captain peek!
       ctx.save();
       ctx.beginPath();
       ctx.roundRect(516, 86, 162, 152, [80, 80, 6, 6]);
       ctx.clip();
-      ctx.fillStyle = 'rgba(235, 248, 255, 0.85)';
+      if (winHover) {
+        drawGlow(ctx, 628, 126, 76, 'rgba(186, 230, 255, ALPHA)', 0.24 + 0.08 * Math.sin(tSec * 5));
+      }
+      ctx.fillStyle = 'rgba(235, 248, 255, 0.88)';
+      const snowSpeedMult = winHover ? 1.75 : 1.0;
       for (const fl of hearthWinSnow) {
-        const x = 516 + (((fl.x0 - 516) + tSec * 14 + Math.sin(tSec * 2 + fl.x0) * 5) % 162 + 162) % 162;
-        const y = 86 + (((fl.y0 - 86) + tSec * fl.spd * 70) % 152 + 152) % 152;
+        const x = 516 + (((fl.x0 - 516) + tSec * 14 * snowSpeedMult + Math.sin(tSec * 2 + fl.x0) * 6) % 162 + 162) % 162;
+        const y = 86 + (((fl.y0 - 86) + tSec * fl.spd * 68 * snowSpeedMult) % 152 + 152) % 152;
         ctx.globalAlpha = fl.a;
-        ctx.fillRect(Math.round(x), Math.round(y), fl.sz, fl.sz);
+        ctx.fillRect(x, y, fl.sz, fl.sz);
       }
       ctx.globalAlpha = 1;
 
       // Periodic or click-triggered shooting star inside window
       const starAge = tSec - state.shootingStarStart;
       const autoStarPhase = (tSec % 7.5);
-      const activeStar = (starAge >= 0 && starAge <= 1.2) ? starAge / 1.2 : (autoStarPhase <= 1.1 ? autoStarPhase / 1.1 : -1);
+      const activeStar = (starAge >= 0 && starAge <= 1.2)
+        ? starAge / 1.2
+        : (autoStarPhase <= 1.1 ? autoStarPhase / 1.1 : -1);
       if (activeStar >= 0) {
         const sx = 532 + activeStar * 124;
         const sy = 104 + activeStar * 38;
-        ctx.strokeStyle = 'rgba(220, 250, 255, 0.9)';
+        ctx.strokeStyle = 'rgba(220, 250, 255, 0.92)';
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(sx - 28, sy - 9);
         ctx.lineTo(sx, sy);
         ctx.stroke();
-        drawSparkle(ctx, sx, sy, 4, '#ffffe0');
+        drawSparkle(ctx, sx, sy, 4.5, '#ffffe0');
       }
 
-      // Boss Captain peeking outside window when clicked!
-      const peekAge = tSec - state.bossPeekStart;
-      if (peekAge >= 0 && peekAge <= 3.2 && bIdle[0]) {
-        const pop = peekAge < 0.4 ? peekAge / 0.4 : (peekAge > 2.6 ? Math.max(0, (3.2 - peekAge) / 0.6) : 1);
+      // Boss Captain: CLICKED startled peek ("!? Bị lộ!"), HOVERED curious silhouette, or AUTONOMOUS sneak peek every 16s!
+      const clickPeekAge = tSec - state.bossPeekStart;
+      const clickPeekActive = clickPeekAge >= 0 && clickPeekAge <= 3.2;
+      const autoPeekPhase = tSec % 16.0;
+      const autoPeekActive = autoPeekPhase >= 11.4 && autoPeekPhase <= 14.0;
+
+      if (bIdle[0] && (clickPeekActive || autoPeekActive || winHover)) {
+        let pop = 0;
+        let showExclaim = false;
+        if (clickPeekActive) {
+          pop = clickPeekAge < 0.35 ? clickPeekAge / 0.35 : (clickPeekAge > 2.6 ? Math.max(0, (3.2 - clickPeekAge) / 0.6) : 1);
+          showExclaim = pop > 0.65;
+        } else if (winHover) {
+          pop = 0.56 + 0.08 * Math.sin(tSec * 5);
+        } else {
+          const ap = autoPeekPhase - 11.4;
+          pop = ap < 0.5 ? ap / 0.5 : (ap > 2.0 ? Math.max(0, (2.6 - ap) / 0.6) : 0.72);
+        }
         const by = 248 - pop * 64;
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(bIdle[Math.floor(tSec * 6) % bIdle.length], 568, by, 68, 42);
-        if (pop > 0.7) {
+        drawPixelSheet(
+          ctx,
+          bIdle[Math.floor(tSec * 6) % bIdle.length],
+          0, 0,
+          bIdle[0].naturalWidth || bIdle[0].width,
+          bIdle[0].naturalHeight || bIdle[0].height,
+          568, by, 68, 42
+        );
+        if (showExclaim) {
           ctx.fillStyle = '#fef08a';
           ctx.strokeStyle = '#dc2626';
           ctx.lineWidth = 1.5;
           ctx.beginPath();
-          ctx.roundRect(616, by - 18, 54, 20, 6);
+          ctx.roundRect(614, by - 19, 58, 20, 6);
           ctx.fill();
           ctx.stroke();
           ctx.fillStyle = '#991b1b';
           ctx.font = 'bold 10px "Be Vietnam Pro", sans-serif';
-          ctx.fillText('!? Bị lộ!', 622, by - 5);
+          ctx.fillText('!? Bị lộ!', 621, by - 6);
         }
       }
       ctx.restore();
 
-      // Tree fairy lights + pulsing top star
-      const starR = 6 + Math.sin(tSec * 5) * 2.5;
-      drawSparkle(ctx, 798, 68, starR, rainbow ? lightCols[Math.floor(tSec * 8) % lightCols.length] : '#fff28c');
+      // Tree fairy lights + pulsing top star (shimmers brightly on hover, rainbow wave on click!)
+      const starR = (starHover ? 10 : 6.5) + Math.sin(tSec * (starHover ? 9 : 5)) * 2.5;
+      if (starHover || rainbow) {
+        drawGlow(ctx, 798, 68, starHover ? 48 : 38, 'rgba(255, 236, 128, ALPHA)', 0.42);
+      }
+      drawSparkle(
+        ctx,
+        798,
+        68,
+        starR,
+        rainbow ? lightCols[Math.floor(tSec * 8) % lightCols.length] : '#fff4a3'
+      );
       treeLights.forEach(([lx, ly], idx) => {
-        const on = rainbow || ((Math.floor(tSec * 3) + idx) % 2 === 0);
+        const on = rainbow || starHover || ((Math.floor(tSec * 3) + idx) % 2 === 0);
         ctx.fillStyle = rainbow
           ? lightCols[(Math.floor(tSec * 9) + idx) % lightCols.length]
           : lightCols[idx % lightCols.length];
-        ctx.globalAlpha = on ? 0.92 : 0.35;
+        ctx.globalAlpha = on ? 0.94 : 0.36;
         ctx.beginPath();
-        ctx.arc(lx, ly, on ? 4 : 2.5, 0, Math.PI * 2);
+        ctx.arc(lx, ly, on ? (starHover ? 4.4 : 3.8) : 2.4, 0, Math.PI * 2);
         ctx.fill();
       });
       ctx.globalAlpha = 1;
 
-      // Rising fireplace embers
-      const emberCount = blaze ? hearthEmbers.length : 10;
-      for (let i = 0; i < emberCount; i++) {
-        const e = hearthEmbers[i];
-        const ep = (tSec * (blaze ? 0.65 : 0.36) + e.ph) % 1;
-        const ex = e.x0 + Math.sin(ep * 6.28 + e.ph * 10) * 10;
-        const ey = e.y0 - ep * (blaze ? e.rise * 1.45 : e.rise);
-        ctx.fillStyle = `rgba(255, 200, 82, ${(1 - ep) * 0.92})`;
-        ctx.fillRect(Math.round(ex), Math.round(ey), 3, 3);
+      // Gift boxes shimmer autonomously & brighten smoothly on hover (ZERO boxes!)
+      if (giftHover || (tSec % 4.6) > 3.9) {
+        const ga = giftHover ? 0.95 : 0.65;
+        drawGlow(ctx, 792, 354, giftHover ? 72 : 44, 'rgba(255, 214, 96, ALPHA)', giftHover ? 0.26 : 0.12);
+        drawSparkle(ctx, 756 + Math.sin(tSec * 4) * 4, 326, giftHover ? 5.5 : 3.5, `rgba(255, 244, 168, ${ga})`);
+        drawSparkle(ctx, 842 + Math.cos(tSec * 4.5) * 4, 336, giftHover ? 5 : 3.2, `rgba(128, 248, 224, ${ga})`);
       }
 
-      // Grounded 4 Heroes on cabin wooden floor / rug edge (real local spritesheets!)
-      const wAct = tSec < state.heroEmote.warrior;
-      const aAct = tSec < state.heroEmote.archer;
-      const mAct = tSec < state.heroEmote.arcane_mage;
-      const lAct = tSec < state.heroEmote.lancer;
+      // Rising fireplace embers
+      const emberCount = blaze ? hearthEmbers.length : (fireHover ? 16 : 11);
+      for (let i = 0; i < emberCount; i++) {
+        const e = hearthEmbers[i];
+        const ep = (tSec * (blaze ? 0.72 : (fireHover ? 0.52 : 0.36)) + e.ph) % 1;
+        const ex = e.x0 + Math.sin(ep * 6.28 + e.ph * 10) * 10;
+        const ey = e.y0 - ep * (blaze ? e.rise * 1.48 : (fireHover ? e.rise * 1.2 : e.rise));
+        ctx.fillStyle = `rgba(255, 204, 88, ${(1 - ep) * 0.92})`;
+        ctx.fillRect(ex, ey, 2.6, 2.6);
+      }
 
-      drawGroundedSprite(ctx, wAct ? wAtk : wIdle, {
-        frameIdx: Math.floor(tSec * (wAct ? 10 : 8)) % (wAct ? 4 : 8),
-        fw: 192, fh: 192, cx: 266, groundY: 404, cellH: 162, flip: false, shadowRx: 24, cacheKey: wAct ? 'wa' : 'wi'
-      });
-      drawGroundedSprite(ctx, aAct ? aAtk : aIdle, {
-        frameIdx: Math.floor(tSec * (aAct ? 10 : 7)) % (aAct ? 8 : 6),
-        fw: 192, fh: 192, cx: 344, groundY: 410, cellH: 158, flip: false, shadowRx: 22, cacheKey: aAct ? 'aa' : 'ai'
-      });
-      drawGroundedSprite(ctx, mAct ? mCast : mIdle, {
-        frameIdx: Math.floor(tSec * (mAct ? 10 : 7)) % 6,
-        fw: 210, fh: 180, cx: 616, groundY: 406, cellH: 132, flip: true, shadowRx: 24, cacheKey: mAct ? 'mc' : 'mi'
-      });
-      if (mAct) drawGlow(ctx, 594, 344, 42, 'rgba(188, 108, 255, ALPHA)', 0.55);
-      drawGroundedSprite(ctx, lAct ? lAtk : lIdle, {
-        frameIdx: Math.floor(tSec * (lAct ? 10 : 8)) % (lAct ? 6 : 12),
-        fw: 192, fh: 192, cx: 696, groundY: 412, cellH: 162, flip: true, shadowRx: 24, cacheKey: lAct ? 'la' : 'li'
-      });
+      // =====================================================================
+      // AUTONOMOUS LIVING 4 HEROES (Always patrolling/practicing on their own!)
+      // + Distinct HOVER salute aura & CLICK squad combo VFX!
+      // =====================================================================
+      const wClick = tSec < state.heroEmote.warrior;
+      const aClick = tSec < state.heroEmote.archer;
+      const mClick = tSec < state.heroEmote.arcane_mage;
+      const lClick = tSec < state.heroEmote.lancer;
 
-      // STAR SANTA CAT grounded dead-center on red rug!
-      const autoWave = !tod.sleeping && (tSec % 6.0) >= 3.2 && (tSec % 6.0) <= 5.0;
-      const isHappy = tSec < state.catHappyUntil || autoWave;
-      if (isHappy && catHappy) {
-        const hop = -Math.abs(Math.sin(tSec * 7.5)) * 12;
+      const wHover = state.hoveredHero === 'warrior' || (!state.hoveredHero && state.hoveredEgg === 'heroes-left');
+      const aHover = state.hoveredHero === 'archer' || (!state.hoveredHero && state.hoveredEgg === 'heroes-left');
+      const mHover = state.hoveredHero === 'arcane_mage' || (!state.hoveredHero && state.hoveredEgg === 'heroes-right');
+      const lHover = state.hoveredHero === 'lancer' || (!state.hoveredHero && state.hoveredEgg === 'heroes-right');
+
+      // 1) WARRIOR autonomous patrol between fireplace & rug (8.0s loop)
+      const wCycle = tSec % 8.0;
+      let wX = 256, wSheet = wIdle, wFrame = Math.floor(tSec * 8) % 8, wFlip = false, wKey = 'wi', wDust = false;
+      if (wClick) {
+        wX = 274;
+        wSheet = wAtk; wFrame = Math.floor(tSec * 11) % 4; wKey = 'wa'; wFlip = false;
+      } else if (wHover) {
+        wX = 266;
+        wSheet = wGrd || wIdle; wFrame = Math.floor(tSec * 8) % 6; wKey = 'wg'; wFlip = false;
+      } else if (wCycle < 1.8) {
+        // Warming near hearth
+        wX = 228; wFlip = true;
+      } else if (wCycle < 3.2) {
+        const p = (wCycle - 1.8) / 1.4;
+        wX = 228 + p * 60;
+        wSheet = wRun; wFrame = Math.floor(tSec * 10) % 6; wKey = 'wr'; wFlip = false; wDust = true;
+      } else if (wCycle < 4.1) {
+        wX = 288;
+        wSheet = wAtk; wFrame = Math.min(3, Math.floor(((wCycle - 3.2) / 0.9) * 4)); wKey = 'wa'; wFlip = false;
+      } else if (wCycle < 6.4) {
+        wX = 288; wFlip = false;
+      } else {
+        const p = (wCycle - 6.4) / 1.6;
+        wX = 288 - p * 60;
+        wSheet = wRun; wFrame = Math.floor(tSec * 10) % 6; wKey = 'wr'; wFlip = true; wDust = true;
+      }
+      hearthHeroPos.warrior.x = wX;
+      if (wHover || wClick) {
+        drawFloorAura(ctx, wX, 405, 34, 11, 'rgba(255, 206, 84, ALPHA)', wClick ? 0.56 : 0.34);
+      }
+      if (wDust && vfxDust) {
+        const di = Math.floor(tSec * 12) % 8;
+        drawPixelSheet(ctx, vfxDust, di * 32, 0, 32, 32, wFlip ? wX + 10 : wX - 38, 378, 30, 30);
+      }
+      drawGroundedSprite(ctx, wSheet, {
+        frameIdx: wFrame, fw: 192, fh: 192, cx: wX, groundY: 404, cellH: 162, flip: wFlip, shadowRx: 24, cacheKey: wKey
+      });
+      if (wClick && vfxSlash) {
+        const si = Math.floor(tSec * 14) % 5;
+        drawPixelSheet(ctx, vfxSlash, si * 128, 0, 128, 128, wX + 8, 314, 92, 92);
+      }
+
+      // 2) ARCHER autonomous bounce & periodic playful bow flourish (7.2s loop)
+      const aCycle = tSec % 7.2;
+      const aAutoAtk = aCycle >= 4.4 && aCycle <= 5.5;
+      const aX = aClick || aHover ? 344 : 344 + Math.sin(tSec * 0.85) * 14;
+      const aHop = (!aClick && !aHover && aCycle >= 1.6 && aCycle <= 2.3)
+        ? -Math.abs(Math.sin((aCycle - 1.6) * 9)) * 7
+        : 0;
+      const aUseAtk = aClick || aHover || aAutoAtk;
+      hearthHeroPos.archer.x = aX;
+      if (aHover || aClick) {
+        drawFloorAura(ctx, aX, 411, 32, 10, 'rgba(92, 232, 255, ALPHA)', aClick ? 0.56 : 0.34);
+      }
+      drawGroundedSprite(ctx, aUseAtk ? aAtk : aIdle, {
+        frameIdx: aHover && !aClick
+          ? 3
+          : Math.floor(tSec * (aUseAtk ? 10 : 7)) % (aUseAtk ? 8 : 6),
+        fw: 192, fh: 192, cx: aX, groundY: 410, cellH: 158, flip: false, shadowRx: 22, yOffset: aHop, cacheKey: aUseAtk ? 'aa' : 'ai'
+      });
+      if ((aClick || aAutoAtk) && (aClick || aCycle >= 5.05)) {
+        const sp = aClick ? ((tSec * 3) % 1) : ((aCycle - 5.05) / 0.45);
+        drawSparkle(ctx, aX + 24 + sp * 28, 362 - sp * 18, 4, 'rgba(130, 248, 255, 0.92)');
+      }
+
+      // 3) ARCANE MAGE autonomous gentle glide & periodic violet starlight cast (6.6s loop)
+      const mCycle = tSec % 6.6;
+      const mAutoCast = mCycle >= 2.6 && mCycle <= 4.1;
+      const mUseCast = mClick || mHover || mAutoCast;
+      const mX = mClick || mHover ? 616 : 616 + Math.sin(tSec * 0.75 + 1.2) * 16;
+      const mFloat = -Math.sin(tSec * 2.8) * 2.5;
+      hearthHeroPos.arcane_mage.x = mX;
+      if (mHover || mClick) {
+        drawFloorAura(ctx, mX, 407, 34, 11, 'rgba(196, 128, 255, ALPHA)', mClick ? 0.58 : 0.36);
+      }
+      drawGroundedSprite(ctx, mUseCast ? mCast : mIdle, {
+        frameIdx: Math.floor(tSec * (mUseCast ? 9 : 7)) % 6,
+        fw: 210, fh: 180, cx: mX, groundY: 406, cellH: 132, flip: true, shadowRx: 24, yOffset: mFloat, cacheKey: mUseCast ? 'mc' : 'mi'
+      });
+      if (mUseCast) {
+        drawGlow(ctx, mX - 20, 344, mClick ? 52 : 36, 'rgba(192, 112, 255, ALPHA)', mClick ? 0.58 : 0.38);
+        const mp = (tSec * 1.4) % 1;
+        drawSparkle(ctx, mX - 26 + Math.sin(tSec * 6) * 8, 344 - mp * 34, 4, `rgba(232, 180, 255, ${1 - mp * 0.6})`);
+      }
+
+      // 4) LANCER autonomous patrol near tree & gifts + periodic spear twirl (8.8s loop)
+      const lCycle = tSec % 8.8;
+      const lAutoAtk = lCycle >= 5.6 && lCycle <= 6.6;
+      const lUseAtk = lClick || lAutoAtk;
+      const lX = lClick || lHover ? 696 : 698 + Math.sin(tSec * 0.65 + 2.4) * 18;
+      const lFlip = lClick || lHover ? true : Math.cos(tSec * 0.65 + 2.4) < 0;
+      hearthHeroPos.lancer.x = lX;
+      if (lHover || lClick) {
+        drawFloorAura(ctx, lX, 413, 34, 11, 'rgba(110, 245, 198, ALPHA)', lClick ? 0.56 : 0.34);
+      }
+      drawGroundedSprite(ctx, lUseAtk ? lAtk : lIdle, {
+        frameIdx: Math.floor(tSec * (lUseAtk ? 10 : 8)) % (lUseAtk ? 6 : 12),
+        fw: 192, fh: 192, cx: lX, groundY: 412, cellH: 162, flip: lFlip, shadowRx: 24, cacheKey: lUseAtk ? 'la' : 'li'
+      });
+      if (lClick && vfxSpark) {
+        const ki = Math.floor(tSec * 14) % 8;
+        drawPixelSheet(ctx, vfxSpark, ki * 32, 0, 32, 32, lX - 54, 342, 54, 54);
+      }
+
+      // =====================================================================
+      // STAR SANTA CAT (Dead-center on red rug · ALWAYS LIVELY 24/7!)
+      // Autonomous cozy -> happy wave cycle, soft hover greeting, bold click celebration!
+      // =====================================================================
+      const catClicked = tSec < state.catHappyUntil;
+      const catCycle = tSec % 6.8;
+      // Even at midnight (tod.sleeping), Cat wakes up gently every cycle to wave cheerfully!
+      const autoWave = tod.sleeping
+        ? (catCycle >= 4.4 && catCycle <= 6.0)
+        : (catCycle >= 3.4 && catCycle <= 5.5);
+
+      if (catHover || catClicked) {
+        drawFloorAura(
+          ctx,
+          480,
+          418,
+          catClicked ? 86 : 74,
+          20,
+          'rgba(255, 212, 108, ALPHA)',
+          catClicked ? 0.45 : 0.28 + 0.08 * Math.sin(tSec * 6)
+        );
+      }
+
+      if ((catClicked || catHover || autoWave) && catHappy) {
+        const hopAmp = catClicked ? 15 : (catHover ? 9 : 6);
+        const hopFreq = catClicked ? 9.5 : (catHover ? 6.5 : 5.2);
+        const hop = -Math.abs(Math.sin(tSec * hopFreq)) * hopAmp;
+        const sq = 1 + 0.03 * Math.cos(tSec * hopFreq * 2);
         drawGroundedSprite(ctx, catHappy, {
-          cx: 480, groundY: 420, cellH: 134, shadowRx: 46, shadowRy: 10, shadowAlpha: 0.45, pixelArt: false, yOffset: hop
+          cx: 480, groundY: 420, cellH: 136, shadowRx: 46, shadowRy: 10, shadowAlpha: 0.46, pixelArt: false, yOffset: hop, squashY: sq
         });
-        const hp = (tSec * 0.9) % 1;
-        drawPixelHeart(ctx, 480, 274 - hp * 34, 3, `rgba(255, 76, 118, ${1 - hp * 0.7})`);
-        drawPixelHeart(ctx, 438, 294 - hp * 24, 2, `rgba(255, 134, 170, ${0.9 - hp * 0.7})`);
-        drawSparkle(ctx, 522, 280 - hp * 20, 4, `rgba(255, 240, 132, ${1 - hp * 0.6})`);
+
+        // Distinct particle intensity: click burst > hover hearts > gentle autonomous heart
+        const hp = (tSec * (catClicked ? 1.15 : 0.85)) % 1;
+        drawPixelHeart(ctx, 480, 272 - hp * 36, 3, `rgba(255, 82, 126, ${1 - hp * 0.7})`);
+        if (catHover || catClicked) {
+          drawPixelHeart(ctx, 436, 294 - hp * 28, 2.5, `rgba(255, 138, 174, ${0.95 - hp * 0.7})`);
+          drawSparkle(ctx, 526, 282 - hp * 24, 4.5, `rgba(255, 240, 132, ${1 - hp * 0.6})`);
+        }
+        // Celebration burst on click!
+        const burstAge = tSec - state.catBurstStart;
+        if (burstAge >= 0 && burstAge <= 1.8) {
+          const bp = burstAge / 1.8;
+          const offsets = [[-54, -18], [-24, -44], [24, -48], [56, -20], [-40, -64], [42, -62]];
+          offsets.forEach(([ox, oy], idx) => {
+            const x = 480 + ox * (0.4 + bp * 0.9);
+            const y = 326 + oy * (0.3 + bp * 1.15);
+            const a = Math.max(0, 1 - bp);
+            if (idx % 2 === 0) {
+              drawPixelHeart(ctx, x, y, 2.6, `rgba(255, 96, 140, ${a})`);
+            } else {
+              drawSparkle(ctx, x, y, 4.5, `rgba(255, 236, 128, ${a})`);
+            }
+          });
+        }
       } else if (catCozy) {
-        const breath = 1 + 0.032 * Math.sin(tSec * 3.2);
+        const breath = 1 + 0.036 * Math.sin(tSec * 3.4);
         drawGroundedSprite(ctx, catCozy, {
-          cx: 480, groundY: 420, cellH: 120, shadowRx: 62, shadowRy: 11, shadowAlpha: 0.50, pixelArt: false, squashY: breath
+          cx: 480, groundY: 420, cellH: 122, shadowRx: 62, shadowRy: 11, shadowAlpha: 0.50, pixelArt: false, squashY: breath
         });
         if (tod.sleeping) {
           const zp = (tSec * 0.55) % 1;
@@ -643,7 +926,7 @@
           ctx.fillText('Z z z', 518 + zp * 18, 312 - zp * 34);
         } else {
           const hp = (tSec * 0.45) % 1;
-          drawPixelHeart(ctx, 484 + Math.sin(hp * 6.28) * 6, 298 - hp * 22, 2, `rgba(255, 96, 132, ${(1 - hp) * 0.85})`);
+          drawPixelHeart(ctx, 484 + Math.sin(hp * 6.28) * 6, 298 - hp * 22, 2.2, `rgba(255, 96, 132, ${(1 - hp) * 0.85})`);
         }
       }
 
@@ -653,13 +936,12 @@
     }
 
     // -----------------------------------------------------------------------
-    // 2. RENDER BOSS CITADEL LIVE INTERACTIVE COMBAT (960x380)
+    // 2. RENDER BOSS CITADEL LIVE INTERACTIVE COMBAT (Logical 960x380 -> Full HD 1920x760!)
     // -----------------------------------------------------------------------
     function renderCombat(tSec) {
-      if (!combatCanvas) return;
-      const ctx = combatCanvas.getContext('2d');
-      const W = combatCanvas.width;
-      const H = combatCanvas.height;
+      const prep = prepHiDPICanvas(combatCanvas, 960, 380);
+      if (!prep) return;
+      const { ctx, W, H } = prep;
       ctx.clearRect(0, 0, W, H);
       drawCover(ctx, bgCitadel, W, H);
 
@@ -671,25 +953,28 @@
       ctx.fillStyle = lg;
       ctx.fillRect(0, 0, W * 0.52, H);
 
-      // 4 flickering stone tower braziers
-      const pulse = 0.5 + 0.5 * Math.sin(tSec * 8);
+      const boosted = tSec < state.combatBoostUntil;
+      const pulse = 0.5 + 0.5 * Math.sin(tSec * (boosted ? 12 : 8));
       const braziers = [[50, 298, 66], [174, 230, 50], [786, 230, 50], [910, 298, 66]];
       braziers.forEach(([bx, by, bsz], idx) => {
-        drawGlow(ctx, bx, by - 16, bsz * 1.1, 'rgba(255, 132, 40, ALPHA)', 0.28 + pulse * 0.14);
+        drawGlow(ctx, bx, by - 16, bsz * 1.15, 'rgba(255, 132, 40, ALPHA)', (state.combatHover ? 0.36 : 0.28) + pulse * 0.14);
         if (vfxFire) {
           const fi = (Math.floor(tSec * 11) + idx * 3) % 12;
-          ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(vfxFire, fi * 64, 0, 64, 64, bx - bsz / 2, by - bsz + 8, bsz, bsz);
+          drawPixelSheet(ctx, vfxFire, fi * 64, 0, 64, 64, bx - bsz / 2, by - bsz + 8, bsz, bsz);
         }
       });
 
       // 3.2s Seamless Interactive Combat Loop (Grounded on cobblestone deck GROUND_Y = 340!)
       const GROUND_Y = 340;
-      const cycle = tSec % 3.2; // 0..3.2s
+      const speed = boosted ? 1.28 : 1.0;
+      const cycle = (tSec * speed) % 3.2;
 
       // Archer backline support
       const archerX = 452;
       const archerAttacking = cycle >= 0.55 && cycle <= 1.35;
+      if (state.combatHover || boosted) {
+        drawFloorAura(ctx, archerX, GROUND_Y - 3, 34, 10, 'rgba(104, 245, 255, ALPHA)', 0.30);
+      }
       drawGroundedSprite(ctx, archerAttacking ? aAtk : aIdle, {
         frameIdx: archerAttacking
           ? Math.min(7, Math.floor(((cycle - 0.55) / 0.8) * 8))
@@ -737,6 +1022,9 @@
         bossImg = bAtk[Math.min(bAtk.length - 1, Math.floor(lp * bAtk.length))];
       }
 
+      if (state.combatHover || boosted) {
+        drawFloorAura(ctx, wx, GROUND_Y, 38, 11, 'rgba(255, 206, 92, ALPHA)', boosted ? 0.45 : 0.28);
+      }
       drawGroundedSprite(ctx, wSheet, {
         frameIdx: wFrame, fw: 192, fh: 192, cx: wx, groundY: GROUND_Y, cellH: 214, flip: wFlip, shadowRx: 30, cacheKey: wKey
       });
@@ -746,23 +1034,20 @@
         });
       }
 
-      // Combat VFX
+      // Combat VFX (always isolated inside drawPixelSheet so background smoothing stays high!)
       if (showDust && vfxDust) {
         const di = Math.floor(tSec * 14) % 8;
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(vfxDust, di * 32, 0, 32, 32, wx - 54, GROUND_Y - 34, 42, 42);
+        drawPixelSheet(ctx, vfxDust, di * 32, 0, 32, 32, wx - 54, GROUND_Y - 34, 42, 42);
       }
       if (cycle >= 0.96 && cycle <= 1.24 && aArr) {
         const ap = (cycle - 0.96) / 0.28;
         const ax = 480 + ap * 316;
         drawGlow(ctx, ax, GROUND_Y - 52, 26, 'rgba(100, 245, 255, ALPHA)', 0.55);
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(aArr, ax - 16, GROUND_Y - 68, 32, 32);
+        drawPixelSheet(ctx, aArr, 0, 0, aArr.naturalWidth || aArr.width, aArr.naturalHeight || aArr.height, ax - 16, GROUND_Y - 68, 32, 32);
       }
       if (slashProg >= 0 && vfxSlash) {
         const si = Math.min(4, Math.floor(slashProg * 5));
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(vfxSlash, si * 128, 0, 128, 128, wx + 18, GROUND_Y - 122, 126, 126);
+        drawPixelSheet(ctx, vfxSlash, si * 128, 0, 128, 128, wx + 18, GROUND_Y - 122, 126, 126);
       }
       if (hitProg >= 0) {
         const rad = 20 + hitProg * 48;
@@ -776,18 +1061,16 @@
         ctx.stroke();
         ctx.font = 'bold 20px "Pixelify Sans", monospace';
         ctx.fillStyle = `rgba(124, 252, 234, ${alpha})`;
-        ctx.fillText('-112 AURORA CRIT!', bossX - 102, GROUND_Y - 116 - hitProg * 26);
+        ctx.fillText(boosted ? '-186 SUPER CRIT!' : '-112 AURORA CRIT!', bossX - 108, GROUND_Y - 116 - hitProg * 26);
         ctx.restore();
         if (vfxSpark) {
           const ki = Math.min(7, Math.floor(hitProg * 8));
-          ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(vfxSpark, ki * 32, 0, 32, 32, bossX - 36, GROUND_Y - 90, 72, 72);
+          drawPixelSheet(ctx, vfxSpark, ki * 32, 0, 32, 32, bossX - 36, GROUND_Y - 90, 72, 72);
         }
       }
       if (guardSpark && vfxRing) {
         const ri = Math.floor(tSec * 16) % 8;
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(vfxRing, ri * 32, 0, 32, 32, wx + 4, GROUND_Y - 82, 76, 76);
+        drawPixelSheet(ctx, vfxRing, ri * 32, 0, 32, 32, wx + 4, GROUND_Y - 82, 76, 76);
       }
 
       // Wind-blown diagonal winter snowfall
@@ -796,19 +1079,18 @@
         const x = ((fl.x0 - tSec * 72 + Math.sin(tSec + fl.x0) * 6) % W + W) % W;
         const y = ((fl.y0 + tSec * fl.spd * 90) % H + H) % H;
         ctx.globalAlpha = fl.a;
-        ctx.fillRect(Math.round(x), Math.round(y), fl.sz, fl.sz);
+        ctx.fillRect(x, y, fl.sz, fl.sz);
       }
       ctx.globalAlpha = 1;
     }
 
     // -----------------------------------------------------------------------
-    // 3. RENDER VOLCARD LIBRARY + CENTERED BELL CAT (648x486 EXACT 4:3!)
+    // 3. RENDER VOLCARD LIBRARY + CENTERED BELL CAT (Logical 648x486 -> 1296x972!)
     // -----------------------------------------------------------------------
     function renderVolcard(tSec) {
-      if (!volcardCanvas) return;
-      const ctx = volcardCanvas.getContext('2d');
-      const W = volcardCanvas.width;
-      const H = volcardCanvas.height;
+      const prep = prepHiDPICanvas(volcardCanvas, 648, 486);
+      if (!prep) return;
+      const { ctx, W, H } = prep;
       ctx.clearRect(0, 0, W, H);
       drawCover(ctx, bgVolcard, W, H);
 
@@ -819,24 +1101,28 @@
 
       // Soft left read scrim leaving Bell Cat on right bright & crisp!
       const lg = ctx.createLinearGradient(0, 0, W, 0);
-      lg.addColorStop(0, 'rgba(10, 14, 26, 0.58)');
-      lg.addColorStop(0.55, 'rgba(10, 14, 26, 0.16)');
+      lg.addColorStop(0, 'rgba(10, 14, 26, 0.56)');
+      lg.addColorStop(0.55, 'rgba(10, 14, 26, 0.14)');
       lg.addColorStop(1, 'rgba(10, 14, 26, 0)');
       ctx.fillStyle = lg;
       ctx.fillRect(0, 0, W, H);
 
       // Grounded Bell Cat cleanly inside safe zone (cx=502 of 648, groundY=454 -> ZERO clipping!)
       if (catBell) {
-        const breath = 1 + 0.028 * Math.sin(tSec * 3.6);
-        const ringing = (tSec % 3.4) > 1.6 && (tSec % 3.4) < 2.4;
-        const dy = ringing ? -Math.abs(Math.sin(tSec * 14)) * 5 : 0;
+        const breath = 1 + 0.03 * Math.sin(tSec * 3.8);
+        const autoRing = (tSec % 3.2) > 1.5 && (tSec % 3.2) < 2.45;
+        const activeRing = tSec < state.volcardBellUntil || state.volcardHover || autoRing;
+        const dy = activeRing ? -Math.abs(Math.sin(tSec * (tSec < state.volcardBellUntil ? 16 : 12))) * (tSec < state.volcardBellUntil ? 9 : 5) : 0;
+        if (state.volcardHover || tSec < state.volcardBellUntil) {
+          drawFloorAura(ctx, 502, 454, 68, 16, 'rgba(255, 224, 118, ALPHA)', 0.34);
+        }
         drawGroundedSprite(ctx, catBell, {
-          cx: 502, groundY: 454, cellH: 154, shadowRx: 58, shadowRy: 11, shadowAlpha: 0.50, pixelArt: false, squashY: breath, yOffset: dy
+          cx: 502, groundY: 454, cellH: 158, shadowRx: 58, shadowRy: 11, shadowAlpha: 0.50, pixelArt: false, squashY: breath, yOffset: dy
         });
-        if (ringing) {
-          const sp = ((tSec % 3.4) - 1.6) / 0.8;
-          drawSparkle(ctx, 550, 360 - sp * 16, 5, `rgba(255, 240, 128, ${1 - sp * 0.4})`);
-          drawSparkle(ctx, 566, 378 - sp * 12, 4, `rgba(130, 252, 230, ${0.9 - sp * 0.5})`);
+        if (activeRing) {
+          const sp = ((tSec * 1.4) % 1);
+          drawSparkle(ctx, 550, 358 - sp * 18, 5, `rgba(255, 240, 128, ${1 - sp * 0.45})`);
+          drawSparkle(ctx, 566, 376 - sp * 14, 4, `rgba(130, 252, 230, ${0.9 - sp * 0.5})`);
         }
       }
 
@@ -846,110 +1132,129 @@
         const dx = dm.x0 + Math.sin(dp * 6.28 + dm.ph * 8) * 10;
         const dy = dm.y0 - dp * dm.rise;
         ctx.fillStyle = `rgba(255, 234, 145, ${Math.sin(dp * Math.PI) * 0.78})`;
-        ctx.fillRect(Math.round(dx), Math.round(dy), 3, 3);
+        ctx.fillRect(dx, dy, 2.5, 2.5);
       }
     }
 
     // -----------------------------------------------------------------------
-    // 4. RENDER GROUNDED 4-HERO CAMPFIRE CLEARING (960x380)
+    // 4. RENDER GROUNDED 4-HERO CAMPFIRE CLEARING (Logical 960x380 -> Full HD 1920x760!)
     // -----------------------------------------------------------------------
     function renderCampfire(tSec) {
-      if (!campfireCanvas) return;
-      const ctx = campfireCanvas.getContext('2d');
-      const W = campfireCanvas.width;
-      const H = campfireCanvas.height;
+      const prep = prepHiDPICanvas(campfireCanvas, 960, 380);
+      if (!prep) return;
+      const { ctx, W, H } = prep;
       ctx.clearRect(0, 0, W, H);
       drawCover(ctx, bgCampfire, W, H);
 
-      const pulse = 0.5 + 0.5 * Math.sin(tSec * 7.5);
-      drawGlow(ctx, 480, 286, 175, 'rgba(255, 148, 46, ALPHA)', 0.26 + pulse * 0.14);
+      const pulse = 0.5 + 0.5 * Math.sin(tSec * (state.campfireHover ? 10 : 7.5));
+      drawGlow(ctx, 480, 286, state.campfireHover ? 205 : 175, 'rgba(255, 148, 46, ALPHA)', (state.campfireHover ? 0.34 : 0.26) + pulse * 0.14);
 
-      const wAct = tSec < state.campfireHeroAction.warrior || ((tSec % 5.5) >= 0.8 && (tSec % 5.5) <= 1.35);
-      const aAct = tSec < state.campfireHeroAction.archer;
-      const lAct = tSec < state.campfireHeroAction.lancer || ((tSec % 5.5) >= 2.2 && (tSec % 5.5) <= 2.95);
-      const mAct = tSec < state.campfireHeroAction.arcane_mage || ((tSec % 5.5) >= 3.5 && (tSec % 5.5) <= 4.35);
+      const cycle = tSec % 6.0;
+      const wAct = tSec < state.campfireHeroAction.warrior || (cycle >= 0.4 && cycle <= 1.25);
+      const aAct = tSec < state.campfireHeroAction.archer || (cycle >= 1.6 && cycle <= 2.55);
+      const lAct = tSec < state.campfireHeroAction.lancer || (cycle >= 2.9 && cycle <= 3.85);
+      const mAct = tSec < state.campfireHeroAction.arcane_mage || (cycle >= 4.2 && cycle <= 5.25);
 
-      // Back row on snowy ground
+      // Back row on snowy ground with lively subtle sway & autonomous actions
+      const aX = 364 + Math.sin(tSec * 0.9) * 8;
+      const lX = 598 + Math.cos(tSec * 0.85) * 8;
+      if (tSec < state.campfireHeroAction.archer) drawFloorAura(ctx, aX, 267, 34, 10, 'rgba(103, 232, 249, ALPHA)', 0.45);
+      if (tSec < state.campfireHeroAction.lancer) drawFloorAura(ctx, lX, 267, 34, 10, 'rgba(110, 231, 183, ALPHA)', 0.45);
+
       drawGroundedSprite(ctx, aAct ? aAtk : aIdle, {
         frameIdx: Math.floor(tSec * (aAct ? 10 : 7)) % (aAct ? 8 : 6),
-        fw: 192, fh: 192, cx: 364, groundY: 266, cellH: 178, flip: false, shadowRx: 24, cacheKey: aAct ? 'aa' : 'ai'
+        fw: 192, fh: 192, cx: aX, groundY: 266, cellH: 178, flip: false, shadowRx: 24, cacheKey: aAct ? 'aa' : 'ai'
       });
+      if (aAct) {
+        const sp = (tSec * 2.2) % 1;
+        drawSparkle(ctx, aX + 26 + sp * 34, 212 - sp * 18, 4, `rgba(118, 246, 255, ${1 - sp * 0.6})`);
+      }
+
       drawGroundedSprite(ctx, lAct ? lAtk : lIdle, {
         frameIdx: Math.floor(tSec * (lAct ? 9 : 8)) % (lAct ? 6 : 12),
-        fw: 192, fh: 192, cx: 598, groundY: 266, cellH: 178, flip: true, shadowRx: 24, cacheKey: lAct ? 'la' : 'li'
+        fw: 192, fh: 192, cx: lX, groundY: 266, cellH: 178, flip: true, shadowRx: 24, cacheKey: lAct ? 'la' : 'li'
       });
 
       // Crackling campfire flames on stone pit
       if (vfxFire) {
-        const fi = Math.floor(tSec * 11) % 12;
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(vfxFire, fi * 64, 0, 64, 64, 480 - 42, 304 - 84, 84, 84);
+        const fi = Math.floor(tSec * 12) % 12;
+        const sz = state.campfireHover ? 94 : 84;
+        drawPixelSheet(ctx, vfxFire, fi * 64, 0, 64, 64, 480 - sz / 2, 304 - sz, sz, sz);
       }
 
       // Front row flanking campfire solidly ON the snow!
+      const wX = 260 + Math.sin(tSec * 0.8 + 1.0) * 10;
+      const mX = 704 + Math.cos(tSec * 0.75 + 0.5) * 10;
+      if (tSec < state.campfireHeroAction.warrior) drawFloorAura(ctx, wX, 301, 40, 12, 'rgba(253, 224, 71, ALPHA)', 0.48);
+      if (tSec < state.campfireHeroAction.arcane_mage) drawFloorAura(ctx, mX, 299, 40, 12, 'rgba(216, 180, 254, ALPHA)', 0.48);
+
       drawGroundedSprite(ctx, wAct ? wAtk : wIdle, {
         frameIdx: Math.floor(tSec * (wAct ? 9 : 8)) % (wAct ? 4 : 8),
-        fw: 192, fh: 192, cx: 260, groundY: 300, cellH: 192, flip: false, shadowRx: 28, cacheKey: wAct ? 'wa' : 'wi'
+        fw: 192, fh: 192, cx: wX, groundY: 300, cellH: 192, flip: false, shadowRx: 28, cacheKey: wAct ? 'wa' : 'wi'
       });
       drawGroundedSprite(ctx, mAct ? mCast : mIdle, {
         frameIdx: Math.floor(tSec * (mAct ? 9 : 7)) % 6,
-        fw: 210, fh: 180, cx: 704, groundY: 298, cellH: 158, flip: true, shadowRx: 28, cacheKey: mAct ? 'mc' : 'mi'
+        fw: 210, fh: 180, cx: mX, groundY: 298, cellH: 158, flip: true, shadowRx: 28, yOffset: -Math.sin(tSec * 2.6) * 2.5, cacheKey: mAct ? 'mc' : 'mi'
       });
-      if (mAct) drawGlow(ctx, 672, 238, 42, 'rgba(188, 108, 255, ALPHA)', 0.52);
+      if (mAct) {
+        drawGlow(ctx, mX - 30, 238, 46, 'rgba(188, 108, 255, ALPHA)', 0.52);
+        const mp = (tSec * 1.5) % 1;
+        drawSparkle(ctx, mX - 34, 236 - mp * 32, 4, `rgba(232, 184, 255, ${1 - mp * 0.6})`);
+      }
 
       // Rising campfire embers + snowfall
       for (const e of campfireEmbers) {
-        const ep = (tSec * 0.42 + e.ph) % 1;
+        const ep = (tSec * (state.campfireHover ? 0.58 : 0.42) + e.ph) % 1;
         const ex = e.x0 + Math.sin(ep * 6.28 + e.ph * 8) * 14;
         const ey = e.y0 - ep * e.rise;
         ctx.fillStyle = `rgba(255, 208, 86, ${(1 - ep) * 0.92})`;
-        ctx.fillRect(Math.round(ex), Math.round(ey), 3, 3);
+        ctx.fillRect(ex, ey, 2.6, 2.6);
       }
       ctx.fillStyle = '#eaf6ff';
       for (const fl of campfireSnow) {
         const x = ((fl.x0 + tSec * 14 + Math.sin(tSec * 1.4 + fl.x0) * 6) % W + W) % W;
         const y = ((fl.y0 + tSec * fl.spd * 70) % H + H) % H;
         ctx.globalAlpha = fl.a;
-        ctx.fillRect(Math.round(x), Math.round(y), fl.sz, fl.sz);
+        ctx.fillRect(x, y, fl.sz, fl.sz);
       }
       ctx.globalAlpha = 1;
     }
 
     // -----------------------------------------------------------------------
-    // 5. RENDER FULL-BLEED AURORA WINTER KINGDOM HORIZON (960x560)
+    // 5. RENDER FULL-BLEED AURORA WINTER KINGDOM HORIZON (Logical 960x560 -> Full HD 1920x1120!)
     // -----------------------------------------------------------------------
     function renderAurora(tSec) {
-      if (!auroraCanvas) return;
-      const ctx = auroraCanvas.getContext('2d');
-      const W = auroraCanvas.width;
-      const H = auroraCanvas.height;
+      const prep = prepHiDPICanvas(auroraCanvas, 960, 560);
+      if (!prep) return;
+      const { ctx, W, H } = prep;
       ctx.clearRect(0, 0, W, H);
       drawCover(ctx, bgAurora, W, H);
 
+      const auroraBoost = tSec < state.auroraBoostUntil || state.auroraHover;
       // Flowing emerald-cyan & violet-gold aurora shimmer
-      const sh1 = Math.sin(tSec * 0.8) * 60;
-      const sh2 = Math.cos(tSec * 0.7) * 68;
-      drawGlow(ctx, 310 + sh1, 165, 220, 'rgba(60, 245, 198, ALPHA)', 0.22 + 0.1 * Math.sin(tSec * 1.6));
-      drawGlow(ctx, 635 + sh2, 145, 230, 'rgba(162, 108, 255, ALPHA)', 0.20 + 0.09 * Math.cos(tSec * 1.5));
+      const sh1 = Math.sin(tSec * 0.8) * 64;
+      const sh2 = Math.cos(tSec * 0.7) * 72;
+      drawGlow(ctx, 310 + sh1, 165, 235, 'rgba(60, 245, 198, ALPHA)', (auroraBoost ? 0.28 : 0.22) + 0.1 * Math.sin(tSec * 1.6));
+      drawGlow(ctx, 635 + sh2, 145, 245, 'rgba(162, 108, 255, ALPHA)', (auroraBoost ? 0.26 : 0.20) + 0.09 * Math.cos(tSec * 1.5));
 
       // Two alternating shooting stars
       const s1 = tSec % 5.6;
       if (s1 < 1.1) {
         const p = s1 / 1.1;
         const sx = 420 - p * 185, sy = 74 + p * 74;
-        ctx.strokeStyle = 'rgba(185, 255, 245, 0.9)';
+        ctx.strokeStyle = 'rgba(185, 255, 245, 0.92)';
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(sx + 52, sy - 20); ctx.lineTo(sx, sy); ctx.stroke();
-        drawSparkle(ctx, sx, sy, 4, '#fffff0');
+        drawSparkle(ctx, sx, sy, 4.5, '#fffff0');
       }
       const s2 = (tSec + 2.8) % 5.6;
       if (s2 < 1.1) {
         const p = s2 / 1.1;
         const sx = 835 - p * 185, sy = 80 + p * 70;
-        ctx.strokeStyle = 'rgba(255, 234, 168, 0.88)';
+        ctx.strokeStyle = 'rgba(255, 234, 168, 0.9)';
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(sx + 48, sy - 18); ctx.lineTo(sx, sy); ctx.stroke();
-        drawSparkle(ctx, sx, sy, 4, '#fffce0');
+        drawSparkle(ctx, sx, sy, 4.5, '#fffce0');
       }
 
       // Twinkling village cottage windows
@@ -965,16 +1270,23 @@
         const x = ((fl.x0 + tSec * 14 + Math.sin(tSec + fl.x0) * 5) % W + W) % W;
         const y = ((fl.y0 + tSec * fl.spd * 62) % H + H) % H;
         ctx.globalAlpha = fl.a;
-        ctx.fillRect(Math.round(x), Math.round(y), fl.sz, fl.sz);
+        ctx.fillRect(x, y, fl.sz, fl.sz);
       }
       ctx.globalAlpha = 1;
 
       // Grounded Happy Santa Cat standing on the snowy hilltop left of CTA!
       if (catHappy) {
-        const hop = -Math.max(0, Math.sin(tSec * 3.4)) * 8;
+        const hopAmp = auroraBoost ? 14 : 9;
+        const hopFreq = auroraBoost ? 5.8 : 3.6;
+        const hop = -Math.abs(Math.sin(tSec * hopFreq)) * hopAmp;
+        if (auroraBoost) {
+          drawFloorAura(ctx, 182, 534, 56, 14, 'rgba(110, 248, 224, ALPHA)', 0.36);
+        }
         drawGroundedSprite(ctx, catHappy, {
-          cx: 182, groundY: 534, cellH: 118, shadowRx: 44, shadowRy: 9, shadowAlpha: 0.48, pixelArt: false, yOffset: hop
+          cx: 182, groundY: 534, cellH: 122, shadowRx: 44, shadowRy: 9, shadowAlpha: 0.48, pixelArt: false, yOffset: hop
         });
+        const hp = (tSec * 0.75) % 1;
+        drawPixelHeart(ctx, 182 + Math.sin(hp * 6.28) * 10, 412 - hp * 26, 2.4, `rgba(255, 110, 152, ${(1 - hp) * 0.9})`);
       }
     }
 
@@ -1015,17 +1327,99 @@
       }
     }
 
+    window.addEventListener('resize', () => drawAll(true), { passive: true });
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) startLoop();
     });
     window.matchMedia?.('(prefers-reduced-motion: reduce)')?.addEventListener?.('change', () => startLoop());
 
     // -----------------------------------------------------------------------
-    // BIND ALL 7 INTERACTIVE HIDDEN EASTER EGGS (Zero Pay-to-Win!)
+    // SEAMLESS HOVER TRACKING (ZERO boxes! Pure in-canvas reactions!)
+    // -----------------------------------------------------------------------
+    const heroStage = document.getElementById('s3HeroStage');
+    if (heroStage) {
+      heroStage.addEventListener('pointermove', (e) => {
+        const rect = heroStage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const lx = ((e.clientX - rect.left) / rect.width) * 960;
+        const ly = ((e.clientY - rect.top) / rect.height) * 460;
+        state.pointerX = lx;
+        state.pointerY = ly;
+
+        // Live moving Hero hit-test so hovering follows patrolling heroes seamlessly!
+        let foundHero = null;
+        if (ly >= 290 && ly <= 442) {
+          for (const key of ['warrior', 'archer', 'arcane_mage', 'lancer']) {
+            if (Math.abs(lx - hearthHeroPos[key].x) <= 42) {
+              foundHero = key;
+              break;
+            }
+          }
+        }
+        state.hoveredHero = foundHero;
+      }, { passive: true });
+
+      heroStage.addEventListener('pointerleave', () => {
+        state.hoveredEgg = null;
+        state.hoveredHero = null;
+        state.pointerX = -1;
+        state.pointerY = -1;
+      }, { passive: true });
+    }
+
+    document.querySelectorAll('.s3-hotspot[data-egg]').forEach((btn) => {
+      const eggKey = btn.dataset.egg;
+      btn.addEventListener('pointerenter', () => {
+        state.hoveredEgg = eggKey;
+        if (eggKey === 'cat' && state.catClicks === 0) {
+          showBubble('Meow~ Rê chuột thấy mình vẫy tay chưa? Bấm vào mình để vuốt ve nhé! ♥', 2400);
+        }
+        drawAll(true);
+      });
+      btn.addEventListener('pointerleave', () => {
+        if (state.hoveredEgg === eggKey) state.hoveredEgg = null;
+      });
+    });
+
+    // Interactive hover/click enhancements on other 4 living realms too!
+    const combatWrap = combatCanvas?.parentElement;
+    combatWrap?.addEventListener('pointerenter', () => { state.combatHover = true; });
+    combatWrap?.addEventListener('pointerleave', () => { state.combatHover = false; });
+    combatCanvas?.addEventListener('click', () => {
+      state.combatBoostUntil = tSec + 3.2;
+      drawAll(true);
+    });
+
+    const volcardWrap = volcardCanvas?.parentElement;
+    volcardWrap?.addEventListener('pointerenter', () => { state.volcardHover = true; });
+    volcardWrap?.addEventListener('pointerleave', () => { state.volcardHover = false; });
+    document.getElementById('v4PreviewFlashcard')?.addEventListener('click', () => {
+      state.volcardBellUntil = tSec + 2.0;
+      drawAll(true);
+    });
+
+    const campfireStage = campfireCanvas?.parentElement;
+    campfireStage?.addEventListener('pointerenter', () => { state.campfireHover = true; });
+    campfireStage?.addEventListener('pointerleave', () => { state.campfireHover = false; });
+    campfireStage?.addEventListener('click', () => {
+      state.campfireHeroAction.warrior = tSec + 1.4;
+      state.campfireHeroAction.archer = tSec + 1.5;
+      state.campfireHeroAction.lancer = tSec + 1.6;
+      state.campfireHeroAction.arcane_mage = tSec + 1.7;
+      drawAll(true);
+    });
+
+    const auroraSection = auroraCanvas?.parentElement;
+    auroraSection?.addEventListener('pointerenter', () => { state.auroraHover = true; });
+    auroraSection?.addEventListener('pointerleave', () => { state.auroraHover = false; });
+
+    // -----------------------------------------------------------------------
+    // BIND ALL 7 INTERACTIVE HIDDEN EASTER EGGS (CLICK = BOLD SPECIAL REACTION!)
     // -----------------------------------------------------------------------
     document.getElementById('eggSantaCat')?.addEventListener('click', () => {
       state.catClicks += 1;
-      state.catHappyUntil = tSec + 2.8;
+      state.catHappyUntil = tSec + 3.0;
+      state.catBurstStart = tSec;
       if (state.catClicks === 1) {
         showBubble('Meow~ Mẹo nhỏ: từ có đuôi -tion / -ing / -ed phá Giáp Hình Thái cực nhanh! ♥');
       } else if (state.catClicks === 3) {
@@ -1046,14 +1440,14 @@
     });
 
     document.getElementById('eggFireplace')?.addEventListener('click', () => {
-      state.fireBlazeUntil = tSec + 3.4;
+      state.fireBlazeUntil = tSec + 3.5;
       showBubble('Ấm quá đi~ Ngọn lửa lò sưởi vừa bùng sáng rực cả căn phòng! 🔥');
       toast('🔥 Bí mật #2 · Thêm củi lò sưởi', 'Ngọn lửa cháy bừng ấm áp 3 giây và 4 anh hùng đang hơ tay!', 'info');
       drawAll(true);
     });
 
     document.getElementById('eggTreeStar')?.addEventListener('click', () => {
-      state.treeRainbowUntil = tSec + 4.0;
+      state.treeRainbowUntil = tSec + 4.2;
       showBubble('Leng keng~ Sóng đèn cầu vồng 8-bit vừa sáng rực trên cây thông! ⭐');
       toast('⭐ Bí mật #3 · Ngôi sao cây thông', 'Toàn bộ dây đèn cây thông đã chuyển sang chế độ cầu vồng lễ hội!', 'success');
       drawAll(true);
@@ -1073,20 +1467,24 @@
     });
 
     document.getElementById('eggStockings')?.addEventListener('click', () => {
+      state.stockingSparkUntil = tSec + 2.6;
       const idiom = CHRISTMAS_IDIOMS[Math.floor(Math.random() * CHRISTMAS_IDIOMS.length)];
       showBubble(`🧦 Thành ngữ mùa Đông: ${idiom}`);
       toast('🧦 Bí mật #6 · Chiếc tất lò sưởi', idiom, 'info');
-    });
-
-    document.getElementById('eggHeroes')?.addEventListener('click', () => {
-      state.heroEmote.warrior = tSec + 1.1;
-      state.heroEmote.archer = tSec + 1.2;
-      state.heroEmote.lancer = tSec + 1.2;
-      state.heroEmote.arcane_mage = tSec + 1.3;
-      showBubble('⚔ Cả 4 Anh Hùng đồng loạt tung chiêu chào bạn kìa!');
-      toast('⚔ Bí mật #7 · Tổ đội 4 Anh Hùng', 'Warrior, Archer, Lancer & Mage đã sẵn sàng xuất chiến!', 'success');
       drawAll(true);
     });
+
+    const triggerHeroesCombo = () => {
+      state.heroEmote.warrior = tSec + 1.3;
+      state.heroEmote.archer = tSec + 1.4;
+      state.heroEmote.lancer = tSec + 1.4;
+      state.heroEmote.arcane_mage = tSec + 1.5;
+      showBubble('⚔ Cả 4 Anh Hùng đồng loạt tung chiêu combo chào bạn kìa!');
+      toast('⚔ Bí mật #7 · Tổ đội 4 Anh Hùng', 'Warrior, Archer, Lancer & Mage đã sẵn sàng xuất chiến!', 'success');
+      drawAll(true);
+    };
+    document.getElementById('eggHeroes')?.addEventListener('click', triggerHeroesCombo);
+    document.getElementById('eggHeroesRight')?.addEventListener('click', triggerHeroesCombo);
 
     // Secret Word Modal Controls + Web Speech TTS Pronunciation
     document.getElementById('s3SecretWordClose')?.addEventListener('click', closeSecretWordModal);
@@ -1113,7 +1511,7 @@
       btn.addEventListener('click', () => {
         const code = btn.dataset.heroPick || 'warrior';
         if (code in state.campfireHeroAction) {
-          state.campfireHeroAction[code] = tSec + 1.5;
+          state.campfireHeroAction[code] = tSec + 1.6;
           drawAll(true);
         }
       });
@@ -1123,6 +1521,13 @@
     window.LexLivingScenes = {
       isRunning: () => Boolean(rafId),
       getTimeOfDay: () => getTimeOfDayState().key,
+      getCanvasResolutions: () => ({
+        hearth: hearthCanvas ? `${hearthCanvas.width}x${hearthCanvas.height}` : null,
+        combat: combatCanvas ? `${combatCanvas.width}x${combatCanvas.height}` : null,
+        volcard: volcardCanvas ? `${volcardCanvas.width}x${volcardCanvas.height}` : null,
+        campfire: campfireCanvas ? `${campfireCanvas.width}x${campfireCanvas.height}` : null,
+        aurora: auroraCanvas ? `${auroraCanvas.width}x${auroraCanvas.height}` : null
+      }),
       triggerCatPet: () => document.getElementById('eggSantaCat')?.click(),
       openSecretWord: openSecretWordModal
     };

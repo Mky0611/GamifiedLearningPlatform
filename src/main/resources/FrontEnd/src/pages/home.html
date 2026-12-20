@@ -80,26 +80,27 @@
     <!-- TRANG 1 (HERO): UNOBSTRUCTED LIVING COZY CHRISTMAS HEARTH + 7 EASTER EGGS -->
     <section class="s3-container" aria-label="Phòng Lò Sưởi Giáng Sinh sống động cùng Mèo Noel">
       <div class="s3-realm">
-        <div class="s3-hero-stage">
-          <canvas id="s3HearthCanvas" class="s3-stage-canvas" width="960" height="460" aria-hidden="true"></canvas>
+        <div class="s3-hero-stage" id="s3HeroStage">
+          <canvas id="s3HearthCanvas" class="s3-stage-canvas" width="1920" height="920" aria-hidden="true"></canvas>
           <div class="s3-pill s3-hero-clock">
             <span id="s3ClockPillText">🌙 Đêm Giáng Sinh · Chuyển động tự động theo giờ thực</span>
           </div>
-          <div class="s3-cat-speech" id="s3CatSpeech" role="status" aria-live="polite">Meow~ Lò sưởi ấm quá! Chạm vào mình hoặc đồ vật xem bí mật nhé! ♥</div>
+          <div class="s3-cat-speech" id="s3CatSpeech" role="status" aria-live="polite">Meow~ Lò sưởi ấm quá! Rê chuột hoặc chạm vào bọn mình xem phản ứng nhé! ♥</div>
 
-          <!-- 7 Accessible Hidden Easter Eggs -->
+          <!-- 7 Seamless Accessible Hidden Easter Eggs (ZERO visible boxes or dots!) -->
           <div class="s3-hotspots">
-            <button type="button" class="s3-hotspot s3-hotspot--cat" id="eggSantaCat" aria-label="Tương tác ẩn 1: Vuốt ve bé Mèo Noel"><span class="s3-hotspot__ping" aria-hidden="true"></span></button>
-            <button type="button" class="s3-hotspot s3-hotspot--fire" id="eggFireplace" aria-label="Tương tác ẩn 2: Thêm củi vào lò sưởi"><span class="s3-hotspot__ping" aria-hidden="true"></span></button>
-            <button type="button" class="s3-hotspot s3-hotspot--stockings" id="eggStockings" aria-label="Tương tác ẩn 6: Chạm chiếc tất lò sưởi xem thành ngữ Giáng sinh"></button>
-            <button type="button" class="s3-hotspot s3-hotspot--window" id="eggWindow" aria-label="Tương tác ẩn 5: Chạm cửa sổ gọi sao băng và tìm Boss nhìn trộm"><span class="s3-hotspot__ping" aria-hidden="true"></span></button>
-            <button type="button" class="s3-hotspot s3-hotspot--star" id="eggTreeStar" aria-label="Tương tác ẩn 3: Chạm ngôi sao đỉnh cây thông bật đèn cầu vồng"><span class="s3-hotspot__ping" aria-hidden="true"></span></button>
-            <button type="button" class="s3-hotspot s3-hotspot--gifts" id="eggGiftBox" aria-label="Tương tác ẩn 4: Rung hộp quà mở Từ Vựng Bí Mật Trong Ngày"><span class="s3-hotspot__ping" aria-hidden="true"></span></button>
-            <button type="button" class="s3-hotspot s3-hotspot--heroes" id="eggHeroes" aria-label="Tương tác ẩn 7: Chạm đội 4 anh hùng để xem chiêu thức chào"></button>
+            <button type="button" class="s3-hotspot s3-hotspot--cat" id="eggSantaCat" data-egg="cat" aria-label="Tương tác ẩn 1: Vuốt ve bé Mèo Noel"></button>
+            <button type="button" class="s3-hotspot s3-hotspot--fire" id="eggFireplace" data-egg="fire" aria-label="Tương tác ẩn 2: Thêm củi vào lò sưởi"></button>
+            <button type="button" class="s3-hotspot s3-hotspot--stockings" id="eggStockings" data-egg="stockings" aria-label="Tương tác ẩn 6: Chạm chiếc tất lò sưởi xem thành ngữ Giáng sinh"></button>
+            <button type="button" class="s3-hotspot s3-hotspot--window" id="eggWindow" data-egg="window" aria-label="Tương tác ẩn 5: Chạm cửa sổ gọi sao băng và tìm Boss nhìn trộm"></button>
+            <button type="button" class="s3-hotspot s3-hotspot--star" id="eggTreeStar" data-egg="star" aria-label="Tương tác ẩn 3: Chạm ngôi sao đỉnh cây thông bật đèn cầu vồng"></button>
+            <button type="button" class="s3-hotspot s3-hotspot--gifts" id="eggGiftBox" data-egg="gifts" aria-label="Tương tác ẩn 4: Rung hộp quà mở Từ Vựng Bí Mật Trong Ngày"></button>
+            <button type="button" class="s3-hotspot s3-hotspot--heroes" id="eggHeroes" data-egg="heroes-left" aria-label="Tương tác ẩn 7: Chạm Chiến Binh và Xạ Thủ xem chiêu thức chào"></button>
+            <button type="button" class="s3-hotspot s3-hotspot--heroes-r" id="eggHeroesRight" data-egg="heroes-right" aria-label="Tương tác ẩn 7: Chạm Pháp Sư và Thương Kỵ xem chiêu thức chào"></button>
           </div>
         </div>
         <div class="s3-hero-bar">
-          <p class="s3-hero-bar__hint">✨ 7 Tương tác ẩn: Mèo Noel · Lò sưởi · Cửa sổ tuyết · Ngôi sao cây thông · Hộp quà · Chiếc tất · 4 Anh hùng</p>
+          <p class="s3-hero-bar__hint">✨ Nhân vật tự hoạt động · Rê chuột hoặc chạm vào Mèo Noel, 4 Anh hùng, Lò sưởi, Cửa sổ, Cây thông, Hộp quà &amp; Chiếc tất</p>
           <a href="#trang2-dashboard" class="s3-btn-primary">Mở Bảng Khởi Hành &amp; Tiến Độ ↓</a>
         </div>
       </div>
@@ -193,7 +194,7 @@
         <!-- 01 · LEX RAID LIVE COMBAT CITADEL BRIDGE -->
         <article class="feature-card s3-realm s3-realm--combat v4-reveal" data-code="LEX_RAID">
           <div class="s3-combat-wrap">
-            <canvas id="s3CombatCanvas" class="s3-stage-canvas" width="960" height="380" aria-hidden="true"></canvas>
+            <canvas id="s3CombatCanvas" class="s3-stage-canvas" width="1920" height="760" aria-hidden="true"></canvas>
             <div class="s3-combat-copy">
               <div><span class="s3-pill s3-pill--crimson">01 · LEX RAID · CẦU ĐÁ PHÁO ĐÀI BĂNG</span></div>
               <h2 class="s3-h2">Ghép chữ.<br>Phá giáp Boss.</h2>
@@ -215,7 +216,7 @@
         <!-- 02 · CỔ THƯ VOLCARD 3D (EXACT 4:3 BELL CAT FRAMING!) -->
         <article class="feature-card s3-realm s3-realm--volcard v4-reveal" data-code="VOLCARD">
           <div class="s3-volcard-wrap">
-            <canvas id="s3VolcardCanvas" class="s3-stage-canvas" width="648" height="486" aria-hidden="true"></canvas>
+            <canvas id="s3VolcardCanvas" class="s3-stage-canvas" width="1296" height="972" aria-hidden="true"></canvas>
             <div class="s3-volcard-top">
               <span class="s3-pill s3-pill--gold">02 · THƯ VIỆN VOLCARD 3D</span>
               <h2 class="s3-h2" style="margin-top:10px;">Lật thẻ 3D. Nhớ sâu.</h2>
@@ -265,7 +266,7 @@
     <section class="s3-container v4-reveal" aria-labelledby="v4HeroesHeading">
       <div class="s3-realm s3-realm--campfire">
         <div class="s3-campfire-stage">
-          <canvas id="s3CampfireCanvas" class="s3-stage-canvas" width="960" height="380" aria-hidden="true"></canvas>
+          <canvas id="s3CampfireCanvas" class="s3-stage-canvas" width="1920" height="760" aria-hidden="true"></canvas>
           <div class="s3-campfire-head">
             <div><span class="s3-pill s3-pill--emerald">04 · TRẠI LỬA RỪNG TUYẾT · 4 LỚP ANH HÙNG 6-FRAME</span></div>
             <h2 class="s3-h2" id="v4HeroesHeading">Chọn anh hùng đồng hành quanh lửa trại.</h2>
@@ -299,7 +300,7 @@
 
     <!-- FULL-BLEED AURORA WINTER KINGDOM HORIZON (ZERO SPLIT SEAM!) -->
     <section class="s3-aurora-horizon v4-reveal" aria-labelledby="v4FinalHeading">
-      <canvas id="s3AuroraCanvas" class="s3-stage-canvas" width="960" height="560" aria-hidden="true"></canvas>
+      <canvas id="s3AuroraCanvas" class="s3-stage-canvas" width="1920" height="1120" aria-hidden="true"></canvas>
 
       <div class="s3-aurora-inner">
         <div class="s3-aurora-pill-wrap">

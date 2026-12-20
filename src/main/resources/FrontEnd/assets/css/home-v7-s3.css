@@ -11,8 +11,9 @@ body.v4-home-body.v7-s3-body {
   overflow-x: clip;
 }
 
-/* Hide legacy world backdrop on Home so continuous Starlight Aurora sky shines cleanly */
-body.v7-s3-body #worldBackdrop {
+/* Hide legacy world backdrop & low-res global snow overlay on Home so Full HD Living Scenes shine cleanly */
+body.v7-s3-body #worldBackdrop,
+body.v7-s3-body #christmasSnowCanvas {
   display: none !important;
 }
 
@@ -192,6 +193,7 @@ body.v7-s3-body #worldBackdrop {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  image-rendering: auto;
 }
 .s3-hero-clock {
   position: absolute;
@@ -208,7 +210,7 @@ body.v7-s3-body #worldBackdrop {
 .s3-cat-speech {
   position: absolute;
   left: 50%;
-  bottom: 34%;
+  bottom: 43%;
   transform: translateX(-50%);
   z-index: 6;
   max-width: min(420px, calc(100% - 32px));
@@ -228,7 +230,7 @@ body.v7-s3-body #worldBackdrop {
   transform: translateX(-50%) scale(1.05);
 }
 
-/* 7 Accessible Hidden Easter Egg Hotspots overlaid onto Cabin objects */
+/* 7 Seamless Invisible Easter Egg Hotspots (ZERO visible boxes, frames, or ping dots on hover!) */
 .s3-hotspots {
   position: absolute;
   inset: 0;
@@ -236,34 +238,25 @@ body.v7-s3-body #worldBackdrop {
 }
 .s3-hotspot {
   position: absolute;
-  background: transparent;
-  border: 2px solid transparent;
-  border-radius: 14px;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none;
+  border-radius: 16px;
   cursor: pointer;
   padding: 0;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 .s3-hotspot:hover,
+.s3-hotspot:active {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
 .s3-hotspot:focus-visible {
-  border-color: rgba(255, 224, 112, 0.85);
-  background: rgba(255, 224, 112, 0.10);
-  outline: none;
-}
-.s3-hotspot__ping {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: #fde047;
-  border: 2px solid #0b1220;
-  box-shadow: 0 0 10px #fde047;
-  animation: s3Ping 2.4s ease-in-out infinite;
-}
-@keyframes s3Ping {
-  0%, 100% { transform: scale(0.9); opacity: 0.65; }
-  50% { transform: scale(1.25); opacity: 1; }
+  outline: 2px solid rgba(255, 232, 148, 0.72);
+  outline-offset: 2px;
 }
 .s3-hotspot--cat       { left: 42%; top: 58%; width: 16%; height: 32%; }
 .s3-hotspot--fire      { left: 13%; top: 48%; width: 15%; height: 32%; }
@@ -271,7 +264,8 @@ body.v7-s3-body #worldBackdrop {
 .s3-hotspot--window    { left: 53%; top: 18%; width: 18%; height: 36%; }
 .s3-hotspot--star      { left: 78%; top: 8%;  width: 10%; height: 18%; }
 .s3-hotspot--gifts     { left: 74%; top: 66%; width: 21%; height: 24%; }
-.s3-hotspot--heroes    { left: 25%; top: 66%; width: 16%; height: 24%; }
+.s3-hotspot--heroes    { left: 21%; top: 64%; width: 20%; height: 26%; }
+.s3-hotspot--heroes-r  { left: 59%; top: 64%; width: 14.5%; height: 26%; }
 
 .s3-hero-bar {
   display: flex;
@@ -923,8 +917,7 @@ html[data-theme="daylight"] body.v7-s3-body .v4-footer a {
 
 /* Reduced Motion support */
 html[data-motion="reduced"] .v7-s3-main::before,
-html[data-motion="reduced"] .v7-s3-main::after,
-html[data-motion="reduced"] .s3-hotspot__ping {
+html[data-motion="reduced"] .v7-s3-main::after {
   animation: none !important;
 }
 
@@ -959,7 +952,7 @@ html[data-motion="reduced"] .s3-hotspot__ping {
     min-height: 240px;
   }
   .s3-cat-speech {
-    bottom: 40%;
+    bottom: 46%;
     max-width: 230px;
     font-size: 0.64rem;
     padding: 4px 9px;
