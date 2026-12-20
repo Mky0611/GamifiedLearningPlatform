@@ -11,10 +11,12 @@ body.v4-home-body.v7-s3-body {
   overflow-x: clip;
 }
 
-/* Hide legacy world backdrop & low-res global snow overlay on Home so Full HD Living Scenes shine cleanly */
-body.v7-s3-body #worldBackdrop,
-body.v7-s3-body #christmasSnowCanvas {
+/* Hide legacy world backdrop on Home so Full HD Living Scenes + crisp Full HD Christmas snow shine cleanly */
+body.v7-s3-body #worldBackdrop {
   display: none !important;
+}
+body.v7-s3-body #christmasSnowCanvas {
+  opacity: 0.86;
 }
 
 .v7-s3-main {
@@ -952,7 +954,7 @@ html[data-motion="reduced"] .v7-s3-main::after {
     min-height: 240px;
   }
   .s3-cat-speech {
-    bottom: 46%;
+    bottom: 41%;
     max-width: 230px;
     font-size: 0.64rem;
     padding: 4px 9px;

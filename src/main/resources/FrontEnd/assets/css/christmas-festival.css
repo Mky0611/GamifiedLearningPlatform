@@ -20,15 +20,15 @@
   --xmas-cream: #fff5e1;
 }
 
-/* Snowfall overlay canvas: pointer-events none, sits safely behind nav (120) & modals (200+) */
+/* Full HD HiDPI Snowfall & Festive Sparkle overlay canvas: pointer-events none, sits cleanly below sticky nav (120) & modals (200+) */
 .christmas-snow-canvas {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 45;
-  image-rendering: pixelated;
+  z-index: 95;
+  image-rendering: auto;
   display: block;
 }
 
@@ -87,75 +87,381 @@ html[data-season="classic"] .christmas-only {
   outline-offset: 2px;
 }
 
-/* Pixel Fairy Lights Strip hanging discreetly below Sticky Navbar without changing nav height */
+/* ============================================================================
+   V8 PIXEL RPG CHRISTMAS NAVBAR — AUTHENTIC 16-BIT WINTER FESTIVAL HEADER
+   Stepped pixel bevels, pixel Santa hat on logo, scalloped pine-garland swag,
+   pixel frost icicles & glowing animated teardrop bulbs (Daylight & Moonlight)
+   ============================================================================ */
 html[data-season="christmas"] .main-nav {
   position: sticky;
-  border-bottom-color: #09111f;
+  top: 0;
+  z-index: 120;
+  overflow: visible !important;
+  transition: background 0.25s ease, border-color 0.25s ease;
 }
 
+/* MOONLIGHT (Default Night): Starlit Timber Cabin & Evergreen Pine Pixel Beam */
+html[data-season="christmas"][data-theme="moonlight"] body[class] .main-nav,
+html[data-season="christmas"]:not([data-theme="daylight"]) body[class] .main-nav {
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.032) 0 2px,
+      transparent 2px 8px
+    ),
+    linear-gradient(180deg, #172742 0%, #0f1b31 58%, #0a1223 100%) !important;
+  border-top: 2px solid rgba(154, 224, 255, 0.34);
+  border-bottom: 3px solid #070c17 !important;
+  box-shadow:
+    inset 0 2px 0 rgba(186, 230, 253, 0.16),
+    inset 0 -3px 0 #1b6137,
+    0 4px 0 rgba(5, 10, 20, 0.68) !important;
+  color: #f8f2e0 !important;
+}
+
+/* DAYLIGHT (Snowy Christmas Morning): Crisp Frosted Snow-Cabin & Pine Ribbon */
+html[data-season="christmas"][data-theme="daylight"] body[class] .main-nav {
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(20, 77, 42, 0.035) 0 2px,
+      transparent 2px 8px
+    ),
+    linear-gradient(180deg, #f5fbff 0%, #e4f2fc 56%, #d2e7f7 100%) !important;
+  border-top: 3px solid #ffffff;
+  border-bottom: 3px solid #0e2e1c !important;
+  box-shadow:
+    inset 0 2px 0 #ffffff,
+    inset 0 -3px 0 #1f6d3c,
+    0 4px 0 rgba(12, 30, 48, 0.32) !important;
+  color: #0e2538 !important;
+}
+
+/* Festive Brand Emblem + Pixel Santa Hat Perched on Logo */
+html[data-season="christmas"] .main-nav .brand {
+  position: relative;
+  gap: 10px;
+  font-family: var(--font-pixel, 'Pixelify Sans', monospace);
+  letter-spacing: 0.05em;
+}
+html[data-season="christmas"][data-theme="moonlight"] body[class] .main-nav .brand,
+html[data-season="christmas"][data-theme="moonlight"] body[class] .main-nav .brand span,
+html[data-season="christmas"]:not([data-theme="daylight"]) body[class] .main-nav .brand,
+html[data-season="christmas"]:not([data-theme="daylight"]) body[class] .main-nav .brand span {
+  color: #fff3c8 !important;
+  text-shadow: 2px 2px 0 #080f1d, 0 0 12px rgba(246, 195, 68, 0.32) !important;
+}
+html[data-season="christmas"][data-theme="daylight"] body[class] .main-nav .brand,
+html[data-season="christmas"][data-theme="daylight"] body[class] .main-nav .brand span {
+  color: #0f2c1f !important;
+  text-shadow: 1px 1px 0 #ffffff, 2px 2px 0 rgba(30, 107, 58, 0.18) !important;
+}
+
+.xmas-brand-hat {
+  position: absolute;
+  top: -7px;
+  left: -6px;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+  z-index: 4;
+  transform: rotate(-14deg);
+  transform-origin: 70% 80%;
+  filter: drop-shadow(0 2px 0 rgba(9, 17, 31, 0.65));
+  image-rendering: pixelated;
+  transition: transform 0.2s steps(3);
+}
+.brand:hover .xmas-brand-hat {
+  transform: rotate(-4deg) translateY(-2px);
+}
+.xmas-brand-hat svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  shape-rendering: crispEdges;
+}
+
+/* Tiny Pixel Holly Emblem next to brand name on wider screens */
+.xmas-brand-holly {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  margin-left: -4px;
+  pointer-events: none;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 1px 0 rgba(9, 17, 31, 0.45));
+}
+.xmas-brand-holly svg {
+  width: 100%;
+  height: 100%;
+  shape-rendering: crispEdges;
+}
+
+/* Authentic 16-bit Pixel RPG Navigation Slots (snappy retro transitions — zero muddy text lag) */
+html[data-season="christmas"] body[class] .main-nav .nav-link-soft {
+  position: relative;
+  padding: 7px 12px;
+  min-height: 40px;
+  border-radius: 0 !important;
+  border: 2px solid transparent;
+  font-family: var(--font-display, 'Be Vietnam Pro', sans-serif);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  transition: transform 0.1s steps(2);
+}
+
+/* Moonlight resting links */
+html[data-season="christmas"][data-theme="moonlight"] body[class] .main-nav .nav-link-soft,
+html[data-season="christmas"][data-theme="moonlight"] body[class] .main-nav .nav-link-soft span,
+html[data-season="christmas"]:not([data-theme="daylight"]) body[class] .main-nav .nav-link-soft,
+html[data-season="christmas"]:not([data-theme="daylight"]) body[class] .main-nav .nav-link-soft span {
+  color: #f3ead3 !important;
+  text-shadow: 1px 1px 0 rgba(7, 12, 23, 0.78);
+}
+
+/* Daylight resting links */
+html[data-season="christmas"][data-theme="daylight"] body[class] .main-nav .nav-link-soft,
+html[data-season="christmas"][data-theme="daylight"] body[class] .main-nav .nav-link-soft span {
+  color: #0e2538 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+/* Pixel Evergreen Hover State (Both Themes — beats account.css & minigame.css cleanly!) */
+html[data-season="christmas"][data-theme] body[class] .main-nav .nav-link-soft:hover:not(.is-active),
+html[data-season="christmas"] body[class] .main-nav .nav-link-soft:hover:not(.is-active) {
+  background: linear-gradient(180deg, #1f7040 0%, #144d2b 100%) !important;
+  color: #fff8e6 !important;
+  text-shadow: 1px 1px 0 #09111f !important;
+  border-color: #09111f !important;
+  box-shadow:
+    inset 2px 2px 0 #58cf85,
+    inset -2px -2px 0 #0b2d18,
+    0 3px 0 #09111f !important;
+  transform: translateY(-1px);
+}
+html[data-season="christmas"][data-theme] body[class] .main-nav .nav-link-soft:hover:not(.is-active) span,
+html[data-season="christmas"] body[class] .main-nav .nav-link-soft:hover:not(.is-active) span {
+  color: #fff8e6 !important;
+  text-shadow: 1px 1px 0 #09111f !important;
+}
+
+/* Pixel Cranberry Christmas Ribbon Active Tab (Both Themes — guaranteed crisp white ink!) */
+html[data-season="christmas"][data-theme] body[class] .main-nav .nav-link-soft.is-active,
+html[data-season="christmas"] body[class] .main-nav .nav-link-soft.is-active {
+  background: linear-gradient(180deg, #d62d39 0%, #a31823 100%) !important;
+  color: #ffffff !important;
+  text-shadow: 1px 1px 0 #4d090f !important;
+  border: 2px solid #09111f !important;
+  box-shadow:
+    inset 2px 2px 0 #ffd666,
+    inset -2px -2px 0 #6b0d15,
+    0 3px 0 #09111f !important;
+}
+html[data-season="christmas"][data-theme] body[class] .main-nav .nav-link-soft.is-active span,
+html[data-season="christmas"] body[class] .main-nav .nav-link-soft.is-active span {
+  color: #ffffff !important;
+  text-shadow: 1px 1px 0 #4d090f !important;
+}
+html[data-season="christmas"] body[class] .main-nav .nav-link-soft.is-active::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 4px;
+  height: 4px;
+  background: #fff4b8;
+  box-shadow: 0 0 6px #ffd666;
+  pointer-events: none;
+}
+
+/* Pixel Theme Toggle Button (Frost Crystal in Daylight / Starlit Lantern in Moonlight) */
+html[data-season="christmas"][data-theme="daylight"] body[class] .main-nav .theme-toggle-btn {
+  background: linear-gradient(180deg, #ffffff 0%, #d3ebff 100%) !important;
+  color: #0e2538 !important;
+  border: 2px solid #0e2e1c !important;
+  box-shadow:
+    inset 2px 2px 0 #ffffff,
+    inset -2px -2px 0 #8ec5eb,
+    0 3px 0 #0e2e1c !important;
+}
+html[data-season="christmas"][data-theme="daylight"] body[class] .main-nav .theme-toggle-btn:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #bae0ff 100%) !important;
+  color: #091a2a !important;
+}
+html[data-season="christmas"][data-theme="moonlight"] body[class] .main-nav .theme-toggle-btn,
+html[data-season="christmas"]:not([data-theme="daylight"]) body[class] .main-nav .theme-toggle-btn {
+  background: linear-gradient(180deg, #21395f 0%, #13233d 100%) !important;
+  color: #fde68a !important;
+  border: 2px solid #080e1a !important;
+  box-shadow:
+    inset 2px 2px 0 #5b9ad6,
+    inset -2px -2px 0 #0a1426,
+    0 3px 0 #080e1a !important;
+}
+
+/* Golden Christmas Gift Login CTA */
+html[data-season="christmas"] body .nav-auth-pill {
+  background: linear-gradient(180deg, #ffd859 0%, #dea020 100%) !important;
+  color: #1a1008 !important;
+  border: 2px solid #09111f !important;
+  box-shadow:
+    inset 2px 2px 0 #fff7cc,
+    inset -2px -2px 0 #945f08,
+    0 3px 0 #09111f !important;
+}
+html[data-season="christmas"] body .nav-auth-pill:hover {
+  background: linear-gradient(180deg, #ffe582 0%, #f0b22d 100%) !important;
+  box-shadow:
+    inset 2px 2px 0 #ffffff,
+    inset -2px -2px 0 #945f08,
+    0 0 12px rgba(255, 216, 89, 0.45),
+    0 3px 0 #09111f !important;
+  transform: translateY(-1px);
+}
+
+/* Mobile Toggle Button in Festive Pixel Pine & Gold */
+html[data-season="christmas"] body .mobile-nav-toggle {
+  background: linear-gradient(180deg, #cf2a36 0%, #9b1622 100%) !important;
+  color: #fff8e6 !important;
+  border: 2px solid #09111f !important;
+  box-shadow:
+    inset 2px 2px 0 #ffd666,
+    inset -2px -2px 0 #630c14,
+    0 3px 0 #09111f !important;
+}
+
+/* Authenticated User Chip in Festive Pine & Gold */
+html[data-season="christmas"] body .nav-user-chip {
+  background: #101e33 !important;
+  border: 2px solid #f6c344 !important;
+  box-shadow: inset 1px 1px 0 rgba(139, 224, 255, 0.25), 0 3px 0 #09111f !important;
+  color: #fff4d6 !important;
+}
+
+/* ============================================================================
+   PIXEL-ART SCALLOPED PINE GARLAND, FROST ICICLES & GLOWING PIXEL FAIRY BULBS
+   Hangs seamlessly below Sticky Navbar (ZERO layout shift, pointer-events: none)
+   ============================================================================ */
 .christmas-lights-strip {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -6px;
-  height: 10px;
+  bottom: -15px;
+  height: 17px;
   pointer-events: none;
   z-index: 125;
   overflow: hidden;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  padding: 0 12px;
-  gap: 28px;
+  padding: 0 18px;
+  gap: 24px;
 }
 
+/* Crisp Pixel-Art Repeating Pine Bough Garland + Holly Berries + Tiny Snow Icicles */
 .christmas-lights-strip::before {
   content: '';
   position: absolute;
   left: 0;
   right: 0;
-  top: 2px;
-  height: 2px;
-  background: #144d2a;
+  top: 0;
+  height: 12px;
+  background-repeat: repeat-x;
+  background-size: 96px 12px;
+  image-rendering: pixelated;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='6' viewBox='0 0 48 6' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='48' height='2' fill='%23103b22'/%3E%3Crect x='2' y='1' width='12' height='2' fill='%231b6137'/%3E%3Crect x='4' y='2' width='8' height='2' fill='%2327824a'/%3E%3Crect x='6' y='3' width='4' height='1' fill='%231b6137'/%3E%3Crect x='18' y='1' width='12' height='2' fill='%231b6137'/%3E%3Crect x='20' y='2' width='8' height='2' fill='%2327824a'/%3E%3Crect x='22' y='3' width='4' height='1' fill='%231b6137'/%3E%3Crect x='34' y='1' width='12' height='2' fill='%231b6137'/%3E%3Crect x='36' y='2' width='8' height='2' fill='%2327824a'/%3E%3Crect x='38' y='3' width='4' height='1' fill='%231b6137'/%3E%3Crect x='14' y='0' width='4' height='1' fill='%23e8f7ff'/%3E%3Crect x='15' y='1' width='2' height='2' fill='%23bae6fd'/%3E%3Crect x='15' y='3' width='1' height='2' fill='%23e0f2fe'/%3E%3Crect x='30' y='0' width='4' height='1' fill='%23e8f7ff'/%3E%3Crect x='31' y='1' width='2' height='2' fill='%23bae6fd'/%3E%3Crect x='32' y='3' width='1' height='1' fill='%23e0f2fe'/%3E%3Crect x='7' y='1' width='2' height='1' fill='%23e63946'/%3E%3Crect x='23' y='1' width='2' height='1' fill='%23ffd447'/%3E%3Crect x='39' y='1' width='2' height='1' fill='%23e63946'/%3E%3C/svg%3E");
 }
 
 .christmas-bulb {
   position: relative;
-  width: 7px;
-  height: 9px;
+  width: 8px;
+  height: 11px;
   flex-shrink: 0;
-  border: 1px solid #09111f;
-  margin-top: 2px;
+  border: 2px solid #09111f;
+  margin-top: 5px;
   will-change: opacity, transform;
+}
+/* Bulb brass cap + crisp 2px pixel highlight glint */
+.christmas-bulb::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #2b4536;
+  border-top: 1px solid #09111f;
+}
+.christmas-bulb::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 2px;
+  height: 2px;
+  background: #ffffff;
+  opacity: 0.9;
+}
+.christmas-bulb:nth-child(even) {
+  margin-top: 7px;
 }
 
 .christmas-bulb--gold {
-  background: #f6c344;
-  box-shadow: 0 2px 8px rgba(246, 195, 68, 0.72);
-  animation: xmasBulbSoft 2.8s ease-in-out infinite;
+  background: #ffd447;
+  box-shadow: 0 2px 10px rgba(255, 212, 71, 0.88), 0 0 4px rgba(255, 240, 160, 0.9);
+  animation: xmasBulbSoft 2.4s ease-in-out infinite;
 }
 
 .christmas-bulb--red {
-  background: #ef4444;
-  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.68);
-  animation: xmasBulbSoft 3.2s ease-in-out 0.75s infinite;
+  background: #ff4757;
+  box-shadow: 0 2px 10px rgba(255, 71, 87, 0.84), 0 0 4px rgba(255, 130, 140, 0.85);
+  animation: xmasBulbSoft 2.8s ease-in-out 0.6s infinite;
 }
 
 .christmas-bulb--green {
   background: #4ade80;
-  box-shadow: 0 2px 8px rgba(74, 222, 128, 0.64);
-  animation: xmasBulbSoft 3.0s ease-in-out 1.45s infinite;
+  box-shadow: 0 2px 10px rgba(74, 222, 128, 0.82), 0 0 4px rgba(154, 250, 188, 0.85);
+  animation: xmasBulbSoft 2.6s ease-in-out 1.2s infinite;
 }
 
 .christmas-bulb--ice {
-  background: #7dd3fc;
-  box-shadow: 0 2px 8px rgba(125, 211, 252, 0.72);
-  animation: xmasBulbSoft 3.4s ease-in-out 2.05s infinite;
+  background: #67e8f9;
+  box-shadow: 0 2px 10px rgba(103, 232, 249, 0.86), 0 0 4px rgba(186, 246, 255, 0.9);
+  animation: xmasBulbSoft 3.0s ease-in-out 1.8s infinite;
+}
+
+/* Faster joyous shimmer when hovering the navbar */
+.main-nav:hover .christmas-bulb {
+  animation-duration: 1.15s;
 }
 
 @keyframes xmasBulbSoft {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.56; transform: scale(0.92); }
+  0%, 100% { opacity: 1; transform: scale(1); filter: brightness(1.08); }
+  50% { opacity: 0.55; transform: scale(0.92); filter: brightness(0.86); }
+}
+
+/* Mobile Nav Drawer & Mobile Bottom Tab Bar Festive Christmas Pixel Trim */
+@media (max-width: 1120px) {
+  html[data-season="christmas"][data-theme="moonlight"] body .nav-links,
+  html[data-season="christmas"]:not([data-theme="daylight"]) body .nav-links {
+    background: linear-gradient(180deg, #162642 0%, #0d172a 100%) !important;
+    border: 3px solid #080e1a !important;
+    box-shadow: inset 0 0 0 2px #1f6d3c, inset 0 3px 0 rgba(139, 224, 255, 0.25), 0 10px 28px rgba(0, 0, 0, 0.72) !important;
+  }
+  html[data-season="christmas"][data-theme="daylight"] body .nav-links {
+    background: linear-gradient(180deg, #f4fbff 0%, #dfeefb 100%) !important;
+    border: 3px solid #0e2e1c !important;
+    box-shadow: inset 0 0 0 2px #1f6d3c, 0 10px 28px rgba(12, 30, 48, 0.35) !important;
+  }
+  .xmas-brand-holly {
+    display: none;
+  }
+}
+@media (max-width: 768px) {
+  html[data-season="christmas"] body .v4-mobile-tabbar {
+    border-top: 3px solid #1f6d3c !important;
+    box-shadow: inset 0 2px 0 rgba(255, 214, 102, 0.35), 0 -4px 18px rgba(0, 0, 0, 0.45) !important;
+  }
 }
 
 /* Pixel Art SVG wrappers */
