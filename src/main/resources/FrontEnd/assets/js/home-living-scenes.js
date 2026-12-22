@@ -266,9 +266,9 @@
       return {
         key: 'morning',
         icon: '🌅',
-        label: `${hh}:${mm} · Sáng Đông Trong Lành · Tự động theo giờ thực`,
+        label: `${hh}:${mm} · Sáng Đông`,
         tint: 'rgba(135, 206, 250, 0.06)',
-        greeting: 'Chào buổi sáng! Làm 5 thẻ Volcard khởi động nhé! ☀',
+        greeting: 'Chào buổi sáng! Làm 5 thẻ Volcard khởi động nhé ☀',
         sleeping: false
       };
     }
@@ -276,7 +276,7 @@
       return {
         key: 'sunset',
         icon: '🌇',
-        label: `${hh}:${mm} · Chiều Hoàng Hôn Ấm · Tự động theo giờ thực`,
+        label: `${hh}:${mm} · Chiều Hoàng Hôn`,
         tint: 'rgba(255, 160, 72, 0.07)',
         greeting: 'Keng keng! Đến giờ ôn từ SM-2 buổi chiều rồi!',
         sleeping: false
@@ -286,18 +286,18 @@
       return {
         key: 'night',
         icon: '🌙',
-        label: `${hh}:${mm} · Đêm Giáng Sinh Rực Rỡ · Tự động theo giờ thực`,
+        label: `${hh}:${mm} · Đêm Giáng Sinh`,
         tint: 'rgba(14, 24, 52, 0.04)',
-        greeting: 'Meow~ Lò sưởi ấm quá! Rê chuột hoặc chạm vào bọn mình xem phản ứng nhé! ♥',
+        greeting: 'Meow~ Lò sưởi ấm quá! Rê chuột hoặc chạm vào bọn mình nhé ♥',
         sleeping: false
       };
     }
     return {
       key: 'midnight',
       icon: '✨',
-      label: `${hh}:${mm} · Đêm Khuya Sao Băng · Tự động theo giờ thực`,
+      label: `${hh}:${mm} · Đêm Sao Băng`,
       tint: 'rgba(10, 18, 46, 0.14)',
-      greeting: 'Zzz... Meow~ Đêm khuya rồi nhưng bọn mình vẫn thức canh lò sưởi cùng bạn đó! ✨',
+      greeting: 'Zzz... Meow~ Bọn mình vẫn thức canh lò sưởi cùng bạn đó ✨',
       sleeping: true
     };
   }

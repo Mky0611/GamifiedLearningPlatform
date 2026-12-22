@@ -214,6 +214,8 @@
       const active = btn.dataset.heroPick === safeHero;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      const stateEl = btn.querySelector('.s3-hero-pick-card__state');
+      if (stateEl) stateEl.textContent = active ? 'Đang chọn' : 'Chọn';
       const tileSprite = btn.querySelector('.pixel-unit');
       if (tileSprite) {
         const tileCode = btn.dataset.heroPick || 'warrior';

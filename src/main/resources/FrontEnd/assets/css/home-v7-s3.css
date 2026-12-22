@@ -1,22 +1,21 @@
 /* ==========================================================================
-   LEX RAID V7 — OPTION S3: STARLIGHT AURORA & FLOATING PIXEL REALMS
-   Matches Approved Figma Master Page 15 (107:7) + Page 13 Easter Eggs (90:2)
-   Zero flat navy gaps · Grounded 60fps Canvas scenes · Full-bleed Aurora Footer
-   WCAG 2.2 AA Contrast across Moonlight & Daylight + prefers-reduced-motion
+   LEX RAID V8.1 — BORDERLESS ULTRA-MINIMALIST OPTION S3 (STARLIGHT AURORA)
+   Zero neon borders · Zero cluttered pills · Frameless Full HD Living Realms
+   Soft cinema depth shadows · Quiet typography · 100% WCAG 2.2 AA Contrast
    ========================================================================== */
 
 body.v4-home-body.v7-s3-body {
-  background: linear-gradient(180deg, #060b1c 0%, #09162b 34%, #110e2b 70%, #061124 100%);
+  background: linear-gradient(180deg, #060b18 0%, #081224 36%, #0c0d22 70%, #050c1a 100%);
   color: #f4f7fc;
   overflow-x: clip;
 }
 
-/* Hide legacy world backdrop on Home so Full HD Living Scenes + crisp Full HD Christmas snow shine cleanly */
+/* Keep Full HD Living Scenes + crisp Full HD Christmas crystal snowfall harmonious */
 body.v7-s3-body #worldBackdrop {
   display: none !important;
 }
 body.v7-s3-body #christmasSnowCanvas {
-  opacity: 0.86;
+  opacity: 0.82;
 }
 
 .v7-s3-main {
@@ -25,10 +24,10 @@ body.v7-s3-body #christmasSnowCanvas {
   max-width: 100%;
   overflow-x: clip;
   z-index: 2;
-  padding-top: 18px;
+  padding-top: 22px;
 }
 
-/* Continuous ambient aurora light curtains behind floating realms */
+/* Soft ambient aurora glow drifting quietly behind frameless worlds */
 .v7-s3-main::before,
 .v7-s3-main::after {
   content: '';
@@ -36,115 +35,100 @@ body.v7-s3-body #christmasSnowCanvas {
   pointer-events: none;
   z-index: 0;
   border-radius: 50%;
-  filter: blur(95px);
-  opacity: 0.22;
+  filter: blur(110px);
+  opacity: 0.16;
 }
 .v7-s3-main::before {
-  width: 680px;
+  width: 700px;
   height: 360px;
-  top: 14%;
-  left: -140px;
+  top: 16%;
+  left: -160px;
   background: radial-gradient(circle, #38f5c6 0%, transparent 72%);
-  animation: s3AuroraDriftA 14s ease-in-out infinite alternate;
+  animation: s3AuroraDriftA 16s ease-in-out infinite alternate;
 }
 .v7-s3-main::after {
   width: 720px;
   height: 380px;
-  top: 52%;
-  right: -160px;
+  top: 56%;
+  right: -180px;
   background: radial-gradient(circle, #8f60ff 0%, transparent 72%);
-  animation: s3AuroraDriftB 16s ease-in-out infinite alternate;
+  animation: s3AuroraDriftB 18s ease-in-out infinite alternate;
 }
 @keyframes s3AuroraDriftA {
   from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(64px, -24px, 0); }
+  to { transform: translate3d(56px, -22px, 0); }
 }
 @keyframes s3AuroraDriftB {
   from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-68px, 28px, 0); }
+  to { transform: translate3d(-60px, 24px, 0); }
 }
 
 .s3-container {
-  width: min(1328px, calc(100% - 32px));
-  margin: 0 auto 36px;
+  width: min(1320px, calc(100% - 36px));
+  margin: 0 auto 44px;
   position: relative;
   z-index: 2;
 }
 
-/* Floating Biome Portal Shell */
-.s3-realm {
-  position: relative;
-  border-radius: 26px;
-  overflow: hidden;
-  background: #0a1224;
-  border: 2px solid rgba(112, 250, 219, 0.68);
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48), 0 0 36px rgba(68, 240, 200, 0.14);
-}
-.s3-realm--guild {
-  border-color: rgba(250, 204, 86, 0.78);
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48), 0 0 34px rgba(250, 204, 86, 0.14);
-}
-.s3-realm--combat {
-  border-color: rgba(250, 108, 108, 0.82);
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48), 0 0 36px rgba(250, 108, 108, 0.16);
-}
-.s3-realm--volcard {
-  border-color: rgba(250, 208, 96, 0.82);
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48), 0 0 32px rgba(250, 208, 96, 0.14);
-}
-.s3-realm--quiz {
-  border-color: rgba(148, 178, 255, 0.82);
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48), 0 0 32px rgba(148, 178, 255, 0.15);
-}
+/* BORDERLESS Frameless Cinema Realm Shell (ZERO colored strokes, pure depth!) */
+.s3-realm,
+.s3-realm--guild,
+.s3-realm--combat,
+.s3-realm--volcard,
+.s3-realm--quiz,
 .s3-realm--campfire {
-  border-color: rgba(112, 245, 184, 0.82);
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48), 0 0 34px rgba(112, 245, 184, 0.16);
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #08101f;
+  border: none !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.56);
 }
 
-/* Status Pill Chips */
+/* Quiet Borderless Eyebrow Kicker (replaces heavy bordered pill chips!) */
+.s3-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9ae6d4;
+}
+.s3-kicker--gold    { color: #f6d365; }
+.s3-kicker--crimson { color: #fda4af; }
+.s3-kicker--blue    { color: #a5c4ff; }
+.s3-kicker--emerald { color: #86efac; }
+
+/* Ultra-clean floating clock chip (translucent glass, zero border) */
 .s3-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   padding: 6px 14px;
   border-radius: 999px;
   font-family: 'Be Vietnam Pro', sans-serif;
   font-size: 0.74rem;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  background: rgba(10, 18, 36, 0.90);
-  color: #e6fff8;
-  border: 1px solid rgba(112, 250, 219, 0.85);
-}
-.s3-pill--gold {
-  background: rgba(48, 30, 8, 0.92);
-  border-color: rgba(255, 209, 92, 0.9);
-  color: #ffe89e;
-}
-.s3-pill--crimson {
-  background: rgba(78, 18, 28, 0.92);
-  border-color: rgba(255, 118, 118, 0.9);
-  color: #ffd4d4;
-}
-.s3-pill--blue {
-  background: rgba(28, 36, 86, 0.92);
-  border-color: rgba(158, 188, 255, 0.9);
-  color: #dce8ff;
-}
-.s3-pill--emerald {
-  background: rgba(12, 46, 42, 0.92);
-  border-color: rgba(112, 245, 184, 0.9);
-  color: #d6ffea;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: rgba(7, 13, 26, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #e6f4ff;
+  border: none !important;
 }
 
+/* Clean Minimalist Borderless CTA Buttons */
 .s3-btn-primary,
 .s3-btn-teal,
-.s3-btn-outline {
+.s3-btn-ghost {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 46px;
+  min-height: 44px;
   padding: 0 22px;
   border-radius: 999px;
   font-family: 'Be Vietnam Pro', sans-serif;
@@ -152,42 +136,41 @@ body.v7-s3-body #christmasSnowCanvas {
   font-weight: 800;
   text-decoration: none;
   cursor: pointer;
-  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+  border: none !important;
+  transition: transform 0.16s ease, filter 0.16s ease, background-color 0.16s ease;
 }
 .s3-btn-primary {
-  background: linear-gradient(180deg, #f05a54 0%, #d43836 100%);
+  background: #c92c34;
   color: #ffffff !important;
-  border: 1.5px solid #ffd269;
-  box-shadow: 0 4px 16px rgba(220, 56, 56, 0.35);
+  box-shadow: 0 8px 24px rgba(201, 44, 52, 0.36);
 }
 .s3-btn-teal {
-  background: linear-gradient(180deg, #2d8a92 0%, #1d646c 100%);
+  background: #1f7a82;
   color: #ffffff !important;
-  border: 1.5px solid #8cf5ec;
-  box-shadow: 0 4px 16px rgba(34, 138, 146, 0.32);
+  box-shadow: 0 8px 24px rgba(31, 122, 130, 0.30);
 }
-.s3-btn-outline {
-  background: rgba(15, 28, 48, 0.88);
-  color: #fef3c7 !important;
-  border: 1.5px solid rgba(250, 204, 86, 0.82);
+.s3-btn-ghost {
+  background: rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(8px);
+  color: #f8fafc !important;
 }
 .s3-btn-primary:hover,
 .s3-btn-teal:hover,
-.s3-btn-outline:hover {
+.s3-btn-ghost:hover {
   transform: translateY(-2px);
   filter: brightness(1.08);
 }
 
 /* ==========================================================================
-   1. HERO: LIVING COZY CHRISTMAS HEARTH CABIN (100% Unobstructed + 7 Hotspots)
+   1. HERO: FRAMELESS LIVING CHRISTMAS HEARTH CABIN (100% Pure Cinema!)
    ========================================================================== */
 .s3-hero-stage {
   position: relative;
   width: 100%;
   aspect-ratio: 960 / 460;
   min-height: 360px;
-  max-height: 640px;
-  background: #140f1a;
+  max-height: 660px;
+  background: #0e0a14;
   overflow: hidden;
 }
 .s3-stage-canvas {
@@ -215,24 +198,24 @@ body.v7-s3-body #christmasSnowCanvas {
   bottom: 43%;
   transform: translateX(-50%);
   z-index: 6;
-  max-width: min(420px, calc(100% - 32px));
-  padding: 8px 16px;
-  border-radius: 12px;
-  background: rgba(255, 249, 235, 0.96);
+  max-width: min(400px, calc(100% - 32px));
+  padding: 7px 15px;
+  border-radius: 999px;
+  background: rgba(255, 250, 240, 0.94);
   color: #23170d !important;
-  border: 2px solid #f5b95b;
-  font-size: 0.78rem;
+  border: none !important;
+  font-size: 0.76rem;
   font-weight: 700;
   text-align: center;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
   pointer-events: none;
   transition: transform 0.2s ease;
 }
 .s3-cat-speech.is-pop {
-  transform: translateX(-50%) scale(1.05);
+  transform: translateX(-50%) scale(1.04);
 }
 
-/* 7 Seamless Invisible Easter Egg Hotspots (ZERO visible boxes, frames, or ping dots on hover!) */
+/* 7 Seamless Invisible Hotspots (ZERO visible boxes, frames, or dots!) */
 .s3-hotspots {
   position: absolute;
   inset: 0;
@@ -269,68 +252,90 @@ body.v7-s3-body #christmasSnowCanvas {
 .s3-hotspot--heroes    { left: 21%; top: 64%; width: 20%; height: 26%; }
 .s3-hotspot--heroes-r  { left: 59%; top: 64%; width: 14.5%; height: 26%; }
 
-.s3-hero-bar {
+/* Whisper-quiet minimal caption strip below Hero (no heavy bordered footer bar!) */
+.s3-hero-quiet-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 14px 24px;
-  background: rgba(8, 15, 30, 0.94);
-  border-top: 1px solid rgba(112, 250, 219, 0.35);
+  padding: 12px 4px 0;
   flex-wrap: wrap;
 }
-.s3-hero-bar__hint {
+.s3-hero-quiet-row__hint {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #a9bfd6;
+}
+.s3-hero-quiet-row__scroll {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 0.80rem;
   font-weight: 700;
-  color: #d6fff4;
-  margin: 0;
+  color: #e2f5f0 !important;
+  text-decoration: none;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  transition: background-color 0.16s ease, transform 0.16s ease;
+}
+.s3-hero-quiet-row__scroll:hover {
+  background: rgba(255, 255, 255, 0.16);
+  transform: translateY(1px);
 }
 
 /* ==========================================================================
-   2. TRANG 2 (ĐẢO NỔI #1): SẢNH GUILD ĐÊM ĐÔNG (2 Moved Cards Side-by-Side)
+   2. SẢNH GUILD ĐÊM ĐÔNG — BORDERLESS MINIMALIST WELCOME & PROGRESS
    ========================================================================== */
 .s3-guild {
-  background-image: linear-gradient(rgba(8, 14, 28, 0.56), rgba(8, 14, 28, 0.64)),
+  background-image:
+    linear-gradient(105deg, rgba(6, 11, 22, 0.82) 0%, rgba(6, 11, 22, 0.56) 52%, rgba(6, 11, 22, 0.74) 100%),
     url('/ui/assets/backgrounds/v7/winter_guild_hall.jpg');
   background-size: cover;
   background-position: center;
-  padding: 28px;
+  padding: 36px 38px;
 }
 .s3-guild__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: 24px;
-  align-items: stretch;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 32px;
+  align-items: center;
 }
 .s3-glass {
-  background: rgba(9, 16, 32, 0.86);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-radius: 18px;
-  border: 1.5px solid rgba(250, 204, 86, 0.65);
-  padding: 24px;
+  background: transparent;
+  border: none !important;
+  padding: 6px 0;
   color: #f8fafc;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 .s3-glass--frost {
-  border-color: rgba(110, 224, 255, 0.72);
+  background: rgba(7, 13, 26, 0.68);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 18px;
+  border: none !important;
+  padding: 26px 28px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.34);
 }
 
 html[data-theme] body.v7-s3-body .s3-welcome-title {
-  margin: 4px 0 0;
+  margin: 0;
   font-family: 'Be Vietnam Pro', sans-serif;
-  font-size: clamp(1.75rem, 3.1vw, 2.5rem);
+  font-size: clamp(1.85rem, 3.2vw, 2.65rem);
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
   color: #ffffff !important;
 }
 html[data-theme] body.v7-s3-body .s3-welcome-sub {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: 0.94rem;
   line-height: 1.55;
-  color: #dbe7f5 !important;
+  color: #d6e4f2 !important;
+  max-width: 48ch;
 }
 .s3-guild-actions {
   display: flex;
@@ -344,24 +349,39 @@ html[data-theme] body.v7-s3-body .s3-welcome-sub {
   flex-wrap: wrap;
   gap: 10px;
 }
+body.v7-s3-body .s3-guild-status-row .v4-status-pill {
+  border: none !important;
+  background: rgba(8, 15, 30, 0.72);
+  border-radius: 999px;
+}
+body.v7-s3-body .s3-guild-status-row .v4-auth-inline {
+  border: none !important;
+  background: transparent;
+  color: #9ae6d4 !important;
+  padding: 4px 8px;
+  font-weight: 700;
+}
 .s3-guild-dock-row {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 14px;
-  margin-top: auto;
+  margin-top: 4px;
 }
 .s3-guild-dock-row .v4-mini-hud {
   margin-top: 0;
   flex: 1 1 auto;
-  border-radius: 12px;
-  background: rgba(12, 22, 42, 0.92);
+  border-radius: 14px;
+  border: none !important;
+  background: rgba(7, 13, 26, 0.66);
+  backdrop-filter: blur(12px);
+  box-shadow: none !important;
 }
 .s3-grounded-gift {
   position: relative;
   flex-shrink: 0;
-  width: 78px;
-  height: 74px;
+  width: 72px;
+  height: 68px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -370,55 +390,62 @@ html[data-theme] body.v7-s3-body .s3-welcome-sub {
   content: '';
   position: absolute;
   bottom: 2px;
-  width: 68px;
-  height: 12px;
+  width: 62px;
+  height: 10px;
   border-radius: 50%;
-  background: rgba(3, 6, 14, 0.75);
+  background: rgba(3, 6, 14, 0.7);
   filter: blur(4px);
 }
 .s3-grounded-gift img {
   position: relative;
   z-index: 1;
-  width: 72px;
+  width: 68px;
   height: auto;
   object-fit: contain;
 }
 
-/* Progress Card (Right) */
+/* Minimal Progress Card (Right — clean hairline bars, ZERO boxed sub-banners!) */
 .s3-quota-head {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 10px;
 }
 .s3-quota-head h2 {
   margin: 0;
-  font-size: 0.96rem;
+  font-size: 0.88rem;
   font-weight: 800;
-  color: #fde047 !important;
-  letter-spacing: 0.04em;
+  color: #f6d365 !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.s3-quota-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #86efac;
+  letter-spacing: 0.06em;
 }
 .s3-meter {
   display: grid;
-  gap: 6px;
+  gap: 7px;
 }
 .s3-meter__row {
   display: flex;
   justify-content: space-between;
   gap: 8px;
   font-size: 0.82rem;
-  color: #e2e8f0;
+  color: #d6e4f2;
   font-weight: 600;
 }
 .s3-meter__row strong {
-  color: #fde68a;
+  color: #ffffff;
   font-weight: 800;
 }
 .s3-meter__track {
-  height: 13px;
+  height: 8px;
   border-radius: 999px;
-  background: #172033;
-  border: 1.5px solid #475569;
+  background: rgba(255, 255, 255, 0.10);
+  border: none !important;
   overflow: hidden;
 }
 .s3-meter__fill {
@@ -426,29 +453,32 @@ html[data-theme] body.v7-s3-body .s3-welcome-sub {
   border-radius: 999px;
   transition: width 0.4s ease;
 }
-.s3-meter__fill--green  { background: linear-gradient(90deg, #16a34a, #4ade80); }
-.s3-meter__fill--orange { background: linear-gradient(90deg, #ea580c, #fb923c); }
-.s3-meter__fill--cyan   { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+.s3-meter__fill--green  { background: linear-gradient(90deg, #22c55e, #6ee7b7); }
+.s3-meter__fill--orange { background: linear-gradient(90deg, #f97316, #fbbf24); }
+.s3-meter__fill--cyan   { background: linear-gradient(90deg, #0ea5e9, #67e8f9); }
+
 .s3-gift-banner {
-  margin-top: auto;
+  margin-top: 4px;
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
   border-radius: 12px;
-  background: rgba(18, 28, 52, 0.92);
-  border: 1px solid rgba(250, 204, 86, 0.72);
+  background: rgba(255, 255, 255, 0.05);
+  border: none !important;
   font-size: 0.80rem;
-  color: #e2e8f0;
+  color: #dbe7f5;
 }
 .s3-gift-banner strong {
   display: block;
-  color: #fde047;
+  color: #f6d365;
   margin-bottom: 2px;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
 }
 
 /* ==========================================================================
-   3. FEATURED REALMS GRID (#featuredGamesGrid: LexRaid full-width + Volcard/Quiz twin!)
+   3. FEATURED REALMS GRID (#featuredGamesGrid: Frameless Combat + Twin Volcard/Quiz)
    ========================================================================== */
 .s3-realms-grid {
   display: grid;
@@ -459,7 +489,7 @@ html[data-theme] body.v7-s3-body .s3-welcome-sub {
   grid-column: 1 / -1;
 }
 
-/* ĐẢO NỔI #2: BOSS CITADEL LIVE COMBAT */
+/* 01 · BOSS CITADEL LIVE COMBAT (Borderless Panorama) */
 .s3-combat-wrap {
   position: relative;
   min-height: 430px;
@@ -474,62 +504,63 @@ html[data-theme] body.v7-s3-body .s3-welcome-sub {
 .s3-combat-copy {
   position: relative;
   z-index: 3;
-  width: min(500px, 100%);
-  padding: 32px 34px;
+  width: min(460px, 100%);
+  padding: 36px 38px;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  background: linear-gradient(90deg, rgba(9, 13, 28, 0.90) 0%, rgba(9, 13, 28, 0.72) 76%, transparent 100%);
+  background: linear-gradient(90deg, rgba(6, 10, 22, 0.88) 0%, rgba(6, 10, 22, 0.62) 74%, transparent 100%);
 }
 html[data-theme] body.v7-s3-body .s3-h2 {
   margin: 0;
   font-family: 'Be Vietnam Pro', sans-serif;
-  font-size: clamp(1.6rem, 2.8vw, 2.35rem);
+  font-size: clamp(1.6rem, 2.7vw, 2.3rem);
   font-weight: 800;
-  line-height: 1.15;
+  line-height: 1.14;
+  letter-spacing: -0.02em;
   color: #ffffff !important;
 }
 html[data-theme] body.v7-s3-body .s3-lead {
   margin: 0;
   font-size: 0.90rem;
-  line-height: 1.58;
-  color: #e2ecf8 !important;
+  line-height: 1.56;
+  color: #d6e4f2 !important;
 }
 .s3-word-tiles {
   display: flex;
-  gap: 8px;
+  gap: 7px;
   flex-wrap: wrap;
 }
 .s3-word-tile {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   border-radius: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-family: 'Pixelify Sans', monospace;
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   font-weight: 700;
   color: #ffffff;
-  background: rgba(18, 86, 108, 0.92);
-  border: 1.5px solid #6ef5de;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  background: rgba(16, 92, 108, 0.86);
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.34);
 }
 .s3-crit-note {
-  font-size: 0.76rem;
-  font-weight: 800;
+  font-size: 0.74rem;
+  font-weight: 700;
   color: #7efce8;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
 }
 
-/* ĐẢO NỔI #3: VOLCARD 3D LIBRARY (EXACT 4:3 Bell Cat safe framing!) */
+/* 02 · VOLCARD 3D LIBRARY (Borderless 4:3 Bell Cat Realm!) */
 .s3-volcard-wrap {
   position: relative;
-  min-height: 460px;
+  min-height: 456px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 24px 26px;
+  padding: 28px 30px;
 }
 .s3-volcard-wrap .s3-stage-canvas {
   position: absolute;
@@ -544,15 +575,15 @@ html[data-theme] body.v7-s3-body .s3-lead {
 .s3-volcard-card {
   position: relative;
   z-index: 3;
-  width: min(350px, 100%);
-  min-height: 196px;
+  width: min(336px, 100%);
+  min-height: 186px;
   margin: 14px 0;
-  padding: 20px 18px;
+  padding: 22px 20px;
   border-radius: 16px;
-  background: #fdf6e3 !important;
+  background: #fdf8eb !important;
   color: #161d2e !important;
-  border: 2px solid #f4c44e;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+  border: none !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.44);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -560,57 +591,61 @@ html[data-theme] body.v7-s3-body .s3-lead {
   gap: 8px;
   text-align: center;
   cursor: pointer;
-  transition: transform 0.35s ease;
+  transition: transform 0.3s ease;
 }
 .s3-volcard-card:hover {
-  transform: translateY(-3px) rotateY(-6deg);
+  transform: translateY(-3px) rotateY(-5deg);
 }
 .s3-volcard-card.is-hidden-meaning {
-  background: #17233b !important;
+  background: #142138 !important;
   color: #f8fafc !important;
-  border-color: #6ef5de;
 }
 .s3-volcard-card__tag {
   font-family: 'Pixelify Sans', monospace;
-  font-size: 0.72rem;
+  font-size: 0.70rem;
   font-weight: 700;
-  color: #9a6522;
+  letter-spacing: 0.06em;
+  color: #8f5f1e;
 }
 .s3-volcard-card.is-hidden-meaning .s3-volcard-card__tag { color: #7efce8; }
 .s3-volcard-card__word {
   font-family: 'Pixelify Sans', monospace;
-  font-size: 2rem;
+  font-size: 1.95rem;
   letter-spacing: 0.04em;
   color: inherit;
 }
-.s3-volcard-card__ipa { font-size: 0.86rem; font-weight: 700; opacity: 0.85; }
-.s3-volcard-card__hint { font-size: 0.74rem; opacity: 0.76; }
+.s3-volcard-card__ipa { font-size: 0.85rem; font-weight: 700; opacity: 0.86; }
+.s3-volcard-card__hint { font-size: 0.73rem; opacity: 0.72; }
 
-/* ĐẢO NỔI #4: QUIZ SANCTUARY */
+/* 03 · QUIZ SANCTUARY (Borderless Glass!) */
 .s3-quiz-wrap {
   position: relative;
-  min-height: 460px;
-  padding: 24px 26px;
+  min-height: 456px;
+  padding: 28px 30px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 14px;
-  background-image: linear-gradient(rgba(10, 14, 34, 0.62), rgba(10, 14, 34, 0.74)),
+  gap: 16px;
+  background-image:
+    linear-gradient(180deg, rgba(8, 12, 28, 0.56) 0%, rgba(8, 12, 28, 0.74) 100%),
     url('/ui/assets/backgrounds/v7/quiz_sanctuary.jpg');
   background-size: cover;
   background-position: center;
 }
 .s3-quiz-box {
-  background: rgba(11, 18, 38, 0.90);
-  border: 1.5px solid rgba(148, 178, 255, 0.78);
+  background: rgba(8, 14, 30, 0.76);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: none !important;
   border-radius: 16px;
-  padding: 18px;
+  padding: 20px;
   display: grid;
   gap: 10px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36);
 }
 .s3-quiz-box .v4-quiz-preview__q {
   margin: 0;
-  font-size: 1rem;
+  font-size: 0.98rem;
   font-weight: 800;
   color: #ffffff;
 }
@@ -622,32 +657,34 @@ html[data-theme] body.v7-s3-body .s3-lead {
   text-align: left;
   padding: 11px 14px;
   border-radius: 10px;
-  background: rgba(18, 28, 52, 0.94);
+  background: rgba(255, 255, 255, 0.06);
   color: #e2e8f0;
-  border: 1.5px solid rgba(94, 118, 168, 0.65);
-  font-size: 0.86rem;
+  border: none !important;
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+.s3-quiz-box .v4-quiz-opt:hover {
+  background: rgba(255, 255, 255, 0.12);
 }
 .s3-quiz-box .v4-quiz-opt.is-correct {
-  background: rgba(14, 72, 48, 0.95);
-  border-color: #4ade80;
-  color: #bbf7d0;
+  background: rgba(20, 92, 60, 0.92);
+  color: #dcfce7;
   font-weight: 800;
 }
 .s3-quiz-box .v4-quiz-opt.is-wrong {
-  background: rgba(92, 22, 32, 0.95);
-  border-color: #f87171;
-  color: #fecaca;
+  background: rgba(112, 26, 36, 0.92);
+  color: #fee2e2;
 }
 .s3-quiz-box .v4-quiz-preview__fb {
-  font-size: 0.80rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: #86efac;
 }
 
 /* ==========================================================================
-   4. ĐẢO NỔI #5: GROUNDED 4-HERO CAMPFIRE CLEARING (Canvas top + Dock bottom!)
+   4. TRẠI LỬA RỪNG TUYẾT — BORDERLESS 4-HERO CAMPFIRE CLEARING
    ========================================================================== */
 .s3-campfire-stage {
   position: relative;
@@ -656,7 +693,7 @@ html[data-theme] body.v7-s3-body .s3-lead {
   min-height: 290px;
   max-height: 468px;
   overflow: hidden;
-  background: #0a1522;
+  background: #08121f;
 }
 .s3-campfire-head {
   position: absolute;
@@ -664,80 +701,79 @@ html[data-theme] body.v7-s3-body .s3-lead {
   left: 0;
   right: 0;
   z-index: 3;
-  padding: 20px 28px 34px;
-  background: linear-gradient(180deg, rgba(6, 12, 24, 0.86) 0%, transparent 100%);
+  padding: 24px 32px 36px;
+  background: linear-gradient(180deg, rgba(6, 11, 22, 0.82) 0%, transparent 100%);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 .s3-campfire-dock {
-  background: #091122;
+  background: #08101e;
   padding: 18px 22px 22px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  border-top: 1px solid rgba(112, 245, 184, 0.28);
+  gap: 12px;
+  border-top: none !important;
 }
 .s3-hero-pick-card {
-  background: rgba(16, 26, 46, 0.95);
-  border: 1.5px solid rgba(148, 163, 184, 0.45);
+  position: relative;
+  background: rgba(255, 255, 255, 0.04);
+  border: none !important;
   border-radius: 14px;
-  padding: 14px 16px;
+  padding: 15px 18px;
   color: #f8fafc;
   text-align: left;
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  gap: 5px;
+  transition: transform 0.16s ease, background-color 0.16s ease;
 }
 .s3-hero-pick-card strong {
   font-family: 'Pixelify Sans', monospace;
-  font-size: 1.04rem;
-  letter-spacing: 0.04em;
-  color: #fde047;
+  font-size: 1.05rem;
+  letter-spacing: 0.05em;
+  color: #f6d365;
 }
-.s3-hero-pick-card[data-hero-pick="archer"] strong { color: #67e8f9; }
-.s3-hero-pick-card[data-hero-pick="lancer"] strong { color: #6ee7b7; }
+.s3-hero-pick-card[data-hero-pick="archer"] strong      { color: #67e8f9; }
+.s3-hero-pick-card[data-hero-pick="lancer"] strong      { color: #6ee7b7; }
 .s3-hero-pick-card[data-hero-pick="arcane_mage"] strong { color: #d8b4fe; }
 .s3-hero-pick-card small {
   font-size: 0.78rem;
-  color: #cbd5e1;
+  color: #b8cae0;
 }
-.s3-hero-pick-card__cta {
+.s3-hero-pick-card__state {
   margin-top: 6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 34px;
-  border-radius: 999px;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 800;
-  background: rgba(24, 42, 68, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  color: #ffffff;
+  letter-spacing: 0.04em;
+  color: #8ea5bf;
+  text-transform: uppercase;
 }
-.s3-hero-pick-card.is-active,
 .s3-hero-pick-card:hover {
   transform: translateY(-2px);
-  border-color: #fde047;
-  box-shadow: 0 0 18px rgba(250, 204, 86, 0.22);
+  background: rgba(255, 255, 255, 0.09);
 }
-.s3-hero-pick-card.is-active .s3-hero-pick-card__cta {
-  background: #d97706;
-  border-color: #fde047;
+.s3-hero-pick-card.is-active {
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 -3px 0 #f6d365;
+}
+.s3-hero-pick-card.is-active[data-hero-pick="archer"]      { box-shadow: inset 0 -3px 0 #67e8f9; }
+.s3-hero-pick-card.is-active[data-hero-pick="lancer"]      { box-shadow: inset 0 -3px 0 #6ee7b7; }
+.s3-hero-pick-card.is-active[data-hero-pick="arcane_mage"] { box-shadow: inset 0 -3px 0 #d8b4fe; }
+.s3-hero-pick-card.is-active .s3-hero-pick-card__state {
   color: #ffffff;
 }
 
 /* ==========================================================================
-   5. FULL-BLEED AURORA WINTER KINGDOM HORIZON (ZERO SPLIT SEAM!)
+   5. FULL-BLEED AURORA WINTER KINGDOM HORIZON (SEAMLESS & BORDERLESS!)
    ========================================================================== */
 .s3-aurora-horizon {
   position: relative;
   width: 100%;
   min-height: 820px;
   overflow: hidden;
-  padding: 46px 0 54px;
+  padding: 52px 0 56px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -754,8 +790,8 @@ html[data-theme] body.v7-s3-body .s3-lead {
   top: 0;
   left: 0;
   right: 0;
-  height: 180px;
-  background: linear-gradient(180deg, #0b1024 0%, transparent 100%);
+  height: 200px;
+  background: linear-gradient(180deg, #060b18 0%, transparent 100%);
   z-index: 1;
   pointer-events: none;
 }
@@ -771,7 +807,7 @@ html[data-theme] body.v7-s3-body .s3-lead {
   pointer-events: none;
 }
 .s3-aurora-inner {
-  width: min(1328px, calc(100% - 32px));
+  width: min(1320px, calc(100% - 36px));
   margin: 0 auto;
   position: relative;
   z-index: 3;
@@ -786,17 +822,14 @@ html[data-theme] body.v7-s3-body .s3-lead {
   gap: 26px;
 }
 .s3-aurora-card {
-  background: rgba(9, 16, 34, 0.80) !important;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-radius: 20px !important;
-  border: 1.5px solid rgba(110, 232, 255, 0.72) !important;
-  padding: 24px !important;
+  background: rgba(7, 13, 28, 0.66) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 18px !important;
+  border: none !important;
+  padding: 26px 28px !important;
   color: #f8fafc !important;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42) !important;
-}
-.s3-aurora-card--gold {
-  border-color: rgba(250, 204, 86, 0.78) !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.38) !important;
 }
 .s3-aurora-card .hero-stage-name,
 .s3-aurora-card .v4-lb-title,
@@ -809,31 +842,45 @@ html[data-theme] body.v7-s3-body .s3-lead {
   color: #cbd5e1 !important;
 }
 .s3-aurora-card .leaderboard-item {
-  background: rgba(14, 24, 48, 0.78);
-  border: 1px solid rgba(148, 163, 184, 0.32);
-  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: none !important;
+  border-radius: 10px;
   padding: 10px 14px;
+}
+.s3-aurora-card .hero-meta-chip,
+.s3-aurora-card .hero-reward-box,
+.s3-aurora-card .hero-boss-avatar,
+.s3-aurora-card .section-kicker {
+  border: none !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  box-shadow: none !important;
+}
+.s3-aurora-card .hero-boss-avatar {
+  background: rgba(9, 16, 32, 0.72) !important;
 }
 .s3-aurora-loop-wrap {
   margin-top: 22px;
 }
 .s3-aurora-loop-wrap .stage-preview-card {
-  background: rgba(9, 16, 34, 0.80) !important;
-  backdrop-filter: blur(12px);
+  background: rgba(7, 13, 28, 0.64) !important;
+  backdrop-filter: blur(14px);
   border-radius: 18px !important;
-  border: 1px solid rgba(112, 250, 219, 0.45) !important;
+  border: none !important;
   color: #f8fafc !important;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.34) !important;
 }
 .s3-aurora-loop-wrap .stage-preview-card h3,
 .s3-aurora-loop-wrap .stage-preview-card strong { color: #ffffff !important; }
 .s3-aurora-loop-wrap .stage-preview-card .muted { color: #cbd5e1 !important; }
 .s3-aurora-loop-wrap .loop-step {
-  background: rgba(16, 28, 52, 0.86);
-  border-color: rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.05);
+  border: none !important;
+  border-radius: 12px;
 }
 
 .s3-aurora-cta {
-  margin-top: clamp(90px, 14vw, 180px);
+  margin-top: clamp(90px, 14vw, 176px);
   padding-left: clamp(0px, 24vw, 340px);
   display: flex;
   flex-direction: column;
@@ -844,23 +891,24 @@ html[data-theme] body.v7-s3-body .s3-aurora-cta h2 {
   margin: 0;
   font-size: clamp(1.75rem, 3.2vw, 2.5rem);
   font-weight: 800;
+  letter-spacing: -0.02em;
   color: #ffffff !important;
-  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.85);
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85);
 }
 html[data-theme] body.v7-s3-body .s3-aurora-cta p {
   margin: 0;
   font-size: 0.94rem;
   color: #e0fcf6 !important;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
 }
 
-/* Secret Word Modal */
+/* Secret Word Modal (Clean Borderless Glass) */
 .s3-modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 9999;
   background: rgba(4, 8, 18, 0.78);
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(10px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -870,14 +918,14 @@ html[data-theme] body.v7-s3-body .s3-aurora-cta p {
   display: none !important;
 }
 .s3-modal-card {
-  width: min(460px, 100%);
+  width: min(440px, 100%);
   background: #0d172b;
-  border: 2px solid #f5c84c;
-  border-radius: 20px;
-  padding: 28px 24px;
+  border: none !important;
+  border-radius: 22px;
+  padding: 30px 26px;
   text-align: center;
   color: #f8fafc;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -892,7 +940,7 @@ html[data-theme] body.v7-s3-body .s3-aurora-cta p {
 }
 .s3-modal-card__ipa {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.92rem;
+  font-size: 0.90rem;
   color: #93c5fd;
 }
 .s3-modal-card__meaning {
@@ -908,12 +956,13 @@ html[data-theme] body.v7-s3-body .s3-aurora-cta p {
   gap: 10px;
 }
 
-/* Daylight mode compatibility — keeps living winter night diorama crisp with bright light nav */
-html[data-theme="daylight"] body.v7-s3-body .v4-footer {
-  background: #070d1b;
-  color: #e2e8f0;
+/* Footer seamless harmony */
+html[data-theme] body.v7-s3-body .v4-footer {
+  background: #050a16;
+  border-top: none !important;
+  color: #b8cae0;
 }
-html[data-theme="daylight"] body.v7-s3-body .v4-footer a {
+html[data-theme] body.v7-s3-body .v4-footer a {
   color: #93c5fd;
 }
 
@@ -945,10 +994,15 @@ html[data-motion="reduced"] .v7-s3-main::after {
   .s3-container,
   .s3-aurora-inner {
     width: calc(100% - 20px);
-    margin-bottom: 22px;
+    margin-bottom: 28px;
   }
-  .s3-realm {
-    border-radius: 18px;
+  .s3-realm,
+  .s3-realm--guild,
+  .s3-realm--combat,
+  .s3-realm--volcard,
+  .s3-realm--quiz,
+  .s3-realm--campfire {
+    border-radius: 16px;
   }
   .s3-hero-stage {
     min-height: 240px;
@@ -957,21 +1011,22 @@ html[data-motion="reduced"] .v7-s3-main::after {
     bottom: 41%;
     max-width: 230px;
     font-size: 0.64rem;
-    padding: 4px 9px;
+    padding: 4px 10px;
   }
   .s3-hero-clock {
     top: 6px;
-    font-size: 0.56rem;
-    padding: 3px 8px;
+    font-size: 0.58rem;
+    padding: 3px 9px;
   }
-  .s3-hero-bar {
-    padding: 12px 14px;
+  .s3-hero-quiet-row {
+    padding: 10px 2px 0;
+    gap: 8px;
   }
   .s3-guild {
-    padding: 14px;
+    padding: 20px 16px;
   }
-  .s3-glass {
-    padding: 16px;
+  .s3-glass--frost {
+    padding: 18px 16px;
   }
   .s3-guild-dock-row {
     flex-direction: column;
@@ -981,22 +1036,23 @@ html[data-motion="reduced"] .v7-s3-main::after {
     display: none;
   }
   .s3-combat-copy {
-    padding: 20px 16px;
-    background: rgba(9, 13, 28, 0.86);
+    padding: 22px 18px;
+    background: rgba(6, 10, 22, 0.84);
   }
   .s3-volcard-wrap,
   .s3-quiz-wrap {
-    padding: 18px 16px;
+    padding: 20px 16px;
     min-height: 400px;
   }
   .s3-campfire-head {
-    padding: 12px 14px;
+    padding: 14px 16px;
   }
   .s3-campfire-head .s3-h2 {
-    font-size: 1.2rem;
+    font-size: 1.25rem;
   }
   .s3-campfire-dock {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 14px;
+    gap: 10px;
   }
 }
