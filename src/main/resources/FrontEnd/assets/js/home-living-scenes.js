@@ -552,19 +552,19 @@
       [840, 248], [736, 260], [796, 280], [860, 296], [758, 314], [824, 324]
     ];
     const lightCols = ['#ff5c5c', '#ffde60', '#5cf0b2', '#70c6ff', '#d58cff'];
-    const citadelSnow = makeFlakes(36, 0, 960, 0, 380);
-    const campfireSnow = makeFlakes(38, 0, 960, 0, 380);
-    const campfireEmbers = Array.from({ length: 20 }, (_, i) => ({
+    const citadelSnow = makeFlakes(40, 0, 960, 0, 460);
+    const campfireSnow = makeFlakes(42, 0, 960, 0, 460);
+    const campfireEmbers = Array.from({ length: 22 }, (_, i) => ({
       x0: 452 + ((i * 37) % 56),
-      y0: 252 + ((i * 19) % 34),
-      rise: 65 + (i % 4) * 24,
-      ph: i / 20
-    }));
-    const volcardDust = Array.from({ length: 22 }, (_, i) => ({
-      x0: 38 + ((i * 127) % 572),
-      y0: 44 + ((i * 91) % 390),
-      rise: 24 + (i % 4) * 10,
+      y0: 300 + ((i * 19) % 36),
+      rise: 78 + (i % 4) * 26,
       ph: i / 22
+    }));
+    const volcardDust = Array.from({ length: 28 }, (_, i) => ({
+      x0: 38 + ((i * 137) % 884),
+      y0: 44 + ((i * 91) % 380),
+      rise: 28 + (i % 4) * 12,
+      ph: i / 28
     }));
     const auroraSnow = makeFlakes(38, 0, 960, 0, 560);
     const villageWins = [
@@ -939,23 +939,15 @@
     // 2. RENDER BOSS CITADEL LIVE INTERACTIVE COMBAT (Logical 960x380 -> Full HD 1920x760!)
     // -----------------------------------------------------------------------
     function renderCombat(tSec) {
-      const prep = prepHiDPICanvas(combatCanvas, 960, 380);
+      const prep = prepHiDPICanvas(combatCanvas, 960, 460);
       if (!prep) return;
       const { ctx, W, H } = prep;
       ctx.clearRect(0, 0, W, H);
       drawCover(ctx, bgCitadel, W, H);
 
-      // Left read gradient so text overlay stays WCAG AAA while right bridge battleground shines 100%!
-      const lg = ctx.createLinearGradient(0, 0, W * 0.48, 0);
-      lg.addColorStop(0, 'rgba(9, 12, 26, 0.86)');
-      lg.addColorStop(0.7, 'rgba(9, 12, 26, 0.45)');
-      lg.addColorStop(1, 'rgba(9, 12, 26, 0)');
-      ctx.fillStyle = lg;
-      ctx.fillRect(0, 0, W * 0.52, H);
-
       const boosted = tSec < state.combatBoostUntil;
       const pulse = 0.5 + 0.5 * Math.sin(tSec * (boosted ? 12 : 8));
-      const braziers = [[50, 298, 66], [174, 230, 50], [786, 230, 50], [910, 298, 66]];
+      const braziers = [[50, 366, 68], [174, 294, 52], [786, 294, 52], [910, 366, 68]];
       braziers.forEach(([bx, by, bsz], idx) => {
         drawGlow(ctx, bx, by - 16, bsz * 1.15, 'rgba(255, 132, 40, ALPHA)', (state.combatHover ? 0.36 : 0.28) + pulse * 0.14);
         if (vfxFire) {
@@ -964,13 +956,13 @@
         }
       });
 
-      // 3.2s Seamless Interactive Combat Loop (Grounded on cobblestone deck GROUND_Y = 340!)
-      const GROUND_Y = 340;
+      // 3.2s Seamless Interactive Combat Loop (Grounded on full-bleed cobblestone deck GROUND_Y = 408!)
+      const GROUND_Y = 408;
       const speed = boosted ? 1.28 : 1.0;
       const cycle = (tSec * speed) % 3.2;
 
       // Archer backline support
-      const archerX = 452;
+      const archerX = 488;
       const archerAttacking = cycle >= 0.55 && cycle <= 1.35;
       if (state.combatHover || boosted) {
         drawFloorAura(ctx, archerX, GROUND_Y - 3, 34, 10, 'rgba(104, 245, 255, ALPHA)', 0.30);
@@ -983,42 +975,42 @@
       });
 
       // Warrior choreography: Idle -> Run Dash -> Sword Slash -> Idle -> Shield Guard -> Run Back
-      let wx = 540, wSheet = wIdle, wFrame = Math.floor(tSec * 8) % 8, wFlip = false, wKey = 'wi';
+      let wx = 568, wSheet = wIdle, wFrame = Math.floor(tSec * 8) % 8, wFlip = false, wKey = 'wi';
       let showDust = false, slashProg = -1, guardSpark = false;
       if (cycle >= 0.45 && cycle < 1.05) {
         const p = (cycle - 0.45) / 0.6;
-        wx = 540 + p * 156;
+        wx = 568 + p * 144;
         wSheet = wRun; wFrame = Math.floor(p * 6) % 6; wKey = 'wr';
         showDust = true;
       } else if (cycle >= 1.05 && cycle < 1.48) {
         const p = (cycle - 1.05) / 0.43;
-        wx = 696;
+        wx = 712;
         wSheet = wAtk; wFrame = Math.min(3, Math.floor(p * 4)); wKey = 'wa';
         slashProg = p;
       } else if (cycle >= 1.48 && cycle < 1.92) {
-        wx = 692;
+        wx = 708;
       } else if (cycle >= 1.92 && cycle < 2.52) {
         const p = (cycle - 1.92) / 0.6;
-        wx = 688 - (p > 0.3 && p < 0.7 ? 8 : 0);
+        wx = 704 - (p > 0.3 && p < 0.7 ? 8 : 0);
         wSheet = wGrd; wFrame = Math.floor(p * 6) % 6; wKey = 'wg';
         guardSpark = p > 0.3 && p < 0.7;
       } else if (cycle >= 2.52) {
         const p = (cycle - 2.52) / 0.68;
-        wx = 684 - p * 144;
+        wx = 700 - p * 132;
         wSheet = wRun; wFrame = Math.floor(p * 6) % 6; wFlip = true; wKey = 'wr';
       }
 
       // Boss Captain choreography: Idle -> Hit Recoil + Frost Burst -> Counter Attack -> Settle
-      let bossX = 804, bossImg = bIdle[Math.floor(tSec * 7) % Math.max(1, bIdle.length)], bossFlash = false;
+      let bossX = 818, bossImg = bIdle[Math.floor(tSec * 7) % Math.max(1, bIdle.length)], bossFlash = false;
       let hitProg = -1;
       if (cycle >= 1.18 && cycle < 1.72 && bHit.length) {
         hitProg = (cycle - 1.18) / 0.54;
-        bossX = 804 + Math.sin(hitProg * Math.PI) * 20;
+        bossX = 818 + Math.sin(hitProg * Math.PI) * 20;
         bossImg = bHit[Math.min(bHit.length - 1, Math.floor(hitProg * bHit.length))];
         bossFlash = hitProg < 0.45;
       } else if (cycle >= 1.92 && cycle < 2.52 && bAtk.length) {
         const lp = (cycle - 1.92) / 0.6;
-        bossX = 804 - Math.sin(lp * Math.PI) * 48;
+        bossX = 818 - Math.sin(lp * Math.PI) * 48;
         bossImg = bAtk[Math.min(bAtk.length - 1, Math.floor(lp * bAtk.length))];
       }
 
@@ -1030,7 +1022,7 @@
       });
       if (bossImg) {
         drawGroundedSprite(ctx, bossImg, {
-          cx: bossX, groundY: GROUND_Y, cellH: 102, flip: true, shadowRx: 34, shadowRy: 7, flashWhite: bossFlash
+          cx: bossX, groundY: GROUND_Y, cellH: 104, flip: true, shadowRx: 34, shadowRy: 7, flashWhite: bossFlash
         });
       }
 
@@ -1041,7 +1033,7 @@
       }
       if (cycle >= 0.96 && cycle <= 1.24 && aArr) {
         const ap = (cycle - 0.96) / 0.28;
-        const ax = 480 + ap * 316;
+        const ax = 516 + ap * 296;
         drawGlow(ctx, ax, GROUND_Y - 52, 26, 'rgba(100, 245, 255, ALPHA)', 0.55);
         drawPixelSheet(ctx, aArr, 0, 0, aArr.naturalWidth || aArr.width, aArr.naturalHeight || aArr.height, ax - 16, GROUND_Y - 68, 32, 32);
       }
@@ -1085,44 +1077,36 @@
     }
 
     // -----------------------------------------------------------------------
-    // 3. RENDER VOLCARD LIBRARY + CENTERED BELL CAT (Logical 648x486 -> 1296x972!)
+    // 3. RENDER FULL-BLEED VOLCARD LIBRARY + BELL CAT (Logical 960x460 -> 1920x920!)
     // -----------------------------------------------------------------------
     function renderVolcard(tSec) {
-      const prep = prepHiDPICanvas(volcardCanvas, 648, 486);
+      const prep = prepHiDPICanvas(volcardCanvas, 960, 460);
       if (!prep) return;
       const { ctx, W, H } = prep;
       ctx.clearRect(0, 0, W, H);
       drawCover(ctx, bgVolcard, W, H);
 
       const pulse = 0.5 + 0.5 * Math.sin(tSec * 4.5);
-      [[186, 174], [464, 174], [72, 232], [574, 232]].forEach(([cx, cy]) => {
-        drawGlow(ctx, cx, cy, 48, 'rgba(255, 198, 86, ALPHA)', 0.24 + pulse * 0.14);
+      [[148, 168], [362, 164], [614, 164], [836, 174]].forEach(([cx, cy]) => {
+        drawGlow(ctx, cx, cy, 56, 'rgba(255, 198, 86, ALPHA)', 0.24 + pulse * 0.14);
       });
 
-      // Soft left read scrim leaving Bell Cat on right bright & crisp!
-      const lg = ctx.createLinearGradient(0, 0, W, 0);
-      lg.addColorStop(0, 'rgba(10, 14, 26, 0.56)');
-      lg.addColorStop(0.55, 'rgba(10, 14, 26, 0.14)');
-      lg.addColorStop(1, 'rgba(10, 14, 26, 0)');
-      ctx.fillStyle = lg;
-      ctx.fillRect(0, 0, W, H);
-
-      // Grounded Bell Cat cleanly inside safe zone (cx=502 of 648, groundY=454 -> ZERO clipping!)
+      // Grounded Bell Cat sitting cleanly on wooden library floor right beside left flashcard!
       if (catBell) {
         const breath = 1 + 0.03 * Math.sin(tSec * 3.8);
         const autoRing = (tSec % 3.2) > 1.5 && (tSec % 3.2) < 2.45;
         const activeRing = tSec < state.volcardBellUntil || state.volcardHover || autoRing;
         const dy = activeRing ? -Math.abs(Math.sin(tSec * (tSec < state.volcardBellUntil ? 16 : 12))) * (tSec < state.volcardBellUntil ? 9 : 5) : 0;
         if (state.volcardHover || tSec < state.volcardBellUntil) {
-          drawFloorAura(ctx, 502, 454, 68, 16, 'rgba(255, 224, 118, ALPHA)', 0.34);
+          drawFloorAura(ctx, 438, 416, 68, 16, 'rgba(255, 224, 118, ALPHA)', 0.34);
         }
         drawGroundedSprite(ctx, catBell, {
-          cx: 502, groundY: 454, cellH: 158, shadowRx: 58, shadowRy: 11, shadowAlpha: 0.50, pixelArt: false, squashY: breath, yOffset: dy
+          cx: 438, groundY: 416, cellH: 146, shadowRx: 54, shadowRy: 10, shadowAlpha: 0.50, pixelArt: false, squashY: breath, yOffset: dy
         });
         if (activeRing) {
           const sp = ((tSec * 1.4) % 1);
-          drawSparkle(ctx, 550, 358 - sp * 18, 5, `rgba(255, 240, 128, ${1 - sp * 0.45})`);
-          drawSparkle(ctx, 566, 376 - sp * 14, 4, `rgba(130, 252, 230, ${0.9 - sp * 0.5})`);
+          drawSparkle(ctx, 484, 326 - sp * 18, 5, `rgba(255, 240, 128, ${1 - sp * 0.45})`);
+          drawSparkle(ctx, 498, 344 - sp * 14, 4, `rgba(130, 252, 230, ${0.9 - sp * 0.5})`);
         }
       }
 
@@ -1137,17 +1121,17 @@
     }
 
     // -----------------------------------------------------------------------
-    // 4. RENDER GROUNDED 4-HERO CAMPFIRE CLEARING (Logical 960x380 -> Full HD 1920x760!)
+    // 4. RENDER FULL-BLEED 4-HERO CAMPFIRE CLEARING (Logical 960x460 -> 1920x920!)
     // -----------------------------------------------------------------------
     function renderCampfire(tSec) {
-      const prep = prepHiDPICanvas(campfireCanvas, 960, 380);
+      const prep = prepHiDPICanvas(campfireCanvas, 960, 460);
       if (!prep) return;
       const { ctx, W, H } = prep;
       ctx.clearRect(0, 0, W, H);
       drawCover(ctx, bgCampfire, W, H);
 
       const pulse = 0.5 + 0.5 * Math.sin(tSec * (state.campfireHover ? 10 : 7.5));
-      drawGlow(ctx, 480, 286, state.campfireHover ? 205 : 175, 'rgba(255, 148, 46, ALPHA)', (state.campfireHover ? 0.34 : 0.26) + pulse * 0.14);
+      drawGlow(ctx, 480, 336, state.campfireHover ? 220 : 190, 'rgba(255, 148, 46, ALPHA)', (state.campfireHover ? 0.34 : 0.26) + pulse * 0.14);
 
       const cycle = tSec % 6.0;
       const wAct = tSec < state.campfireHeroAction.warrior || (cycle >= 0.4 && cycle <= 1.25);
@@ -1155,51 +1139,51 @@
       const lAct = tSec < state.campfireHeroAction.lancer || (cycle >= 2.9 && cycle <= 3.85);
       const mAct = tSec < state.campfireHeroAction.arcane_mage || (cycle >= 4.2 && cycle <= 5.25);
 
-      // Back row on snowy ground with lively subtle sway & autonomous actions
-      const aX = 364 + Math.sin(tSec * 0.9) * 8;
-      const lX = 598 + Math.cos(tSec * 0.85) * 8;
-      if (tSec < state.campfireHeroAction.archer) drawFloorAura(ctx, aX, 267, 34, 10, 'rgba(103, 232, 249, ALPHA)', 0.45);
-      if (tSec < state.campfireHeroAction.lancer) drawFloorAura(ctx, lX, 267, 34, 10, 'rgba(110, 231, 183, ALPHA)', 0.45);
+      // 4 Heroes spread harmoniously across full clearing directly above their 4 V4 labels!
+      const aX = 368 + Math.sin(tSec * 0.9) * 8;
+      const lX = 592 + Math.cos(tSec * 0.85) * 8;
+      if (tSec < state.campfireHeroAction.archer) drawFloorAura(ctx, aX, 321, 34, 10, 'rgba(103, 232, 249, ALPHA)', 0.45);
+      if (tSec < state.campfireHeroAction.lancer) drawFloorAura(ctx, lX, 321, 34, 10, 'rgba(110, 231, 183, ALPHA)', 0.45);
 
       drawGroundedSprite(ctx, aAct ? aAtk : aIdle, {
         frameIdx: Math.floor(tSec * (aAct ? 10 : 7)) % (aAct ? 8 : 6),
-        fw: 192, fh: 192, cx: aX, groundY: 266, cellH: 178, flip: false, shadowRx: 24, cacheKey: aAct ? 'aa' : 'ai'
+        fw: 192, fh: 192, cx: aX, groundY: 320, cellH: 186, flip: false, shadowRx: 24, cacheKey: aAct ? 'aa' : 'ai'
       });
       if (aAct) {
         const sp = (tSec * 2.2) % 1;
-        drawSparkle(ctx, aX + 26 + sp * 34, 212 - sp * 18, 4, `rgba(118, 246, 255, ${1 - sp * 0.6})`);
+        drawSparkle(ctx, aX + 26 + sp * 34, 266 - sp * 18, 4, `rgba(118, 246, 255, ${1 - sp * 0.6})`);
       }
 
       drawGroundedSprite(ctx, lAct ? lAtk : lIdle, {
         frameIdx: Math.floor(tSec * (lAct ? 9 : 8)) % (lAct ? 6 : 12),
-        fw: 192, fh: 192, cx: lX, groundY: 266, cellH: 178, flip: true, shadowRx: 24, cacheKey: lAct ? 'la' : 'li'
+        fw: 192, fh: 192, cx: lX, groundY: 320, cellH: 186, flip: true, shadowRx: 24, cacheKey: lAct ? 'la' : 'li'
       });
 
-      // Crackling campfire flames on stone pit
+      // Crackling campfire flames dead center on stone pit
       if (vfxFire) {
         const fi = Math.floor(tSec * 12) % 12;
-        const sz = state.campfireHover ? 94 : 84;
-        drawPixelSheet(ctx, vfxFire, fi * 64, 0, 64, 64, 480 - sz / 2, 304 - sz, sz, sz);
+        const sz = state.campfireHover ? 96 : 86;
+        drawPixelSheet(ctx, vfxFire, fi * 64, 0, 64, 64, 480 - sz / 2, 356 - sz, sz, sz);
       }
 
-      // Front row flanking campfire solidly ON the snow!
-      const wX = 260 + Math.sin(tSec * 0.8 + 1.0) * 10;
-      const mX = 704 + Math.cos(tSec * 0.75 + 0.5) * 10;
-      if (tSec < state.campfireHeroAction.warrior) drawFloorAura(ctx, wX, 301, 40, 12, 'rgba(253, 224, 71, ALPHA)', 0.48);
-      if (tSec < state.campfireHeroAction.arcane_mage) drawFloorAura(ctx, mX, 299, 40, 12, 'rgba(216, 180, 254, ALPHA)', 0.48);
+      // Outer heroes flanking campfire aligned cleanly over WARRIOR & MAGE columns!
+      const wX = 210 + Math.sin(tSec * 0.8 + 1.0) * 10;
+      const mX = 750 + Math.cos(tSec * 0.75 + 0.5) * 10;
+      if (tSec < state.campfireHeroAction.warrior) drawFloorAura(ctx, wX, 341, 40, 12, 'rgba(253, 224, 71, ALPHA)', 0.48);
+      if (tSec < state.campfireHeroAction.arcane_mage) drawFloorAura(ctx, mX, 339, 40, 12, 'rgba(216, 180, 254, ALPHA)', 0.48);
 
       drawGroundedSprite(ctx, wAct ? wAtk : wIdle, {
         frameIdx: Math.floor(tSec * (wAct ? 9 : 8)) % (wAct ? 4 : 8),
-        fw: 192, fh: 192, cx: wX, groundY: 300, cellH: 192, flip: false, shadowRx: 28, cacheKey: wAct ? 'wa' : 'wi'
+        fw: 192, fh: 192, cx: wX, groundY: 340, cellH: 198, flip: false, shadowRx: 28, cacheKey: wAct ? 'wa' : 'wi'
       });
       drawGroundedSprite(ctx, mAct ? mCast : mIdle, {
         frameIdx: Math.floor(tSec * (mAct ? 9 : 7)) % 6,
-        fw: 210, fh: 180, cx: mX, groundY: 298, cellH: 158, flip: true, shadowRx: 28, yOffset: -Math.sin(tSec * 2.6) * 2.5, cacheKey: mAct ? 'mc' : 'mi'
+        fw: 210, fh: 180, cx: mX, groundY: 338, cellH: 164, flip: true, shadowRx: 28, yOffset: -Math.sin(tSec * 2.6) * 2.5, cacheKey: mAct ? 'mc' : 'mi'
       });
       if (mAct) {
-        drawGlow(ctx, mX - 30, 238, 46, 'rgba(188, 108, 255, ALPHA)', 0.52);
+        drawGlow(ctx, mX - 30, 276, 46, 'rgba(188, 108, 255, ALPHA)', 0.52);
         const mp = (tSec * 1.5) % 1;
-        drawSparkle(ctx, mX - 34, 236 - mp * 32, 4, `rgba(232, 184, 255, ${1 - mp * 0.6})`);
+        drawSparkle(ctx, mX - 34, 274 - mp * 32, 4, `rgba(232, 184, 255, ${1 - mp * 0.6})`);
       }
 
       // Rising campfire embers + snowfall
@@ -1381,16 +1365,17 @@
       });
     });
 
-    // Interactive hover/click enhancements on other 4 living realms too!
-    const combatWrap = combatCanvas?.parentElement;
+    // Interactive hover/click enhancements on all full-bleed living realms!
+    const combatWrap = combatCanvas?.closest('.s3-band');
     combatWrap?.addEventListener('pointerenter', () => { state.combatHover = true; });
     combatWrap?.addEventListener('pointerleave', () => { state.combatHover = false; });
-    combatCanvas?.addEventListener('click', () => {
+    combatWrap?.addEventListener('click', (e) => {
+      if (e.target.closest('a, button')) return;
       state.combatBoostUntil = tSec + 3.2;
       drawAll(true);
     });
 
-    const volcardWrap = volcardCanvas?.parentElement;
+    const volcardWrap = volcardCanvas?.closest('.s3-band');
     volcardWrap?.addEventListener('pointerenter', () => { state.volcardHover = true; });
     volcardWrap?.addEventListener('pointerleave', () => { state.volcardHover = false; });
     document.getElementById('v4PreviewFlashcard')?.addEventListener('click', () => {
@@ -1398,10 +1383,11 @@
       drawAll(true);
     });
 
-    const campfireStage = campfireCanvas?.parentElement;
+    const campfireStage = campfireCanvas?.closest('.s3-band');
     campfireStage?.addEventListener('pointerenter', () => { state.campfireHover = true; });
     campfireStage?.addEventListener('pointerleave', () => { state.campfireHover = false; });
-    campfireStage?.addEventListener('click', () => {
+    campfireStage?.addEventListener('click', (e) => {
+      if (e.target.closest('a, button')) return;
       state.campfireHeroAction.warrior = tSec + 1.4;
       state.campfireHeroAction.archer = tSec + 1.5;
       state.campfireHeroAction.lancer = tSec + 1.6;
@@ -1409,7 +1395,7 @@
       drawAll(true);
     });
 
-    const auroraSection = auroraCanvas?.parentElement;
+    const auroraSection = auroraCanvas?.closest('.s3-band');
     auroraSection?.addEventListener('pointerenter', () => { state.auroraHover = true; });
     auroraSection?.addEventListener('pointerleave', () => { state.auroraHover = false; });
 

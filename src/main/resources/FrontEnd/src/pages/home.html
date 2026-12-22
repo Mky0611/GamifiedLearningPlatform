@@ -76,128 +76,112 @@
   </div></header>
 
   <main class="home-main v7-s3-main">
-    <!-- TRANG 1 (HERO): UNOBSTRUCTED LIVING COZY CHRISTMAS HEARTH + 7 EASTER EGGS -->
-    <section class="s3-container" aria-label="Phòng Lò Sưởi Giáng Sinh sống động cùng Mèo Noel">
-      <div class="s3-realm">
-        <div class="s3-hero-stage" id="s3HeroStage">
-          <canvas id="s3HearthCanvas" class="s3-stage-canvas" width="1920" height="920" aria-hidden="true"></canvas>
-          <div class="s3-pill s3-hero-clock">
-            <span id="s3ClockPillText">🌙 Đêm Giáng Sinh</span>
-          </div>
-          <div class="s3-cat-speech" id="s3CatSpeech" role="status" aria-live="polite">Meow~ Lò sưởi ấm quá! Rê chuột hoặc chạm vào bọn mình nhé ♥</div>
-
-          <!-- 7 Seamless Invisible Easter Eggs (ZERO visible boxes or dots!) -->
-          <div class="s3-hotspots">
-            <button type="button" class="s3-hotspot s3-hotspot--cat" id="eggSantaCat" data-egg="cat" aria-label="Tương tác ẩn 1: Vuốt ve bé Mèo Noel"></button>
-            <button type="button" class="s3-hotspot s3-hotspot--fire" id="eggFireplace" data-egg="fire" aria-label="Tương tác ẩn 2: Thêm củi vào lò sưởi"></button>
-            <button type="button" class="s3-hotspot s3-hotspot--stockings" id="eggStockings" data-egg="stockings" aria-label="Tương tác ẩn 6: Chạm chiếc tất lò sưởi xem thành ngữ Giáng sinh"></button>
-            <button type="button" class="s3-hotspot s3-hotspot--window" id="eggWindow" data-egg="window" aria-label="Tương tác ẩn 5: Chạm cửa sổ gọi sao băng và tìm Boss nhìn trộm"></button>
-            <button type="button" class="s3-hotspot s3-hotspot--star" id="eggTreeStar" data-egg="star" aria-label="Tương tác ẩn 3: Chạm ngôi sao đỉnh cây thông bật đèn cầu vồng"></button>
-            <button type="button" class="s3-hotspot s3-hotspot--gifts" id="eggGiftBox" data-egg="gifts" aria-label="Tương tác ẩn 4: Rung hộp quà mở Từ Vựng Bí Mật Trong Ngày"></button>
-            <button type="button" class="s3-hotspot s3-hotspot--heroes" id="eggHeroes" data-egg="heroes-left" aria-label="Tương tác ẩn 7: Chạm Chiến Binh và Xạ Thủ xem chiêu thức chào"></button>
-            <button type="button" class="s3-hotspot s3-hotspot--heroes-r" id="eggHeroesRight" data-egg="heroes-right" aria-label="Tương tác ẩn 7: Chạm Pháp Sư và Thương Kỵ xem chiêu thức chào"></button>
-          </div>
+    <!-- BAND 1: FULL-BLEED 100VW LIVING CHRISTMAS HEARTH CABIN -->
+    <section class="s3-band s3-band--hero v4-band" aria-label="Phòng Lò Sưởi Giáng Sinh sống động cùng Mèo Noel">
+      <div class="s3-hero-stage" id="s3HeroStage">
+        <canvas id="s3HearthCanvas" class="s3-stage-canvas" width="1920" height="920" aria-hidden="true"></canvas>
+        <div class="s3-hero-clock">
+          <span id="s3ClockPillText">🌙 Đêm Giáng Sinh</span>
         </div>
-      </div>
-      <div class="s3-hero-quiet-row">
-        <p class="s3-hero-quiet-row__hint">Rê chuột hoặc chạm vào Mèo Noel, 4 Anh hùng, lò sưởi, cửa sổ, cây thông &amp; hộp quà</p>
-        <a href="#trang2-dashboard" class="s3-hero-quiet-row__scroll">Khám phá ↓</a>
+        <div class="s3-cat-speech" id="s3CatSpeech" role="status" aria-live="polite">Meow~ Lò sưởi ấm quá! Rê chuột hoặc chạm vào bọn mình nhé ♥</div>
+
+        <!-- 7 Seamless Invisible Easter Eggs (ZERO visible boxes or dots!) -->
+        <div class="s3-hotspots">
+          <button type="button" class="s3-hotspot s3-hotspot--cat" id="eggSantaCat" data-egg="cat" aria-label="Tương tác ẩn 1: Vuốt ve bé Mèo Noel"></button>
+          <button type="button" class="s3-hotspot s3-hotspot--fire" id="eggFireplace" data-egg="fire" aria-label="Tương tác ẩn 2: Thêm củi vào lò sưởi"></button>
+          <button type="button" class="s3-hotspot s3-hotspot--stockings" id="eggStockings" data-egg="stockings" aria-label="Tương tác ẩn 6: Chạm chiếc tất lò sưởi xem thành ngữ Giáng sinh"></button>
+          <button type="button" class="s3-hotspot s3-hotspot--window" id="eggWindow" data-egg="window" aria-label="Tương tác ẩn 5: Chạm cửa sổ gọi sao băng và tìm Boss nhìn trộm"></button>
+          <button type="button" class="s3-hotspot s3-hotspot--star" id="eggTreeStar" data-egg="star" aria-label="Tương tác ẩn 3: Chạm ngôi sao đỉnh cây thông bật đèn cầu vồng"></button>
+          <button type="button" class="s3-hotspot s3-hotspot--gifts" id="eggGiftBox" data-egg="gifts" aria-label="Tương tác ẩn 4: Rung hộp quà mở Từ Vựng Bí Mật Trong Ngày"></button>
+          <button type="button" class="s3-hotspot s3-hotspot--heroes" id="eggHeroes" data-egg="heroes-left" aria-label="Tương tác ẩn 7: Chạm Chiến Binh và Xạ Thủ xem chiêu thức chào"></button>
+          <button type="button" class="s3-hotspot s3-hotspot--heroes-r" id="eggHeroesRight" data-egg="heroes-right" aria-label="Tương tác ẩn 7: Chạm Pháp Sư và Thương Kỵ xem chiêu thức chào"></button>
+        </div>
+
+        <a href="#trang2-dashboard" class="s3-scroll-cue">Cuộn để khám phá ↓</a>
       </div>
     </section>
 
-    <!-- TRANG 2: SẢNH GUILD ĐÊM ĐÔNG (BORDERLESS MINIMALIST WELCOME & PROGRESS) -->
-    <section id="trang2-dashboard" class="s3-container v4-reveal" aria-labelledby="heroGreeting">
-      <div class="s3-realm s3-realm--guild s3-guild">
-        <div class="s3-guild__grid">
-          <!-- Minimal Welcome Column -->
-          <div class="s3-glass">
-            <span class="s3-kicker s3-kicker--gold">❄ LỄ HỘI MÙA ĐÔNG</span>
-            <h1 class="s3-welcome-title" id="heroGreeting">Học Tiếng Anh<br>Như Chơi Game RPG</h1>
-            <p class="s3-welcome-sub" id="heroSubtitle">Ghép từ đấu Boss · Ôn thẻ Volcard 3D · Ghi nhớ SM-2 cùng 4 anh hùng.</p>
+    <!-- BAND 2: FULL-BLEED SẢNH GUILD ĐÊM ĐÔNG (V4 CENTERED MINIMAL HERO + SLIM PROGRESS) -->
+    <section id="trang2-dashboard" class="s3-band s3-band--guild v4-band" aria-labelledby="heroGreeting">
+      <div class="s3-bg-layer s3-bg-layer--img s3-bg-layer--guild" data-parallax="0.06" aria-hidden="true"></div>
+      <div class="s3-guild-scrim" aria-hidden="true"></div>
 
-            <div class="s3-guild-actions">
-              <a href="/app/minigame" class="s3-btn-primary">Bắt Đầu Học →</a>
-              <a href="/app/volcard" class="s3-btn-teal">Kho Từ Vựng</a>
-            </div>
+      <div class="s3-inner s3-guild-center v4-reveal">
+        <span class="s3-kicker s3-kicker--gold">❄ LỄ HỘI MÙA ĐÔNG</span>
+        <h1 class="s3-h1" id="heroGreeting">Học Tiếng Anh<br>Như Chơi Game RPG</h1>
+        <p class="s3-lead" id="heroSubtitle">Ghép từ đấu Boss · Ôn thẻ Volcard 3D · Ghi nhớ chuẩn SM-2.</p>
 
-            <div class="s3-guild-status-row">
-              <span class="rpg-status-pill v4-status-pill" id="homeServerPill" data-mode="demo">
-                <span class="rpg-status-dot"></span>
-                <span id="homeServerText">Đang kiểm tra máy chủ...</span>
-              </span>
-              <button type="button" class="v4-auth-inline" id="heroQuickAuthBtn">Lưu tiến trình →</button>
-            </div>
-            <div id="homeStatus" class="v4-status-msg"></div>
+        <div class="s3-guild-actions">
+          <a href="/app/minigame" class="s3-btn-primary">Bắt Đầu Học →</a>
+          <a href="/app/volcard" class="s3-btn-teal">Kho Từ Vựng</a>
+        </div>
 
-            <div class="s3-guild-dock-row">
-              <div class="v4-mini-hud" id="heroPlayerDock">
-                <button type="button" class="v4-mini-hud__stage" id="companionSpriteBtn" title="Chạm để thử đòn!" aria-label="TAP — Thử hoạt ảnh tấn công của nhân vật">
-                  <div class="pixel-unit pixel-unit--warrior is-idle" id="homeHeroSprite"></div>
-                  <span class="companion-tap-hint" aria-hidden="true">TAP</span>
-                </button>
-                <div class="v4-mini-hud__info">
-                  <div class="v4-mini-hud__top">
-                    <strong id="homePlayerName">Chế độ Khách</strong>
-                    <span class="level-pill" id="homeLevelBadge">Lv 1</span>
-                  </div>
-                  <div class="v4-mini-hud__bar" role="progressbar" aria-label="Thanh kinh nghiệm" aria-valuemin="0" aria-valuemax="100" aria-valuenow="24">
-                    <div class="v4-mini-hud__fill" id="homeXpFill" style="width: 24%;"></div>
-                  </div>
-                  <div class="v4-mini-hud__sub" id="homePlayerStats">3 SP · 4 Lớp nhân vật · 27 Kỹ năng</div>
-                </div>
+        <div class="s3-guild-status-row">
+          <span class="rpg-status-pill v4-status-pill" id="homeServerPill" data-mode="demo">
+            <span class="rpg-status-dot"></span>
+            <span id="homeServerText">Đang kiểm tra máy chủ...</span>
+          </span>
+          <button type="button" class="v4-auth-inline" id="heroQuickAuthBtn">Lưu tiến trình →</button>
+        </div>
+        <div id="homeStatus" class="v4-status-msg"></div>
+
+        <!-- Slim Floating Player & Progress Strip -->
+        <div class="s3-guild-strip">
+          <div class="v4-mini-hud" id="heroPlayerDock">
+            <button type="button" class="v4-mini-hud__stage" id="companionSpriteBtn" title="Chạm để thử đòn!" aria-label="TAP — Thử hoạt ảnh tấn công của nhân vật">
+              <div class="pixel-unit pixel-unit--warrior is-idle" id="homeHeroSprite"></div>
+              <span class="companion-tap-hint" aria-hidden="true">TAP</span>
+            </button>
+            <div class="v4-mini-hud__info">
+              <div class="v4-mini-hud__top">
+                <strong id="homePlayerName">Chế độ Khách</strong>
+                <span class="level-pill" id="homeLevelBadge">Lv 1</span>
               </div>
-              <div class="s3-grounded-gift" aria-hidden="true">
-                <img src="/ui/assets/sprites/christmas/xmas_gift.png" alt="" width="68" height="53">
+              <div class="v4-mini-hud__bar" role="progressbar" aria-label="Thanh kinh nghiệm" aria-valuemin="0" aria-valuemax="100" aria-valuenow="24">
+                <div class="v4-mini-hud__fill" id="homeXpFill" style="width: 24%;"></div>
               </div>
+              <div class="v4-mini-hud__sub" id="homePlayerStats">3 SP · 4 Lớp nhân vật · 27 Kỹ năng</div>
             </div>
           </div>
 
-          <!-- Minimal Today's Progress Panel -->
-          <div class="s3-glass s3-glass--frost">
-            <div class="s3-quota-head">
-              <h2>Tiến độ hôm nay</h2>
-              <span class="s3-quota-tag">SM-2</span>
-            </div>
-
+          <div class="s3-meters-compact">
             <div class="s3-meter">
-              <div class="s3-meter__row"><span>Mục tiêu từ vựng SRS</span><strong id="s3SrsText">8 / 12 từ</strong></div>
+              <div class="s3-meter__row"><span>Mục tiêu SRS hôm nay</span><strong id="s3SrsText">8 / 12 từ</strong></div>
               <div class="s3-meter__track"><div class="s3-meter__fill s3-meter__fill--green" id="s3SrsFill" style="width: 68%;"></div></div>
             </div>
-
             <div class="s3-meter">
               <div class="s3-meter__row"><span>Chuỗi ngày học</span><strong id="s3StreakText">14 ngày liên tiếp</strong></div>
               <div class="s3-meter__track"><div class="s3-meter__fill s3-meter__fill--orange" id="s3StreakFill" style="width: 52%;"></div></div>
             </div>
-
             <div class="s3-meter">
               <div class="s3-meter__row"><span>Bông tuyết mùa Đông</span><strong id="s3FlakeText">320 / 500 ❄</strong></div>
               <div class="s3-meter__track"><div class="s3-meter__fill s3-meter__fill--cyan" id="s3FlakeFill" style="width: 64%;"></div></div>
             </div>
-
-            <div class="s3-gift-banner">
-              <img src="/ui/assets/sprites/christmas/xmas_gift.png" alt="" width="48" height="37">
-              <div>
-                <strong>Hòm quà mốc 500 ❄</strong>
-                <span id="s3GiftMilestoneNote">Còn 180 ❄ nữa để mở khóa Mũ Noel cho Hiệp Sĩ.</span>
-              </div>
+            <div class="s3-milestone-line">
+              <img src="/ui/assets/sprites/christmas/xmas_gift.png" alt="" width="24" height="19">
+              <span id="s3GiftMilestoneNote">Còn 180 ❄ nữa để mở khóa Mũ Noel cho Hiệp Sĩ.</span>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 01 · LEXRAID LIVE COMBAT + 02/03 · TWIN VOLCARD & QUIZ (BORDERLESS!) -->
-    <section id="games-section" class="s3-container" aria-label="Các chế độ học tập RPG chính">
-      <div id="featuredGamesGrid" data-v4-story="true" class="s3-realms-grid">
+    <!-- FULL-BLEED SCROLL-STORY CHAPTERS 01, 02, 03 (#featuredGamesGrid) -->
+    <div id="games-section" aria-label="Các chế độ học tập RPG chính">
+      <div id="featuredGamesGrid" data-v4-story="true" class="s3-story-stack">
 
-        <!-- 01 · LEX RAID LIVE COMBAT CITADEL BRIDGE -->
-        <article class="feature-card s3-realm s3-realm--combat v4-reveal" data-code="LEX_RAID">
-          <div class="s3-combat-wrap">
-            <canvas id="s3CombatCanvas" class="s3-stage-canvas" width="1920" height="760" aria-hidden="true"></canvas>
-            <div class="s3-combat-copy">
+        <!-- BAND 3 — FULL-BLEED 01 · LEX RAID BOSS CITADEL BRIDGE -->
+        <article class="feature-card s3-band s3-band--combat v4-band" data-code="LEX_RAID">
+          <div class="s3-bg-layer" data-parallax="0.06" aria-hidden="true">
+            <canvas id="s3CombatCanvas" class="s3-stage-canvas" width="1920" height="920"></canvas>
+          </div>
+          <div class="s3-combat-scrim" aria-hidden="true"></div>
+
+          <div class="s3-inner s3-split v4-reveal">
+            <div class="s3-copy">
               <span class="s3-kicker s3-kicker--crimson">01 · LEX RAID</span>
               <h2 class="s3-h2">Ghép chữ.<br>Phá giáp Boss.</h2>
-              <p class="s3-lead">Nối từ tiếng Anh trên bảng <strong>5×7</strong>. Hậu tố <strong>-tion</strong>, <strong>-ing</strong>, <strong>-ed</strong> phá Giáp Hình Thái và kích hoạt combo chí mạng.</p>
+              <p class="s3-lead">Nối từ tiếng Anh trên bảng <strong>5×7</strong> để tấn công. Các hậu tố <strong>-tion</strong>, <strong>-ing</strong>, <strong>-ed</strong> phá vỡ Giáp Hình Thái và nhân sát thương chí mạng.</p>
               <div class="s3-word-tiles" aria-label="Ví dụ từ ghép AURORA">
                 <span class="s3-word-tile">A</span>
                 <span class="s3-word-tile">U</span>
@@ -209,37 +193,47 @@
               <span class="s3-crit-note">-112 AURORA CRIT · PHÁ GIÁP HÌNH THÁI</span>
               <div><a href="/app/minigame" class="s3-btn-primary">Vào Đấu Boss →</a></div>
             </div>
+            <div aria-hidden="true"></div>
           </div>
         </article>
 
-        <!-- 02 · CỔ THƯ VOLCARD 3D -->
-        <article class="feature-card s3-realm s3-realm--volcard v4-reveal" data-code="VOLCARD">
-          <div class="s3-volcard-wrap">
-            <canvas id="s3VolcardCanvas" class="s3-stage-canvas" width="1296" height="972" aria-hidden="true"></canvas>
-            <div class="s3-volcard-top">
-              <span class="s3-kicker s3-kicker--gold">02 · VOLCARD 3D</span>
-              <h2 class="s3-h2" style="margin-top:6px;">Lật thẻ 3D. Nhớ sâu.</h2>
+        <!-- BAND 4 — FULL-BLEED 02 · CỔ THƯ VOLCARD 3D (OWN FULL-WIDTH CHAPTER!) -->
+        <article class="feature-card s3-band s3-band--volcard v4-band" data-code="VOLCARD">
+          <div class="s3-bg-layer" data-parallax="0.06" aria-hidden="true">
+            <canvas id="s3VolcardCanvas" class="s3-stage-canvas" width="1920" height="920"></canvas>
+          </div>
+          <div class="s3-volcard-scrim" aria-hidden="true"></div>
+
+          <div class="s3-inner s3-split s3-split--reverse v4-reveal">
+            <div class="s3-volcard-stage-slot">
+              <button type="button" class="s3-volcard-card" id="v4PreviewFlashcard" aria-pressed="false" aria-label="Lật thử thẻ từ vựng ALGORITHM">
+                <span class="s3-volcard-card__tag">CEFR C1 · IT CORE</span>
+                <strong class="s3-volcard-card__word">ALGORITHM</strong>
+                <span class="s3-volcard-card__ipa">/ˈæl.ɡə.rɪ.ðəm/ · <span id="v4PreviewMeaning">n. thuật toán</span></span>
+                <span class="s3-volcard-card__hint" id="v4PreviewHint">Bấm thẻ để ẩn / hiện nghĩa (Recall)</span>
+              </button>
             </div>
 
-            <button type="button" class="s3-volcard-card" id="v4PreviewFlashcard" aria-pressed="false" aria-label="Lật thử thẻ từ vựng ALGORITHM">
-              <span class="s3-volcard-card__tag">CEFR C1 · IT CORE</span>
-              <strong class="s3-volcard-card__word">ALGORITHM</strong>
-              <span class="s3-volcard-card__ipa">/ˈæl.ɡə.rɪ.ðəm/ · <span id="v4PreviewMeaning">n. thuật toán</span></span>
-              <span class="s3-volcard-card__hint" id="v4PreviewHint">Bấm thẻ để ẩn / hiện nghĩa</span>
-            </button>
-
-            <div class="s3-volcard-bottom">
-              <a href="/app/volcard" class="s3-btn-teal">Mở Cổ Thư →</a>
+            <div class="s3-copy">
+              <span class="s3-kicker s3-kicker--gold">02 · CỔ THƯ VOLCARD</span>
+              <h2 class="s3-h2">Lật thẻ.<br>Chủ động nhớ sâu.</h2>
+              <p class="s3-lead">Học từ vựng gọn nhẹ kèm phát âm chuẩn. Bật chế độ Recall để ẩn nghĩa và kiểm tra trí nhớ thực sự của bạn.</p>
+              <div><a href="/app/volcard" class="s3-btn-teal">Mở Cổ Thư →</a></div>
             </div>
           </div>
         </article>
 
-        <!-- 03 · QUIZ & MASTERY SANCTUARY -->
-        <article class="feature-card s3-realm s3-realm--quiz v4-reveal" data-code="QUIZ">
-          <div class="s3-quiz-wrap">
-            <div>
-              <span class="s3-kicker s3-kicker--blue">03 · QUIZ SM-2</span>
-              <h2 class="s3-h2" style="margin-top:6px;">Ôn đúng lúc sắp quên.</h2>
+        <!-- BAND 5 — FULL-BLEED 03 · QUIZ & MASTERY SANCTUARY (OWN FULL-WIDTH CHAPTER!) -->
+        <article class="feature-card s3-band s3-band--quiz v4-band" data-code="QUIZ">
+          <div class="s3-bg-layer s3-bg-layer--img s3-bg-layer--quiz" data-parallax="0.06" aria-hidden="true"></div>
+          <div class="s3-quiz-scrim" aria-hidden="true"></div>
+
+          <div class="s3-inner s3-split v4-reveal">
+            <div class="s3-copy">
+              <span class="s3-kicker s3-kicker--blue">03 · QUIZ &amp; MASTERY</span>
+              <h2 class="s3-h2">Ôn đúng lúc<br>bạn sắp quên.</h2>
+              <p class="s3-lead">Làm Quiz tốc độ bằng phím 1–4. Hệ thống giãn cách SM-2 tự động xếp lịch ôn lại những từ bạn còn yếu.</p>
+              <div><a href="/app/quiz" class="s3-btn-teal">Làm Quiz Ngay →</a></div>
             </div>
 
             <div class="s3-quiz-box" id="v4PreviewQuiz">
@@ -249,60 +243,63 @@
                 <button type="button" class="v4-quiz-opt" data-preview-opt="no">[2] Xóa dữ liệu cũ</button>
                 <button type="button" class="v4-quiz-opt" data-preview-opt="no">[3] Biên dịch mã nguồn</button>
               </div>
-              <span class="v4-quiz-preview__fb" id="v4PreviewQuizFb">✓ Chính xác · +12 XP · Ôn lại sau 4 ngày</span>
-            </div>
-
-            <div>
-              <a href="/app/quiz" class="s3-btn-teal">Làm Quiz Ngay →</a>
+              <span class="v4-quiz-preview__fb" id="v4PreviewQuizFb">✓ Chính xác · +12 XP · Lịch ôn SM-2 tiếp theo: 4 ngày</span>
             </div>
           </div>
         </article>
 
       </div>
-    </section>
+    </div>
 
-    <!-- 04 · TRẠI LỬA RỪNG TUYẾT — BORDERLESS 4 HEROES CAMPFIRE -->
-    <section class="s3-container v4-reveal" aria-labelledby="v4HeroesHeading">
-      <div class="s3-realm s3-realm--campfire">
-        <div class="s3-campfire-stage">
-          <canvas id="s3CampfireCanvas" class="s3-stage-canvas" width="1920" height="760" aria-hidden="true"></canvas>
-          <div class="s3-campfire-head">
-            <span class="s3-kicker s3-kicker--emerald">04 · 4 LỚP ANH HÙNG</span>
-            <h2 class="s3-h2" id="v4HeroesHeading">Chọn anh hùng đồng hành.</h2>
-          </div>
-        </div>
+    <!-- BAND 6: FULL-BLEED 04 · 4 LỚP NHÂN VẬT SNOWY CAMPFIRE CLEARING -->
+    <section class="s3-band s3-band--campfire v4-band" aria-labelledby="v4HeroesHeading">
+      <div class="s3-bg-layer" data-parallax="0.05" aria-hidden="true">
+        <canvas id="s3CampfireCanvas" class="s3-stage-canvas" width="1920" height="920"></canvas>
+      </div>
+      <div class="s3-campfire-scrim" aria-hidden="true"></div>
 
+      <div class="s3-inner s3-campfire-top v4-reveal">
+        <span class="s3-kicker s3-kicker--emerald">04 · 4 LỚP NHÂN VẬT</span>
+        <h2 class="s3-h2" id="v4HeroesHeading">Chọn anh hùng của bạn.</h2>
+        <p class="s3-lead">Mỗi lớp có hoạt ảnh chiến đấu &amp; bộ kỹ năng riêng.</p>
+      </div>
+
+      <div class="s3-campfire-spacer" aria-hidden="true"></div>
+
+      <div class="s3-inner v4-reveal">
         <div class="s3-campfire-dock" role="group" aria-label="Chọn lớp nhân vật">
           <button type="button" class="s3-hero-pick-card is-active" data-hero-pick="warrior" aria-pressed="true">
             <strong>WARRIOR</strong>
-            <small>Kiếm &amp; Khiên · Phá Giáp</small>
+            <small>Kiếm &amp; Khiên</small>
             <span class="s3-hero-pick-card__state">Đang chọn</span>
           </button>
           <button type="button" class="s3-hero-pick-card" data-hero-pick="archer" aria-pressed="false">
             <strong>ARCHER</strong>
-            <small>Xạ Thủ · Bắn Đa Tiễn</small>
+            <small>Cung Thủ</small>
             <span class="s3-hero-pick-card__state">Chọn</span>
           </button>
           <button type="button" class="s3-hero-pick-card" data-hero-pick="lancer" aria-pressed="false">
             <strong>LANCER</strong>
-            <small>Thương Kỵ · Phòng Thủ</small>
+            <small>Thương Kỵ</small>
             <span class="s3-hero-pick-card__state">Chọn</span>
           </button>
           <button type="button" class="s3-hero-pick-card" data-hero-pick="arcane_mage" aria-pressed="false">
             <strong>MAGE</strong>
-            <small>Pháp Sư · Combo Phép</small>
+            <small>Pháp Sư</small>
             <span class="s3-hero-pick-card__state">Chọn</span>
           </button>
         </div>
       </div>
     </section>
 
-    <!-- FULL-BLEED AURORA WINTER KINGDOM HORIZON (SEAMLESS & BORDERLESS!) -->
-    <section class="s3-aurora-horizon v4-reveal" aria-labelledby="v4FinalHeading">
-      <canvas id="s3AuroraCanvas" class="s3-stage-canvas" width="1920" height="1120" aria-hidden="true"></canvas>
+    <!-- BAND 7: FULL-BLEED AURORA WINTER KINGDOM HORIZON & V4 FINALE -->
+    <section class="s3-band s3-band--aurora v4-band" aria-labelledby="v4FinalHeading">
+      <div class="s3-bg-layer" data-parallax="0.05" aria-hidden="true">
+        <canvas id="s3AuroraCanvas" class="s3-stage-canvas" width="1920" height="1120"></canvas>
+      </div>
 
-      <div class="s3-aurora-inner">
-        <div class="s3-aurora-pill-wrap">
+      <div class="s3-inner s3-aurora-inner v4-reveal">
+        <div class="s3-aurora-head">
           <span class="s3-kicker">✨ VƯƠNG QUỐC CỰC QUANG</span>
         </div>
 
@@ -324,9 +321,9 @@
         </div>
 
         <div class="s3-aurora-cta">
-          <h2 id="v4FinalHeading">Bước vào Vương Quốc Từ Vựng!</h2>
-          <p>Học từ vựng, đấu Boss và thăng cấp cùng 4 anh hùng mùa Đông.</p>
-          <a href="/app/minigame" class="s3-btn-teal">Bắt Đầu Miễn Phí →</a>
+          <h2 id="v4FinalHeading">Sẵn sàng ra trận?</h2>
+          <p>Chơi miễn phí ngay trên trình duyệt &amp; di động.</p>
+          <a href="/app/minigame" class="s3-btn-primary">Bắt Đầu Miễn Phí →</a>
         </div>
       </div>
     </section>
