@@ -253,9 +253,9 @@
     }
 
     const backlogEl = document.getElementById('backlogHeroNotice');
-    if (backlogEl && reg()?.BACKLOG_HEROES) {
-      backlogEl.innerHTML = `<strong><i class="bi bi-info-circle"></i> Backlog Nhân Vật Tạm Hoãn (Không đưa vào bản public):</strong>` +
-        reg().BACKLOG_HEROES.map((b) => `<div>• <strong>${window.appApi.escapeHtml(b.name)}</strong> (${b.status}): ${window.appApi.escapeHtml(b.reason)}</div>`).join('');
+    if (backlogEl) {
+      backlogEl.hidden = true;
+      backlogEl.innerHTML = '';
     }
   }
 

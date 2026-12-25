@@ -424,7 +424,8 @@
 
   function getActiveClueText(){
     const entry = getActiveCoreEntry();
-    const baseClue = entry?.clueText || state.runtime?.activeClueText || state.runtime?.clueText || state.runtime?.clue || 'Tìm topic words để mở clue rồi đoán core word.';
+    const rawClue = entry?.clueText || state.runtime?.activeClueText || state.runtime?.clueText || state.runtime?.clue || 'Tìm topic words để mở clue rồi đoán core word.';
+    const baseClue = String(rawClue).replace(/^[\s,·;:-]+/, '').trim() || 'Tìm topic words để mở clue rồi đoán core word.';
     if (!state.meaningHintShown) return baseClue;
     const word = getActiveCoreWord();
     const wordLen = getActiveCoreWordLength();
@@ -749,9 +750,11 @@
     const stage = state.stage || {};
     const rules = getEffectiveChapterRules();
     const timerChip = rules.timeSec > 0 ? `${rules.timeSec}s / turn` : 'Practice ∞';
+    const boardRows = state.board?.length || stage.boardRows || 5;
+    const boardCols = state.board?.[0]?.length || stage.boardCols || 7;
     document.getElementById('stageChipRow').innerHTML = `
       <span class="raid-chip">Stage ${stage.stageId || stageId} · Ch.${stage.chapterNo || 1}</span>
-      <span class="raid-chip">${stage.boardRows || 5} x ${stage.boardCols || 5}</span>
+      <span class="raid-chip">${boardRows} x ${boardCols}</span>
       <span class="raid-chip">${timerChip}</span>
       <span class="raid-chip">${window.appApi.escapeHtml(stage.difficulty || 'NORMAL')}</span>`;
   }
@@ -3495,7 +3498,11 @@
     }
 
     try{
-      state.stage = await window.appApi.getStageDetail(stageId);
+      const fetchedStage = await window.appApi.getStageDetail(stageId);
+      if (!fetchedStage || typeof fetchedStage !== 'object' || (!fetchedStage.stageId && !fetchedStage.name)) {
+        throw new Error('Offline stage fallback');
+      }
+      state.stage = fetchedStage;
     }catch(error){
       const regStage = window.RaidRegistry?.getStage?.(stageId);
       const bossLabelMap = { crabby: 'Crabby', fierce: 'Fierce Tooth', totem1: 'Totem Head I', cannon: 'Cannon Golem', captain: 'Captain Clown Nose' };
@@ -3529,7 +3536,11 @@
     }
 
     try{
-      state.runtime = await window.appApi.getStageRuntime(stageId);
+      const fetchedRuntime = await window.appApi.getStageRuntime(stageId);
+      if (!fetchedRuntime || typeof fetchedRuntime !== 'object' || (!fetchedRuntime.coreWord && !Array.isArray(fetchedRuntime.coreWords) && !Array.isArray(fetchedRuntime.board))) {
+        throw new Error('Offline runtime fallback');
+      }
+      state.runtime = fetchedRuntime;
     }catch(error){
       state.runtime = {
         coreWord: 'LEARN',

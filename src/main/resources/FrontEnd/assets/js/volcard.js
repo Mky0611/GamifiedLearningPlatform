@@ -468,9 +468,27 @@
 
     try {
       const topics = await window.appApi.getVolcardTopics();
-      state.topics = Array.isArray(topics) && topics.length ? topics : FALLBACK_TOPICS;
-      state.backendSource = 'sql';
-      showNotice('', '');
+      if (Array.isArray(topics) && topics.length) {
+        state.topics = topics;
+        state.backendSource = 'sql';
+        showNotice('', '');
+      } else if (window.appApi?.isBackendConnected?.()) {
+        state.topics = [];
+        state.sets = [];
+        state.cards = [];
+        state.loading = false;
+        state.backendSource = 'error';
+        updateServerBadge();
+        showNotice('danger', '<strong>Lỗi tải từ SQL Server:</strong> Không nhận được danh sách chủ đề.');
+        renderTopics();
+        renderSets();
+        renderCard();
+        return;
+      } else {
+        state.topics = FALLBACK_TOPICS;
+        state.backendSource = 'demo';
+        showNotice('preview', '<strong>Chế độ Demo ngoại tuyến:</strong> Máy chủ SQL chưa chạy, đang hiển thị bộ từ mẫu để xem trước.');
+      }
     } catch (err) {
       if (window.appApi?.isBackendConnected?.()) {
         state.topics = [];
@@ -503,8 +521,24 @@
       state.sets = [{ vocabularySetId: topicId * 100 + 1, title: 'Demo Starter Pack', totalWords: FALLBACK_CARDS.length, languageCode: 'en', difficulty: 'Practitioner', description: 'Bộ thẻ mẫu ngoại tuyến' }];
     } else {
       try {
-        state.sets = await window.appApi.getVolcardSets(topicId);
-        state.backendSource = 'sql';
+        const fetchedSets = await window.appApi.getVolcardSets(topicId);
+        if (Array.isArray(fetchedSets) && fetchedSets.length) {
+          state.sets = fetchedSets;
+          state.backendSource = 'sql';
+        } else if (window.appApi?.isBackendConnected?.()) {
+          state.sets = [];
+          state.cards = [];
+          state.loading = false;
+          state.backendSource = 'error';
+          updateServerBadge();
+          showNotice('danger', '<strong>Lỗi tải bộ từ:</strong> Không có bộ từ vựng cho chủ đề này.');
+          renderSets();
+          renderCard();
+          return;
+        } else {
+          state.sets = [{ vocabularySetId: topicId * 100 + 1, title: 'Demo Starter Pack', totalWords: FALLBACK_CARDS.length, languageCode: 'en', difficulty: 'Practitioner', description: 'Bộ thẻ mẫu ngoại tuyến' }];
+          state.backendSource = 'demo';
+        }
       } catch (err) {
         if (window.appApi?.isBackendConnected?.()) {
           state.sets = [];
