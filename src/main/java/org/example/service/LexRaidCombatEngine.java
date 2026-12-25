@@ -226,8 +226,11 @@ public class LexRaidCombatEngine {
                     : rawDmg;
         }
 
-        // Tick down remaining status durations on boss
+        // Tick down remaining status durations on boss (preserve persistent gauges like ascension_gauge)
         freshStatuses.entrySet().removeIf(entry -> {
+            if ("ascension_gauge".equals(entry.getKey())) {
+                return false;
+            }
             int next = (entry.getValue() != null ? entry.getValue() : 0) - 1;
             if (next <= 0) {
                 return true;

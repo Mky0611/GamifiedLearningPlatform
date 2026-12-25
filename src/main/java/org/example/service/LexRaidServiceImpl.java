@@ -64,6 +64,13 @@ public class LexRaidServiceImpl implements LexRaidService {
     @Autowired(required = false)
     private RewardTransactionRepository rewardTransactionRepository;
 
+    @Autowired(required = false)
+    private AscensionTowerRunRepository ascensionTowerRunRepository;
+
+    public void setAscensionTowerRunRepository(AscensionTowerRunRepository ascensionTowerRunRepository) {
+        this.ascensionTowerRunRepository = ascensionTowerRunRepository;
+    }
+
     public LexRaidServiceImpl(
             StageRepository stageRepository,
             StageObjectiveRepository stageObjectiveRepository,
@@ -742,6 +749,20 @@ public class LexRaidServiceImpl implements LexRaidService {
             }
         }
 
+        // V2: Holy Paladin Ascended Form bonus (+35% damage while ascended_turns > 0) & server-side gauge charge
+        if (valid) {
+            if (bossStatuses.getOrDefault("ascended_turns", 0) > 0) {
+                totalDamage = Math.max(totalDamage + 1, (int) Math.round(totalDamage * 1.35));
+            } else {
+                int gaugeDelta = 15;
+                if (length >= 6) gaugeDelta += 10;
+                if (morph.verified()) gaugeDelta += 20;
+                if (solvedCoreCandidate) gaugeDelta += 35;
+                int nextGauge = Math.min(100, bossStatuses.getOrDefault("ascension_gauge", 0) + gaugeDelta);
+                bossStatuses.put("ascension_gauge", nextGauge);
+            }
+        }
+
         int manaAfter = valid ? balanceConfig.applyManaGainWithCap(currentMana, rawManaGain) : currentMana;
         int manaGain = Math.max(0, manaAfter - currentMana);
         int cluePoints = valid ? Math.max(1, length / 3) : 0;
@@ -1226,6 +1247,202 @@ public class LexRaidServiceImpl implements LexRaidService {
                 .bossMechanicHint(skillSessionDto.getBossMechanicHint())
                 .bossMechanicEvent(skillBossMechanicEvent)
                 .session(skillSessionDto)
+                .build();
+    }
+
+    @Override
+    @Transactional
+    public LexRaidAscendUltimateResultDto ascendUltimate(Long raidSessionId, LexRaidAscendUltimateRequest request) {
+        if (request == null || request.getUserId() == null) {
+            throw new IllegalArgumentException("Thieu userId hoac actionId khi kich hoat Thanh Ky Si.");
+        }
+        String actionId = requireActionId(request.getActionId(), "kich hoat Thanh Ky Si");
+        if (actionId.length() > 64) {
+            throw new IllegalArgumentException("actionId toi da 64 ky tu.");
+        }
+        RaidSession raidSession = findSessionForUpdate(raidSessionId);
+        verifySessionOwner(raidSession, request.getUserId(), true);
+        ensureCombatFieldsInitialized(raidSession);
+
+        // DB-backed idempotency check BEFORE isSessionClosed so retrying a terminal ultimate replays safely
+        if (skillCastEventRepository != null) {
+            Optional<SkillCastEvent> dupEvent = skillCastEventRepository
+                    .findByRaidSessionRaidSessionIdAndActionId(raidSessionId, actionId);
+            if (dupEvent.isPresent()) {
+                SkillCastEvent ev = dupEvent.get();
+                Map<String, Integer> stNow = combatEngine.parseIntMap(raidSession.getBossStatusesJson());
+                return LexRaidAscendUltimateResultDto.builder()
+                        .accepted(Boolean.TRUE.equals(ev.getIsValid()))
+                        .replayed(true)
+                        .actionId(actionId)
+                        .heroCode(ev.getHeroCode())
+                        .skillCode(ev.getSkillCode())
+                        .damageDealt(defaultIfNull(ev.getDamageDealt(), 0))
+                        .shieldDamage(defaultIfNull(ev.getShieldDamage(), 0))
+                        .ascendedTurnsLeft(stNow.getOrDefault("ascended_turns", 0))
+                        .ascensionGaugeAfter(stNow.getOrDefault("ascension_gauge", 0))
+                        .bossHpRemaining(raidSession.getBossHpRemaining())
+                        .bossShieldRemaining(raidSession.getBossShieldRemaining())
+                        .raidStatus(raidSession.getStatus())
+                        .waveAdvanced(false)
+                        .waveIndex(raidSession.getWaveIndex())
+                        .rejectionReason(ev.getRejectionReason())
+                        .session(toSessionDto(raidSession))
+                        .build();
+            }
+        }
+
+        if (closeIfExpired(raidSession) || isSessionClosed(raidSession)) {
+            return LexRaidAscendUltimateResultDto.builder()
+                    .accepted(false)
+                    .replayed(false)
+                    .actionId(actionId)
+                    .heroCode(blankToNull(raidSession.getHeroCode()) != null ? raidSession.getHeroCode() : "warrior")
+                    .skillCode("holy_paladin_ascension")
+                    .damageDealt(0)
+                    .shieldDamage(0)
+                    .ascendedTurnsLeft(0)
+                    .ascensionGaugeAfter(0)
+                    .bossHpRemaining(raidSession.getBossHpRemaining())
+                    .bossShieldRemaining(raidSession.getBossShieldRemaining())
+                    .raidStatus(raidSession.getStatus())
+                    .waveAdvanced(false)
+                    .waveIndex(raidSession.getWaveIndex())
+                    .rejectionReason("Session da ket thuc, khong the kich hoat Thanh Ky Si.")
+                    .session(toSessionDto(raidSession))
+                    .build();
+        }
+
+        Map<String, Integer> bossStatuses = combatEngine.parseIntMap(raidSession.getBossStatusesJson());
+        int sessionGauge = bossStatuses.getOrDefault("ascension_gauge", 0);
+        int towerFloorBonus = 0;
+        int ascendedTurns = 3;
+        AscensionTowerRun linkedTowerRun = null;
+
+        if (request.getTowerRunId() != null && ascensionTowerRunRepository != null) {
+            Optional<AscensionTowerRun> runOpt = ascensionTowerRunRepository.findByIdForUpdate(request.getTowerRunId());
+            if (runOpt.isPresent()) {
+                AscensionTowerRun run = runOpt.get();
+                Long runOwnerId = run.getUser() != null ? run.getUser().getUserId() : null;
+                if (!Objects.equals(runOwnerId, request.getUserId())) {
+                    throw new SecurityException("Ban khong so huu luot Thap Vo Tan nay.");
+                }
+                linkedTowerRun = run;
+                sessionGauge = Math.max(sessionGauge, defaultIfNull(run.getAscensionGauge(), 0));
+                towerFloorBonus = Math.max(1, defaultIfNull(run.getCurrentFloor(), 1)) * 4;
+                List<String> blessings = AscensionTowerServiceImpl.parseBlessings(run.getActiveBlessingsJson());
+                if (blessings.contains("PALADIN_BLESSING")) {
+                    ascendedTurns = 4;
+                }
+            }
+        }
+
+        // Authoritative gauge check: requires 100% gauge OR combo >= 3 OR >= 2 topic words solved
+        boolean gaugeReady = sessionGauge >= 100
+                || defaultIfNull(raidSession.getComboCount(), 0) >= 3
+                || defaultIfNull(raidSession.getTopicWordsSolved(), 0) >= 2;
+
+        String heroCode = blankToNull(raidSession.getHeroCode()) != null ? raidSession.getHeroCode() : "warrior";
+        if (!gaugeReady) {
+            return LexRaidAscendUltimateResultDto.builder()
+                    .accepted(false)
+                    .replayed(false)
+                    .actionId(actionId)
+                    .heroCode(heroCode)
+                    .skillCode("holy_paladin_ascension")
+                    .damageDealt(0)
+                    .shieldDamage(0)
+                    .ascendedTurnsLeft(bossStatuses.getOrDefault("ascended_turns", 0))
+                    .ascensionGaugeAfter(sessionGauge)
+                    .bossHpRemaining(raidSession.getBossHpRemaining())
+                    .bossShieldRemaining(raidSession.getBossShieldRemaining())
+                    .raidStatus(raidSession.getStatus())
+                    .waveAdvanced(false)
+                    .waveIndex(raidSession.getWaveIndex())
+                    .rejectionReason("Can sac du 100% Thanh Thang Hoa (hien tai " + sessionGauge + "%) hoac dat Combo x3.")
+                    .session(toSessionDto(raidSession))
+                    .build();
+        }
+
+        int prevWave = defaultIfNull(raidSession.getWaveIndex(), 1);
+        int actedRound = defaultIfNull(raidSession.getCurrentRound(), 1);
+        int shieldBefore = defaultIfNull(raidSession.getBossShieldRemaining(), 0);
+        int hpBefore = defaultIfNull(raidSession.getBossHpRemaining(), 0);
+
+        int rawUltimateDamage = 95 + defaultIfNull(raidSession.getComboCount(), 0) * 6 + towerFloorBonus;
+        // Holy Paladin's Judgment of Lexicon shatters all Boss Shield first, then strikes HP cleanly
+        raidSession.setBossShieldRemaining(0);
+        int hpAfter = Math.max(0, hpBefore - rawUltimateDamage);
+        int hpDealt = hpBefore - hpAfter;
+        raidSession.setBossHpRemaining(hpAfter);
+        raidSession.setTotalScore(defaultIfNull(raidSession.getTotalScore(), 0) + rawUltimateDamage * 3);
+
+        bossStatuses.put("ascension_gauge", 0);
+        bossStatuses.put("ascended_turns", ascendedTurns);
+        raidSession.setBossStatusesJson(combatEngine.encodeIntMap(bossStatuses));
+
+        if (linkedTowerRun != null) {
+            linkedTowerRun.setAscensionGauge(0);
+            linkedTowerRun.setAscendedTurnsLeft(ascendedTurns);
+            linkedTowerRun.setUpdatedAt(LocalDateTime.now());
+            ascensionTowerRunRepository.save(linkedTowerRun);
+        }
+
+        List<StageCoreWord> coreWords = raidSession.getStage() != null
+                ? stageCoreWordRepository.findByStageStageIdOrderByRevealOrderAsc(raidSession.getStage().getStageId())
+                : List.of();
+        Set<Long> solvedIds = combatEngine.parseSolvedCoreWordIds(raidSession.getClueProgressJson());
+        boolean bossClearedAllWaves = resolveWaveAdvanceOrWin(raidSession, coreWords, solvedIds, null);
+        boolean waveAdvanced = !bossClearedAllWaves && defaultIfNull(raidSession.getWaveIndex(), 1) > prevWave;
+
+        User user = raidSession.getGameSession() != null ? raidSession.getGameSession().getUser() : null;
+        if (skillCastEventRepository != null && user != null) {
+            SkillCastEvent ev = new SkillCastEvent();
+            ev.setRaidSession(raidSession);
+            ev.setUser(user);
+            ev.setActionId(actionId);
+            ev.setRoundNo(Math.max(1, actedRound));
+            ev.setWaveIndex(defaultIfNull(raidSession.getWaveIndex(), 1));
+            ev.setHeroCode(heroCode);
+            ev.setSkillCode("holy_paladin_ascension");
+            ev.setSkillLevel(1);
+            ev.setManaCost(0);
+            ev.setDamageDealt(hpDealt);
+            ev.setShieldDamage(shieldBefore);
+            ev.setHealValue(0);
+            ev.setStatusApplied("ascended_turns");
+            ev.setIsValid(true);
+            skillCastEventRepository.save(ev);
+        }
+
+        List<String> grantedMilestones = List.of();
+        if (bossClearedAllWaves) {
+            persistRound(combatEngine.buildNonCounterRound(
+                    raidSession, actedRound, "FINISHED", 0, hpDealt + shieldBefore, 0, "ASCEND_ULTIMATE_VICTORY"));
+            grantedMilestones = finalizeGameSessionAndAward(raidSession, WON, null);
+        } else if (waveAdvanced) {
+            raidSession.setZeroManaCastsTurn(0);
+            persistRound(combatEngine.buildNonCounterRound(
+                    raidSession, actedRound, "RESOLVED", 0, hpDealt + shieldBefore, 0, "ASCEND_ULTIMATE_WAVE_CLEARED"));
+        }
+
+        raidSessionRepository.save(raidSession);
+        return LexRaidAscendUltimateResultDto.builder()
+                .accepted(true)
+                .replayed(false)
+                .actionId(actionId)
+                .heroCode(heroCode)
+                .skillCode("holy_paladin_ascension")
+                .damageDealt(hpDealt)
+                .shieldDamage(shieldBefore)
+                .ascendedTurnsLeft(ascendedTurns)
+                .ascensionGaugeAfter(0)
+                .bossHpRemaining(raidSession.getBossHpRemaining())
+                .bossShieldRemaining(raidSession.getBossShieldRemaining())
+                .raidStatus(raidSession.getStatus())
+                .waveAdvanced(waveAdvanced)
+                .waveIndex(raidSession.getWaveIndex())
+                .session(toSessionDto(raidSession, grantedMilestones))
                 .build();
     }
 

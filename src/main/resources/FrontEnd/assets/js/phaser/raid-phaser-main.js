@@ -56,6 +56,8 @@
           battle.events.emit('set-battle-state', next || {});
           if (next && next.playSkill) battle.events.emit('play-skill-sequence', next);
           else if (next && next.playAttack) battle.events.emit('play-attack-sequence', next);
+          if (next && next.playDodge) battle.events.emit('play-dodge-sequence', next);
+          if (next && typeof next.ascendedActive === 'boolean') battle.events.emit('set-ascended-form', next);
           if (next && next.playBossTurn) battle.events.emit('play-boss-turn-sequence', next);
           if (next && next.playBossDeath) battle.events.emit('play-boss-death-sequence', next);
           if (next && next.playBossSpawn) battle.events.emit('play-boss-spawn-sequence', next);

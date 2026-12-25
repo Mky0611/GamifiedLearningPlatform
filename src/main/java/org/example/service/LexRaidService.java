@@ -28,6 +28,9 @@ public interface LexRaidService {
     default LexRaidActionResultDto endTurn(Long raidSessionId, LexRaidEndTurnRequest request) {
         throw new UnsupportedOperationException("endTurn not implemented");
     }
+    default LexRaidAscendUltimateResultDto ascendUltimate(Long raidSessionId, LexRaidAscendUltimateRequest request) {
+        throw new UnsupportedOperationException("ascendUltimate not implemented");
+    }
     default java.util.Map<String, Object> lookupWordMeaning(String word) {
         return java.util.Map.of("valid", false);
     }

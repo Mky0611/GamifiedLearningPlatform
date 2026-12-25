@@ -2440,6 +2440,7 @@
     updateRaidRenderer({ playBossDeath: true });
     playFrameMonster(state.bossTheme, 'hit', 500);
     renderStatus(`Đợt ${state.waveIndex}/${state.totalWaves} hoàn tất! Quái vật tiếp theo đang tiến vào...`, "success");
+    window.dispatchEvent(new CustomEvent('glp:tower-floor-cleared', { detail: { waveIndex: state.waveIndex } }));
 
     await new Promise(resolve => setTimeout(resolve, 950));
 
@@ -2483,6 +2484,7 @@
     updateRaidRenderer({ playBossDeath: true });
     playFrameMonster(state.bossTheme, 'hit', 500);
     renderStatus("Quái vật cuối cùng đã bị hạ gục! Chiến thắng!", "success");
+    window.dispatchEvent(new CustomEvent('glp:tower-floor-cleared', { detail: { waveIndex: state.waveIndex, victory: true } }));
 
     await new Promise(resolve => setTimeout(resolve, 1100));
 
@@ -2701,6 +2703,9 @@
       };
       recordWordJournal(wordEntry);
       renderWordFeedback(wordEntry);
+      window.dispatchEvent(new CustomEvent('glp:raid-word-submitted', {
+        detail: { word, morphologyVerified: Boolean(backendResult?.morphologyVerified), coreSolved }
+      }));
 
       if(!state.raidSessionId && !movedCoreFromSubmit && !coreSolved){
         nextReveal();
@@ -2872,6 +2877,9 @@
           };
           recordWordJournal(solvedEntry);
           renderWordFeedback(solvedEntry);
+          window.dispatchEvent(new CustomEvent('glp:raid-word-submitted', {
+            detail: { word: guess, morphologyVerified: false, coreSolved: true }
+          }));
 
           syncRendererState({
             playAttack: true,
@@ -2960,6 +2968,9 @@
         };
         recordWordJournal(solvedEntry);
         renderWordFeedback(solvedEntry);
+        window.dispatchEvent(new CustomEvent('glp:raid-word-submitted', {
+          detail: { word: target, morphologyVerified: false, coreSolved: true }
+        }));
         state.lexicalUnlocked = true;
         state.score += 65;
         state.previewMana = Math.min(state.maxPreviewMana, state.previewMana + 2);
@@ -3195,7 +3206,11 @@
   }
 
   function playSwingSfx(){
-    if (!state.soundEnabled || typeof Audio === 'undefined') return;
+    if (!state.soundEnabled) return;
+    if (window.LexRaidSound && typeof window.LexRaidSound.playAttackSlash === 'function') {
+      try { window.LexRaidSound.playAttackSlash(state.combo || 1); } catch (_) {}
+    }
+    if (typeof Audio === 'undefined') return;
     try {
       if (!state.swingAudio) {
         state.swingAudio = new Audio('/ui/assets/audio/fx-slash-swing.wav');
@@ -3976,6 +3991,39 @@
         }
       };
     }
+
+    // Public arena bridge for Ascension Tower & Holy Paladin Cutscene Director
+    window.__LEX_RAID_ARENA_BRIDGE__ = {
+      getSessionId: () => state.raidSessionId || null,
+      getUnitCode: () => state.unitCode || 'warrior',
+      getBossInfo: () => ({
+        name: document.getElementById('bossName')?.textContent?.trim() || state.stage?.boss?.name || 'Boss',
+        portrait: window.RaidPhaserConfig?.bosses?.[state.bossTheme]?.portrait || '/ui/assets/ui/avatars/portrait-boss-captain.png'
+      }),
+      notify: (msg, tone = 'info') => renderStatus(msg, tone),
+      playDodge: () => {
+        if (state.renderer && typeof state.renderer.setState === 'function') {
+          state.renderer.setState({ playDodge: true });
+        }
+      },
+      setAscendedVisual: (active, turnsLeft) => {
+        if (state.renderer && typeof state.renderer.setState === 'function') {
+          state.renderer.setState({ ascendedActive: Boolean(active), turnsLeft: Number(turnsLeft || 0) });
+        }
+      },
+      applyAscendedUltimateResult: ({ damage = 95, turnsLeft = 3 } = {}) => {
+        if (state.renderer && typeof state.renderer.setState === 'function') {
+          state.renderer.setState({ ascendedActive: true, turnsLeft });
+        }
+        if (!state.raidSessionId && !state.finished) {
+          state.bossShield = 0;
+          state.bossHp = Math.max(1, Number(state.bossHp || 100) - Number(damage || 95));
+          state.score = Number(state.score || 0) + Number(damage || 95) * 4;
+          fillBars();
+        }
+        renderStatus(`⚔️ Thiên Phạt Trảm gây ${damage} sát thương Thánh Quang! Duy trì dạng Thánh Kỵ Sĩ (${turnsLeft} lượt).`, 'success');
+      }
+    };
   }
 
   document.addEventListener('DOMContentLoaded', init);

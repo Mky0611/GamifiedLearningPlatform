@@ -61,6 +61,9 @@
     let isSupportCast = false;
     let currentProfile = 'MELEE_SLASH';
     let bossTurnTimer = 0;
+    let dodgeTimer = 0;
+    let ascendedActive = false;
+    let ascendedTurnsLeft = 0;
     let slashFxClock = 0;
     let slashFxActive = false;
     let activeFloatingLabel = '';
@@ -130,8 +133,31 @@
         }
       }
 
-      const heroX = (cfg.heroX || 300) + Number(heroCfg.battleOffsetX || 0) + lungeOffset;
+      let dodgeOffset = 0;
+      if (dodgeTimer > 0) {
+        dodgeTimer = Math.max(0, dodgeTimer - dt);
+        const dPhase = 1 - (dodgeTimer / 460);
+        dodgeOffset = isReduced() ? 0 : -Math.round(Math.sin(dPhase * Math.PI) * 76);
+        if (dodgeTimer === 0 && lungeTimer === 0 && bossTurnTimer === 0) {
+          state.heroMode = 'idle';
+          activeHeroLabel = '';
+        }
+      }
+
+      const heroX = (cfg.heroX || 300) + Number(heroCfg.battleOffsetX || 0) + lungeOffset + dodgeOffset;
       const bossX = (cfg.bossX || 660) + bossOffset;
+
+      if (ascendedActive) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(heroX, groundY - 4, 62, 16, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.22)';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+        ctx.stroke();
+        ctx.restore();
+      }
 
       ctx.beginPath();
       ctx.ellipse(heroX, groundY + 2, 48 * Number(heroCfg.shadowScale || 1.3), 8, 0, 0, Math.PI * 2);
@@ -267,12 +293,21 @@
         }
       }
 
-      if (activeHeroLabel && bossTurnTimer > 0) {
+      if (activeHeroLabel && (bossTurnTimer > 0 || dodgeTimer > 0)) {
         ctx.save();
         ctx.font = 'bold 18px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#fca5a5';
+        ctx.fillStyle = dodgeTimer > 0 ? '#7dd3fc' : '#fca5a5';
         ctx.fillText(activeHeroLabel, heroX, groundY - 108);
+        ctx.restore();
+      }
+
+      if (ascendedActive) {
+        ctx.save();
+        ctx.font = 'bold 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fef08a';
+        ctx.fillText(`★ THÁNH KỴ SĨ${ascendedTurnsLeft > 0 ? ` (${ascendedTurnsLeft}T)` : ''}`, heroX, groundY - 128);
         ctx.restore();
       }
 
@@ -348,13 +383,24 @@
           bossFrame = 0;
           activeHeroLabel = Number(next.bossDamage || 0) > 0 ? `-${Number(next.bossDamage)} HP` : '';
         }
+        if (next && next.playDodge) {
+          dodgeTimer = isReduced() ? 220 : 460;
+          state.heroMode = 'guard';
+          activeHeroLabel = 'EVADE!';
+        }
+        if (next && typeof next.ascendedActive === 'boolean') {
+          ascendedActive = Boolean(next.ascendedActive);
+          ascendedTurnsLeft = Number(next.turnsLeft || 0);
+        }
         if (next && next.resetActors) {
           lungeTimer = 0;
           lungeOffset = 0;
           bossTurnTimer = 0;
+          dodgeTimer = 0;
           isSupportCast = false;
           slashFxActive = false;
           activeFloatingLabel = '';
+          activeHeroLabel = '';
           state.heroMode = 'idle';
           state.bossMode = 'idle';
         }

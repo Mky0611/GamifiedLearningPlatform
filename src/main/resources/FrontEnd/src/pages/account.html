@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="/ui/assets/css/tiny-swords-9slice.css">
   <link rel="stylesheet" href="/ui/assets/css/account.css">
   <link rel="stylesheet" href="/ui/assets/css/christmas-festival.css">
+  <link rel="stylesheet" href="/ui/assets/css/ascension-cutscene.css">
   <script>(function(){try{var t=localStorage.getItem('glp.theme');if(t!=='daylight'&&t!=='moonlight'){t=matchMedia('(prefers-color-scheme: dark)').matches?'moonlight':'daylight'}var d=document.documentElement;d.dataset.theme=t;d.dataset.preferredTheme=t;d.dataset.season='christmas';var m=localStorage.getItem('glp.reducedMotion');d.dataset.motion=(m==='reduced'||(m!=='full'&&matchMedia('(prefers-reduced-motion: reduce)').matches))?'reduced':'full';}catch(e){}})();</script>
   <script defer src="/ui/assets/js/theme-system.js"></script>
 </head>
@@ -159,6 +160,7 @@
                 <a href="/app/minigame" id="goBattleBtn" class="ts-btn-red ts-btn--compact">Đấu Boss</a>
                 <a href="/app/auth" class="ts-btn-blue ts-btn--compact" id="authActionBtn">Tài khoản</a>
               </div>
+              <button type="button" id="playPaladinHeroShowcaseBtn" class="pixel-chip-btn dummy-cutscene-btn" style="width:100%;justify-content:center;margin-top:8px"><i class="bi bi-stars" aria-hidden="true"></i> Xem Thăng Hoa Thánh Kỵ Sĩ (18s)</button>
               <button class="pixel-chip-btn v5-reset-demo-btn" id="resetDemoProgBtn" type="button"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Đặt lại Tiến trình Demo</button>
               <div class="hall-attribution-note">UI Icons: Byte Progression Kit (Oğuzhan Girgin, CC-BY-4.0)</div>
             </div>
@@ -225,6 +227,7 @@
                   <strong id="trainingHeroLabel">Sa bàn Hình Nộm: Knight vs Crabby</strong>
                   <div class="training-stage-actions">
                     <span class="training-badge">Thử Chiêu · Không tính thưởng</span>
+                    <button class="pixel-chip-btn dummy-cutscene-btn" id="playPaladinCutsceneDummyBtn" type="button"><i class="bi bi-stars" aria-hidden="true"></i> Cutscene Thánh Kỵ Sĩ (18s)</button>
                     <button class="pixel-chip-btn" id="replayDummyBtn" type="button"><i class="bi bi-play-fill"></i> Phát lại chiêu</button>
                   </div>
                 </div>
@@ -292,6 +295,8 @@
   <script defer src="/ui/assets/js/christmas-festival.js"></script>
   <script defer src="/ui/assets/js/api.js"></script>
   <script defer src="/ui/assets/js/phaser/raid-config.js"></script>
+  <script defer src="/ui/assets/js/raid-sound.js"></script>
+  <script defer src="/ui/assets/js/phaser/cutscene-director.js"></script>
   <script defer src="/ui/assets/js/raid-registry.js"></script>
   <script defer src="/ui/assets/js/progression-store.js"></script>
   <script defer src="/ui/assets/js/account.js"></script>

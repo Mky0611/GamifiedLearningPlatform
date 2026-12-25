@@ -120,6 +120,15 @@ public class LexRaidController {
                 .data(lexRaidService.endTurn(raidSessionId, request)).build();
     }
 
+    @PostMapping("/sessions/{raidSessionId}/ascend-ultimate")
+    public ApiResponse<LexRaidAscendUltimateResultDto> ascendUltimate(@PathVariable Long raidSessionId,
+                                                                      @Valid @RequestBody LexRaidAscendUltimateRequest request,
+                                                                      Authentication authentication) {
+        request.setUserId(SecurityPrincipalUtils.resolveOwnerUserId(authentication, request.getUserId()));
+        return ApiResponse.<LexRaidAscendUltimateResultDto>builder().success(true).message("Kich hoat Thanh Ky Si thanh cong")
+                .data(lexRaidService.ascendUltimate(raidSessionId, request)).build();
+    }
+
     @ExceptionHandler(SecurityException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public ApiResponse<Void> handleForbidden(SecurityException ex) {

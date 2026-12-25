@@ -47,6 +47,7 @@
   <link rel="stylesheet" href="/ui/assets/css/tiny-swords-9slice.css">
   <link rel="stylesheet" href="/ui/assets/css/minigame.css">
   <link rel="stylesheet" href="/ui/assets/css/christmas-festival.css">
+  <link rel="stylesheet" href="/ui/assets/css/ascension-cutscene.css">
   <script>(function(){try{var t=localStorage.getItem('glp.theme');if(t!=='daylight'&&t!=='moonlight'){t=matchMedia('(prefers-color-scheme: dark)').matches?'moonlight':'daylight'}var d=document.documentElement;d.dataset.theme=t;d.dataset.preferredTheme=t;d.dataset.season='christmas';var q=new URLSearchParams(location.search).get('reducedMotion');var m=localStorage.getItem('glp.reducedMotion');var r=(q==='1'||q==='true')?true:(q==='0'||q==='false')?false:(m==='reduced'?true:(m==='full'?false:matchMedia('(prefers-reduced-motion: reduce)').matches));d.dataset.motion=r?'reduced':'full';}catch(e){}})();</script>
   <script defer src="/ui/assets/js/theme-system.js"></script>
 </head>
@@ -79,10 +80,12 @@
           <div class="raid-mode-switch" role="group" aria-label="Chế độ chơi">
             <button class="pixel-chip-btn is-active" id="modeCampaignBtn" type="button" aria-pressed="true">Campaign</button>
             <button class="pixel-chip-btn" id="modePracticeBtn" type="button" aria-pressed="false">Practice</button>
+            <button class="pixel-chip-btn" id="modeTowerBtn" type="button" aria-pressed="false">Tháp 50 Tầng</button>
           </div>
           <div class="raid-chip-row" id="stageChipRow"></div>
         </div>
       </div>
+      <div class="tower-hud-bar" id="towerHudBar" hidden></div>
     </section>
 
     <section class="raid-layout">
@@ -223,6 +226,17 @@
             <div class="fighter-kv__row"><span>Combo</span><strong id="comboValue">x1</strong></div>
           </div>
         </div>
+        <div class="ascension-strip" id="ascensionActionStrip" aria-label="Thanh Thăng Hoa Thánh Kỵ Sĩ">
+          <div class="ascension-strip__meter">
+            <span class="ascension-strip__label" id="ascensionStatusLabel">Thanh Thăng Hoa</span>
+            <div class="ascension-strip__track"><div class="ascension-strip__fill" id="ascensionGaugeFill"></div></div>
+            <span class="ascension-strip__pct" id="ascensionGaugePct">40%</span>
+          </div>
+          <div class="ascension-strip__actions">
+            <button type="button" class="ascension-btn ascension-btn--dodge" id="quickDodgeBtn" title="Bước né đòn kèm bóng mờ"><i class="bi bi-wind" aria-hidden="true"></i> Né đòn</button>
+            <button type="button" class="ascension-btn ascension-btn--paladin" id="paladinAscendBtn"><i class="bi bi-play-circle-fill" aria-hidden="true"></i> Xem Thánh Kỵ Sĩ (18s)</button>
+          </div>
+        </div>
         <div id="wordFeedbackToast" class="word-feedback-toast" role="status" aria-live="polite"></div>
         <div id="raidStatus" class="raid-status-wrap" role="status" aria-live="polite" aria-atomic="true"></div>
       </section>
@@ -361,6 +375,9 @@
 <script defer src="/ui/assets/js/phaser/cursor-system.js"></script>
 <script defer src="/ui/assets/js/phaser/raid-phaser-main.js"></script>
 <script defer src="/ui/assets/js/raid-phaser-embed.js"></script>
+<script defer src="/ui/assets/js/raid-sound.js"></script>
+<script defer src="/ui/assets/js/phaser/cutscene-director.js"></script>
+<script defer src="/ui/assets/js/ascension-tower.js"></script>
 <script defer src="/ui/assets/js/combat-balance.js"></script>
 <script defer src="/ui/assets/js/encounter-registry.js"></script>
 <script defer src="/ui/assets/js/minigame.js"></script>

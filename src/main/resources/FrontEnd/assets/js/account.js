@@ -1104,6 +1104,17 @@
     document.getElementById('replayDummyBtn')?.addEventListener('click', () => {
       runDummySkill(state.lastDummySkillId, state.lastDummyHeroId);
     });
+    const launchPaladinCutscene = () => {
+      if (window.LexRaidCutsceneDirector) {
+        window.LexRaidCutsceneDirector.play('warrior', {
+          damage: 9999,
+          bossName: 'Hình Nộm Sa Bàn',
+          bossPortrait: '/ui/assets/ui/avatars/portrait-boss-crabby.png'
+        });
+      }
+    };
+    document.getElementById('playPaladinCutsceneDummyBtn')?.addEventListener('click', launchPaladinCutscene);
+    document.getElementById('playPaladinHeroShowcaseBtn')?.addEventListener('click', launchPaladinCutscene);
 
     window.addEventListener('glp:auth-changed', async () => {
       const nowAuth = window.appApi.getAuth();

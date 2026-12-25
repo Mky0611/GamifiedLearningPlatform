@@ -212,6 +212,8 @@
       this.events.on('set-battle-state', this.setBattleState, this);
       this.events.on('play-attack-sequence', this.playAttackSequence, this);
       this.events.on('play-skill-sequence', this.playSkillSequence, this);
+      this.events.on('play-dodge-sequence', this.playDodgeSequence, this);
+      this.events.on('set-ascended-form', this.setAscendedForm, this);
       this.events.on('play-boss-turn-sequence', this.playBossTurnSequence, this);
       this.events.on('play-boss-death-sequence', this.playBossDeathSequence, this);
       this.events.on('play-boss-spawn-sequence', this.playBossSpawnSequence, this);
@@ -1951,6 +1953,86 @@
           ease: 'Back.Out'
         });
       }
+    }
+
+    playDodgeSequence() {
+      if (!this.hero) return;
+      const base = this.getBaseCoords();
+      const reduced = this.isReducedMotion();
+      window.LexRaidSound?.playDodgeWhoosh?.();
+      this.spawnFloatingText('EVADE!', base.heroX - 18, base.heroY - 96, '#7DD3FC', true);
+      if (reduced) {
+        const ring = this.trackTempObject(this.add.circle(base.heroX, base.heroY - 48, 38, 0x38bdf8, 0.16).setStrokeStyle(3, 0x7dd3fc, 0.9).setDepth(20));
+        this.addSafeTimer(240, () => this.destroyTempObject(ring));
+        return;
+      }
+      this.spawnPooledVfx('vfx-dash-mono-anim', base.heroX + 16, base.heroY - 12, 2.2, true);
+      // 4 cyan-gold ghost after-images trailing behind dash
+      for (let i = 1; i <= 4; i++) {
+        const ghost = this.trackTempObject(
+          this.add.sprite(base.heroX - i * 15, base.heroY, this.hero.texture.key, this.hero.frame?.name)
+            .setOrigin(this.hero.originX, this.hero.originY)
+            .setScale(this.hero.scaleX, this.hero.scaleY)
+            .setTint(0x7dd3fc)
+            .setAlpha(0.55 - i * 0.1)
+            .setDepth(4)
+        );
+        this.tweens.add({
+          targets: ghost,
+          alpha: 0,
+          x: ghost.x - 18,
+          duration: 240 + i * 45,
+          onComplete: () => this.destroyTempObject(ghost)
+        });
+      }
+      this.tweens.killTweensOf(this.hero);
+      this.tweens.add({
+        targets: this.hero,
+        x: base.heroX - 64,
+        duration: 150,
+        yoyo: true,
+        ease: 'Quad.Out',
+        onUpdate: () => { if (this.heroShadow) this.heroShadow.setPosition(this.hero.x, base.heroY + 2); },
+        onComplete: () => {
+          if (this.hero) this.hero.x = base.heroX;
+          if (this.heroShadow) this.heroShadow.setPosition(base.heroX, base.heroY + 2);
+        }
+      });
+    }
+
+    setAscendedForm(payload = {}) {
+      const active = Boolean(payload?.ascendedActive);
+      const base = this.getBaseCoords();
+      if (this.ascendedAura) {
+        this.destroyTempObject(this.ascendedAura);
+        this.ascendedAura = null;
+      }
+      if (!active) {
+        if (this.hero) this.hero.clearTint();
+        return;
+      }
+      if (this.hero) {
+        this.hero.setTint(0xfef08a);
+      }
+      const aura = this.trackTempObject(
+        this.add.ellipse(base.heroX, base.heroY + 2, 134, 28, 0xfbbf24, 0.24)
+          .setStrokeStyle(3, 0xfef08a, 0.92)
+          .setDepth(3)
+      );
+      this.ascendedAura = aura;
+      if (!this.isReducedMotion()) {
+        this.tweens.add({
+          targets: aura,
+          scaleX: 1.12,
+          scaleY: 1.18,
+          alpha: 0.48,
+          duration: 620,
+          yoyo: true,
+          repeat: -1
+        });
+      }
+      const turns = Number(payload?.turnsLeft || 3);
+      this.spawnFloatingText(`★ THÁNH KỴ SĨ (${turns}T)`, base.heroX, base.heroY - 112, '#FEF08A', true);
     }
   }
 

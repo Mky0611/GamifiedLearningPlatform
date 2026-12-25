@@ -1,0 +1,45 @@
+{
+  "heroCode": "holy_paladin",
+  "baseHeroCode": "warrior",
+  "title": "Thánh Kỵ Sĩ · Holy Paladin",
+  "ultimateName": "Thiên Phạt Trảm",
+  "ultimateSub": "THÁNH KỴ SĨ · JUDGMENT OF LEXICON · AOE",
+  "cellSize": 256,
+  "originX": 0.5,
+  "originY": 0.945,
+  "sheets": {
+    "transform": {
+      "url": "/ui/assets/units/paladin/transform_strip.png",
+      "frames": 6,
+      "names": [
+        "kneel_plant",
+        "armor_crack",
+        "light_cocoon",
+        "wing_bud",
+        "wing_spread",
+        "ascended_stand"
+      ]
+    },
+    "combat": {
+      "url": "/ui/assets/units/paladin/combat_strip.png",
+      "frames": 8,
+      "names": [
+        "idle_ready",
+        "dash_thrust",
+        "upward_slash",
+        "levitate_swords",
+        "crouch_aura",
+        "sky_pillar",
+        "cleave_dive",
+        "land_plant"
+      ]
+    }
+  },
+  "cutins": {
+    "pre": "/ui/assets/cutins/paladin_cutin_pre.jpg",
+    "ignite": "/ui/assets/cutins/paladin_cutin_ignite.jpg"
+  },
+  "audio": {
+    "symphony18s": "/ui/assets/audio/paladin_ascension_18s.wav"
+  }
+}

@@ -1,0 +1,328 @@
+/* ==========================================================================
+   LexRaid V2 — Holy Paladin 18.5s Cutscene Cinema & Ascension Tower 50-Floor UI
+   Strict WCAG 2.2 AA contrast in both Daylight & Moonlight themes, zero mobile overflow.
+   ========================================================================== */
+
+.lex-cutscene-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  background: rgba(4, 7, 16, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.lex-cutscene-overlay[hidden] {
+  display: none !important;
+}
+.lex-cutscene-stage {
+  position: relative;
+  width: min(1040px, 100%);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #02040d;
+  border: 2px solid rgba(251, 191, 36, 0.55);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), 0 0 42px rgba(251, 191, 36, 0.22);
+}
+#lexCutsceneCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 960 / 450;
+  image-rendering: pixelated;
+  background: #02040d;
+}
+.lex-cutscene-hud-top {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+.lex-cutscene-act-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: rgba(9, 13, 26, 0.86);
+  color: #fef08a;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+}
+.lex-cutscene-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  pointer-events: auto;
+}
+.lex-cutscene-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+.lex-cutscene-btn:hover,
+.lex-cutscene-btn:focus-visible {
+  background: #1e293b;
+  outline: 2px solid #fde047;
+  outline-offset: 2px;
+}
+.lex-cutscene-btn--skip {
+  background: #b91c1c;
+  color: #ffffff;
+  border-color: #fca5a5;
+}
+.lex-cutscene-btn--skip:hover {
+  background: #dc2626;
+}
+.lex-cutscene-progress {
+  height: 5px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.12);
+}
+.lex-cutscene-progress__fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #f59e0b, #fef08a, #c084fc);
+  transition: width 0.08s linear;
+}
+
+/* Ascension Gauge & Quick Combat Strip inside Arena Panel */
+.ascension-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #0f172a;
+  border: 1.5px solid rgba(251, 191, 36, 0.42);
+  color: #f8fafc;
+}
+.ascension-strip__meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.ascension-strip__label {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #fde68a;
+  white-space: nowrap;
+}
+.ascension-strip__track {
+  flex: 1;
+  min-width: 72px;
+  height: 10px;
+  border-radius: 999px;
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+.ascension-strip__fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b, #fde047, #ffffff);
+  transition: width 0.25s ease;
+}
+.ascension-strip__pct {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #fef08a;
+  min-width: 38px;
+  text-align: right;
+}
+.ascension-strip__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ascension-btn {
+  min-height: 34px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ascension-btn--paladin {
+  background: linear-gradient(180deg, #b45309, #991b1b);
+  color: #ffffff;
+  border-color: #fde047;
+  box-shadow: 0 2px 0 #450a0a;
+}
+.ascension-btn--paladin.is-ready {
+  background: linear-gradient(180deg, #d97706, #b91c1c);
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.55), 0 2px 0 #7f1d1d;
+}
+.ascension-btn--paladin:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.ascension-btn--dodge {
+  background: #0c4a6e;
+  color: #e0f2fe;
+  border-color: #38bdf8;
+}
+.ascension-btn--dodge:hover {
+  background: #0369a1;
+}
+
+/* Ascension Tower 50-Floor Bar */
+.tower-hud-bar {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #171230, #0f172a);
+  border: 1.5px solid rgba(192, 132, 252, 0.5);
+  color: #f8fafc;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tower-hud-bar[hidden] {
+  display: none !important;
+}
+.tower-hud-bar__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+.tower-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: #4c1d95;
+  color: #f5f3ff;
+  border: 1px solid #c084fc;
+}
+.tower-badge--cefr {
+  background: #065f46;
+  color: #ecfdf5;
+  border-color: #34d399;
+}
+.tower-blessings-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tower-blessing-chip {
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: rgba(251, 191, 36, 0.16);
+  color: #fef08a;
+  border: 1px solid rgba(251, 191, 36, 0.4);
+}
+
+/* 3-Choice Linguistic Blessing Modal */
+.tower-blessing-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 11500;
+  background: rgba(4, 7, 16, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.tower-blessing-modal[hidden] {
+  display: none !important;
+}
+.tower-blessing-dialog {
+  width: min(760px, 100%);
+  border-radius: 16px;
+  padding: 22px;
+  background: #0f172a;
+  border: 2px solid #f59e0b;
+  color: #f8fafc;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+}
+.tower-blessing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.tower-blessing-card {
+  text-align: left;
+  padding: 14px;
+  border-radius: 12px;
+  background: #1e293b;
+  border: 1.5px solid #475569;
+  color: #f8fafc;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+.tower-blessing-card:hover,
+.tower-blessing-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: #fde047;
+  outline: 2px solid #fde047;
+}
+.tower-blessing-card strong {
+  color: #fef08a;
+  font-size: 0.9rem;
+}
+.tower-blessing-card span {
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  line-height: 1.4;
+}
+
+/* Training Dummy Cutscene CTA in Character Hall */
+.dummy-cutscene-btn {
+  background: linear-gradient(180deg, #b45309, #991b1b) !important;
+  color: #ffffff !important;
+  border: 1px solid #fde047 !important;
+  font-weight: 800 !important;
+}
+
+@media (max-width: 640px) {
+  .lex-cutscene-hud-top {
+    top: 6px;
+    left: 6px;
+    right: 6px;
+  }
+  .lex-cutscene-act-pill {
+    font-size: 0.66rem;
+    padding: 4px 8px;
+  }
+  .lex-cutscene-btn {
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 0.68rem;
+  }
+}
