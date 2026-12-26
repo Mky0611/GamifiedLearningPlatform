@@ -82,9 +82,9 @@
       ultBtn.disabled = !canFire;
       ultBtn.classList.toggle('is-ready', pct >= 100);
       ultBtn.innerHTML = pct >= 100
-        ? '<i class="bi bi-stars" aria-hidden="true"></i> Thăng Hoa Thánh Kỵ Sĩ (18s)'
+        ? '<i class="bi bi-stars" aria-hidden="true"></i> Thăng Hoa Thánh Kỵ Sĩ (Anime 60fps)'
         : (!isSql
-          ? '<i class="bi bi-play-circle-fill" aria-hidden="true"></i> Xem Thánh Kỵ Sĩ (18s)'
+          ? '<i class="bi bi-play-circle-fill" aria-hidden="true"></i> Xem Thánh Kỵ Sĩ (Anime 60fps)'
           : `<i class="bi bi-lock-fill" aria-hidden="true"></i> Thăng Hoa (${pct}%)`);
     }
   }

@@ -31,8 +31,10 @@
       cutinIgniteUrl: '/ui/assets/cutins/paladin_cutin_ignite.jpg',
       bgUrl: '/ui/assets/backgrounds/v7/winter_boss_citadel.jpg',
       scoreUrl: '/ui/assets/audio/paladin_ascension_18s.wav',
-      fullDurationSec: 18.5,
-      fastDurationSec: 4.6
+      videoUrl: '/ui/assets/video/paladin_ascension_60fps.mp4',
+      posterUrl: '/ui/assets/cutins/paladin_cutin_ignite.jpg',
+      fullDurationSec: 19.7,
+      fastDurationSec: 9.8
     }
   };
 
@@ -118,11 +120,13 @@
     root.hidden = true;
     root.innerHTML = `
       <div class="lex-cutscene-stage">
-        <canvas id="lexCutsceneCanvas" width="960" height="450"></canvas>
+        <video id="lexCutsceneVideo" playsinline preload="metadata" hidden></video>
+        <canvas id="lexCutsceneCanvas" width="960" height="540"></canvas>
+        <div class="lex-cutscene-damage-callout" id="lexCutsceneDamageCallout" aria-live="polite"></div>
         <div class="lex-cutscene-hud-top">
-          <span class="lex-cutscene-act-pill" id="lexCutsceneActLabel">HỒI 1/7 · KHỞI PHÁP</span>
+          <span class="lex-cutscene-act-pill" id="lexCutsceneActLabel">CẢNH 1/3 · NGẨNG ĐẦU &amp; ÁNH SÁNG XOẸT MẮT</span>
           <div class="lex-cutscene-controls">
-            <button type="button" class="lex-cutscene-btn" id="lexCutsceneModeBtn" title="Chuyển chế độ 18s đầy đủ hoặc 4.5s nhanh">🎬 Phim 18s</button>
+            <button type="button" class="lex-cutscene-btn" id="lexCutsceneModeBtn" title="Chuyển tốc độ 1.0× hoặc Nhanh 1.75×">🎬 Phim 60fps</button>
             <button type="button" class="lex-cutscene-btn" id="lexCutsceneMuteBtn" title="Bật/tắt âm thanh">🔊 Âm thanh</button>
             <button type="button" class="lex-cutscene-btn lex-cutscene-btn--skip" id="lexCutsceneSkipBtn" aria-label="Bỏ qua hoạt ảnh">Bỏ qua (Space) ⏭</button>
           </div>
@@ -149,7 +153,9 @@
     const isFast = speedMode === 'fast';
 
     const root = ensureOverlayDom();
+    const video = root.querySelector('#lexCutsceneVideo');
     const canvas = root.querySelector('#lexCutsceneCanvas');
+    const damageCallout = root.querySelector('#lexCutsceneDamageCallout');
     const ctx = canvas.getContext('2d');
     const actLabel = root.querySelector('#lexCutsceneActLabel');
     const progFill = root.querySelector('#lexCutsceneProgressFill');
@@ -158,24 +164,24 @@
     const muteBtn = root.querySelector('#lexCutsceneMuteBtn');
     const W = canvas.width, H = canvas.height;
 
-    modeBtn.textContent = isFast ? '⚡ Nhanh 4.5s' : '🎬 Phim 18s';
+    modeBtn.textContent = isFast ? '⚡ Nhanh 1.75×' : '🎬 Phim 60fps';
     muteBtn.textContent = window.LexRaidSound?.isMuted?.() ? '🔇 Đã tắt' : '🔊 Âm thanh';
-
-    // Load all images in parallel
-    const [tfImg, cbImg, cutPre, cutIgnite, bgImg, bossImg] = await Promise.all([
-      loadImage(cfg.transformStripUrl),
-      loadImage(cfg.combatStripUrl),
-      loadImage(cfg.cutinPreUrl),
-      loadImage(cfg.cutinIgniteUrl),
-      loadImage(opts.bgUrl || cfg.bgUrl),
-      loadImage(bossPortraitUrl)
-    ]);
+    if (damageCallout) {
+      damageCallout.classList.remove('is-visible');
+      damageCallout.textContent = '';
+    }
 
     root.hidden = false;
     requestAnimationFrame(() => skipBtn.focus());
 
-    // WCAG Reduced Motion Safe Calm Showcase (1.8s cross-fade, zero flashing/shatter)
+    // WCAG Reduced Motion Safe Calm Showcase (1.8s cross-fade, zero rapid flashing)
     if (reduced) {
+      if (video) { video.pause(); video.hidden = true; }
+      canvas.hidden = false;
+      const [cbImg, cutIgnite] = await Promise.all([
+        loadImage(cfg.combatStripUrl),
+        loadImage(cfg.cutinIgniteUrl)
+      ]);
       actLabel.textContent = `THĂNG HOA · ${cfg.title} (Reduced Motion)`;
       ctx.fillStyle = '#090d1a';
       ctx.fillRect(0, 0, W, H);
@@ -214,6 +220,130 @@
         activeRun = { cancel: done };
       });
     }
+
+    // PRIMARY MODE: Real 60fps Anime Movie MP4 (Veo 3.1 + Optical-Flow 60fps!)
+    if (video && cfg.videoUrl && !opts.forceCanvas) {
+      let curFast = isFast;
+      video.hidden = false;
+      canvas.hidden = true;
+      if (video.getAttribute('src') !== cfg.videoUrl) {
+        video.setAttribute('src', cfg.videoUrl);
+      }
+      if (cfg.posterUrl) video.setAttribute('poster', cfg.posterUrl);
+      video.currentTime = 0;
+      video.playbackRate = curFast ? 1.75 : 1.0;
+      video.muted = Boolean(window.LexRaidSound?.isMuted?.());
+
+      const videoOutcome = await new Promise((resolve) => {
+        let finished = false;
+        let rafId = 0;
+
+        const finishVideo = (status, skipped = false) => {
+          if (finished) return;
+          finished = true;
+          cancelAnimationFrame(rafId);
+          document.removeEventListener('keydown', onKey);
+          video.removeEventListener('ended', onEnded);
+          video.removeEventListener('error', onError);
+          try { video.pause(); } catch (_) {}
+          if (damageCallout) damageCallout.classList.remove('is-visible');
+          if (status !== 'fallback') {
+            video.hidden = true;
+            root.hidden = true;
+            activeRun = null;
+            if (prevFocus && prevFocus.focus) prevFocus.focus();
+          }
+          resolve({ status, skipped });
+        };
+
+        const onEnded = () => finishVideo('done', false);
+        const onError = () => finishVideo('fallback', false);
+        const onKey = (e) => {
+          if (e.key === 'Escape' || e.key === ' ') {
+            e.preventDefault();
+            finishVideo('done', true);
+          }
+        };
+
+        skipBtn.onclick = () => finishVideo('done', true);
+        modeBtn.onclick = () => {
+          curFast = !curFast;
+          setSpeedMode(curFast ? 'fast' : 'full');
+          video.playbackRate = curFast ? 1.75 : 1.0;
+          modeBtn.textContent = curFast ? '⚡ Nhanh 1.75×' : '🎬 Phim 60fps';
+        };
+        muteBtn.onclick = () => {
+          const nextMuted = window.LexRaidSound?.toggleMute ? window.LexRaidSound.toggleMute() : !video.muted;
+          video.muted = Boolean(nextMuted);
+          muteBtn.textContent = video.muted ? '🔇 Đã tắt' : '🔊 Âm thanh';
+        };
+
+        document.addEventListener('keydown', onKey);
+        video.addEventListener('ended', onEnded);
+        video.addEventListener('error', onError);
+        activeRun = { cancel: () => finishVideo('done', true) };
+
+        const syncHud = () => {
+          if (finished) return;
+          const ct = Number(video.currentTime || 0);
+          const dur = Number(video.duration || cfg.fullDurationSec || 19.7);
+          progFill.style.width = `${Math.min(100, (ct / Math.max(0.1, dur)) * 100)}%`;
+          if (ct < 5.8) {
+            actLabel.textContent = 'CẢNH 1/3 · NGẨNG ĐẦU & ÁNH SÁNG XOẸT MẮT (60FPS)';
+          } else if (ct < 13.3) {
+            actLabel.textContent = 'CẢNH 2/3 · BIẾN HÌNH GIÁP & ĐÔI CÁNH THÁNH KỴ SĨ (60FPS)';
+          } else {
+            actLabel.textContent = 'CẢNH 3/3 · THIÊN PHẠT TRẢM & ĐỨT GÃY KHÔNG GIAN (60FPS)';
+          }
+          if (damageCallout) {
+            if (ct >= 14.5 && ct <= 18.6) {
+              damageCallout.textContent = `⚔️ THIÊN PHẠT TRẢM · -${damageNum.toLocaleString('en-US')} HOLY CRIT · ${bossName}`;
+              damageCallout.classList.add('is-visible');
+            } else {
+              damageCallout.classList.remove('is-visible');
+            }
+          }
+          rafId = requestAnimationFrame(syncHud);
+        };
+
+        const p = video.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            rafId = requestAnimationFrame(syncHud);
+          }).catch(() => {
+            // Autoplay with audio blocked by browser policy -> retry muted cleanly
+            video.muted = true;
+            muteBtn.textContent = '🔇 Chạm để bật tiếng';
+            const p2 = video.play();
+            if (p2 && typeof p2.then === 'function') {
+              p2.then(() => { rafId = requestAnimationFrame(syncHud); })
+                .catch(() => finishVideo('fallback', false));
+            } else {
+              finishVideo('fallback', false);
+            }
+          });
+        } else {
+          rafId = requestAnimationFrame(syncHud);
+        }
+      });
+
+      if (videoOutcome.status === 'done') {
+        return { completed: !videoOutcome.skipped, skipped: videoOutcome.skipped, mode: curFast ? 'fast' : 'full', renderer: 'video-60fps' };
+      }
+      // Graceful fallback to procedural canvas if MP4 codec unavailable
+      video.hidden = true;
+      canvas.hidden = false;
+    }
+
+    // FALLBACK MODE: Load Canvas sprites if MP4 could not play
+    const [tfImg, cbImg, cutPre, cutIgnite, bgImg, bossImg] = await Promise.all([
+      loadImage(cfg.transformStripUrl),
+      loadImage(cfg.combatStripUrl),
+      loadImage(cfg.cutinPreUrl),
+      loadImage(cfg.cutinIgniteUrl),
+      loadImage(opts.bgUrl || cfg.bgUrl),
+      loadImage(bossPortraitUrl)
+    ]);
 
     // Play 18.5s stereo symphonic score (or offset to Act 3 fanfare in fast mode)
     const timeScale = isFast ? (cfg.fullDurationSec / cfg.fastDurationSec) : 1.0;

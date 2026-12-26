@@ -37,11 +37,11 @@ test.describe('LexRaid V2 — Holy Paladin 18s Ascension Cutscene, Dodge & 50-Fl
     await expect(modal).toBeHidden();
     await expect(towerHud).toContainText('TẦNG 2 / 50');
 
-    // 3. Trigger Holy Paladin 18.5s Cutscene -> verify canvas overlay opens & Space skips cleanly
+    // 3. Trigger Holy Paladin 60fps Anime Cutscene -> verify video/stage overlay opens & Space skips cleanly
     await ascendBtn.click();
     const cinema = page.locator('#lexCutsceneCinema');
     await expect(cinema).toBeVisible({ timeout: 5000 });
-    await expect(page.locator('#lexCutsceneCanvas')).toBeVisible();
+    await expect(page.locator('#lexCutsceneVideo, #lexCutsceneCanvas').first()).toBeVisible();
     await page.waitForTimeout(900);
 
     await page.keyboard.press('Space');
